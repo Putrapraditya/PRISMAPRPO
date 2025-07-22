@@ -1,0 +1,221 @@
+﻿@{
+    ViewData["Title"] = "Group ";
+}
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+    <div></div>
+    <div></div>
+    <div class="flex justify-end">
+        <button id="btnAddSatuan" onclick="openAddGroupModal()" type="button"
+                class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none">
+            Tambah Group
+        </button>
+    </div>
+</div>
+
+<table id="data-Grouppekerjaan-table" class="display w-full border-collapse border border-gray-300 rounded-lg">
+    <thead class="bg-gray-100">
+        <tr>
+            <th>Action</th>
+            <th>Kode</th>
+            <th>Nama Group</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<!-- Modal Add/Edit -->
+<div id="GroupModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black bg-opacity-50">
+    <div class="flex items-center justify-center min-h-screen px-4">
+        <div class="relative bg-white rounded-lg shadow w-full max-w-md p-6">
+            <h3 id="modalTitleGroup" class="text-xl font-semibold mb-4">Tambah Group</h3>
+
+            <!-- Form Input -->
+            <input type="hidden" id="GroupId" />
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700">Kode Group</label>
+                <input type="text" id="kodeGroup" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 bg-gray-100" readonly />
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700">Nama Group *</label>
+                <input type="text" id="namaGroup" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" required />
+                <span id="error-nama-Group" class="text-red-500 text-xs hidden">Nama Group harus diisi.</span>
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700">Status</label>
+                <input type="text" id="statusGroup" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 bg-gray-100" readonly />
+            </div>
+
+            <!-- Tombol Action -->
+            <div class="flex justify-end space-x-3">
+                <button id="ubahStatusBtnGroup" class="hidden inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none">
+                    Ubah Status
+                </button>
+                <button id="simpanGroupBtn" class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none">
+                    Simpan
+                </button>
+                <button onclick="closeGroupModal()" type="button" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-100">
+                    Batal
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AntiForgeryToken untuk AJAX POST -->
+<form method="post" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
+<script>
+    let isEdit = false;
+    let currentData = null;
+
+    function openAddGroupModal() {
+        isEdit = false;
+        currentData = null;
+
+        document.getElementById("modalTitleGroup").innerText = "Tambah Group";
+        document.getElementById("kodeGroup").value = "AUTO"; // Placeholder
+        document.getElementById("namaGroup").value = "";
+        document.getElementById("statusGroup").value = "Aktif";
+        document.getElementById("ubahStatusBtnGroup").classList.add("hidden");
+        document.getElementById("simpanGroupBtn").innerText = "Simpan";
+        document.getElementById("error-nama-Group").classList.add("hidden");
+
+        document.getElementById("GroupModal").classList.remove("hidden");
+    }
+
+    function openEditGroupModal(data) {
+        isEdit = true;
+        currentData = data;
+
+        document.getElementById("modalTitleGroup").innerText = "Edit Satuan";
+        document.getElementById("kodeGroup").value = data.kodeLookup;
+        document.getElementById("namaGroup").value = data.displayLookup;
+        document.getElementById("statusGroup").value = data.isActive ? "Aktif" : "Tidak Aktif";
+        document.getElementById("ubahStatusBtnGroup").classList.remove("hidden");
+        document.getElementById("simpanGroupBtn").innerText = "Perbarui";
+        document.getElementById("error-nama-Group").classList.add("hidden");
+
+        document.getElementById("GroupModal").classList.remove("hidden");
+    }
+
+    function closeGroupModal() {
+        document.getElementById("GroupModal").classList.add("hidden");
+    }
+
+    function ubahStatusGroup() {
+        if (!currentData) return;
+
+        fetch('@Url.Action("ToggleGroupStatus", "MsUpah")', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+            },
+            body: JSON.stringify({ kodeLookup: currentData.kodeLookup })
+        }).then(response => response.json())
+          .then(result => {
+              if (result.success) {
+                  showToast('Status berhasil diubah','success');
+                  $('#data-Grouppekerjaan-table').DataTable().ajax.reload();
+                  closeGroupModal();
+              } else {
+                  showToast('Gagal mengubah status.', 'error');
+              }
+          });
+    }
+
+    function simpanGroup() {
+        const namaGroup = document.getElementById("namaGroup").value.trim();
+
+        if (!namaGroup) {
+            document.getElementById("error-nama-Group").classList.remove("hidden");
+            return;
+        }
+
+        const payload = {
+            displayLookup: namaGroup,
+            isActive: true
+        };
+
+        const url = isEdit
+            ? '@Url.Action("UpdateGroup", "MsUpah")'
+            : '@Url.Action("CreateGroup", "MsUpah")';
+
+        if (isEdit) {
+            payload.kodeLookup = currentData.kodeLookup;
+        }
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+            },
+            body: JSON.stringify(payload)
+        }).then(response => response.json())
+          .then(result => {
+              if (result.success) {
+                  showToast('Data berhasil disimpan.','success');
+                  $('#data-Grouppekerjaan-table').DataTable().ajax.reload();
+                  closeGroupModal();
+              } else {
+                  showToast('Gagal menyimpan data.','error');
+              }
+          });
+    }
+
+    document.getElementById("simpanGroupBtn").addEventListener("click", simpanGroup);
+    document.getElementById("ubahStatusBtnGroup").addEventListener("click", ubahStatusGroup);
+
+    // Inisialisasi DataTable
+    function initGroupScript() {
+        let table = $('#data-Grouppekerjaan-table').DataTable({
+            processing: true,
+            serverSide: false,
+            ajax: {
+                url: '@Url.Action("GetGroupDetails", "MsUpah")',
+                type: 'GET',
+                dataType: 'json'
+            },
+            columns: [
+                {
+                    data: null,
+                    render: function (data, type, row) {
+                        return `
+                         <button class="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-xs px-2.5 py-2.5 text-center me-2 mb-2  btnEditGroup" data-id="${row.kodeLookup}"><i class="h-4 w-4" data-lucide="square-pen"></i></button>
+
+
+                        `;
+                    }
+                },
+                { data: 'kodeLookup' },
+                { data: 'displayLookup' },
+                {
+                    data: 'isActive',
+                    render: function (data, type, row) {
+                        return data == true
+                            ? `@await Component.InvokeAsync("Badge", new { value = "Aktif", type = "success" })`
+                            : `@await Component.InvokeAsync("Badge", new { value = "Tidak Aktif", type = "danger" })`;
+                    }
+                }
+            ],
+            language: {
+                processing: "Memuat data...",
+                emptyTable: "Tidak ada data"
+            }
+        });
+
+        // Handle klik tombol edit
+        $('#data-Grouppekerjaan-table tbody').on('click', '.btnEditGroup', function () {
+            const rowData = table.row($(this).closest('tr')).data();
+            openEditGroupModal(rowData);
+        });
+
+        $('#data-Grouppekerjaan-table').on('draw.dt', function () {
+            lucide.createIcons();
+        });
+    }
+</script>

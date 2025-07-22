@@ -1,0 +1,255 @@
+@using PRPO.Entities
+@model (List<UtilMenu>, List<UtilButton>)
+
+<div class="container mx-auto p-4">
+    <h1 class="text-2xl font-bold mb-4">Button Permissions</h1>
+    
+    <!-- Menu Filter -->
+    <div class="mb-4">
+        <label for="menuFilter" class="block mb-2">Filter by Menu:</label>
+        <select id="menuFilter" class="w-full p-2 border rounded" onchange="filterButtons()">
+            <option value="">All Menus</option>
+            @foreach (var menu in Model.Item1)
+            {
+                <option value="@menu.KodeMenu">@menu.KodeMenu</option>
+            }
+        </select>
+    </div>
+    
+    <!-- Button to open modal -->
+    <button onclick="openButtonModal()" class="mb-4 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+        Add New Button
+    </button>
+    
+    <!-- Button grid -->
+    <div class="overflow-x-auto">
+        <table class="min-w-full bg-white" id="buttonsTable">
+            <thead>
+                <tr>
+                    <th>Button ID</th>
+                    <th>Menu ID</th>
+                    <th>Button Name</th>
+                    <th>Button Style</th>
+                    <th>Icon</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var button in Model.Item2)
+                {
+                    <tr data-menu="@button.MenuID">
+                        <td>@button.ButtonID</td>
+                        <td>@button.MenuID</td>
+                        <td>@button.ButtonName</td>
+                        <td><span class="@button.ButtonStyle">@button.ButtonStyle</span></td>
+                        <td><i data-lucide="@button.ButtonIcon"></i></td>
+                        <td>
+                            <button onclick="openButtonModal('@button.ButtonID')" class="px-2 py-1 bg-yellow-500 text-white rounded hover:bg-yellow-600">Edit</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal for add/edit -->
+<div id="buttonModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center">
+    <div class="bg-white p-6 rounded-lg w-1/2">
+        <h2 class="text-xl font-bold mb-4" id="modalTitle">Add New Button</h2>
+        
+        <form id="buttonForm">
+            <input type="hidden" id="buttonId">
+            
+            <!-- Menu Select in Modal (updated) -->
+            <div class="mb-4">
+                <label for="menuSelect" class="block mb-2">Menu:</label>
+                <select id="menuSelect" class="w-full p-2 border rounded" required>
+                    <option value="">Select Menu</option>
+                    @foreach (var menu in Model.Item1)
+                    {
+                        <option value="@menu.KodeMenu">@menu.KodeMenu - @menu.JudulMenu</option>
+                    }
+                </select>
+            </div>
+            
+            <!-- Button Style Select with Visual Examples (updated) -->
+            <div class="mb-4">
+                <label for="buttonStyle" class="block mb-2">Button Style:</label>
+                <select id="buttonStyle" class="w-full p-2 border rounded" required 
+                        onchange="updateButtonPreview()">
+                    <option value="bg-blue-600 text-white" data-preview="bg-blue-600 text-white px-4 py-2 rounded">Primary (Blue)</option>
+                    <option value="bg-gray-600 text-white" data-preview="bg-gray-600 text-white px-4 py-2 rounded">Secondary (Gray)</option>
+                    <option value="bg-green-600 text-white" data-preview="bg-green-600 text-white px-4 py-2 rounded">Success (Green)</option>
+                    <option value="bg-red-600 text-white" data-preview="bg-red-600 text-white px-4 py-2 rounded">Danger (Red)</option>
+                    <option value="bg-yellow-500 text-white" data-preview="bg-yellow-500 text-white px-4 py-2 rounded">Warning (Yellow)</option>
+                    <option value="bg-indigo-600 text-white" data-preview="bg-indigo-600 text-white px-4 py-2 rounded">Info (Indigo)</option>
+                </select>
+                <div class="mt-2">
+                    <span class="text-sm">Preview:</span>
+                    <button id="stylePreview" class="bg-blue-600 text-white px-4 py-2 rounded mt-1">
+                        Button Preview
+                    </button>
+                </div>
+            </div>
+            
+            <!-- JavaScript to handle auto-selection and preview -->
+            <script>
+                // Auto-select menu in modal when filtered
+                function openButtonModal(buttonId = null) {
+                    const filterMenu = document.getElementById('menuFilter').value;
+                    if (filterMenu) {
+                        document.getElementById('menuSelect').value = filterMenu;
+                    }
+                    const modal = document.getElementById('buttonModal');
+                    const title = document.getElementById('modalTitle');
+                    
+                    if (buttonId) {
+                        title.textContent = 'Edit Button';
+                        // Load existing button data
+                        // You'll need to implement this based on your data structure
+                    } else {
+                        title.textContent = 'Add New Button';
+                        document.getElementById('buttonForm').reset();
+                    }
+                    
+                    modal.classList.remove('hidden');
+                }
+                
+                // Update button style preview
+                function updateButtonPreview() {
+                    const selected = document.querySelector('#buttonStyle option:checked');
+                    const preview = document.getElementById('stylePreview');
+                    preview.className = selected.dataset.preview;
+                }
+                
+                // Initialize preview on load
+                document.addEventListener('DOMContentLoaded', () => {
+                    updateButtonPreview();
+                });
+            </script>
+            
+            <div class="mb-4">
+                <label for="buttonIcon" class="block mb-2">Button Icon:</label>
+                <select id="buttonIcon" class="w-full p-2 border rounded" required>
+                    <option value="plus">Plus</option>
+                    <option value="edit">Edit</option>
+                    <option value="trash">Trash</option>
+                    <option value="save">Save</option>
+                    <option value="search">Search</option>
+                    <option value="filter">Filter</option>
+                </select>
+            </div>
+            
+            <div class="mb-4">
+                <label for="buttonName" class="block mb-2">Button Name:</label>
+                <input type="text" id="buttonName" class="w-full p-2 border rounded" required>
+            </div>
+            <div class="mb-4">
+                <label for="buttonDescription" class="block mb-2">Description:</label>
+                <textarea id="buttonDescription" class="w-full p-2 border rounded"></textarea>
+            </div>
+            
+            <div class="mb-4">
+                <label for="actionType" class="block mb-2">Action Type:</label>
+                <select id="actionType" class="w-full p-2 border rounded" required>
+                    <option value="Create">Create</option>
+                    <option value="Edit">Edit</option>
+                    <option value="Delete">Delete</option>
+                    <option value="View">View</option>
+                    <option value="Download">Download</option>
+                </select>
+            </div>
+            
+            <div class="flex justify-end space-x-2">
+                <button type="button" onclick="closeModal()" class="px-4 py-2 bg-gray-500 text-white rounded">Cancel</button>
+                <button type="button" onclick="saveButton()" class="px-4 py-2 bg-blue-600 text-white rounded">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+        
+        function filterButtons() {
+            const menuId = document.getElementById('menuFilter').value;
+            const rows = document.querySelectorAll('#buttonsTable tbody tr');
+            
+            rows.forEach(row => {
+                if (!menuId || row.getAttribute('data-menu') === menuId) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+        
+        function openButtonModal(buttonId = null) {
+            const modal = document.getElementById('buttonModal');
+            const title = document.getElementById('modalTitle');
+            
+            if (buttonId) {
+                title.textContent = 'Edit Button';
+                // Load existing button data
+                // You'll need to implement this based on your data structure
+            } else {
+                title.textContent = 'Add New Button';
+                document.getElementById('buttonForm').reset();
+            }
+            
+            modal.classList.remove('hidden');
+        }
+        
+        function saveButton() {
+            const buttonData = {
+                ButtonName: document.getElementById('buttonName').value,
+                MenuID: document.getElementById('menuSelect').value,
+                ButtonStyle: document.getElementById('buttonStyle').value,
+                ButtonIcon: document.getElementById('buttonIcon').value,
+                Description: document.getElementById('buttonDescription').value,
+                ActionType: document.getElementById('actionType').value
+            };
+            
+            // Show loading state
+            const saveBtn = document.querySelector('#buttonForm button[type="button"]');
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = 'Menyimpan...';
+
+            fetch(' @Url.Action("CreateButton", "UtilMenu")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(buttonData)
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Network response was not ok');
+                return response.json();
+            })
+            .then(data => {
+                if(data.success) {
+                    alert('Button berhasil disimpan!');
+                    closeModal();
+                    location.reload(); // Refresh to show new button
+                } else {
+                    throw new Error(data.message || 'Gagal menyimpan button');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error: ' + error.message);
+            })
+            .finally(() => {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = 'Save';
+            });
+        }
+
+        function closeModal() {
+            document.getElementById('buttonModal').classList.add('hidden');
+        }
+    </script>
+}

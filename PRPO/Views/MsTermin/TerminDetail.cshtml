@@ -1,0 +1,139 @@
+﻿@model PRPO.Entities.MsTerminHdr
+
+@{
+	var isNew = Model.Id == Guid.Empty;
+}
+
+@{
+	var errorMessage = TempData["ErrorMessage"] as string;
+}
+
+<h1 class="text-2xl font-bold mb-4">
+	@(isNew ? "Tambah Data Termin" : "Edit Data Termin")
+</h1>
+
+<form asp-action="@(isNew ? "Create" : "Update")" method="post">
+	<div class="flex flex-col md:flex-row gap-4">
+		<!-- Kiri: Form utama -->
+		<div class="w-full md:w-1/3 flex flex-col gap-4">
+
+			<input type="hidden" asp-for="Id" />
+
+			<div>
+				<label class="block font-semibold">Kode Termin</label>
+				<input asp-for="Kode" class="border rounded p-2 w-full bg-gray-100" readonly />
+			</div>
+
+			<div>
+				<label class="block font-semibold">Nama Termin</label>
+				<input asp-for="NamaTermin" class="border rounded p-2 w-full" />
+			</div>
+
+			<div>
+				<label class="block font-semibold">Jumlah Termin</label>
+				<input type="number" name="JumlahTermin" class="border rounded p-2 w-full bg-gray-100" value="@Model.TerminDtls?.Count" readonly />
+			</div>
+
+			<div>
+				<label class="block font-semibold">Status</label>
+				<select asp-for="Status" class="border rounded p-2 w-full">
+					<option value="Aktif">Aktif</option>
+					<option value="Tidak Aktif">Tidak Aktif</option>
+				</select>
+			</div>
+		</div>
+		<div class="w-full md:w-1/2 ms-5">
+			<h3 class="text-xl font-semibold mb-2">
+				<span class="text-red-500">*</span> Tentukan Angka Termin
+			</h3>
+			<table class="table-auto w-full mb-4" id="terminDtlsTable">
+				<thead>
+					<tr>
+						<th>No</th>
+						<th>No Termin</th>
+						<th>Angka</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (int i = 0; i < Model.TerminDtls.Count; i++)
+					{
+						<tr>
+							<td>@(i + 1)</td>
+							<td>
+								<input name="TerminDtls[@i].NoTermin" value="@Model.TerminDtls.ElementAt(i).NoTermin" class="border rounded p-1 w-full" />
+								<input type="hidden" name="TerminDtls[@i].Id" value="@Model.TerminDtls.ElementAt(i).Id" />
+								<input type="hidden" name="TerminDtls[@i].IdTerminHdr" value="@Model.Id" />
+							</td>
+							<td>
+								<input name="TerminDtls[@i].PersenTermin" type="number" value="@Model.TerminDtls.ElementAt(i).PersenTermin" class="border rounded p-1 w-full" />
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+			<button type="button" onclick="addRow()" class="bg-blue-500 text-white px-4 py-2 rounded flex items-center gap-2">
+				<i class='bx bx-plus'></i>
+				Add Row
+			</button>
+		</div>
+	</div>
+	<div class="flex justify-end mb-4 gap-3">
+		<button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded">
+			<i class='bx bx-save'></i>
+			@(isNew ? "Simpan" : "Update")
+		</button>
+		<button type="button" onclick="window.location.href='@Url.Action("Index", "MsTermin")'" class="bg-red-500 text-white px-3 py-2 rounded">
+			<i class='bx bx-x'></i>
+			Close
+		</button>
+	</div>
+</form>
+
+@section Scripts {
+	<script>
+		let rowIndex = @Model.TerminDtls.Count;
+
+		async function getNewGuid() {
+			const response = await fetch('@Url.Action("GetNewGuid", "MsTermin")');
+			const data = await response.json();
+			return data.guid;
+		}
+
+		async function addRow() {
+			const table = document.getElementById('terminDtlsTable').getElementsByTagName('tbody')[0];
+			const row = table.insertRow();
+
+			const noCell = row.insertCell(0);
+			const noTerminCell = row.insertCell(1);
+			const persenCell = row.insertCell(2);
+
+			noCell.textContent = rowIndex + 1;
+
+			const idTerminHdr = '@Model.Id';
+			const id = await getNewGuid(); // ← Gunakan GUID dari server
+
+			noTerminCell.innerHTML = `
+				<input name="TerminDtls[${rowIndex}].NoTermin" value="Termin ${rowIndex + 1}" class="border rounded p-1 w-full" />
+				<input type="hidden" name="TerminDtls[${rowIndex}].Id" value="${id}" />
+				<input type="hidden" name="TerminDtls[${rowIndex}].IdTerminHdr" value="${idTerminHdr}" />
+			`;
+
+			persenCell.innerHTML = `
+				<input name="TerminDtls[${rowIndex}].PersenTermin" type="number" class="border rounded p-1 w-full" />
+			`;
+
+			rowIndex++;
+		}
+
+		@if (!string.IsNullOrEmpty(errorMessage))
+		{
+			<text>
+				Swal.fire({
+					icon: 'error',
+					title: 'Gagal Menyimpan',
+					text: '@errorMessage'
+				});
+			</text>
+		}
+	</script>
+}

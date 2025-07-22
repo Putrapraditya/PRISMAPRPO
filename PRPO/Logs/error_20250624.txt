@@ -1,0 +1,66 @@
+Time: 2025-06-24 13:50:48
+Path: /Rancangan-Anggaran-Biaya/CreateRAB
+Manual Log: Notification set: Validasi Gagal - The Jenis field is required.
+--------------------------------------------------
+Time: 2025-06-24 13:51:10
+Path: /Rancangan-Anggaran-Biaya/CreateRAB
+Manual Log: Notification set: Berhasil - Data berhasil disimpan.
+--------------------------------------------------
+Time: 2025-06-24 13:51:27
+Path: /Rancangan-Anggaran-Biaya/CreateRAB
+Manual Log: Notification set: Berhasil - Data berhasil disimpan.
+--------------------------------------------------
+Time: 2025-06-24 13:51:45
+Path: /Rancangan-Anggaran-Biaya/CreateRAB
+Manual Log: Notification set: Berhasil - Data berhasil disimpan.
+--------------------------------------------------
+Time: 2025-06-24 13:52:05
+Path: /Rancangan-Anggaran-Biaya/CreateRAB
+Manual Log: Notification set: Berhasil - Data berhasil disimpan.
+--------------------------------------------------
+Time: 2025-06-24 13:52:26
+Path: /Rancangan-Anggaran-Biaya/CreateRAB
+Manual Log: Notification set: Berhasil - Data berhasil disimpan.
+--------------------------------------------------
+Time: 2025-06-24 13:52:50
+Path: /Rancangan-Anggaran-Biaya/CreateRAB
+Manual Log: Notification set: Berhasil - Data berhasil disimpan.
+--------------------------------------------------
+Time: 2025-06-24 15:11:48
+Path: /Rancangan-Anggaran-Biaya
+Status Code: 200 (OK)
+Error Code: 9999
+Error Type: AmbiguousMatchException
+Message: The request matched multiple endpoints. Matches: 
+
+PRPO.Controllers.RABController.Index (PRPO)
+PRPO.Controllers.RABController.GetBAContent (PRPO)
+Error Message: Internal server error
+Stack Trace:    at Microsoft.AspNetCore.Routing.Matching.DefaultEndpointSelector.ReportAmbiguity(Span`1 candidateState)
+   at Microsoft.AspNetCore.Routing.Matching.DefaultEndpointSelector.ProcessFinalCandidates(HttpContext httpContext, Span`1 candidateState)
+   at Microsoft.AspNetCore.Routing.Matching.DefaultEndpointSelector.Select(HttpContext httpContext, Span`1 candidateState)
+   at Microsoft.AspNetCore.Routing.Matching.DfaMatcher.MatchAsync(HttpContext httpContext)
+   at Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.StaticFiles.StaticFileMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Documents\GitHub\NEWPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------
+Time: 2025-06-24 15:12:07
+Path: /Rancangan-Anggaran-Biaya
+Status Code: 200 (OK)
+Error Code: 9999
+Error Type: AmbiguousMatchException
+Message: The request matched multiple endpoints. Matches: 
+
+PRPO.Controllers.RABController.Index (PRPO)
+PRPO.Controllers.RABController.GetBAContent (PRPO)
+Error Message: Internal server error
+Stack Trace:    at Microsoft.AspNetCore.Routing.Matching.DefaultEndpointSelector.ReportAmbiguity(Span`1 candidateState)
+   at Microsoft.AspNetCore.Routing.Matching.DefaultEndpointSelector.ProcessFinalCandidates(HttpContext httpContext, Span`1 candidateState)
+   at Microsoft.AspNetCore.Routing.Matching.DefaultEndpointSelector.Select(HttpContext httpContext, Span`1 candidateState)
+   at Microsoft.AspNetCore.Routing.Matching.DfaMatcher.MatchAsync(HttpContext httpContext)
+   at Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.StaticFiles.StaticFileMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Documents\GitHub\NEWPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------

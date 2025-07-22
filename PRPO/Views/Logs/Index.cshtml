@@ -1,0 +1,140 @@
+﻿@model List<string>
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Daftar File Log";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <div class="container mx-auto px-4 py-8">
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="text-2xl font-bold text-gray-800 flex items-center">
+                <i class="fas fa-file-logs mr-3 text-blue-500"></i> Log File Manager
+            </h1>
+            <div class="flex items-center space-x-2">
+                <div class="relative">
+                    <input type="text" placeholder="Cari file log..." class="pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                </div>
+                <button class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition duration-200">
+                    <i class="fas fa-sync-alt mr-2"></i> Refresh
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-md overflow-hidden">
+            <!-- Header -->
+            <div class="grid grid-cols-12 bg-gray-100 p-4 border-b font-medium text-gray-600">
+                <div class="col-span-6 flex items-center">
+                    <i class="fas fa-file-alt mr-3"></i> Nama File
+                </div>
+                <div class="col-span-3 flex items-center">
+                    <i class="fas fa-calendar-alt mr-3"></i> Tanggal Modifikasi
+                </div>
+                <div class="col-span-2 flex items-center">
+                    <i class="fas fa-weight-hanging mr-3"></i> Ukuran
+                </div>
+                <div class="col-span-1 flex items-center justify-center">
+                    <i class="fas fa-ellipsis-v"></i>
+                </div>
+            </div>
+
+            <!-- File List -->
+            @if (Model != null && Model.Count > 0)
+            {
+                <div class="divide-y divide-gray-200">
+                    @foreach (var file in Model)
+                    {
+                        <div class="grid grid-cols-12 p-4 hover:bg-gray-50 transition duration-150 items-center">
+                            <div class="col-span-6 flex items-center">
+                                <i class="fas fa-file-logs text-yellow-500 mr-3 w-5 text-center"></i>
+                                @* <a href="/logs/view?filename=@file" class="text-blue-600 hover:text-blue-800 hover:underline">@file</a> *@
+                                <a href="@Url.Action("view", "logs")?filename=@file" class="text-blue-600 hover:text-blue-800 hover:underline">@file</a>
+                            </div>
+                            <div class="col-span-3 text-gray-500">
+                                @DateTime.Now.ToString("dd MMM yyyy, HH:mm")
+                            </div>
+                            <div class="col-span-2 text-gray-500">
+                                @(new Random().Next(1, 1024)) KB
+                            </div>
+                            <div class="col-span-1 flex justify-center">
+                                <div class="dropdown relative">
+                                    <button class="text-gray-400 hover:text-gray-600 p-2 rounded-full hover:bg-gray-200">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                    <div class="dropdown-menu absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10 hidden">
+                                        <a href="/logs/view?filename=@file" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                            <i class="fas fa-eye mr-2"></i> View
+                                        </a>
+                                        <a href="/logs/download?filename=@file" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                            <i class="fas fa-download mr-2"></i> Download
+                                        </a>
+                                        <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                            <i class="fas fa-trash-alt mr-2 text-red-500"></i> Delete
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="p-8 text-center text-gray-500">
+                    <i class="fas fa-folder-open text-4xl mb-4 text-gray-300"></i>
+                    <p class="text-xl">Tidak ada file log ditemukan</p>
+                    <p class="mt-2">Upload atau generate file log untuk memulai</p>
+                </div>
+            }
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-6 flex justify-between items-center text-sm text-gray-500">
+            <div>
+                Menampilkan <span class="font-medium">@(Model?.Count ?? 0)</span> dari <span class="font-medium">@(Model?.Count ?? 0)</span> file
+            </div>
+            <div class="flex space-x-2">
+                <button class="p-2 rounded border disabled:opacity-50" disabled>
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="p-2 rounded border disabled:opacity-50" disabled>
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple dropdown functionality
+        document.querySelectorAll('.dropdown').forEach(dropdown => {
+            const button = dropdown.querySelector('button');
+            const menu = dropdown.querySelector('.dropdown-menu');
+
+            button.addEventListener('click', (e) => {
+                e.stopPropagation();
+                document.querySelectorAll('.dropdown-menu').forEach(m => {
+                    if (m !== menu) m.classList.add('hidden');
+                });
+                menu.classList.toggle('hidden');
+            });
+        });
+
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', () => {
+            document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                menu.classList.add('hidden');
+            });
+        });
+    </script>
+</body>
+</html>

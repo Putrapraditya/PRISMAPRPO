@@ -1,0 +1,193 @@
+﻿@{
+    ViewData["Title"] = "Master Reference";
+}
+
+<!-- Tambahkan CDN DataTables -->
+
+
+<h2 class="text-2xl font-bold mb-4">Master Reference</h2>
+
+<select id="referenceType" class="form-select block w-full p-2 border border-gray-300 rounded-lg mb-4">
+    <option value="">-- Pilih Tipe Reference --</option>
+</select>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+    <input type="text" id="kodeLookup" placeholder="Kode Lookup" class="form-control p-2 border border-gray-300 rounded-lg">
+    <input type="text" id="nilaiLookup" placeholder="Nilai Lookup" class="form-control p-2 border border-gray-300 rounded-lg">
+    <input type="text" id="nilaiLookup2" placeholder="Nilai Lookup 2" class="form-control p-2 border border-gray-300 rounded-lg">
+    <input type="text" id="nilaiLookup3" placeholder="Nilai Lookup 3" class="form-control p-2 border border-gray-300 rounded-lg">
+    <input type="text" id="nilaiLookup4" placeholder="Nilai Lookup 4" class="form-control p-2 border border-gray-300 rounded-lg">
+    <input type="text" id="displayLookup" placeholder="Display Lookup" class="form-control p-2 border border-gray-300 rounded-lg">
+    <button id="saveDetail" class="btn btn-primary bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-600">Simpan</button>
+</div>
+
+<table id="detailTable" class="display w-full border-collapse border border-gray-300 rounded-lg">
+    <thead class="bg-gray-100">
+        <tr>
+            <th>Aksi</th>
+            <th>Kode Lookup</th>
+            <th>Nilai Lookup</th>
+            <th>Nilai Lookup 2</th>
+            <th>Nilai Lookup 3</th>
+            <th>Nilai Lookup 4</th>
+            <th>Display Lookup</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- DataTable akan isi otomatis -->
+    </tbody>
+</table>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Inisialisasi DataTable
+            let table = $('#detailTable').DataTable({
+                columns: [
+                    { data: 'aksi' },
+                    { data: 'kodeLookup' },
+                    { data: 'nilaiLookup' },
+                    { data: 'nilaiLookup2' },
+                    { data: 'nilaiLookup3' },
+                    { data: 'nilaiLookup4' },
+                    { data: 'displayLookup' },
+                    { data: 'status' }
+                ],
+                destroy: true
+            });
+
+            loadHeaders();
+
+            function loadHeaders() {
+                $.get('@Url.Action("GetHeaders")', function(data) {
+                    data.forEach(x => {
+                        $('#referenceType').append(`<option value="${x.kode}">${x.keterangan}</option>`);
+                    });
+                });
+            }
+
+            $('#referenceType').change(function() {
+                let kode = $(this).val();
+                loadDetails(kode);
+            });
+
+            function loadDetails(kodeLookup) {
+                $.get('@Url.Action("GetDetails")', { kodeLookup: kodeLookup }, function(data) {
+                    let formattedData = data.map(item => ({
+                        aksi: `<button class="btn btn-primary bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-600 btnEdit" data-id="${item.kodeLookup}"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-pen-icon lucide-square-pen"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg></button>`,
+                        kodeLookup: item.kodeLookup,
+                        nilaiLookup: item.nilaiLookup,
+                        nilaiLookup2: item.nilaiLookup2,
+                        nilaiLookup3: item.nilaiLookup3,
+                        nilaiLookup4: item.nilaiLookup4,
+                        displayLookup: item.displayLookup,
+                        status: `<input type="checkbox" class="switchStatus" data-id="${item.kodeLookup}" ${item.isActive ? 'checked' : ''}>`
+                    }));
+
+                    table.clear().rows.add(formattedData).draw();
+                });
+            }
+
+            // Event Edit
+            $('#detailTable tbody').on('click', '.btnEdit', function() {
+                let id = $(this).data('id');
+                let tr = $(this).closest('tr');
+                let rowData = table.row(tr).data();
+
+                tr.find('td:eq(2)').html(`<input class="form-control nilaiLookup p-2 border border-gray-300 rounded-lg" value="${rowData.nilaiLookup}"/>`);
+                tr.find('td:eq(3)').html(`<input class="form-control nilaiLookup2 p-2 border border-gray-300 rounded-lg" value="${rowData.nilaiLookup2}"/>`);
+                tr.find('td:eq(4)').html(`<input class="form-control nilaiLookup3 p-2 border border-gray-300 rounded-lg" value="${rowData.nilaiLookup3}"/>`);
+                tr.find('td:eq(5)').html(`<input class="form-control nilaiLookup4 p-2 border border-gray-300 rounded-lg" value="${rowData.nilaiLookup4}"/>`);
+                tr.find('td:eq(6)').html(`<input class="form-control displayLookup p-2 border border-gray-300 rounded-lg" value="${rowData.displayLookup}"/>`);
+
+                tr.find('td:eq(0)').html(`
+                    <button class="btn btn-success bg-green-500 text-white p-2 rounded-lg hover:bg-green-600 btnSave" data-id="${id}"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-icon lucide-check"><path d="M20 6 9 17l-5-5"/></svg></button>
+                    <button class="btn btn-secondary bg-gray-500 text-white p-2 rounded-lg hover:bg-gray-600 btnCancel"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+                `);
+            });
+
+            // Event Cancel
+            $('#detailTable tbody').on('click', '.btnCancel', function() {
+                loadDetails($('#referenceType').val());
+            });
+
+            // Event Save
+            $('#detailTable tbody').on('click', '.btnSave', function() {
+                let id = $(this).data('id');
+                let tr = $(this).closest('tr');
+
+                let updated = {
+                    kode: id,
+                    nilaiLookup: tr.find('.nilaiLookup').val(),
+                    nilaiLookup2: tr.find('.nilaiLookup2').val(),
+                    nilaiLookup3: tr.find('.nilaiLookup3').val(),
+                    nilaiLookup4: tr.find('.nilaiLookup4').val(),
+                    displayLookup: tr.find('.displayLookup').val()
+                };
+
+                $.ajax({
+                    url: '@Url.Action("UpdateDetail")?kode=' + id,
+                    method: 'PUT',
+                    contentType: 'application/json',
+                    data: JSON.stringify(updated),
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire('Sukses', 'Data berhasil disimpan', 'success');
+                            loadDetails($('#referenceType').val());
+                        } else {
+                            Swal.fire('Error', 'Data gagal disimpan', 'error');
+                        }
+                    }
+                });
+            });
+
+            // Event Update Status
+            $('#detailTable tbody').on('change', '.switchStatus', function() {
+                let id = $(this).data('id');
+                let status = $(this).is(':checked');
+                $.ajax({
+                    url: '@Url.Action("UpdateStatus")?kode=' + id,
+                    method: 'PUT',
+                    contentType: 'application/json',
+                    data: JSON.stringify(status),
+                    success: function() {
+                        Swal.fire('Sukses', 'Status berhasil diupdate', 'success');
+                    }
+                });
+            });
+
+            // Simpan Data Baru
+            $('#saveDetail').click(function() {
+                        let selectedKode = $('#referenceType').val();
+
+        if (!selectedKode) {
+            Swal.fire('Error', 'Silakan pilih tipe reference terlebih dahulu.', 'error');
+            return;
+        }
+                let detail = {
+                    kode: selectedKode,
+                    kodeLookup: $('#kodeLookup').val(),
+                    nilaiLookup: $('#nilaiLookup').val(),
+                    nilaiLookup2: $('#nilaiLookup2').val(),
+                    nilaiLookup3: $('#nilaiLookup3').val(),
+                    nilaiLookup4: $('#nilaiLookup4').val(),
+                    displayLookup: $('#displayLookup').val(),
+                    isActive: true
+                };
+
+                $.ajax({
+                    url: '@Url.Action("CreateDetail")',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(detail),
+                    success: function() {
+                        Swal.fire('Sukses', 'Data baru ditambahkan', 'success');
+                        $('#nilaiLookup, #nilaiLookup2, #nilaiLookup3, #nilaiLookup4, #displayLookup').val('');
+                        loadDetails($('#referenceType').val());
+                    }
+                });
+            });
+        });
+    </script>
+}

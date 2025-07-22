@@ -1,0 +1,73 @@
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Penomoran Dokumen";
+}
+<div class="card mt-3">
+    <h2 class="text-2xl font-bold mb-4">Daftar Menu</h2>
+
+    <a href="@Url.Action("Create", "Dokumen")" class="mb-4 inline-block text-white bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded">
+        + Tambah Menu
+    </a>
+    <table id="dokumenTable" class="table table-striped table-bordered" style="width:100%">
+        <thead>
+            <tr>
+                <th>Action</th>
+                <th>Perusahaan</th>
+                <th>Cabang</th>
+                <th>Divisi</th>
+                <th>Kode Dokumen</th>
+                <th>Keterangan</th>
+                <th>Prefix</th>
+                <th>Suffix</th>
+            </tr>
+        </thead>
+    </table>
+</div>
+</div>
+
+
+<script>
+    const editUrlTemplate = "@Url.Action("Edit", "Dokumen")"
+
+           $(document).ready(function () {
+               $('#dokumenTable').DataTable({
+                   processing: true,
+                   serverSide: false,
+                   ajax: {
+                       url: '@Url.Action("GetData", "Dokumen")',
+                       type: 'GET',
+                       datatype: 'json'
+                   },
+                   columns: [
+                       {
+                           data: null,
+                               render: function (data, type, row) {
+        const url = `${editUrlTemplate}/${row.kodePerusahaan}/${row.kodeCabang}/${row.kodeDivisi}/${row.kodeDokumen}`;
+        return `
+            <div class="btn-group">
+                <a href="${url}" class="btn btn-sm btn-warning">
+                    <i data-lucide="file-edit"></i>
+                </a>
+            </div>`;
+    }
+                       },
+                       { data: 'kodePerusahaan' },
+                       { data: 'kodeCabang' },
+                       { data: 'kodeDivisi' },
+                       { data: 'kodeDokumen' },
+                       { data: 'keterangan' },
+                       { data: 'prefix' },
+                       { data: 'suffix' }
+                   ],
+                   language: {
+                       processing: "Loading...",
+                       emptyTable: "Tidak ada data"
+                   }
+               });
+           });
+
+
+    $('#dokumenTable').on('draw.dt', function () {
+               lucide.createIcons();
+           });
+</script>

@@ -1,0 +1,219 @@
+﻿@{
+    ViewData["Title"] = "Tipe Grid";
+}
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+    <div></div>
+    <div></div>
+    <div class="flex justify-end">
+        <button id="btnAddTipe" onclick="openAddTipeModal()" type="button"
+                class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none">
+            Tambah Tipe
+        </button>
+    </div>
+</div>
+
+<table id="data-Tipepekerjaan-table" class="display w-full border-collapse border border-gray-300 rounded-lg">
+    <thead class="bg-gray-100">
+        <tr>
+            <th>Action</th>
+            <th>Kode</th>
+            <th>Nama Tipe</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<!-- Modal Add/Edit -->
+<div id="TipeModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black bg-opacity-50">
+    <div class="flex items-center justify-center min-h-screen px-4">
+        <div class="relative bg-white rounded-lg shadow w-full max-w-md p-6">
+            <h3 id="modalTitleTipe" class="text-xl font-semibold mb-4">Tambah Tipe</h3>
+
+            <!-- Form Input -->
+            <input type="hidden" id="TipeId" />
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700">Kode Tipe</label>
+                <input type="text" id="kodeTipe" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 bg-gray-100" readonly />
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700">Nama Tipe *</label>
+                <input type="text" id="namaTipe" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" required />
+                <span id="error-nama-Tipe" class="text-red-500 text-xs hidden">Nama Tipe harus diisi.</span>
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700">Status</label>
+                <input type="text" id="statusTipe" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 bg-gray-100" readonly />
+            </div>
+
+            <!-- Tombol Action -->
+            <div class="flex justify-end space-x-3">
+                <button id="ubahStatusBtnTipe" class="hidden inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none">
+                    Ubah Status
+                </button>
+                <button id="simpanTipeBtn" class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none">
+                    Simpan
+                </button>
+                <button onclick="closeTipeModal()" type="button" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-100">
+                    Batal
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AntiForgeryToken untuk AJAX POST -->
+<form method="post" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
+<script>
+    let isEditTipe = false;
+    let currentDataTipe = null;
+
+    function openAddTipeModal() {
+        isEditTipe = false;
+        currentDataTipe = null;
+
+        document.getElementById("modalTitleTipe").innerText = "Tambah Tipe";
+        document.getElementById("kodeTipe").value = "AUTO"; // Placeholder
+        document.getElementById("namaTipe").value = "";
+        document.getElementById("statusTipe").value = "Aktif";
+        document.getElementById("ubahStatusBtnTipe").classList.add("hidden");
+        document.getElementById("simpanTipeBtn").innerText = "Simpan";
+        document.getElementById("error-nama-Tipe").classList.add("hidden");
+
+        document.getElementById("TipeModal").classList.remove("hidden");
+    }
+
+    function openEditTipeModal(data) {
+        isEditTipe = true;
+        currentDataTipe = data;
+
+        document.getElementById("modalTitleTipe").innerText = "Edit Tipe";
+        document.getElementById("kodeTipe").value = data.kodeLookup;
+        document.getElementById("namaTipe").value = data.displayLookup;
+        document.getElementById("statusTipe").value = data.isActive ? "Aktif" : "Tidak Aktif";
+        document.getElementById("ubahStatusBtnTipe").classList.remove("hidden");
+        document.getElementById("simpanTipeBtn").innerText = "Perbarui";
+        document.getElementById("error-nama-Tipe").classList.add("hidden");
+
+        document.getElementById("TipeModal").classList.remove("hidden");
+    }
+
+    function closeTipeModal() {
+        document.getElementById("TipeModal").classList.add("hidden");
+    }
+
+    function ubahStatusTipe() {
+        if (!currentDataTipe) return;
+
+        fetch('@Url.Action("ToggleTipeStatus", "MSInfrastruktur")', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+            },
+            body: JSON.stringify({ kodeLookup: currentDataTipe.kodeLookup })
+        }).then(response => response.json())
+          .then(result => {
+              if (result.success) {
+                  showToast('Status berhasil diubah','success');
+                  $('#data-Tipepekerjaan-table').DataTable().ajax.reload();
+                  closeTipeModal();
+              } else {
+                  showToast('Gagal mengubah status.', 'Error');
+              }
+          });
+    }
+
+    function simpanTipe() {
+        const namaTipe = document.getElementById("namaTipe").value.trim();
+
+        if (!namaTipe) {
+            document.getElementById("error-nama-Tipe").classList.remove("hidden");
+            return;
+        }
+
+        const payload = {
+            displayLookup: namaTipe,
+            isActive: true
+        };
+
+        const url = isEditTipe
+            ? '@Url.Action("UpdateTipe", "MSInfrastruktur")'
+            : '@Url.Action("CreateTipe", "MSInfrastruktur")';
+
+        if (isEditTipe) {
+            payload.kodeLookup = currentDataTipe.kodeLookup;
+        }
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+            },
+            body: JSON.stringify(payload)
+        }).then(response => response.json())
+          .then(result => {
+              if (result.success) {
+                  showToast('Data berhasil disimpan.', 'success');
+                  $('#data-Tipepekerjaan-table').DataTable().ajax.reload();
+                  closeTipeModal();
+              } else {
+                  showToast('Gagal menyimpan data.','error');
+              }
+          });
+    }
+
+    document.getElementById("simpanTipeBtn").addEventListener("click", simpanTipe);
+    document.getElementById("ubahStatusBtnTipe").addEventListener("click", ubahStatusTipe);
+
+    // Inisialisasi DataTable
+    function initTipeScript() {
+        let table = $('#data-Tipepekerjaan-table').DataTable({
+            processing: true,
+            serverSide: false,
+            ajax: {
+                url: '@Url.Action("GetTipeDetails", "MSInfrastruktur")',
+                type: 'GET',
+                dataType: 'json'
+            },
+            columns: [
+                {
+                    data: null,
+                    render: function (data, type, row) {
+                        return `
+                            <button class="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-xs px-2.5 py-2.5 text-center me-2 mb-2  btnEdit" data-id="${row.kodeLookup}"><i class="w-4 h-4" data-lucide="square-pen"></i></button>
+                        `;
+                    }
+                },
+                { data: 'kodeLookup' },
+                { data: 'displayLookup' },
+                {
+                    data: 'isActive',
+                    render: function (data, type, row) {
+                        return data == true
+                           ? `@await Component.InvokeAsync("Badge", new { value = "Aktif", type = "success" })`
+                            : `@await Component.InvokeAsync("Badge", new { value = "Tidak Aktif", type = "danger" })`;
+                    }
+                }
+            ],
+            language: {
+                processing: "Memuat data...",
+                emptyTable: "Tidak ada data"
+            }
+        });
+
+        // Handle klik tombol edit
+        $('#data-Tipepekerjaan-table tbody').on('click', '.btnEdit', function () {
+            const rowData = table.row($(this).closest('tr')).data();
+            openEditTipeModal(rowData);
+        });
+
+        $('#data-Tipepekerjaan-table').on('draw.dt', function () {
+            lucide.createIcons();
+        });
+    }
+</script>

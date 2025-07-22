@@ -1,0 +1,103 @@
+﻿<div id="toast-container" class="top-5 right-5 space-y-4 fixed z-50"></div>
+
+<script>
+    let toastCount = 0;
+    const maxToasts = 5;
+    const toastContainer = document.getElementById("toast-container");
+
+    function showToast(message, iconMessage) {
+        if (toastContainer.children.length >= maxToasts) {
+            toastContainer.removeChild(toastContainer.firstChild);
+        }
+
+        const toast = document.createElement("div");
+        toast.className = "p-4 text-gray-500 relative bg-white flex w-full max-w-xs items-center rounded-lg shadow-sm";
+
+        // Determine the icon based on the TempData["IconMessage"]
+        const icon = iconMessage.toLowerCase() ?? "success";
+        let iconHTML = '';
+
+        switch (icon) {
+            case 'success':
+                iconHTML = `
+                <div class="w-8 h-8 text-green-500 bg-green-100 inline-flex shrink-0 items-center justify-center rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+                        <path d="M20 6 9 17l-5-5"/>
+                    </svg>
+                </div>
+            `;
+                break;
+            case 'error':
+                iconHTML = `
+                <div class="w-8 h-8 text-red-500 bg-red-100 inline-flex shrink-0 items-center justify-center rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x">
+                        <path d="M18 6 6 18"/>
+                        <path d="m6 6 12 12"/>
+                    </svg>
+                </div>
+            `;
+                break;
+            case 'info':
+                iconHTML = `
+                <div class="w-8 h-8 text-blue-500 bg-blue-100 inline-flex shrink-0 items-center justify-center rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-info">
+                        <path d="M12 8v4"/>
+                        <path d="M12 16h.01"/>
+                    </svg>
+                </div>
+            `;
+                break;
+            default:
+                iconHTML = `
+                <div class="w-8 h-8 text-yellow-500 bg-yellow-100 inline-flex shrink-0 items-center justify-center rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-help-circle">
+                        <path d="M12 8v4"/>
+                        <path d="M12 16h.01"/>
+                        <circle cx="12" cy="12" r="10"/>
+                    </svg>
+                </div>
+            `;
+                break;
+        }
+
+        toast.innerHTML = `
+                <div>
+                    ${iconHTML}
+                </div>
+                <div class="ms-3 text-sm font-normal">${message}</div>
+                <button class="p-1.5 text-gray-400 ml-auto rounded-lg hover:text-gray-900 hover:bg-gray-100" onclick="this.parentElement.remove()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x">
+                        <path d="M18 6 6 18"/>
+                        <path d="m6 6 12 12"/>
+                    </svg>
+                </button>
+                <div class="absolute bottom-0 left-0 h-1 bg-green-500 w-full rounded-b-lg" style="animation: toastBarShrink 5s linear forwards;"></div>
+            `;
+
+        toastContainer.appendChild(toast);
+
+        setTimeout(() => {
+            toast.remove();
+        }, 5000);
+    }
+
+    window.onload = function () {
+        const toastMessage = "@TempData["DescriptionMessage"]";
+        const iconMessage = "@TempData["IconMessage"]";
+        if (toastMessage) {
+            showToast(toastMessage, iconMessage);
+        }
+    };
+</script>
+
+<style>
+    @@keyframes toastBarShrink {
+        from {
+            width: 100%;
+        }
+
+        to {
+            width: 0%;
+        }
+    }
+</style>

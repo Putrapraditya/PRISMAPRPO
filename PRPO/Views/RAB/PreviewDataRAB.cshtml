@@ -1,0 +1,125 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Manajemen Upah";
+}
+
+@model RABDetailViewModel
+
+<!-- Header Section -->
+<div class="flex justify-between items-center mb-8">
+    <h1 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+        <i data-lucide="file-text" class="text-blue-600"></i>
+        Form Detail RAB
+    </h1>
+    <div class="flex items-center gap-4">
+
+    </div>
+</div>
+
+<!-- Main Content Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-4  gap-6">
+    <!-- Left Column - Project Information -->
+    <div class="lg:col-span-1 space-y-6">
+        <!-- Project Details Card -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                <i data-lucide="info" class="text-blue-600"></i>
+                Informasi Tipe RAB
+            </h2>
+
+            <div class="space-y-4">
+                <div class="grid grid-cols-3 gap-2">
+                    <span class="text-sm font-medium text-gray-500 col-span-1">Tipe </span>
+                    <span class="text-sm text-gray-900 col-span-2 font-medium">@Model.TipeUnit</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <span class="text-sm font-medium text-gray-500 col-span-1">Kategori</span>
+                    <span class="text-sm text-gray-900 col-span-2">@Model.Kategori</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <span class="text-sm font-medium text-gray-500 col-span-1">Tahap</span>
+                    <span class="text-sm text-gray-900 col-span-2">@Model.Tahap</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <span class="text-sm font-medium text-gray-500 col-span-1">Tipe Unit</span>
+                    <span class="text-sm text-gray-900 col-span-2">@Model.Tipe</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logistics Card -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                <i data-lucide="truck" class="text-blue-600"></i>
+                Informasi Jenis RAB
+            </h2>
+
+            <div class="space-y-4">
+                <div class="grid grid-cols-3 gap-2">
+                    <span class="text-sm font-medium text-gray-500 col-span-1">jenis</span>
+                    <span class="text-sm text-gray-900 col-span-2">@Model.Jenis</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <span class="text-sm font-medium text-gray-500 col-span-1">Catatan</span>
+                    <span class="text-sm text-gray-900 col-span-2">@Model.Catatan</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+    <div class="bg-white rounded-lg shadow-md p-6 col-span-3">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-semibold text-gray-700 flex items-center gap-2">
+                <i data-lucide="list" class="text-blue-600"></i>
+                Informasi Detail Tipe RAB
+            </h2>
+        </div>
+        <div class="space-y-4">
+            <div class="grid grid-cols-3 gap-2">
+                <span class="text-sm font-medium text-gray-500 col-span-1">Tipe Material</span>
+                <span class="text-sm text-gray-900 col-span-2">@Model.TipeMaterial</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <span class="text-sm font-medium text-gray-500 col-span-1">Uraian Pekerjaan </span>
+                <span class="text-sm text-gray-900 col-span-2">@Model.UraianPekerjaan</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <span class="text-sm font-medium text-gray-500 col-span-1">Uraian Material</span>
+                <span class="text-sm text-gray-900 col-span-2">@Model.TipeMaterial</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <span class="text-sm font-medium text-gray-500 col-span-1">Volume</span>
+                <span class="text-sm text-gray-900 col-span-2">@Model.Volume</span>
+            </div>
+              <div class="grid grid-cols-3 gap-2">
+                <span class="text-sm font-medium text-gray-500 col-span-1">Satuan</span>
+                <span class="text-sm text-gray-900 col-span-2">@Model.Satuan</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <span class="text-sm font-medium text-gray-500 col-span-1">Harga Satuan</span>
+                <span class="text-sm text-gray-900 col-span-2">@Model.HargaSatuan</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <span class="text-sm font-medium text-gray-500 col-span-1">Total Biaya</span>
+                <span class="text-sm text-gray-900 col-span-2">@Model.Total</span>
+            </div>
+                <span class="text-sm font-medium text-gray-500 col-span-1">Volume</span>
+            <span class="text-sm text-gray-900 col-span-2">@Model.StatusLabel</span>
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="col-span-4 row-start-2">
+    </div>
+
+
+    @section scripts {
+
+       
+    }

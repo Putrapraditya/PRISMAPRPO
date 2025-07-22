@@ -1,0 +1,182 @@
+﻿@model PRPO.Controllers.LogViewModel
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Isi Log - " + Model.FileName;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .log-content {
+            font-family: 'Courier New', monospace;
+            line-height: 1.2; /* Reduced line spacing */
+        }
+
+        .log-line {
+            display: flex;
+            padding: 1px 0; /* Minimal padding */
+        }
+
+            .log-line:hover {
+                background-color: #f3f4f6;
+            }
+
+        .line-number {
+            color: #6b7280;
+            user-select: none;
+            width: 40px;
+            text-align: right;
+            padding-right: 10px;
+            flex-shrink: 0;
+        }
+
+        .line-content {
+            white-space: pre;
+            flex-grow: 1;
+        }
+
+        .highlight {
+            background-color: #fef08a; /* Yellow highlight */
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header section -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800 flex items-center">
+                    <i class="fas fa-file-alt mr-3 text-blue-500"></i> @Model.FileName
+                </h1>
+                <div class="text-sm text-gray-500 mt-1">
+                    <span class="mr-4"><i class="fas fa-calendar-alt mr-1"></i> Terakhir diubah: @DateTime.Now.ToString("dd MMM yyyy HH:mm")</span>
+                    <span><i class="fas fa-weight-hanging mr-1"></i> Ukuran: @(Model.Content.Length / 1024) KB</span>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+                <a href="@Url.Action("Index", "logs")" class="flex items-center px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 transition">
+                    <i class="fas fa-arrow-left mr-2"></i> Kembali
+                </a>
+                <a href="/logs/download?filename=@Model.FileName" class="flex items-center px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition">
+                    <i class="fas fa-download mr-2"></i> Download
+                </a>
+                <button id="copyButton" class="flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">
+                    <i class="fas fa-copy mr-2"></i> Salin
+                </button>
+            </div>
+        </div>
+
+        <!-- Log content container -->
+        <div class="bg-white rounded-xl shadow-md overflow-hidden">
+            <!-- Search toolbar -->
+            <div class="bg-gray-100 px-4 py-2 border-b flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <div class="relative">
+                        <input type="text" id="searchInput" placeholder="Cari..."
+                               class="pl-8 pr-3 py-1 border rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        <i class="fas fa-search absolute left-2 top-2 text-gray-400"></i>
+                    </div>
+                    <button id="searchButton" class="text-sm bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600">
+                        Cari
+                    </button>
+                    <button id="clearSearchButton" class="text-sm text-gray-600 hover:text-gray-800 px-2">
+                        <i class="fas fa-times mr-1"></i>Bersihkan
+                    </button>
+                </div>
+                <div class="text-sm text-gray-600">
+                    <span id="lineCount">@Model.Content.Split('\n').Length</span> baris
+                </div>
+            </div>
+
+            <!-- Log content -->
+            <div class="overflow-auto max-h-[70vh]">
+                <div id="logContent" class="p-2">
+                    @{
+                        var lines = Model.Content.Split('\n');
+                        for (int i = 0; i < lines.Length; i++)
+                        {
+                            <div class="log-line" data-line-number="@(i + 1)">
+                                <span class="line-number">@(i + 1)</span>
+                                <span class="line-content">@lines[i]</span>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Copy functionality
+            document.getElementById('copyButton').addEventListener('click', function() {
+                const content = document.getElementById('logContent').textContent;
+                navigator.clipboard.writeText(content)
+                    .then(() => alert('Log berhasil disalin ke clipboard'))
+                    .catch(err => console.error('Gagal menyalin:', err));
+            });
+
+            // Search functionality
+            const searchInput = document.getElementById('searchInput');
+            const searchButton = document.getElementById('searchButton');
+            const clearSearchButton = document.getElementById('clearSearchButton');
+            const lineContents = document.querySelectorAll('.line-content');
+
+            function clearHighlights() {
+                lineContents.forEach(line => {
+                    line.innerHTML = line.textContent;
+                });
+            }
+
+            function searchLog() {
+                const searchText = searchInput.value.trim();
+                if (!searchText) return;
+
+                clearHighlights();
+                let found = false;
+
+                lineContents.forEach(line => {
+                    const content = line.textContent;
+                    const index = content.toLowerCase().indexOf(searchText.toLowerCase());
+
+                    if (index >= 0) {
+                        found = true;
+                        const highlighted = content.substring(0, index) +
+                            '<span class="highlight">' +
+                            content.substring(index, index + searchText.length) +
+                            '</span>' +
+                            content.substring(index + searchText.length);
+
+                        line.innerHTML = highlighted;
+                        line.parentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+
+                if (!found) {
+                    alert('Teks tidak ditemukan');
+                }
+            }
+
+            searchButton.addEventListener('click', searchLog);
+            clearSearchButton.addEventListener('click', function() {
+                searchInput.value = '';
+                clearHighlights();
+            });
+
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchLog();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Manajemen Upah";
+}
+
+@model BAViewModel
+
+<!-- Header Section -->
+<div class="flex justify-between items-center mb-8">
+    <h1 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+        <i data-lucide="file-text" class="text-blue-600"></i>
+        Berita Acara RAB
+    </h1>
+    <div class="flex items-center gap-4">
+        <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">@Model.RABHDR.Rab.NoRAB</span>
+
+    </div>
+</div>
+
+<!-- Main Content Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-4  gap-6">
+    <!-- Left Column - Project Information -->
+    <div class="lg:col-span-1 space-y-6">
+        <!-- Project Details Card -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                <i data-lucide="info" class="text-blue-600"></i>
+                Informasi Detail Berita Accra
+            </h2>
+
+            <div class="space-y-4">
+                <div class="grid grid-cols-3 gap-2">
+                    <span class="text-sm font-medium text-gray-500 col-span-1">Nama Projek</span>
+                    <span class="text-sm text-gray-900 col-span-2 font-medium">@Model.RABHDR.Proyek.NamaProyek</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <span class="text-sm font-medium text-gray-500 col-span-1">Nomor BA</span>
+                    <span class="text-sm text-gray-900 col-span-2">@Model.RABHDR.No_BA</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <span class="text-sm font-medium text-gray-500 col-span-1">Kategori BA</span>
+                    <span class="text-sm text-gray-900 col-span-2">@Model.RABHDR.KeteranganBA.DisplayLookup</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <span class="text-sm font-medium text-gray-500 col-span-1">Site Manager</span>
+                    <span class="text-sm text-gray-900 col-span-2">@Model.RABHDR.Site_Manager</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logistics Card -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                <i data-lucide="truck" class="text-blue-600"></i>
+                Logistik
+            </h2>
+
+            <div class="space-y-4">
+                <div class="grid grid-cols-3 gap-2">
+                    <span class="text-sm font-medium text-gray-500 col-span-1">Logistik</span>
+                    <span class="text-sm text-gray-900 col-span-2">@Model.RABHDR.Logistik</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <span class="text-sm font-medium text-gray-500 col-span-1">Tanggal Ditemukan</span>
+                    <span class="text-sm text-gray-900 col-span-2">@Model.RABHDR.Tgl_Ditemukan?.ToString("dd-MM-yyyy")</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <span class="text-sm font-medium text-gray-500 col-span-1">Kronologi Kejadian</span>
+                    <span class="text-sm text-gray-900 col-span-2">@Model.RABHDR.Kronologi</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+        <div class="bg-white rounded-lg shadow-md p-6 col-span-3">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-semibold text-gray-700 flex items-center gap-2">
+                    <i data-lucide="list" class="text-blue-600"></i>
+                    Informasi Detail RAB Tambahan
+                </h2>
+            </div>
+            <div class="overflow-x-auto ">
+                <table id="rabBaTable" class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Uraian Material</th>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Volume</th>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Satuan</th>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Harga Satuan</th>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Harga Baru</th>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pekerjaan</th>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Gambar 1</th>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Gambar 2</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.RABBA != null)
+                        {
+                            @foreach (var item in Model.RABBA)
+                            {
+                                <tr>
+                                    <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">@(Model.RABBA.IndexOf(item) + 1)</td>
+                                    <td class="px-3 py-4 text-sm font-medium text-gray-900">@item.NamaMaterial</td>
+                                    <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">@item.Volume</td>
+                                    <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">@item.Satuan</td>
+                                    <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">@item.Harga_Satuan.ToString("N0")</td>
+                                    <td class="px-3 py-4 whitespace-nowrap text-sm font-semibold text-blue-600">@item.Harga_Satuan_baru.ToString("N0")</td>
+                                    <td class="px-3 py-4 text-sm text-gray-500">@item.Untuk_Pekerjaan</td>
+                                    <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        @if (!string.IsNullOrEmpty(item.Gambar_Satu))
+                                        {
+                                            <a href="@Url.Content("~/" + item.Gambar_Satu)"
+                                               class="flex items-center justify-center w-full text-blue-600 hover:text-blue-800 text-sm"
+                                               download>
+                                                <i data-lucide="download" class="w-4 h-4 mr-1"></i>
+                                                Download
+                                            </a>
+                                        }
+                                    </td>
+                                    <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        @if (!string.IsNullOrEmpty(item.Gambar_Dua))
+                                        {
+                                            <a href="@Url.Content("~/" + item.Gambar_Dua)"
+                                               class="flex items-center justify-center w-full text-blue-600 hover:text-blue-800 text-sm"
+                                               download>
+                                                <i data-lucide="download" class="w-4 h-4 mr-1"></i>
+                                                Download
+                                            </a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+            </div>
+        </div>
+
+
+    <div class="col-span-4 row-start-2">
+    </div>
+
+
+            @section scripts {
+
+        <script>
+            $(document).ready(function() {
+                $('#rabBaTable').DataTable({
+                    dom: '<"top"lf>rt<"bottom"ip>',
+                    columnControl: [
+                        {
+                            target: 0,
+                            content: ['orderStatus']
+                        },
+                        {
+                            target: 1,
+                            content: ['searchText']
+                        }
+                    ],
+                    columnDefs: [
+                        {
+                            targets: [0, 1],
+                            columnControl: [
+                                {
+                                    target: 0,
+                                    content: false
+                                },
+                                {
+                                    target: 1,
+                                    content: false
+                                }
+                            ]
+                        },
+                        {
+                            targets: [7, 8], // Image columns
+                            orderable: false,
+                            searchable: false
+                        }
+                    ],
+                    ordering: {
+                        indicators: false
+                    }
+
+                });
+
+                // Initialize Lucide icons
+                lucide.createIcons();
+            });
+        </script>
+    }

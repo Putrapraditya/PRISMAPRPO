@@ -1,0 +1,1731 @@
+Time: 2025-07-02 09:39:21
+Path: /Rancangan-Anggaran-Biaya/GeneratePdf/eb38a1f1-3912-44de-b61e-9b70491c3127
+Status Code: 200 (OK)
+Error Code: 9999
+Error Type: DocumentLayoutException
+Message: The provided document content contains conflicting size constraints. For example, some elements may require more space than is available. 
+
+The layout issue is likely present in the following part of the document: 
+
+-> Document
+
+-> Page
+
+-> Page
+
+
+
+To learn more, please analyse the document measurement of the problematic location: 
+
+🚨 ContentDirectionSetter 🚨
+=============================
+Available Space: (Width: 14,400.000, Height: 14,400.000)
+Space Plan: Wrap
+Wrap Reason: Forwarded from child
+-----------------------------
+Content Direction: LeftToRight
+
+
+   🚨 DefaultTextStyle 🚨
+   =======================
+   Available Space: (Width: 14,400.000, Height: 14,400.000)
+   Space Plan: Wrap
+   Wrap Reason: Forwarded from child
+   -----------------------
+
+
+      🚨 Layers 🚨
+      =============
+      Available Space: (Width: 14,400.000, Height: 14,400.000)
+      Space Plan: Wrap
+      Wrap Reason: The content of the primary layer does not fit (even partially) the available space.
+      -------------
+
+
+         ⚪️ ZIndex
+         ==========
+         Depth: -2147483648
+
+
+         ⚪️ RepeatContent
+         =================
+
+
+         🚨 Constrained 🚨
+         ==================
+         Available Space: (Width: 14,400.000, Height: 14,400.000)
+         Space Plan: Wrap
+         Wrap Reason: Forwarded from child
+         ------------------
+         Content Direction: LeftToRight
+         Min Width: 595
+         Max Width: 595
+         Min Height: 842
+         Max Height: 842
+         Enforce Size When Empty: True
+
+
+            🔴 Padding
+            ===========
+            Available Space: (Width: 595.000, Height: 842.000)
+            Space Plan: Wrap
+            Wrap Reason: Forwarded from child
+            -----------
+            Top: 28.346457
+            Right: 28.346457
+            Bottom: 28.346457
+            Left: 28.346457
+
+
+               🔴 Decoration
+               ==============
+               Available Space: (Width: 538.307, Height: 785.307)
+               Space Plan: Wrap
+               Wrap Reason: The primary content does not fit on the page.
+               --------------
+               Content Direction: LeftToRight
+
+
+                  🟢 DebugPointer
+                  ================
+                  Available Space: (Width: 538.307, Height: 785.307)
+                  Space Plan: FullRender (Width: 538.307, Height: 40.000)
+                  ----------------
+                  Type: ElementStructure
+                  Label: Before
+
+
+                     🟢 RepeatContent
+                     =================
+                     Available Space: (Width: 538.307, Height: 785.307)
+                     Space Plan: FullRender (Width: 538.307, Height: 40.000)
+                     -----------------
+
+
+                        🟢 DebugPointer
+                        ================
+                        Available Space: (Width: 538.307, Height: 785.307)
+                        Space Plan: FullRender (Width: 538.307, Height: 40.000)
+                        ----------------
+                        Type: DocumentStructure
+                        Label: Header
+
+
+                           🟢 Constrained
+                           ===============
+                           Available Space: (Width: 538.307, Height: 785.307)
+                           Space Plan: FullRender (Width: 538.307, Height: 40.000)
+                           ---------------
+                           Content Direction: LeftToRight
+                           Min Width: -
+                           Max Width: -
+                           Min Height: 40
+                           Max Height: 40
+                           Enforce Size When Empty: False
+
+
+                              🟢 Row
+                              =======
+                              Available Space: (Width: 538.307, Height: 40.000)
+                              Space Plan: FullRender (Width: 538.307, Height: 40.000)
+                              -------
+                              Content Direction: LeftToRight
+
+
+                                 🟢 DebugPointer
+                                 ================
+                                 Available Space: (Width: 269.154, Height: 40.000)
+                                 Space Plan: FullRender (Width: 113.784, Height: 40.000)
+                                 ----------------
+                                 Type: ElementStructure
+                                 Label: Relative(1)
+
+
+                                    🟢 Border
+                                    ==========
+                                    Available Space: (Width: 269.154, Height: 40.000)
+                                    Space Plan: FullRender (Width: 113.784, Height: 40.000)
+                                    ----------
+                                    Color: #000000
+                                    Top: 1
+                                    Right: 1
+                                    Bottom: 1
+                                    Left: 1
+
+
+                                       🟢 Constrained
+                                       ===============
+                                       Available Space: (Width: 269.154, Height: 40.000)
+                                       Space Plan: FullRender (Width: 113.784, Height: 40.000)
+                                       ---------------
+                                       Content Direction: LeftToRight
+                                       Min Width: -
+                                       Max Width: -
+                                       Min Height: 30
+                                       Max Height: -
+                                       Enforce Size When Empty: False
+
+
+                                          🟢 Padding
+                                          ===========
+                                          Available Space: (Width: 269.154, Height: 40.000)
+                                          Space Plan: FullRender (Width: 113.784, Height: 40.000)
+                                          -----------
+                                          Top: 5
+                                          Right: 5
+                                          Bottom: 5
+                                          Left: 5
+
+
+                                             🟢 Alignment
+                                             =============
+                                             Available Space: (Width: 259.154, Height: 30.000)
+                                             Space Plan: FullRender (Width: 103.784, Height: 30.000)
+                                             -------------
+                                             Vertical: -
+                                             Horizontal: Center
+
+
+                                                🟢 AspectRatio
+                                                ===============
+                                                Available Space: (Width: 259.154, Height: 30.000)
+                                                Space Plan: FullRender (Width: 103.784, Height: 30.000)
+                                                ---------------
+                                                Content Direction: LeftToRight
+                                                Ratio: 3.4594595
+                                                Option: FitHeight
+
+
+                                                   🟢 Image
+                                                   =========
+                                                   Available Space: (Width: 103.784, Height: 30.000)
+                                                   Space Plan: FullRender (Width: 0.000, Height: 0.000)
+                                                   ---------
+                                                   Document Image: QuestPDF.Infrastructure.Image
+
+
+                                 🟢 DebugPointer
+                                 ================
+                                 Available Space: (Width: 269.154, Height: 40.000)
+                                 Space Plan: FullRender (Width: 107.153, Height: 30.000)
+                                 ----------------
+                                 Type: ElementStructure
+                                 Label: Relative(1)
+
+
+                                    🟢 Border
+                                    ==========
+                                    Available Space: (Width: 269.154, Height: 40.000)
+                                    Space Plan: FullRender (Width: 107.153, Height: 30.000)
+                                    ----------
+                                    Color: #000000
+                                    Top: 1
+                                    Right: 1
+                                    Bottom: 1
+                                    Left: 1
+
+
+                                       🟢 Constrained
+                                       ===============
+                                       Available Space: (Width: 269.154, Height: 40.000)
+                                       Space Plan: FullRender (Width: 107.153, Height: 30.000)
+                                       ---------------
+                                       Content Direction: LeftToRight
+                                       Min Width: -
+                                       Max Width: -
+                                       Min Height: 30
+                                       Max Height: -
+                                       Enforce Size When Empty: False
+
+
+                                          🟢 Padding
+                                          ===========
+                                          Available Space: (Width: 269.154, Height: 40.000)
+                                          Space Plan: FullRender (Width: 107.153, Height: 26.800)
+                                          -----------
+                                          Top: 5
+                                          Right: 5
+                                          Bottom: 5
+                                          Left: 5
+
+
+                                             🟢 Alignment
+                                             =============
+                                             Available Space: (Width: 259.154, Height: 30.000)
+                                             Space Plan: FullRender (Width: 97.153, Height: 16.800)
+                                             -------------
+                                             Vertical: Middle
+                                             Horizontal: Center
+
+
+                                                🟢 TextBlock
+                                                =============
+                                                Available Space: (Width: 259.154, Height: 30.000)
+                                                Space Plan: FullRender (Width: 97.153, Height: 16.800)
+                                                -------------
+                                                Alignment: Center
+                                                Content Direction: LeftToRight
+                                                Line Clamp: -
+                                                Line Clamp Ellipsis: -
+                                                Paragraph Spacing: 0
+                                                Paragraph First Line Indentation: 0
+                                                Text: BERITA ACARA
+
+
+                  🔴 DebugPointer
+                  ================
+                  Available Space: (Width: 538.307, Height: 745.307)
+                  Space Plan: Wrap
+                  Wrap Reason: Forwarded from child
+                  ----------------
+                  Type: ElementStructure
+                  Label: Content
+
+
+                     🔴 Extend
+                     ==========
+                     Available Space: (Width: 538.307, Height: 745.307)
+                     Space Plan: Wrap
+                     Wrap Reason: Forwarded from child
+                     ----------
+                     Extend Vertical: False
+                     Extend Horizontal: True
+
+
+                        🔴 Extend
+                        ==========
+                        Available Space: (Width: 538.307, Height: 745.307)
+                        Space Plan: Wrap
+                        Wrap Reason: Forwarded from child
+                        ----------
+                        Extend Vertical: True
+                        Extend Horizontal: False
+
+
+                           🔴 DebugPointer
+                           ================
+                           Available Space: (Width: 538.307, Height: 745.307)
+                           Space Plan: Wrap
+                           Wrap Reason: Forwarded from child
+                           ----------------
+                           Type: DocumentStructure
+                           Label: Content
+
+
+                              🔴 Column
+                              ==========
+                              Available Space: (Width: 538.307, Height: 745.307)
+                              Space Plan: Wrap
+                              Wrap Reason: The available space is not sufficient for even partially rendering a single item.
+                              ----------
+
+
+                                 ⚪️ Padding
+                                 ===========
+                                 Top: 5
+                                 Right: 0
+                                 Bottom: 5
+                                 Left: 0
+
+
+                                 ⚪️ Row
+                                 =======
+                                 Content Direction: LeftToRight
+
+
+                                 ⚪️ Padding
+                                 ===========
+                                 Top: 10
+                                 Right: 0
+                                 Bottom: 10
+                                 Left: 0
+
+
+                                 🔴 Decoration
+                                 ==============
+                                 Available Space: (Width: 538.307, Height: 745.307)
+                                 Space Plan: Wrap
+                                 Wrap Reason: The primary content does not fit on the page.
+                                 --------------
+                                 Content Direction: LeftToRight
+
+
+                                    🟢 DebugPointer
+                                    ================
+                                    Available Space: (Width: 538.307, Height: 745.307)
+                                    Space Plan: FullRender (Width: 538.307, Height: 53.200)
+                                    ----------------
+                                    Type: ElementStructure
+                                    Label: Before
+
+
+                                       🟢 RepeatContent
+                                       =================
+                                       Available Space: (Width: 538.307, Height: 745.307)
+                                       Space Plan: FullRender (Width: 538.307, Height: 53.200)
+                                       -----------------
+
+
+                                          🟢 Table
+                                          =========
+                                          Available Space: (Width: 538.307, Height: 745.307)
+                                          Space Plan: FullRender (Width: 538.307, Height: 53.200)
+                                          ---------
+                                          Extend Last Cells To Table Bottom: False
+                                          Content Direction: LeftToRight
+
+
+                                             🟢 SourceCodePointer
+                                             =====================
+                                             Available Space: (Width: 30.000, Height: 745.307)
+                                             Space Plan: FullRender (Width: 25.954, Height: 24.400)
+                                             ---------------------
+                                             Method Name: CellStyleHeader
+                                             Called From: GenerateBeritaAcaraPdf
+                                             File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                             Line Number: 144
+
+
+                                                🟢 Border
+                                                ==========
+                                                Available Space: (Width: 30.000, Height: 745.307)
+                                                Space Plan: FullRender (Width: 25.954, Height: 24.400)
+                                                ----------
+                                                Color: #000000
+                                                Top: 1
+                                                Right: 1
+                                                Bottom: 1
+                                                Left: 1
+
+
+                                                   🟢 Background
+                                                   ==============
+                                                   Available Space: (Width: 30.000, Height: 745.307)
+                                                   Space Plan: FullRender (Width: 25.954, Height: 24.400)
+                                                   --------------
+                                                   Color: #EEEEEE
+
+
+                                                      🟢 Alignment
+                                                      =============
+                                                      Available Space: (Width: 30.000, Height: 745.307)
+                                                      Space Plan: FullRender (Width: 25.954, Height: 24.400)
+                                                      -------------
+                                                      Vertical: Middle
+                                                      Horizontal: Center
+
+
+                                                         🟢 Padding
+                                                         ===========
+                                                         Available Space: (Width: 30.000, Height: 745.307)
+                                                         Space Plan: FullRender (Width: 25.954, Height: 24.400)
+                                                         -----------
+                                                         Top: 5
+                                                         Right: 5
+                                                         Bottom: 5
+                                                         Left: 5
+
+
+                                                            🟢 DefaultTextStyle
+                                                            ====================
+                                                            Available Space: (Width: 20.000, Height: 735.307)
+                                                            Space Plan: FullRender (Width: 15.954, Height: 14.400)
+                                                            --------------------
+
+
+                                                               🟢 TextBlock
+                                                               =============
+                                                               Available Space: (Width: 20.000, Height: 735.307)
+                                                               Space Plan: FullRender (Width: 15.954, Height: 14.400)
+                                                               -------------
+                                                               Alignment: Start
+                                                               Content Direction: LeftToRight
+                                                               Line Clamp: -
+                                                               Line Clamp Ellipsis: -
+                                                               Paragraph Spacing: 0
+                                                               Paragraph First Line Indentation: 0
+                                                               Text: No
+
+
+                                             🟢 SourceCodePointer
+                                             =====================
+                                             Available Space: (Width: 154.523, Height: 745.307)
+                                             Space Plan: FullRender (Width: 83.980, Height: 24.400)
+                                             ---------------------
+                                             Method Name: CellStyleHeader
+                                             Called From: GenerateBeritaAcaraPdf
+                                             File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                             Line Number: 145
+
+
+                                                🟢 Border
+                                                ==========
+                                                Available Space: (Width: 154.523, Height: 745.307)
+                                                Space Plan: FullRender (Width: 83.980, Height: 24.400)
+                                                ----------
+                                                Color: #000000
+                                                Top: 1
+                                                Right: 1
+                                                Bottom: 1
+                                                Left: 1
+
+
+                                                   🟢 Background
+                                                   ==============
+                                                   Available Space: (Width: 154.523, Height: 745.307)
+                                                   Space Plan: FullRender (Width: 83.980, Height: 24.400)
+                                                   --------------
+                                                   Color: #EEEEEE
+
+
+                                                      🟢 Alignment
+                                                      =============
+                                                      Available Space: (Width: 154.523, Height: 745.307)
+                                                      Space Plan: FullRender (Width: 83.980, Height: 24.400)
+                                                      -------------
+                                                      Vertical: Middle
+                                                      Horizontal: Center
+
+
+                                                         🟢 Padding
+                                                         ===========
+                                                         Available Space: (Width: 154.523, Height: 745.307)
+                                                         Space Plan: FullRender (Width: 83.980, Height: 24.400)
+                                                         -----------
+                                                         Top: 5
+                                                         Right: 5
+                                                         Bottom: 5
+                                                         Left: 5
+
+
+                                                            🟢 DefaultTextStyle
+                                                            ====================
+                                                            Available Space: (Width: 144.523, Height: 735.307)
+                                                            Space Plan: FullRender (Width: 73.980, Height: 14.400)
+                                                            --------------------
+
+
+                                                               🟢 TextBlock
+                                                               =============
+                                                               Available Space: (Width: 144.523, Height: 735.307)
+                                                               Space Plan: FullRender (Width: 73.980, Height: 14.400)
+                                                               -------------
+                                                               Alignment: Start
+                                                               Content Direction: LeftToRight
+                                                               Line Clamp: -
+                                                               Line Clamp Ellipsis: -
+                                                               Paragraph Spacing: 0
+                                                               Paragraph First Line Indentation: 0
+                                                               Text: Jenis Material
+
+
+                                             🟢 SourceCodePointer
+                                             =====================
+                                             Available Space: (Width: 62.000, Height: 745.307)
+                                             Space Plan: FullRender (Width: 61.012, Height: 24.400)
+                                             ---------------------
+                                             Method Name: CellStyleHeader
+                                             Called From: GenerateBeritaAcaraPdf
+                                             File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                             Line Number: 146
+
+
+                                                🟢 Border
+                                                ==========
+                                                Available Space: (Width: 62.000, Height: 745.307)
+                                                Space Plan: FullRender (Width: 61.012, Height: 24.400)
+                                                ----------
+                                                Color: #000000
+                                                Top: 1
+                                                Right: 1
+                                                Bottom: 1
+                                                Left: 1
+
+
+                                                   🟢 Background
+                                                   ==============
+                                                   Available Space: (Width: 62.000, Height: 745.307)
+                                                   Space Plan: FullRender (Width: 61.012, Height: 24.400)
+                                                   --------------
+                                                   Color: #EEEEEE
+
+
+                                                      🟢 Alignment
+                                                      =============
+                                                      Available Space: (Width: 62.000, Height: 745.307)
+                                                      Space Plan: FullRender (Width: 61.012, Height: 24.400)
+                                                      -------------
+                                                      Vertical: Middle
+                                                      Horizontal: Center
+
+
+                                                         🟢 Padding
+                                                         ===========
+                                                         Available Space: (Width: 62.000, Height: 745.307)
+                                                         Space Plan: FullRender (Width: 61.012, Height: 24.400)
+                                                         -----------
+                                                         Top: 5
+                                                         Right: 5
+                                                         Bottom: 5
+                                                         Left: 5
+
+
+                                                            🟢 DefaultTextStyle
+                                                            ====================
+                                                            Available Space: (Width: 52.000, Height: 735.307)
+                                                            Space Plan: FullRender (Width: 51.012, Height: 14.400)
+                                                            --------------------
+
+
+                                                               🟢 TextBlock
+                                                               =============
+                                                               Available Space: (Width: 52.000, Height: 735.307)
+                                                               Space Plan: FullRender (Width: 51.012, Height: 14.400)
+                                                               -------------
+                                                               Alignment: Start
+                                                               Content Direction: LeftToRight
+                                                               Line Clamp: -
+                                                               Line Clamp Ellipsis: -
+                                                               Paragraph Spacing: 0
+                                                               Paragraph First Line Indentation: 0
+                                                               Text: Kuantitas
+
+
+                                             🟢 SourceCodePointer
+                                             =====================
+                                             Available Space: (Width: 60.000, Height: 745.307)
+                                             Space Plan: FullRender (Width: 46.600, Height: 24.400)
+                                             ---------------------
+                                             Method Name: CellStyleHeader
+                                             Called From: GenerateBeritaAcaraPdf
+                                             File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                             Line Number: 147
+
+
+                                                🟢 Border
+                                                ==========
+                                                Available Space: (Width: 60.000, Height: 745.307)
+                                                Space Plan: FullRender (Width: 46.600, Height: 24.400)
+                                                ----------
+                                                Color: #000000
+                                                Top: 1
+                                                Right: 1
+                                                Bottom: 1
+                                                Left: 1
+
+
+                                                   🟢 Background
+                                                   ==============
+                                                   Available Space: (Width: 60.000, Height: 745.307)
+                                                   Space Plan: FullRender (Width: 46.600, Height: 24.400)
+                                                   --------------
+                                                   Color: #EEEEEE
+
+
+                                                      🟢 Alignment
+                                                      =============
+                                                      Available Space: (Width: 60.000, Height: 745.307)
+                                                      Space Plan: FullRender (Width: 46.600, Height: 24.400)
+                                                      -------------
+                                                      Vertical: Middle
+                                                      Horizontal: Center
+
+
+                                                         🟢 Padding
+                                                         ===========
+                                                         Available Space: (Width: 60.000, Height: 745.307)
+                                                         Space Plan: FullRender (Width: 46.600, Height: 24.400)
+                                                         -----------
+                                                         Top: 5
+                                                         Right: 5
+                                                         Bottom: 5
+                                                         Left: 5
+
+
+                                                            🟢 DefaultTextStyle
+                                                            ====================
+                                                            Available Space: (Width: 50.000, Height: 735.307)
+                                                            Space Plan: FullRender (Width: 36.600, Height: 14.400)
+                                                            --------------------
+
+
+                                                               🟢 TextBlock
+                                                               =============
+                                                               Available Space: (Width: 50.000, Height: 735.307)
+                                                               Space Plan: FullRender (Width: 36.600, Height: 14.400)
+                                                               -------------
+                                                               Alignment: Start
+                                                               Content Direction: LeftToRight
+                                                               Line Clamp: -
+                                                               Line Clamp Ellipsis: -
+                                                               Paragraph Spacing: 0
+                                                               Paragraph First Line Indentation: 0
+                                                               Text: Satuan
+
+
+                                             🟢 SourceCodePointer
+                                             =====================
+                                             Available Space: (Width: 77.261, Height: 745.307)
+                                             Space Plan: FullRender (Width: 70.210, Height: 38.800)
+                                             ---------------------
+                                             Method Name: CellStyleHeader
+                                             Called From: GenerateBeritaAcaraPdf
+                                             File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                             Line Number: 148
+
+
+                                                🟢 Border
+                                                ==========
+                                                Available Space: (Width: 77.261, Height: 745.307)
+                                                Space Plan: FullRender (Width: 70.210, Height: 38.800)
+                                                ----------
+                                                Color: #000000
+                                                Top: 1
+                                                Right: 1
+                                                Bottom: 1
+                                                Left: 1
+
+
+                                                   🟢 Background
+                                                   ==============
+                                                   Available Space: (Width: 77.261, Height: 745.307)
+                                                   Space Plan: FullRender (Width: 70.210, Height: 38.800)
+                                                   --------------
+                                                   Color: #EEEEEE
+
+
+                                                      🟢 Alignment
+                                                      =============
+                                                      Available Space: (Width: 77.261, Height: 745.307)
+                                                      Space Plan: FullRender (Width: 70.210, Height: 38.800)
+                                                      -------------
+                                                      Vertical: Middle
+                                                      Horizontal: Center
+
+
+                                                         🟢 Padding
+                                                         ===========
+                                                         Available Space: (Width: 77.261, Height: 745.307)
+                                                         Space Plan: FullRender (Width: 70.210, Height: 38.800)
+                                                         -----------
+                                                         Top: 5
+                                                         Right: 5
+                                                         Bottom: 5
+                                                         Left: 5
+
+
+                                                            🟢 DefaultTextStyle
+                                                            ====================
+                                                            Available Space: (Width: 67.261, Height: 735.307)
+                                                            Space Plan: FullRender (Width: 60.210, Height: 28.800)
+                                                            --------------------
+
+
+                                                               🟢 TextBlock
+                                                               =============
+                                                               Available Space: (Width: 67.261, Height: 735.307)
+                                                               Space Plan: FullRender (Width: 60.210, Height: 28.800)
+                                                               -------------
+                                                               Alignment: Start
+                                                               Content Direction: LeftToRight
+                                                               Line Clamp: -
+                                                               Line Clamp Ellipsis: -
+                                                               Paragraph Spacing: 0
+                                                               Paragraph First Line Indentation: 0
+                                                               Text: Harga Satuan (Rp)
+
+
+                                             🟢 SourceCodePointer
+                                             =====================
+                                             Available Space: (Width: 77.261, Height: 745.307)
+                                             Space Plan: FullRender (Width: 68.650, Height: 53.200)
+                                             ---------------------
+                                             Method Name: CellStyleHeader
+                                             Called From: GenerateBeritaAcaraPdf
+                                             File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                             Line Number: 149
+
+
+                                                🟢 Border
+                                                ==========
+                                                Available Space: (Width: 77.261, Height: 745.307)
+                                                Space Plan: FullRender (Width: 68.650, Height: 53.200)
+                                                ----------
+                                                Color: #000000
+                                                Top: 1
+                                                Right: 1
+                                                Bottom: 1
+                                                Left: 1
+
+
+                                                   🟢 Background
+                                                   ==============
+                                                   Available Space: (Width: 77.261, Height: 745.307)
+                                                   Space Plan: FullRender (Width: 68.650, Height: 53.200)
+                                                   --------------
+                                                   Color: #EEEEEE
+
+
+                                                      🟢 Alignment
+                                                      =============
+                                                      Available Space: (Width: 77.261, Height: 745.307)
+                                                      Space Plan: FullRender (Width: 68.650, Height: 53.200)
+                                                      -------------
+                                                      Vertical: Middle
+                                                      Horizontal: Center
+
+
+                                                         🟢 Padding
+                                                         ===========
+                                                         Available Space: (Width: 77.261, Height: 745.307)
+                                                         Space Plan: FullRender (Width: 68.650, Height: 53.200)
+                                                         -----------
+                                                         Top: 5
+                                                         Right: 5
+                                                         Bottom: 5
+                                                         Left: 5
+
+
+                                                            🟢 DefaultTextStyle
+                                                            ====================
+                                                            Available Space: (Width: 67.261, Height: 735.307)
+                                                            Space Plan: FullRender (Width: 58.650, Height: 43.200)
+                                                            --------------------
+
+
+                                                               🟢 TextBlock
+                                                               =============
+                                                               Available Space: (Width: 67.261, Height: 735.307)
+                                                               Space Plan: FullRender (Width: 58.650, Height: 43.200)
+                                                               -------------
+                                                               Alignment: Start
+                                                               Content Direction: LeftToRight
+                                                               Line Clamp: -
+                                                               Line Clamp Ellipsis: -
+                                                               Paragraph Spacing: 0
+                                                               Paragraph First Line Indentation: 0
+                                                               Text: Harga Satuan Aktual (Rp)
+
+
+                                             🟢 SourceCodePointer
+                                             =====================
+                                             Available Space: (Width: 77.261, Height: 745.307)
+                                             Space Plan: FullRender (Width: 68.020, Height: 38.800)
+                                             ---------------------
+                                             Method Name: CellStyleHeader
+                                             Called From: GenerateBeritaAcaraPdf
+                                             File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                             Line Number: 150
+
+
+                                                🟢 Border
+                                                ==========
+                                                Available Space: (Width: 77.261, Height: 745.307)
+                                                Space Plan: FullRender (Width: 68.020, Height: 38.800)
+                                                ----------
+                                                Color: #000000
+                                                Top: 1
+                                                Right: 1
+                                                Bottom: 1
+                                                Left: 1
+
+
+                                                   🟢 Background
+                                                   ==============
+                                                   Available Space: (Width: 77.261, Height: 745.307)
+                                                   Space Plan: FullRender (Width: 68.020, Height: 38.800)
+                                                   --------------
+                                                   Color: #EEEEEE
+
+
+                                                      🟢 Alignment
+                                                      =============
+                                                      Available Space: (Width: 77.261, Height: 745.307)
+                                                      Space Plan: FullRender (Width: 68.020, Height: 38.800)
+                                                      -------------
+                                                      Vertical: Middle
+                                                      Horizontal: Center
+
+
+                                                         🟢 Padding
+                                                         ===========
+                                                         Available Space: (Width: 77.261, Height: 745.307)
+                                                         Space Plan: FullRender (Width: 68.020, Height: 38.800)
+                                                         -----------
+                                                         Top: 5
+                                                         Right: 5
+                                                         Bottom: 5
+                                                         Left: 5
+
+
+                                                            🟢 DefaultTextStyle
+                                                            ====================
+                                                            Available Space: (Width: 67.261, Height: 735.307)
+                                                            Space Plan: FullRender (Width: 58.020, Height: 28.800)
+                                                            --------------------
+
+
+                                                               🟢 TextBlock
+                                                               =============
+                                                               Available Space: (Width: 67.261, Height: 735.307)
+                                                               Space Plan: FullRender (Width: 58.020, Height: 28.800)
+                                                               -------------
+                                                               Alignment: Start
+                                                               Content Direction: LeftToRight
+                                                               Line Clamp: -
+                                                               Line Clamp Ellipsis: -
+                                                               Paragraph Spacing: 0
+                                                               Paragraph First Line Indentation: 0
+                                                               Text: Total Biaya (Rp)
+
+
+                                    🔴 DebugPointer
+                                    ================
+                                    Available Space: (Width: 538.307, Height: 638.307)
+                                    Space Plan: Wrap
+                                    Wrap Reason: Forwarded from child
+                                    ----------------
+                                    Type: ElementStructure
+                                    Label: Content
+
+
+                                       🔴 Table
+                                       =========
+                                       Available Space: (Width: 538.307, Height: 638.307)
+                                       Space Plan: Wrap
+                                       Wrap Reason: Insufficient space to render (even partially) a single row.
+                                       ---------
+                                       Extend Last Cells To Table Bottom: False
+                                       Content Direction: LeftToRight
+
+
+                                          🟢 SourceCodePointer
+                                          =====================
+                                          Available Space: (Width: 30.000, Height: 638.307)
+                                          Space Plan: FullRender (Width: 16.960, Height: 24.400)
+                                          ---------------------
+                                          Method Name: CellStyleMiddle
+                                          Called From: GenerateBeritaAcaraPdf
+                                          File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                          Line Number: 157
+
+
+                                             🟢 Border
+                                             ==========
+                                             Available Space: (Width: 30.000, Height: 638.307)
+                                             Space Plan: FullRender (Width: 16.960, Height: 24.400)
+                                             ----------
+                                             Color: #000000
+                                             Top: 1
+                                             Right: 1
+                                             Bottom: 1
+                                             Left: 1
+
+
+                                                🟢 Padding
+                                                ===========
+                                                Available Space: (Width: 30.000, Height: 638.307)
+                                                Space Plan: FullRender (Width: 16.960, Height: 24.400)
+                                                -----------
+                                                Top: 5
+                                                Right: 5
+                                                Bottom: 5
+                                                Left: 5
+
+
+                                                   🟢 Alignment
+                                                   =============
+                                                   Available Space: (Width: 20.000, Height: 628.307)
+                                                   Space Plan: FullRender (Width: 6.960, Height: 14.400)
+                                                   -------------
+                                                   Vertical: Middle
+                                                   Horizontal: Center
+
+
+                                                      🟢 TextBlock
+                                                      =============
+                                                      Available Space: (Width: 20.000, Height: 628.307)
+                                                      Space Plan: FullRender (Width: 6.960, Height: 14.400)
+                                                      -------------
+                                                      Alignment: Center
+                                                      Content Direction: LeftToRight
+                                                      Line Clamp: -
+                                                      Line Clamp Ellipsis: -
+                                                      Paragraph Spacing: 0
+                                                      Paragraph First Line Indentation: 0
+                                                      Text: 1
+
+
+                                          🟢 SourceCodePointer
+                                          =====================
+                                          Available Space: (Width: 154.523, Height: 638.307)
+                                          Space Plan: FullRender (Width: 73.300, Height: 24.400)
+                                          ---------------------
+                                          Method Name: CellStyleMiddle
+                                          Called From: GenerateBeritaAcaraPdf
+                                          File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                          Line Number: 158
+
+
+                                             🟢 Border
+                                             ==========
+                                             Available Space: (Width: 154.523, Height: 638.307)
+                                             Space Plan: FullRender (Width: 73.300, Height: 24.400)
+                                             ----------
+                                             Color: #000000
+                                             Top: 1
+                                             Right: 1
+                                             Bottom: 1
+                                             Left: 1
+
+
+                                                🟢 Padding
+                                                ===========
+                                                Available Space: (Width: 154.523, Height: 638.307)
+                                                Space Plan: FullRender (Width: 73.300, Height: 24.400)
+                                                -----------
+                                                Top: 5
+                                                Right: 5
+                                                Bottom: 5
+                                                Left: 5
+
+
+                                                   🟢 Alignment
+                                                   =============
+                                                   Available Space: (Width: 144.523, Height: 628.307)
+                                                   Space Plan: FullRender (Width: 63.300, Height: 14.400)
+                                                   -------------
+                                                   Vertical: Middle
+                                                   Horizontal: Center
+
+
+                                                      🟢 TextBlock
+                                                      =============
+                                                      Available Space: (Width: 144.523, Height: 628.307)
+                                                      Space Plan: FullRender (Width: 63.300, Height: 14.400)
+                                                      -------------
+                                                      Alignment: Center
+                                                      Content Direction: LeftToRight
+                                                      Line Clamp: -
+                                                      Line Clamp Ellipsis: -
+                                                      Paragraph Spacing: 0
+                                                      Paragraph First Line Indentation: 0
+                                                      Text: Pipa PVC 3"
+
+
+                                          🟢 SourceCodePointer
+                                          =====================
+                                          Available Space: (Width: 62.000, Height: 638.307)
+                                          Space Plan: FullRender (Width: 37.840, Height: 24.400)
+                                          ---------------------
+                                          Method Name: CellStyleMiddle
+                                          Called From: GenerateBeritaAcaraPdf
+                                          File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                          Line Number: 159
+
+
+                                             🟢 Border
+                                             ==========
+                                             Available Space: (Width: 62.000, Height: 638.307)
+                                             Space Plan: FullRender (Width: 37.840, Height: 24.400)
+                                             ----------
+                                             Color: #000000
+                                             Top: 1
+                                             Right: 1
+                                             Bottom: 1
+                                             Left: 1
+
+
+                                                🟢 Padding
+                                                ===========
+                                                Available Space: (Width: 62.000, Height: 638.307)
+                                                Space Plan: FullRender (Width: 37.840, Height: 24.400)
+                                                -----------
+                                                Top: 5
+                                                Right: 5
+                                                Bottom: 5
+                                                Left: 5
+
+
+                                                   🟢 Alignment
+                                                   =============
+                                                   Available Space: (Width: 52.000, Height: 628.307)
+                                                   Space Plan: FullRender (Width: 27.840, Height: 14.400)
+                                                   -------------
+                                                   Vertical: Middle
+                                                   Horizontal: Center
+
+
+                                                      🟢 TextBlock
+                                                      =============
+                                                      Available Space: (Width: 52.000, Height: 628.307)
+                                                      Space Plan: FullRender (Width: 27.840, Height: 14.400)
+                                                      -------------
+                                                      Alignment: Center
+                                                      Content Direction: LeftToRight
+                                                      Line Clamp: -
+                                                      Line Clamp Ellipsis: -
+                                                      Paragraph Spacing: 0
+                                                      Paragraph First Line Indentation: 0
+                                                      Text: 1111
+
+
+                                          🟢 SourceCodePointer
+                                          =====================
+                                          Available Space: (Width: 60.000, Height: 638.307)
+                                          Space Plan: FullRender (Width: 57.214, Height: 24.400)
+                                          ---------------------
+                                          Method Name: CellStyleMiddle
+                                          Called From: GenerateBeritaAcaraPdf
+                                          File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                          Line Number: 160
+
+
+                                             🟢 Border
+                                             ==========
+                                             Available Space: (Width: 60.000, Height: 638.307)
+                                             Space Plan: FullRender (Width: 57.214, Height: 24.400)
+                                             ----------
+                                             Color: #000000
+                                             Top: 1
+                                             Right: 1
+                                             Bottom: 1
+                                             Left: 1
+
+
+                                                🟢 Padding
+                                                ===========
+                                                Available Space: (Width: 60.000, Height: 638.307)
+                                                Space Plan: FullRender (Width: 57.214, Height: 24.400)
+                                                -----------
+                                                Top: 5
+                                                Right: 5
+                                                Bottom: 5
+                                                Left: 5
+
+
+                                                   🟢 Alignment
+                                                   =============
+                                                   Available Space: (Width: 50.000, Height: 628.307)
+                                                   Space Plan: FullRender (Width: 47.214, Height: 14.400)
+                                                   -------------
+                                                   Vertical: Middle
+                                                   Horizontal: Center
+
+
+                                                      🟢 TextBlock
+                                                      =============
+                                                      Available Space: (Width: 50.000, Height: 628.307)
+                                                      Space Plan: FullRender (Width: 47.214, Height: 14.400)
+                                                      -------------
+                                                      Alignment: Center
+                                                      Content Direction: LeftToRight
+                                                      Line Clamp: -
+                                                      Line Clamp Ellipsis: -
+                                                      Paragraph Spacing: 0
+                                                      Paragraph First Line Indentation: 0
+                                                      Text: BATANG
+
+
+                                          🟢 SourceCodePointer
+                                          =====================
+                                          Available Space: (Width: 77.261, Height: 638.307)
+                                          Space Plan: FullRender (Width: 23.920, Height: 24.400)
+                                          ---------------------
+                                          Method Name: CellStyle
+                                          Called From: GenerateBeritaAcaraPdf
+                                          File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                          Line Number: 161
+
+
+                                             🟢 Border
+                                             ==========
+                                             Available Space: (Width: 77.261, Height: 638.307)
+                                             Space Plan: FullRender (Width: 23.920, Height: 24.400)
+                                             ----------
+                                             Color: #000000
+                                             Top: 1
+                                             Right: 1
+                                             Bottom: 1
+                                             Left: 1
+
+
+                                                🟢 Padding
+                                                ===========
+                                                Available Space: (Width: 77.261, Height: 638.307)
+                                                Space Plan: FullRender (Width: 23.920, Height: 24.400)
+                                                -----------
+                                                Top: 5
+                                                Right: 5
+                                                Bottom: 5
+                                                Left: 5
+
+
+                                                   🟢 Alignment
+                                                   =============
+                                                   Available Space: (Width: 67.261, Height: 628.307)
+                                                   Space Plan: FullRender (Width: 13.920, Height: 14.400)
+                                                   -------------
+                                                   Vertical: Middle
+                                                   Horizontal: Right
+
+
+                                                      🟢 TextBlock
+                                                      =============
+                                                      Available Space: (Width: 67.261, Height: 628.307)
+                                                      Space Plan: FullRender (Width: 13.920, Height: 14.400)
+                                                      -------------
+                                                      Alignment: Right
+                                                      Content Direction: LeftToRight
+                                                      Line Clamp: -
+                                                      Line Clamp Ellipsis: -
+                                                      Paragraph Spacing: 0
+                                                      Paragraph First Line Indentation: 0
+                                                      Text: 59
+
+
+                                          🔴 SourceCodePointer
+                                          =====================
+                                          Available Space: (Width: 77.261, Height: 638.307)
+                                          Space Plan: Wrap
+                                          Wrap Reason: Forwarded from child
+                                          ---------------------
+                                          Method Name: CellStyle
+                                          Called From: GenerateBeritaAcaraPdf
+                                          File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                          Line Number: 162
+
+
+                                             🔴 Border
+                                             ==========
+                                             Available Space: (Width: 77.261, Height: 638.307)
+                                             Space Plan: Wrap
+                                             Wrap Reason: Forwarded from child
+                                             ----------
+                                             Color: #000000
+                                             Top: 1
+                                             Right: 1
+                                             Bottom: 1
+                                             Left: 1
+
+
+                                                🔴 Padding
+                                                ===========
+                                                Available Space: (Width: 77.261, Height: 638.307)
+                                                Space Plan: Wrap
+                                                Wrap Reason: Forwarded from child
+                                                -----------
+                                                Top: 5
+                                                Right: 5
+                                                Bottom: 5
+                                                Left: 5
+
+
+                                                   🔴 Alignment
+                                                   =============
+                                                   Available Space: (Width: 67.261, Height: 628.307)
+                                                   Space Plan: Wrap
+                                                   Wrap Reason: Forwarded from child
+                                                   -------------
+                                                   Vertical: Middle
+                                                   Horizontal: -
+
+
+                                                      🔴 Constrained
+                                                      ===============
+                                                      Available Space: (Width: 67.261, Height: 628.307)
+                                                      Space Plan: Wrap
+                                                      Wrap Reason: The available horizontal space is less than the minimum width.
+                                                      ---------------
+                                                      Content Direction: LeftToRight
+                                                      Min Width: 90
+                                                      Max Width: -
+                                                      Min Height: -
+                                                      Max Height: -
+                                                      Enforce Size When Empty: False
+
+
+                                                         🔴 Alignment
+                                                         =============
+                                                         Available Space: (Width: 0.000, Height: 0.000)
+                                                         Space Plan: Wrap
+                                                         Wrap Reason: Forwarded from child
+                                                         -------------
+                                                         Vertical: -
+                                                         Horizontal: Right
+
+
+                                                            🚨 TextBlock 🚨
+                                                            ================
+                                                            Available Space: (Width: 0.000, Height: 0.000)
+                                                            Space Plan: Wrap
+                                                            Wrap Reason: The available space is not sufficient to render even a single line of text.
+                                                            ----------------
+                                                            Alignment: Right
+                                                            Content Direction: LeftToRight
+                                                            Line Clamp: -
+                                                            Line Clamp Ellipsis: -
+                                                            Paragraph Spacing: 0
+                                                            Paragraph First Line Indentation: 0
+                                                            Text: 1,111,111
+
+
+                                          🔴 SourceCodePointer
+                                          =====================
+                                          Available Space: (Width: 77.261, Height: 638.307)
+                                          Space Plan: Wrap
+                                          Wrap Reason: Forwarded from child
+                                          ---------------------
+                                          Method Name: CellStyle
+                                          Called From: GenerateBeritaAcaraPdf
+                                          File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                          Line Number: 163
+
+
+                                             🔴 Border
+                                             ==========
+                                             Available Space: (Width: 77.261, Height: 638.307)
+                                             Space Plan: Wrap
+                                             Wrap Reason: Forwarded from child
+                                             ----------
+                                             Color: #000000
+                                             Top: 1
+                                             Right: 1
+                                             Bottom: 1
+                                             Left: 1
+
+
+                                                🔴 Padding
+                                                ===========
+                                                Available Space: (Width: 77.261, Height: 638.307)
+                                                Space Plan: Wrap
+                                                Wrap Reason: Forwarded from child
+                                                -----------
+                                                Top: 5
+                                                Right: 5
+                                                Bottom: 5
+                                                Left: 5
+
+
+                                                   🔴 Alignment
+                                                   =============
+                                                   Available Space: (Width: 67.261, Height: 628.307)
+                                                   Space Plan: Wrap
+                                                   Wrap Reason: Forwarded from child
+                                                   -------------
+                                                   Vertical: Middle
+                                                   Horizontal: -
+
+
+                                                      🔴 Constrained
+                                                      ===============
+                                                      Available Space: (Width: 67.261, Height: 628.307)
+                                                      Space Plan: Wrap
+                                                      Wrap Reason: The available horizontal space is less than the minimum width.
+                                                      ---------------
+                                                      Content Direction: LeftToRight
+                                                      Min Width: 100
+                                                      Max Width: -
+                                                      Min Height: -
+                                                      Max Height: -
+                                                      Enforce Size When Empty: False
+
+
+                                                         🔴 Alignment
+                                                         =============
+                                                         Available Space: (Width: 0.000, Height: 0.000)
+                                                         Space Plan: Wrap
+                                                         Wrap Reason: Forwarded from child
+                                                         -------------
+                                                         Vertical: -
+                                                         Horizontal: Right
+
+
+                                                            🚨 TextBlock 🚨
+                                                            ================
+                                                            Available Space: (Width: 0.000, Height: 0.000)
+                                                            Space Plan: Wrap
+                                                            Wrap Reason: The available space is not sufficient to render even a single line of text.
+                                                            ----------------
+                                                            Alignment: Right
+                                                            Content Direction: LeftToRight
+                                                            Line Clamp: -
+                                                            Line Clamp Ellipsis: -
+                                                            Paragraph Spacing: 0
+                                                            Paragraph First Line Indentation: 0
+                                                            Text: 1,234,444,321
+
+
+                                          ⚪️ SourceCodePointer
+                                          =====================
+                                          Method Name: CellStyleMiddle
+                                          Called From: GenerateBeritaAcaraPdf
+                                          File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                          Line Number: 157
+
+
+                                          ⚪️ SourceCodePointer
+                                          =====================
+                                          Method Name: CellStyleMiddle
+                                          Called From: GenerateBeritaAcaraPdf
+                                          File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                          Line Number: 158
+
+
+                                          ⚪️ SourceCodePointer
+                                          =====================
+                                          Method Name: CellStyleMiddle
+                                          Called From: GenerateBeritaAcaraPdf
+                                          File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                          Line Number: 159
+
+
+                                          ⚪️ SourceCodePointer
+                                          =====================
+                                          Method Name: CellStyleMiddle
+                                          Called From: GenerateBeritaAcaraPdf
+                                          File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                          Line Number: 160
+
+
+                                          ⚪️ SourceCodePointer
+                                          =====================
+                                          Method Name: CellStyle
+                                          Called From: GenerateBeritaAcaraPdf
+                                          File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                          Line Number: 161
+
+
+                                          ⚪️ SourceCodePointer
+                                          =====================
+                                          Method Name: CellStyle
+                                          Called From: GenerateBeritaAcaraPdf
+                                          File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                          Line Number: 162
+
+
+                                          ⚪️ SourceCodePointer
+                                          =====================
+                                          Method Name: CellStyle
+                                          Called From: GenerateBeritaAcaraPdf
+                                          File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                          Line Number: 163
+
+
+                                    🟢 DebugPointer
+                                    ================
+                                    Available Space: (Width: 538.307, Height: 745.307)
+                                    Space Plan: FullRender (Width: 538.307, Height: 53.800)
+                                    ----------------
+                                    Type: ElementStructure
+                                    Label: After
+
+
+                                       🟢 RepeatContent
+                                       =================
+                                       Available Space: (Width: 538.307, Height: 745.307)
+                                       Space Plan: FullRender (Width: 538.307, Height: 53.800)
+                                       -----------------
+
+
+                                          🟢 Table
+                                          =========
+                                          Available Space: (Width: 538.307, Height: 745.307)
+                                          Space Plan: FullRender (Width: 538.307, Height: 53.800)
+                                          ---------
+                                          Extend Last Cells To Table Bottom: False
+                                          Content Direction: LeftToRight
+
+
+                                             🟢 SourceCodePointer
+                                             =====================
+                                             Available Space: (Width: 383.784, Height: 745.307)
+                                             Space Plan: FullRender (Width: 353.015, Height: 53.800)
+                                             ---------------------
+                                             Method Name: CellStyleFooter
+                                             Called From: GenerateBeritaAcaraPdf
+                                             File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                             Line Number: 172
+
+
+                                                🟢 Border
+                                                ==========
+                                                Available Space: (Width: 383.784, Height: 745.307)
+                                                Space Plan: FullRender (Width: 353.015, Height: 53.800)
+                                                ----------
+                                                Color: #000000
+                                                Top: 1
+                                                Right: 1
+                                                Bottom: 1
+                                                Left: 1
+
+
+                                                   🟢 Padding
+                                                   ===========
+                                                   Available Space: (Width: 383.784, Height: 745.307)
+                                                   Space Plan: FullRender (Width: 353.015, Height: 53.800)
+                                                   -----------
+                                                   Top: 4
+                                                   Right: 4
+                                                   Bottom: 4
+                                                   Left: 4
+
+
+                                                      🟢 Alignment
+                                                      =============
+                                                      Available Space: (Width: 375.784, Height: 737.307)
+                                                      Space Plan: FullRender (Width: 345.015, Height: 45.800)
+                                                      -------------
+                                                      Vertical: -
+                                                      Horizontal: Left
+
+
+                                                         🟢 Column
+                                                         ==========
+                                                         Available Space: (Width: 375.784, Height: 737.307)
+                                                         Space Plan: FullRender (Width: 345.015, Height: 45.800)
+                                                         ----------
+
+
+                                                            🟢 TextBlock
+                                                            =============
+                                                            Available Space: (Width: 375.784, Height: 737.307)
+                                                            Space Plan: FullRender (Width: 51.762, Height: 14.400)
+                                                            -------------
+                                                            Alignment: Start
+                                                            Content Direction: LeftToRight
+                                                            Line Clamp: -
+                                                            Line Clamp Ellipsis: -
+                                                            Paragraph Spacing: 0
+                                                            Paragraph First Line Indentation: 0
+                                                            Text: Terbilang:
+
+
+                                                            🟢 TextBlock
+                                                            =============
+                                                            Available Space: (Width: 375.784, Height: 717.907)
+                                                            Space Plan: FullRender (Width: 345.015, Height: 26.400)
+                                                            -------------
+                                                            Alignment: Start
+                                                            Content Direction: LeftToRight
+                                                            Line Clamp: -
+                                                            Line Clamp Ellipsis: -
+                                                            Paragraph Spacing: 0
+                                                            Paragraph First Line Indentation: 0
+                                                            Text: dua milyar delapan ratus lima puluh sembilan juta enam ratus lima puluh delapan ribu empat ratus lima puluh  rupiah
+
+
+                                             🟢 SourceCodePointer
+                                             =====================
+                                             Available Space: (Width: 77.261, Height: 745.307)
+                                             Space Plan: FullRender (Width: 57.674, Height: 22.400)
+                                             ---------------------
+                                             Method Name: CellStyleFooter
+                                             Called From: GenerateBeritaAcaraPdf
+                                             File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                             Line Number: 187
+
+
+                                                🟢 Border
+                                                ==========
+                                                Available Space: (Width: 77.261, Height: 745.307)
+                                                Space Plan: FullRender (Width: 57.674, Height: 22.400)
+                                                ----------
+                                                Color: #000000
+                                                Top: 1
+                                                Right: 1
+                                                Bottom: 1
+                                                Left: 1
+
+
+                                                   🟢 Padding
+                                                   ===========
+                                                   Available Space: (Width: 77.261, Height: 745.307)
+                                                   Space Plan: FullRender (Width: 57.674, Height: 22.400)
+                                                   -----------
+                                                   Top: 4
+                                                   Right: 4
+                                                   Bottom: 4
+                                                   Left: 4
+
+
+                                                      🟢 Alignment
+                                                      =============
+                                                      Available Space: (Width: 69.261, Height: 737.307)
+                                                      Space Plan: FullRender (Width: 49.674, Height: 14.400)
+                                                      -------------
+                                                      Vertical: -
+                                                      Horizontal: Right
+
+
+                                                         🟢 TextBlock
+                                                         =============
+                                                         Available Space: (Width: 69.261, Height: 737.307)
+                                                         Space Plan: FullRender (Width: 49.674, Height: 14.400)
+                                                         -------------
+                                                         Alignment: Right
+                                                         Content Direction: LeftToRight
+                                                         Line Clamp: -
+                                                         Line Clamp Ellipsis: -
+                                                         Paragraph Spacing: 0
+                                                         Paragraph First Line Indentation: 0
+                                                         Text: Total (Rp)
+
+
+                                             🟢 SourceCodePointer
+                                             =====================
+                                             Available Space: (Width: 77.261, Height: 745.307)
+                                             Space Plan: FullRender (Width: 72.104, Height: 36.800)
+                                             ---------------------
+                                             Method Name: CellStyleFooter
+                                             Called From: GenerateBeritaAcaraPdf
+                                             File Path: C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs
+                                             Line Number: 194
+
+
+                                                🟢 Border
+                                                ==========
+                                                Available Space: (Width: 77.261, Height: 745.307)
+                                                Space Plan: FullRender (Width: 72.104, Height: 36.800)
+                                                ----------
+                                                Color: #000000
+                                                Top: 1
+                                                Right: 1
+                                                Bottom: 1
+                                                Left: 1
+
+
+                                                   🟢 Padding
+                                                   ===========
+                                                   Available Space: (Width: 77.261, Height: 745.307)
+                                                   Space Plan: FullRender (Width: 72.104, Height: 36.800)
+                                                   -----------
+                                                   Top: 4
+                                                   Right: 4
+                                                   Bottom: 4
+                                                   Left: 4
+
+
+                                                      🟢 Alignment
+                                                      =============
+                                                      Available Space: (Width: 69.261, Height: 737.307)
+                                                      Space Plan: FullRender (Width: 64.104, Height: 28.800)
+                                                      -------------
+                                                      Vertical: -
+                                                      Horizontal: Right
+
+
+                                                         🟢 TextBlock
+                                                         =============
+                                                         Available Space: (Width: 69.261, Height: 737.307)
+                                                         Space Plan: FullRender (Width: 64.104, Height: 28.800)
+                                                         -------------
+                                                         Alignment: Right
+                                                         Content Direction: LeftToRight
+                                                         Line Clamp: -
+                                                         Line Clamp Ellipsis: -
+                                                         Paragraph Spacing: 0
+                                                         Paragraph First Line Indentation: 0
+                                                         Text: 2,859,658,450
+
+
+                                 ⚪️ Border
+                                 ==========
+                                 Color: #000000
+                                 Top: 1
+                                 Right: 1
+                                 Bottom: 1
+                                 Left: 1
+
+
+                                 ⚪️ Column
+                                 ==========
+
+
+                                 ⚪️ Column
+                                 ==========
+
+
+                                 ⚪️ Padding
+                                 ===========
+                                 Top: 30
+                                 Right: 0
+                                 Bottom: 0
+                                 Left: 0
+
+
+                  🟢 DebugPointer
+                  ================
+                  Available Space: (Width: 538.307, Height: 785.307)
+                  Space Plan: FullRender (Width: 0.000, Height: 0.000)
+                  ----------------
+                  Type: ElementStructure
+                  Label: After
+
+
+                     🟢 RepeatContent
+                     =================
+                     Available Space: (Width: 538.307, Height: 785.307)
+                     Space Plan: FullRender (Width: 0.000, Height: 0.000)
+                     -----------------
+
+
+                        🟢 DebugPointer
+                        ================
+                        Available Space: (Width: 538.307, Height: 785.307)
+                        Space Plan: FullRender (Width: 0.000, Height: 0.000)
+                        ----------------
+                        Type: DocumentStructure
+                        Label: Footer
+
+
+                           🟢 Empty
+                           =========
+                           Available Space: (Width: 538.307, Height: 785.307)
+                           Space Plan: FullRender (Width: 0.000, Height: 0.000)
+                           ---------
+
+
+         ⚪️ RepeatContent
+         =================
+
+
+Legend: 
+🚨 - Element that is likely the root cause of the layout issue based on library heuristics and prediction. 
+🔴 - Element that cannot be drawn due to the provided layout constraints. This element likely causes the layout issue, or one of its descendant children is responsible for the problem. 
+🟡 - Element that can be partially drawn on the page and will also be rendered on the consecutive page. In more complex layouts, this element may also cause issues or contain a child that is the actual root cause.
+🟢 - Element that is successfully and completely drawn on the page.
+⚪️ - Element that has not been drawn on the faulty page. Its children are omitted.
+
+
+This detailed information is generated because you run the application with a debugger attached or with the QuestPDF.Settings.EnableDebugging flag set to true. 
+Error Message: Internal server error
+Stack Trace:    at QuestPDF.Drawing.DocumentGenerator.<RenderPass>g__ThrowLayoutException|12_2(<>c__DisplayClass12_0&)
+   at QuestPDF.Drawing.DocumentGenerator.RenderPass(PageContext pageContext, IDocumentCanvas canvas, ContainerElement content)
+   at QuestPDF.Drawing.DocumentGenerator.RenderSingleDocument(IDocumentCanvas canvas, IDocument document, DocumentSettings settings)
+   at QuestPDF.Drawing.DocumentGenerator.RenderDocument(IDocumentCanvas canvas, IDocument document, DocumentSettings settings)
+   at QuestPDF.Drawing.DocumentGenerator.GeneratePdf(SkWriteStream stream, IDocument document)
+   at QuestPDF.Fluent.GenerateExtensions.GeneratePdf(IDocument document, Stream stream)
+   at QuestPDF.Fluent.GenerateExtensions.GeneratePdf(IDocument document)
+   at PdfGeneratorService.GenerateBeritaAcaraPdf(BeritaAcaraPdfViewModel model) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 281
+   at PRPO.Controllers.RABController.GeneratePdf(Guid id) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Controllers\RABController.Rancangan.cs:line 990
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfIActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Program.<>c.<<<Main>$>b__0_3>d.MoveNext() in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Program.cs:line 121
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------

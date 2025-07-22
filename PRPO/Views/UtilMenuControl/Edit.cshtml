@@ -1,0 +1,52 @@
+﻿@model PRPO.Entities.UtilMenuControl
+
+@{
+    ViewData["Title"] = "Edit Util Menu Control";
+}
+
+<div class="p-4 ">
+    <div class="p-4 border-2 border-gray-200 border-dashed rounded-lg">
+        <div class="flex justify-between items-center mb-4">
+            <h1 class="text-2xl font-bold text-gray-900">@ViewData["Title"]</h1>
+            <a asp-action="Index" class="inline-flex items-center px-4 py-2 bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-gray-800 uppercase tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i> Back to List
+            </a>
+        </div>
+
+        <div class="bg-white shadow-md rounded-lg overflow-hidden p-6">
+            <form asp-action="Edit">
+                <div asp-validation-summary="ModelOnly" class="text-red-500 mb-4"></div>
+                <input type="hidden" asp-for="KodeMenu" />
+
+                <div class="mb-4">
+                    <label asp-for="KodeMenu" class="block text-gray-700 text-sm font-bold mb-2"></label>
+                    <input asp-for="KodeMenu" disabled class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 bg-gray-100 leading-tight focus:outline-none focus:shadow-outline" />
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="NamaAssembly" class="block text-gray-700 text-sm font-bold mb-2"></label>
+                    <input asp-for="NamaAssembly" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" />
+                    <span asp-validation-for="NamaAssembly" class="text-red-500 text-xs italic"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="NamaClass" class="block text-gray-700 text-sm font-bold mb-2"></label>
+                    <input asp-for="NamaClass" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" />
+                    <span asp-validation-for="NamaClass" class="text-red-500 text-xs italic"></span>
+                </div>
+
+                <div class="flex items-center justify-end">
+                    <button type="submit" class="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 focus:bg-blue-700 active:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                        <i data-lucide="save" class="w-4 h-4 mr-2"></i> Save
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

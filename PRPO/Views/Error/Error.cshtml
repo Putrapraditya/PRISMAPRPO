@@ -1,0 +1,76 @@
+﻿@* Views/Error/Error.cshtml *@
+@{
+    Layout = null;
+    ViewData["Title"] = $"Error {Model.StatusCode}";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"]</title>
+    <!-- Flowbite CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.css" rel="stylesheet" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .error-emoji {
+            font-size: 6rem;
+            animation: bounce 2s infinite;
+        }
+
+        @@keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900">
+    <div class="flex flex-col items-center justify-center px-6 py-8 mx-auto h-screen lg:py-0">
+        <div class="w-full bg-white rounded-lg shadow dark:border md:mt-0 sm:max-w-md dark:bg-gray-800 dark:border-gray-700 p-8">
+            <!-- Error Emoji -->
+            <div class="text-center mb-6">
+                <span class="error-emoji">😕</span>
+            </div>
+
+            <!-- Error Code -->
+            <div class="text-center mb-4">
+                <span class="bg-red-100 text-red-800 text-5xl font-bold px-4 py-2 rounded-full dark:bg-red-900 dark:text-red-200">
+                    @Model.StatusCode
+                </span>
+            </div>
+
+            <!-- Error Title -->
+            <h1 class="text-center text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                @Model.StatusDescription
+            </h1>
+
+            <!-- Error Message -->
+            <p class="text-center text-gray-500 dark:text-gray-300 mb-8">
+                @Model.ErrorMessage
+            </p>  <!-- Error Message -->
+            <p class="text-center text-gray-500 dark:text-gray-300 mb-8">
+                @Model.RequestPath
+            </p>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4 justify-center">
+                <a href="~/" class="px-5 py-2.5 text-sm font-medium text-white bg-blue-700 hover:bg-blue-800 rounded-lg text-center dark:bg-blue-600 dark:hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300">
+                    Go Back Home
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Flowbite JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
+</body>
+</html>

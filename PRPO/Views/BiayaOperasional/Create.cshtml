@@ -1,0 +1,379 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Manajemen Upah";
+}
+
+
+
+
+
+
+
+
+<div class="container mx-auto">
+    <h2 class="text-2xl font-bold mb-4">Tambah Data Pengajuan BOP</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div class="bg-white p-4 rounded-lg shadow">
+            <h3 class="text-lg font-semibold mb-4">Informasi Umum BOP</h3>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Nama Proyek</label>
+                    <p class="mt-1 text-sm text-gray-900">Bintaro Park</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Nomor BOP</label>
+                    <p class="mt-1 text-sm text-gray-900">Auto Generate</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">* No RAB</label>
+                    <div class="mt-1 flex rounded-md shadow-sm">
+                        <input type="text" name="no_rab" id="no_rab" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" value="RAB2505003">
+                        <button type="button" class="-ml-px relative inline-flex items-center space-x-2 px-4 py-2 border border-gray-300 text-sm font-medium rounded-r-md text-gray-700 bg-gray-50 hover:bg-gray-100 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">* BOP Kategori</label>
+                    <div class="mt-1 flex rounded-md shadow-sm">
+                        <select id="bop_kategori" name="bop_kategori" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md">
+                            <option>Lain-lain</option>
+                        </select>
+                        <button type="button" class="-ml-px relative inline-flex items-center space-x-2 px-4 py-2 border border-gray-300 text-sm font-medium rounded-r-md text-gray-700 bg-gray-50 hover:bg-gray-100 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Tipe</label>
+                    <p class="mt-1 text-sm text-gray-900">Infrastruktur</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Tahap</label>
+                    <p class="mt-1 text-sm text-gray-900">:-</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Kategori</label>
+                    <p class="mt-1 text-sm text-gray-900">Saluran</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Tipe Unit</label>
+                    <p class="mt-1 text-sm text-gray-900">:-</p>
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-sm font-medium text-gray-700">Uraian Pekerjaan</label>
+                    <p class="mt-1 text-sm text-gray-900">Infrastruktur</p>
+                </div>
+                <div class="col-span-2 grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">* Nama Pengaju (SM)</label>
+                        <input type="text" name="nama_pengaju" id="nama_pengaju" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md bg-yellow-200" value="ZINEDINE ZIDANE">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">* No Rek Pengaju (SM)</label>
+                        <input type="text" name="no_rek_pengaju" id="no_rek_pengaju" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md bg-yellow-200" value="99911188811">
+                    </div>
+                </div>
+                <div class="col-span-2 flex justify-end">
+                    <button type="button" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                        </svg>
+                        Upload Bukti Bayar
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white p-4 rounded-lg shadow">
+            <h3 class="font-medium text-gray-700 mb-3">Informasi Detail BOP</h3>
+            <div class="grid grid-cols-3 gap-4 mb-4">
+                <div>
+                    <label class="block font-medium text-gray-700 mb-1">Uraian Material</label>
+                    <div class="flex">
+                        <input type="text" name="no_rab" id="uraianMaterial" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" value="RAB2505003">
+                        <input type="hidden" id="selectedMaterialKode" name="Uraian_material">
+                        <button type="button" onclick="openModal()" class="-ml-px relative inline-flex items-center space-x-2 px-4 py-2 border border-gray-300 text-sm font-medium rounded-r-md text-gray-700 bg-gray-50 hover:bg-gray-100 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-medium text-gray-700 mb-1">Item (Material Umum)</label>
+                    <input type="text" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="Item Material Umum">
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-4 mb-4">
+                <div>
+                    <label class="block font-medium text-gray-700 mb-1">Kuantitas</label>
+                    <input type="number" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="Jumlah">
+                </div>
+                <div>
+                    <label class="block font-medium text-gray-700 mb-1">Satuan</label>
+                    <select class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md">
+                        <option>Satuan</option>
+                        <option>HARI</option>
+                        <option>L</option>
+                        <option>GALON</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-medium text-gray-700 mb-1">Harga Satuan (Rp)</label>
+                    <input type="text" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="Masukkan harga">
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-4 mb-4">
+                <div>
+                    <label class="block font-medium text-gray-700 mb-1">Diskon</label>
+                    <input type="number" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="0">
+                </div>
+                <div>
+                    <label class="block font-medium text-gray-700 mb-1">PPN</label>
+                    <select class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md">
+                        <option>0 %</option>
+                        <option>10 %</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-medium text-gray-700 mb-1">Total Biaya (Rp)</label>
+                    <input type="text" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md bg-yellow-100" placeholder="0" readonly>
+                </div>
+            </div>
+            <div class="flex justify-end">
+                <button class="bg-blue-500 text-white px-4 py-2 rounded flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    Insert Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Section -->
+    <div class="bg-white p-4 rounded-lg shadow">
+        <table id="detailTable" class="display w-full border">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Aksi</th>
+                    <th>No RAB</th>
+                    <th>Kuantitas</th>
+                    <th>Satuan</th>
+                    <th>Harga Satuan (Rp)</th>
+                    <th>Diskon</th>
+                    <th>Harga Diskon (Rp)</th>
+                    <th>PPN</th>
+                    <th>Harga PPN (Rp)</th>
+                    <th>Total Biaya (Rp)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td>
+                        <button class="text-red-500">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.141-2.077-2.182a48.424 48.424 0 0 0-4.625 0 2.121 2.121 0 0 0-2.078 2.182v.919m10.5 0h.008c.754 0 1.497.088 2.237.235muuuuu16.636-.235a48.104 48.104 0 0 1 2.237-.235h.008M6 7.5h12" />
+                            </svg>
+                        </button>
+                    </td>
+                    <td class="no-rab">RAB2505003</td>
+                    <td>432</td>
+                    <td>HARI</td>
+                    <td>1.500.000</td>
+                    <td>0 %</td>
+                    <td>0</td>
+                    <td>12 %</td>
+                    <td>77.820.000</td>
+                    <td>726.320.000</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>
+                        <button class="text-red-500">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.141-2.077-2.182a48.424 48.424 0 0 0-4.625 0 2.121 2.121 0 0 0-2.078 2.182v.919m10.5 0h.008c.754 0 1.497.088 2.237.235muuuuu16.636-.235a48.104 48.104 0 0 1 2.237-.235h.008M6 7.5h12" />
+                            </svg>
+                        </button>
+                    </td>
+                    <td class="no-rab">RAB2505003</td>
+                    <td>2</td>
+                    <td>L</td>
+                    <td>13.000</td>
+                    <td>0 %</td>
+                    <td>0</td>
+                    <td>0 %</td>
+                    <td>0</td>
+                    <td>26.000</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>
+                        <button class="text-red-500">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.141-2.077-2.182a48.424 48.424 0 0 0-4.625 0 2.121 2.121 0 0 0-2.078 2.182v.919m10.5 0h.008c.754 0 1.497.088 2.237.235muuuuu16.636-.235a48.104 48.104 0 0 1 2.237-.235h.008M6 7.5h12" />
+                            </svg>
+                        </button>
+                    </td>
+                    <td class="no-rab">RAB2505003</td>
+                    <td>10</td>
+                    <td>GALON</td>
+                    <td>22.000</td>
+                    <td>5 %</td>
+                    <td>11.000</td>
+                    <td>0 %</td>
+                    <td>0</td>
+                    <td>198.000</td>
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+
+    <div class="flex justify-end space-x-4 mt-4">
+        <button class="bg-green-500 text-white px-4 py-2 rounded">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Save
+        </button>
+        <button class="bg-red-500 text-white px-4 py-2 rounded">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+            </svg>
+            Close
+        </button>
+    </div>
+</div>
+
+@await Html.PartialAsync("_ModalMaterial")
+
+
+
+@section scripts {
+
+    <script>
+            $(document).ready(function () {
+                $('#detailTable').DataTable({
+                    columnControl: [
+            {
+                target: 0,
+                content: ['orderStatus']
+            },
+            {
+                target: 1,
+                content: ['searchText']
+            }
+        ],
+                 columnDefs: [
+                    {
+                        targets: [0, 1],
+                        columnControl:
+                        [
+                        {
+                            target: 0,
+                            content: false
+                        },
+                        {
+                            target: 1,
+                            content: false
+                        }
+                        ]
+
+
+                    }
+                ],
+        ordering: {
+            indicators: false
+            }
+                });
+            });
+    </script>
+    <!-- Uraian Material -->
+        <script>
+         function handleMaterialSelection(material) {
+            document.getElementById('uraianMaterial').value = material.namaBarang;
+            document.getElementById('materialSatuan').value = material.satuanDisplay;
+            document.getElementById('materialHarga').value = formatCurrency(material.hargaSatuan);
+            document.getElementById('selectedMaterialKode').value = material.id;
+            closeModal();
+        }
+
+        // Other JavaScript functions remain the same
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('id-ID').format(amount);
+        }
+
+        function truncateText(text, maxLength) {
+            return text.length > maxLength ? text.substring(0, maxLength) + '...' : text;
+        }
+
+        function openModal() {
+            document.getElementById('materialModal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            fetchMaterials();
+        }
+
+        function closeModal() {
+            document.getElementById('materialModal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function fetchMaterials() {
+            const url = '@Url.Action("GetMaterialListRABBA", "Rancangan-Anggaran-Biaya", new { id = "955b36f3-0196-4593-86f2-959f4512206c" })';
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    const tableBody = document.getElementById('materialTableBody');
+                    tableBody.innerHTML = '';
+
+                    data.data.forEach(material => {
+                        const row = document.createElement('tr');
+                        row.className = 'hover:bg-blue-50 cursor-pointer';
+                        row.innerHTML = `
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.kode}</td>
+                            <td class="px-4 py-3 text-sm text-gray-900" title="${material.namaBarang}">
+                                ${truncateText(material.namaBarang, 20)}
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.groupDisplay}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.tipeDisplay}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.merkDisplay}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.satuanDisplay}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${formatCurrency(material.hargaSatuan)}</td>
+                        `;
+
+                        row.addEventListener('click', () => handleMaterialSelection(material));
+                        tableBody.appendChild(row);
+                    });
+
+                    // Initialize search functionality
+                    document.getElementById('materialSearch').addEventListener('input', function(e) {
+                        const searchTerm = e.target.value.toLowerCase();
+                        const rows = tableBody.querySelectorAll('tr');
+
+                        rows.forEach(row => {
+                            const text = row.textContent.toLowerCase();
+                            row.style.display = text.includes(searchTerm) ? '' : 'none';
+                        });
+                    });
+                })
+                .catch(error => {
+                    console.error('Error fetching materials:', error);
+                });
+        }
+
+    </script>
+
+
+    <!-- NoRab -->
+    <script>
+
+    </script>
+}

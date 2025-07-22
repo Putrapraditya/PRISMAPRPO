@@ -1,0 +1,83 @@
+﻿@{
+    ViewData["Title"] = "Util Menu";
+}
+
+<h2 class="text-2xl font-bold mb-4">Daftar Menu</h2>
+
+<a href="@Url.Action("Create", "UtilMenu")" class="mb-4 inline-block text-white bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded">
+    + Tambah Menu
+</a>
+
+<div class="overflow-x-auto">
+    <table id="menuTable" class="display w-full text-sm text-left border">
+        <thead class="text-xs uppercase bg-gray-100 text-gray-700">
+            <tr>
+                <th>Aksi</th>
+                <th>Kode</th>
+                <th>Judul</th>
+                <th>Header</th>
+                <th>Tampil</th>
+                <th>Pemisah</th>
+                <th>Level</th>
+                <th>Parent</th>
+                <th>Urutan</th>
+                
+            </tr>
+        </thead>
+        <tbody></tbody> <!-- Akan diisi AJAX -->
+    </table>
+</div>
+
+@section Scripts {
+    <!-- jQuery dan DataTables -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('#menuTable').DataTable({
+                ajax: {
+                    url: '@Url.Action("GetMenus", "UtilMenu")',
+                    dataSrc: 'data'
+                },
+                columns: [
+                      {
+                        data: 'kodeMenu',
+                        render: function (data, type, row) {
+                          var editUrl = '@Url.Action("Edit", "UtilMenu", new { id = "__kode__" })'.replace("__kode__", data);
+
+                                    return `
+                                <a href="${editUrl}" class="text-blue-600 hover:underline mr-2"><i data-lucide="square-pen"></i></a>
+
+                            `;
+                        },
+                        orderable: false,
+                        searchable: false
+                    },
+                    { data: 'kodeMenu', render: data => data ?? "" },
+                    { data: 'judulMenu', render: data => data ?? "" },
+                    { data: 'bHeader', render: data => data ? "Ya" : "Tidak" },
+                    { data: 'bTampil', render: data => data ? "Ya" : "Tidak" },
+                    { data: 'bPemisah', render: data => data ? "Ya" : "Tidak" },
+                    { data: 'levelMenu', render: data => data ?? "" },
+                    { data: 'parentMenu', render: data => data ?? "" },
+                    { data: 'urutanMenu', render: data => data ?? "" }
+                  
+                ],
+                language: {
+                    search: "Cari:",
+                    lengthMenu: "Tampilkan _MENU_ entri",
+                    info: "Menampilkan _START_ - _END_ dari _TOTAL_ entri",
+                    paginate: {
+                        next: "Berikutnya",
+                        previous: "Sebelumnya"
+                    }
+                },
+                responsive: true
+            });
+        });
+         $('#menuTable').on('draw.dt', function () {
+            lucide.createIcons();
+        });
+    </script>
+}

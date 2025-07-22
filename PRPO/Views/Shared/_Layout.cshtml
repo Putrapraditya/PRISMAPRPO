@@ -1,0 +1,297 @@
+﻿@using System.Security.Claims
+@inject PRPO.Data.AppDbContext _context
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    @{
+        var tokens = Antiforgery.GetAndStoreTokens(Context);
+    }
+    <meta name="csrf-token" content="@tokens.RequestToken" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - license</title>
+
+    <link rel="icon" type="image/x-icon" href="https://www.wisesa-consulting.com/assets/img/ico-wisesa.svg">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,line-clamp,container-queries"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="@Url.Content("~/Datatables/2.3.2/css/dataTables.dataTables.css")">
+
+    <!-- DataTables ColumnControl plugin CSS -->
+    <link rel="stylesheet" href="@Url.Content("~/Datatables/columncontrol/1.0.4/css/columnControl.dataTables.css")">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+    <!-- DataTables DateTime plugin CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/datetime/1.5.5/css/dataTables.dateTime.min.css">
+    @* <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css"> *@
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
+    <link rel="stylesheet" href="~/css/Index.css" />
+    <link rel="stylesheet" href="@Url.Content("~/Datatables/Customcss/style.css")" />
+    @await RenderSectionAsync("head", required: false)
+
+
+</head>
+
+<body class="bg-gray-100 font-sans">
+    @await Component.InvokeAsync("Toast")
+    <div class="flex h-screen">
+        <!-- Mobile menu button -->
+        <button id="mobileMenuButton" class="md:hidden fixed top-4 left-4 z-50 p-2 rounded-md bg-white shadow-md">
+            <i data-lucide="menu"></i>
+        </button>
+
+        <!-- Sidebar -->
+        <div id="sidebar" class="sidebar bg-white w-64 fixed h-full shadow-md z-40">
+            <div class="p-4 border-b border-gray-200">
+                <h1 class="text-xl font-bold text-gray-800">PR PO Management System</h1>
+            </div>
+
+            <div class="p-4 overflow-y-auto h-[calc(100%-64px)]">
+                <ul class="space-y-2">
+                    @{
+                        var userGroup = User.FindFirst(ClaimTypes.Role)?.Value;
+                        if (!string.IsNullOrEmpty(userGroup))
+                        {
+                            // Get all menus the user has access to
+                            var accessibleMenus = _context.UtilGroupMenus
+                            .Where(g => g.KodeGroup == userGroup && g.bView)
+                            .Select(g => g.KodeMenu)
+                            .ToList();
+
+                            // Get header menus (bHeader = true)
+                            var headerMenus = _context.UtilMenus
+                            .Where(m => m.bHeader && m.bTampil && accessibleMenus.Contains(m.KodeMenu))
+                            .OrderBy(m => m.UrutanMenu)
+                            .ToList();
+
+                            foreach (var menu in headerMenus)
+                            {
+                                // Get menu control info
+                                var menuControl = _context.UtilMenuControls
+                                .FirstOrDefault(mc => mc.KodeMenu == menu.KodeMenu);
+
+                                // Get submenus for this header
+                                var subMenus = _context.UtilMenus
+                                .Where(m => m.ParentMenu == menu.KodeMenu && m.bTampil && accessibleMenus.Contains(m.KodeMenu))
+                                .OrderBy(m => m.UrutanMenu)
+                                .ToList();
+
+                                if (subMenus.Any())
+                                {
+                                    <li class="menu-item">
+                                        <button class="w-full flex items-center justify-between p-3 rounded-lg hover:bg-blue-50 text-gray-700 hover:text-blue-600 transition-colors duration-200">
+                                            <div class="flex items-center">
+                                                <span class="ml-3">@menu.JudulMenu</span>
+                                            </div>
+                                            <i data-lucide="chevron-down" class="w-4 h-4 chevron"></i>
+                                        </button>
+                                        <ul class="submenu pl-8 mt-1 space-y-1">
+                                            @foreach (var subMenu in subMenus)
+                                            {
+                                                var subMenuControl = _context.UtilMenuControls
+                                                .FirstOrDefault(mc => mc.KodeMenu == subMenu.KodeMenu);
+                                                <li>
+                                                    <a href="@Url.Content("~/" + (subMenuControl?.NamaAssembly ?? "Home"))" class="block p-2 rounded-lg hover:bg-blue-50 text-gray-600 hover:text-blue-600 transition-colors duration-200">
+                                                        <span>@subMenu.JudulMenu</span>
+                                                    </a>
+                                                </li>
+                                            }
+                                        </ul>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li>
+                                        <a href="@Url.Content("~/" + (menuControl?.NamaAssembly ?? "Home"))" class="menu-item flex items-center p-3 rounded-lg hover:bg-blue-50 text-gray-700 hover:text-blue-600 transition-colors duration-200">
+                                            <span class="ml-3">@menu.JudulMenu</span>
+                                        </a>
+                                    </li>
+                                }
+                            }
+                        }
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div class="relative flex w-full flex-col" style="background-color: #F2F7FF;">
+            <div class="px-6 py-4 flex justify-between items-center border-b border-gray-300">
+                <div class="my-auto">
+                    <nav class="text-md flex" aria-label="Breadcrumb">
+                        <ol class="space-x-1 inline-flex items-center font-semibold text-[#A3A3A3] rtl:space-x-reverse md:space-x-2">
+                            <li class="inline-flex items-center">
+                                <a href="/" class="inline-flex items-center font-medium hover:text-[#384295]">
+                                    <svg class="me-2.5 h-4 w-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z" />
+                                    </svg>
+                                </a>
+                            </li>
+
+                            <li id="breadcrumb-segments"></li>
+                        </ol>
+                    </nav>
+                </div>
+
+                <!-- Right side of navbar -->
+                <div class="flex items-center space-x-6">
+                    <!-- Project Info -->
+                    <div class="hidden sm:flex flex-col text-right mr-4">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            var kodeProyek = User.FindFirst("KodeProyek")?.Value;
+                            var namaProyek = User.FindFirst("NamaProyek")?.Value;
+                            if (!string.IsNullOrEmpty(namaProyek))
+                            {
+                                <span class="text-sm font-semibold text-gray-700">Proyek Aktif:</span>
+                                <span class="text-md font-bold text-blue-700 truncate max-w-xs" title="@namaProyek">@namaProyek</span>
+                            }
+                        }
+                    </div>
+
+                    <!-- Change Project Button -->
+                    <form method="post" action="@Url.Action("Index", "MsProyek")" class="inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit"
+                                class="px-3 py-1 rounded-md border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white transition-colors duration-200"
+                                title="Ganti Proyek">
+                            Ganti Proyek
+                        </button>
+                    </form>
+
+                    <!-- Notification Icon -->
+                    <button class="relative">
+                        <i data-lucide="bell" class="w-6 h-6 text-gray-600"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 rounded-full w-3 h-3"></span>
+                    </button>
+
+                    <!-- User Dropdown -->
+                    <div class="relative" data-dropdown-toggle="userDropdown" data-dropdown-placement="bottom-start" type="button">
+                        <img id="avatarButton" class="h-10 w-10 cursor-pointer rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-5.jpg" alt="User dropdown" />
+                        <div class="absolute right-0 mt-2 w-44 rounded-lg shadow-lg bg-white ring-1 ring-black ring-opacity-5 hidden z-20" id="userDropdown">
+                            <div class="px-4 py-3 text-gray-900 text-sm">
+                                <div>@User.Identity.Name</div>
+                                <div class="truncate font-medium text-gray-600">
+                                    @if (User.Identity.IsAuthenticated)
+                                    {
+                                        var role = User.FindFirst(ClaimTypes.Role)?.Value ?? "User";
+                                        @role
+                                    }
+                                    else
+                                    {
+                                        @:Guest
+                                    }
+                                </div>
+                            </div>
+                            <ul class="py-2 text-gray-700 text-sm" aria-labelledby="avatarButton">
+                                <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">Dashboard</a></li>
+                                <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">Settings</a></li>
+                                <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">Earnings</a></li>
+                            </ul>
+                            <div class="py-1 border-t border-gray-200">
+                                <form method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" formaction="@Url.Action("Logout", "Auth")"
+                                            class="w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                        Sign out
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+            <script src="~/js/Script.js"></script>
+            <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+            @* <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script> *@
+            <!-- DataTables core -->
+            <script src="@Url.Content("~/Datatables/2.3.2/js/dataTables.js")"></script>
+
+            <!-- DataTables ColumnControl plugin -->
+            <script src="@Url.Content("~/Datatables/columncontrol/1.0.4/dataTables.columnControl.js")"></script>
+            <script src="@Url.Content("~/Datatables/columncontrol/1.0.4/js/columnControl.dataTables.js")" </script>
+
+            <!-- DataTables DateTime plugin -->
+            <script src="https://cdn.datatables.net/datetime/1.5.5/js/dataTables.dateTime.min.js"></script>
+            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+            <script src="https://unpkg.com/lucide@latest"></script>
+            <div class="flex-1 md:ml-64 p-6">
+                <div class="bg-white rounded-lg shadow p-6">
+                    @RenderBody()
+                </div>
+              
+            </div>
+        </div>
+    </div>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            lucide.createIcons();
+        });
+    </script>
+    <script>
+
+
+
+        document.addEventListener("DOMContentLoaded", function() {
+            // Get the current URL path
+            const currentPath = window.location.pathname;
+
+            // Split the path into segments
+            const pathSegments = currentPath
+                .split('/') // Split by '/'
+                .filter(segment => segment.length > 0); // Remove empty segments
+
+            // Container to hold the breadcrumb list
+            const breadcrumbContainer = document.getElementById('breadcrumb-segments');
+
+            // Initialize the breadcrumb path with the base URL
+            let breadcrumbPath = '/';
+
+            // Loop through the segments and create breadcrumb items
+            pathSegments.forEach((segment, index) => {
+                breadcrumbPath += segment + '/';
+
+                // Create a new list item for each segment
+                const breadcrumbItem = document.createElement('li');
+                breadcrumbItem.classList.add('inline-flex', 'items-center');
+
+                // If it's not the last segment, make it a link
+                if (index < pathSegments.length - 1) {
+                    breadcrumbItem.innerHTML =
+                        <div class="flex items-center">
+                            <svg class="mx-1 h-3 w-3 rtl:rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
+                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4" />
+                            </svg>
+        <a href="${breadcrumbPath}" class="ms-1 hover:text-[#384295]">
+                                ${segment}
+                            </a>
+                        </div>
+                    ;
+                } else {
+                    // For the last segment, just display it without a link
+                    breadcrumbItem.innerHTML =
+                        <div class="flex items-center">
+                            <svg class="mx-1 h-3 w-3 rtl:rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
+                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4" />
+                            </svg>
+        <span class="ms-1 text-[#384295] md:ms-2">
+                                ${segment}
+                            </span>
+                        </div>
+                    ;
+                }
+
+                // Append the breadcrumb item to the container
+                breadcrumbContainer.appendChild(breadcrumbItem);
+            });
+        });
+    </script>
+</body>
+</html>

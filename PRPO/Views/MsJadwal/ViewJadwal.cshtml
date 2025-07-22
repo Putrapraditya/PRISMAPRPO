@@ -1,0 +1,132 @@
+﻿
+@{
+	ViewBag.Title = "Jadwal";
+}
+<div class="container mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-gray-800">Detail Jadwal</h1>
+        <p class="text-gray-600">Data Detail Jadwal Item Tipe/Kategori : Infrastructure/Jalan Kavling</p>
+    </div>
+
+    <!-- Table Container -->
+    <div class="bg-white shadow-md rounded-lg overflow-hidden table-container">
+        <table class="w-full text-sm text-left text-gray-500">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                <tr>
+                    <th scope="col" class="px-4 py-3">Term</th>
+                    <th scope="col" class="px-4 py-3">Item Pekerjaan</th>
+                    <th scope="col" class="px-4 py-3">Hari</th>
+                    <th scope="col" class="px-4 py-3">1</th>
+                    <th scope="col" class="px-4 py-3">2</th>
+                    <th scope="col" class="px-4 py-3">3</th>
+                    <th scope="col" class="px-4 py-3">4</th>
+                    <th scope="col" class="px-4 py-3">5</th>
+                    <th scope="col" class="px-4 py-3">6</th>
+                    <th scope="col" class="px-4 py-3">7</th>
+                </tr>
+                <tr class="progress-header">
+                    <td colspan="3" class="px-4 py-2"></td>
+                    <td class="px-4 py-2">14 Apr 2025</td>
+                    <td class="px-4 py-2">15 Apr 2025</td>
+                    <td class="px-4 py-2">16 Apr 2025</td>
+                    <td class="px-4 py-2">17 Apr 2025</td>
+                    <td class="px-4 py-2">18 Apr 2025</td>
+                    <td class="px-4 py-2">19 Apr 2025</td>
+                    <td class="px-4 py-2">20 Apr 2025</td>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Termin Rows -->
+                <tr class="bg-white border-b">
+                    <td class="px-4 py-3 font-medium text-gray-900">Termin-1</td>
+                    <td class="px-4 py-3">pek. pembesian & cor sloof</td>
+                    <td class="px-4 py-3">2</td>
+                    <td class="px-4 py-3"></td>
+                    <td class="px-4 py-3"></td>
+                    <td class="px-4 py-3"></td>
+                    <td class="px-4 py-3"></td>
+                    <td class="px-4 py-3"></td>
+                    <td class="px-4 py-3"></td>
+                    <td class="px-4 py-3"></td>
+                </tr>
+                <tr class="bg-white border-b">
+                    <td class="px-4 py-3 font-medium text-gray-900">Termin-2</td>
+                    <td class="px-4 py-3">pek. bowplank</td>
+                    <td class="px-4 py-3">3</td>
+                    <td class="px-4 py-3"></td>
+                    <td class="px-4 py-3"></td>
+                    <td class="px-4 py-3"></td>
+                    <td class="px-4 py-3"></td>
+                    <td class="px-4 py-3"></td>
+                    <td class="px-4 py-3"></td>
+                    <td class="px-4 py-3"></td>
+                </tr>
+                <tr class="bg-white border-b">
+                    <td class="px-4 py-3 font-medium text-gray-900">Termin-3</td>
+                    <td class="px-4 py-3">pek. pondasi batu kali</td>
+                    <td class="px-4 py-3">5</td>
+                    <td class="px-4 py-3"></td>
+                    <td class="px-4 py-3"></td>
+                    <td class="px-4 py-3"></td>
+                    <td class="px-4 py-3"></td>
+                    <td class="px-4 py-3"></td>
+                    <td class="px-4 py-3"></td>
+                    <td class="px-4 py-3"></td>
+                </tr>
+
+                <!-- Progress Rencana -->
+                <tr class="progress-row border-b">
+                    <td class="px-4 py-3 font-medium text-gray-900">Progress Rencana</td>
+                    <td class="px-4 py-3"></td>
+                    <td class="px-4 py-3">10</td>
+                    <td class="px-4 py-3 percentage-cell">10.00%</td>
+                    <td class="px-4 py-3 percentage-cell">10.00%</td>
+                    <td class="px-4 py-3 percentage-cell">10.00%</td>
+                    <td class="px-4 py-3 percentage-cell">10.00%</td>
+                    <td class="px-4 py-3 percentage-cell">10.00%</td>
+                    <td class="px-4 py-3 percentage-cell">10.00%</td>
+                    <td class="px-4 py-3 percentage-cell">10.00%</td>
+                </tr>
+
+                <!-- Total Rencana -->
+                <tr class="progress-row border-b">
+                    <td class="px-4 py-3 font-medium text-gray-900">Total Rencana</td>
+                    <td class="px-4 py-3"></td>
+                    <td class="px-4 py-3">10</td>
+                    <td class="px-4 py-3 percentage-cell">10.00%</td>
+                    <td class="px-4 py-3 percentage-cell">20.00%</td>
+                    <td class="px-4 py-3 percentage-cell">30.00%</td>
+                    <td class="px-4 py-3 percentage-cell">40.00%</td>
+                    <td class="px-4 py-3 percentage-cell">50.00%</td>
+                    <td class="px-4 py-3 percentage-cell">60.00%</td>
+                    <td class="px-4 py-3 percentage-cell">60.00%</td>
+                </tr>
+
+                <!-- Actual Progress -->
+                <tr class="actual-row">
+                    <td class="px-4 py-3 font-medium text-gray-900">Actual Progress</td>
+                    <td class="px-4 py-3"></td>
+                    <td class="px-4 py-3">-</td>
+                    <td class="px-4 py-3">M. ARIEL : 0.00%</td>
+                    <td class="px-4 py-3">M. ARIEL : 0.00%</td>
+                    <td class="px-4 py-3">M. ARIEL : 0.00%</td>
+                    <td class="px-4 py-3">M. ARIEL : 0.00%</td>
+                    <td class="px-4 py-3">M. ARIEL : 0.00%</td>
+                    <td class="px-4 py-3">M. ARIEL : 0.00%</td>
+                    <td class="px-4 py-3">M. ARIEL : 0.00%</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="mt-6 flex justify-end space-x-3">
+        <button type="button" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 focus:outline-none">
+            Update
+        </button>
+        <button type="button" class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg text-sm px-5 py-2.5">
+            Close
+        </button>
+    </div>
+</div>

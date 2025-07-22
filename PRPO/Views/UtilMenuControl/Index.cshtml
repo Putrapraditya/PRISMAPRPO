@@ -1,0 +1,88 @@
+﻿@{
+    ViewData["Title"] = "Control Menu";
+}
+
+
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold">@ViewData["Title"]</h1>
+    <a asp-action="Create" class="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 focus:bg-blue-700 active:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition ease-in-out duration-150">
+        <i class="w-4 h-4 mr-2" data-lucide="plus"></i> Create New
+    </a>
+</div>
+
+<div class="bg-white rounded-lg shadow overflow-hidden">
+    <div class="p-4">
+        <table id="utilMenuTable" class="w-full table-auto">
+            <thead>
+                <tr >
+                    <th class="py-3 px-6 text-center">Actions</th>
+                    <th class="py-3 px-6 text-left">Kode Menu</th>
+                    <th class="py-3 px-6 text-left">Nama Assembly</th>
+                    <th class="py-3 px-6 text-left">Nama Class</th>
+                    
+                </tr>
+            </thead>
+            <tbody >
+                <!-- Data will be loaded via AJAX -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+
+    <script>
+             const editutilmenucontroll = "@Url.Action("Edit", "UtilMenuControl")"
+
+        $(document).ready(function () {
+            // Initialize Lucide icons
+            lucide.createIcons();
+
+            // Initialize DataTable with AJAX
+            var table = $('#utilMenuTable').DataTable({
+                ajax: {
+                    url: '@Url.Action("GetAll", "UtilMenuControl")',
+                    dataSrc: 'data'
+                },
+                columns: [
+                     {
+                        data: null,
+                        render: function (data, type, row) {
+                         const urleditutilmenucontroll = `${editutilmenucontroll}?kode=${row.kodeMenu}`;
+
+                            return `
+                                <div class="flex justify-center space-x-2">
+                                <a href="${urleditutilmenucontroll}" class="text-blue-600 hover:text-blue-900">
+                                        <i data-lucide="square-pen" class="w-5 h-5"></i>
+                                    </a>
+
+                                </div>
+                            `;
+                        },
+                        orderable: false
+                    },
+                    { data: 'kodeMenu' },
+                    { data: 'namaAssembly' },
+                    { data: 'namaClass' }
+                   
+                ],
+                responsive: true,
+                language: {
+                    emptyTable: "No data available in table",
+                    info: "Showing _START_ to _END_ of _TOTAL_ entries",
+                    infoEmpty: "Showing 0 to 0 of 0 entries",
+                    infoFiltered: "(filtered from _MAX_ total entries)",
+                    lengthMenu: "Show _MENU_ entries",
+                    search: "Search:",
+                    zeroRecords: "No matching records found"
+                }
+            });
+
+            // Refresh Lucide icons after DataTable renders
+            table.on('draw', function () {
+                lucide.createIcons();
+            });
+        });
+
+    </script>
+}

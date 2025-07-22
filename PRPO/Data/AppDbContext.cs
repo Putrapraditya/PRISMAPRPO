@@ -1,0 +1,60 @@
+﻿using Microsoft.EntityFrameworkCore;
+using PRPO.Entities;
+
+namespace PRPO.Data
+{
+    public class AppDbContext : DbContext
+    {
+        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+        //  Utility
+        public DbSet<UtilUser> UtilUsers { get; set; }
+
+        //Master
+        public DbSet<MsDokumen> MsDokumens { get; set; }
+        public DbSet<MsDokumenDetail> MsDokumenDetails { get; set; }
+        public DbSet<MsSupplier> MsSuppliers { get; set; }
+        public DbSet<LookupDetail> LookupDetails { get; set; }
+        public DbSet<LookupHeader> LookupHeaders { get; set; }
+        public DbSet<MSVendor> MSVendors { get; set; }
+
+        public DbSet<FileAttachment> FileAttachments { get; set; }
+
+        public DbSet<MsProyek> MsProyeks { get; set; }
+        public DbSet<MsUpah> MsUpahs { get; set; }
+        public DbSet<MsSewa> MsSewas { get; set; }
+        public DbSet<MSInfrastruktur> MSInfrastrukturs { get; set; }
+        public DbSet<MsTerminHdr> MsTerminHdrs { get; set; }
+        public DbSet<MsTerminDtl> MsTerminDtls { get; set; }
+
+        public DbSet<Rab> Rabs { get; set; }
+        public DbSet<RabDetail> RabDetails { get; set; }
+
+        public DbSet<TrRAB_BAHdr> TrRAB_BAHdrs { get; set; }
+        public DbSet<TrRAB_BADtl> TrRAB_BADtls { get; set; }
+
+        //utility
+        public DbSet<UtilGroupMenu> UtilGroupMenus { get; set; }
+        public DbSet<UtilMenu> UtilMenus { get; set; }
+        public DbSet<UtilGroupUser> UtilGroupUsers { get; set; }
+        public DbSet<UtilMenuControl> UtilMenuControls { get; set; }
+        public DbSet<UtilButton> UtilButtons { get; set; }
+        public DbSet<UtilGroupButtonPermission> UtilGroupButtonPermissions { get; set; }
+
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+
+
+           
+
+            modelBuilder.Entity<UtilGroupMenu>()
+                .HasKey(UGM => new { UGM.KodeGroup, UGM.KodeMenu });
+
+            modelBuilder.Entity<MsDokumenDetail>()
+                .HasKey(MDD => new { MDD.KodePerusahaan, MDD.KodeCabang, MDD.KodeDivisi,MDD.KodeDokumen, MDD.Periode });
+
+
+            base.OnModelCreating(modelBuilder);
+        }
+    }
+}

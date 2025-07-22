@@ -1,0 +1,181 @@
+﻿@model IEnumerable<PRPO.Entities.MsSewa>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Manajemen Upah";
+}
+@section head {
+    <style>
+        .tab-pane {
+            display: none;
+        }
+
+            .tab-pane.active {
+                display: block;
+            }
+
+    </style>
+}
+
+<!-- Tabs Navigation -->
+<ul class="flex flex-wrap -mb-px text-sm font-medium text-center" id="default-tab" role="tablist">
+    <li class="me-2" role="presentation">
+        <button class="inline-block p-4 border-b-2 rounded-t-lg active text-blue-600 border-blue-500"
+                id="data-pekerjaan-tab"
+                data-tabs-target="#tab-data-pekerjaan"
+                type="button"
+                role="tab"
+                aria-controls="tab-data-pekerjaan"
+                aria-selected="true">
+            1. Data Pekerjaan
+        </button>
+    </li>
+    <li class="me-2" role="presentation">
+        <button class="inline-block p-4 border-b-2 rounded-t-lg hover:text-gray-600 hover:border-gray-300"
+                id="data-group-tab"
+                data-tabs-target="#tab-data-group"
+                type="button"
+                role="tab"
+                aria-controls="tab-data-group"
+                aria-selected="false">
+            2. Data Group
+        </button>
+    </li>
+    <li role="presentation">
+        <button class="inline-block p-4 border-b-2 rounded-t-lg hover:text-gray-600 hover:border-gray-300"
+                id="satuan-tab"
+                data-tabs-target="#tab-satuan"
+                type="button"
+                role="tab"
+                aria-controls="tab-satuan"
+                aria-selected="false">
+            3. Satuan
+        </button>
+    </li>
+</ul>
+
+<!-- Tab Content -->
+<div id="default-tab-content">
+    <!-- Tab 1: Data Pekerjaan -->
+    <div class="p-4 rounded-lg bg-white" id="tab-data-pekerjaan" role="tabpanel" aria-labelledby="data-pekerjaan-tab">
+        @await Html.PartialAsync("_DataBarangGrid", Model)
+    </div>
+
+    <!-- Tab 2: Data Group -->
+    <div class="hidden p-4 rounded-lg bg-white" id="tab-data-group" role="tabpanel" aria-labelledby="data-group-tab">
+        @await Html.PartialAsync("_DataGroupGrid")
+    </div>
+
+    <!-- Tab 3: Satuan -->
+    <div class="hidden p-4 rounded-lg bg-white" id="tab-satuan" role="tabpanel" aria-labelledby="satuan-tab">
+        @await Html.PartialAsync("_SatuanGrid")
+    </div>
+</div>
+
+@section Scripts {
+    <!-- DataTables JS -->
+
+
+    <!-- Manual Flowbite-like Tabs Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const tabs = document.querySelectorAll('[data-tabs-target]');
+            const tabContents = document.querySelectorAll('[role="tabpanel"]');
+            let satuanInitialized = false; // Cegah inisialisasi ulang
+            let groupInitialized = false;
+
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function (e) {
+                    e.preventDefault();
+
+                    // Hide all tab contents
+                    tabContents.forEach(content => {
+                        content.classList.add('hidden');
+                    });
+
+                    // Remove active class from all tabs
+                    tabs.forEach(t => {
+                        t.classList.remove('text-blue-600', 'border-blue-500');
+                        t.classList.add('hover:text-gray-600', 'hover:border-gray-300');
+                    });
+
+                    // Show the selected tab content
+                    const targetId = this.getAttribute('data-tabs-target');
+                    const targetContent = document.querySelector(targetId);
+                    if (targetContent) {
+                        targetContent.classList.remove('hidden');
+                    }
+
+                    // Add active class to current tab
+                    this.classList.remove('hover:text-gray-600', 'hover:border-gray-300');
+                    this.classList.add('text-blue-600', 'border-blue-500');
+
+                    // Panggil initSatuanScript hanya sekali
+                    if (targetId === "#tab-satuan" && typeof initSatuanScript === 'function' && !satuanInitialized) {
+                        initSatuanScript();
+                        satuanInitialized = true;
+
+                    }
+
+                    // Panggil initGroupScript hanya sekali
+                    if (targetId === "#tab-data-group" && typeof initGroupScript === 'function' && !groupInitialized) {
+                        initGroupScript();
+                        groupInitialized = true;
+
+                    }
+
+
+                });
+            });
+        });
+    </script>
+
+    <script>
+        const editbarangSewa = "@Url.Action("Edititem", "MsSewa")"
+
+        $(function () {
+            $('#data-Barang-table').DataTable({
+                processing: true,
+                serverSide: false,
+                ajax: {
+                url: '@Url.Action("GetItemnDetails", "MsSewa")',
+                type: 'GET',
+                dataType: 'json'
+            },
+                        columns: [
+            {
+                data: null,
+                render: function (data, type, row) {
+                                 const urleditbarangSewa = `${editbarangSewa}?kode=${row.kodeItem}`;
+
+                    return ` <button class="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-xs px-2.5 py-2.5 text-center me-2 mb-2  btnEdit"><a href="${urleditbarangSewa}"><i class="h-4 w-4" data-lucide="square-pen"></i></a></button>`;
+                }
+            },
+            { data: 'kodeItem' },
+            { data: 'kodeCoa' },
+            { data: 'namaItem' },
+            { data: 'groupDisplay' },
+            { data: 'satuanDisplay' },
+            { data: 'hargaSatuan' },
+             {
+                    data: 'isActive',
+                    render: function (data, type, row) {
+                        return data == true
+                            ? `@await Component.InvokeAsync("Badge", new { value = "Aktif", type = "success" })`
+                            : `@await Component.InvokeAsync("Badge", new { value = "Tidak Aktif", type = "danger" })`;
+                    }
+                }
+        ],
+                language: {
+                    processing: "Memuat data...",
+                    emptyTable: "Tidak ada data"
+                }
+            });
+        });
+            $('#data-Barang-table').on('draw.dt', function () {
+            lucide.createIcons();
+        });
+
+    </script>
+}

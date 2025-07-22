@@ -1,0 +1,232 @@
+﻿/* Add styles here */
+/* Modern DataTables CSS */
+.dataTables_wrapper {
+    color: #5a5a5a;
+    margin: 20px 0;
+}
+
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter {
+        margin-bottom: 15px;
+    }
+
+        .dataTables_wrapper .dataTables_length select,
+        .dataTables_wrapper .dataTables_filter input {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 6px 12px;
+            background-color: #fff;
+            box-shadow: inset 0 1px 1px rgba(0,0,0,0.075);
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+            .dataTables_wrapper .dataTables_filter input:focus,
+            .dataTables_wrapper .dataTables_length select:focus {
+                border-color: #66afe9;
+                outline: 0;
+                box-shadow: inset 0 1px 1px rgba(0,0,0,0.075), 0 0 8px rgba(102,175,233,0.6);
+            }
+
+table.dataTable {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 0 auto;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+    table.dataTable thead th {
+        background-color: #d5d6d6;
+        padding: 12px 24px;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 500;
+        color: #000000;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+        table.dataTable thead th:after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -2px;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, #4a6cf7, #3a5bd9);
+        }
+
+    table.dataTable tbody tr {
+        padding: 16px 24px;
+        font-size: 14px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+        table.dataTable tbody tr:hover {
+            background-color: #dddddd;
+            transform: translateX(2px);
+        }
+
+        table.dataTable tbody tr:nth-child(even) {
+            background-color: #ffffff;
+        }
+
+            table.dataTable tbody tr:nth-child(even):hover {
+                background-color: #f5f7ff;
+            }
+
+    table.dataTable tbody td {
+        padding: 14px 16px;
+        vertical-align: middle;
+    }
+
+.dataTables_wrapper .dataTables_paginate {
+    display: flex !important;
+    gap: 8px !important;
+}
+
+div.dt-container .dt-paging .dt-paging-button {
+    padding: 6px 14px !important;
+    border: 1px solid #d1d5db !important;
+    border-radius: 8px !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    color: #374151 !important;
+    background-color: white !important;
+    cursor: pointer !important;
+}
+
+    div.dt-container .dt-paging .dt-paging-button.current,
+    div.dt-container .dt-paging .dt-paging-button.current:hover {
+        background: #eff6ff !important;
+        color: #3e78f5;
+        border-color: #93c5fd !important;
+    }
+
+    div.dt-container .dt-paging .dt-paging-button:hover {
+        color: #333;
+        border-color: #ddd;
+        background: linear-gradient(to bottom, #000000, #4d6dee) !important;
+    }
+
+.dataTables_wrapper .dataTables_info {
+    padding-top: 10px;
+    color: #666;
+}
+
+
+
+table.dataTable span.dtcc div.dtcc-search > div input {
+    width: 100% !important;
+    max-width: 220px !important;
+    height: 45px !important;
+    padding: 12px !important;
+    border-radius: 12px !important;
+    border: 1.5px solid lightgrey !important;
+    outline: none !important;
+    transition: all 0.3s cubic-bezier(0.19, 1, 0.22, 1) !important;
+    box-shadow: 0px 0px 20px -18px !important;
+}
+
+table.dataTable span.dtcc div.dtcc-search > div div.dtcc-search-type-icon {
+    display: none !important;
+}
+
+table.dataTable span.dtcc div.dtcc-search > div select {
+    pointer-events: none !important;
+}
+
+.dt-search {
+    position: relative;
+    margin-top: 20px;
+}
+
+.dt-input {
+    font-size: 16px;
+    padding: 10px 10px 10px 5px;
+    display: block;
+    width: 200px;
+    border: none;
+    border-bottom: 1px solid #515151;
+    background: transparent;
+}
+
+    .dt-input:focus {
+        outline: none;
+    }
+
+.label-seartch {
+    color: #999;
+    font-size: 18px;
+    font-weight: normal;
+    position: absolute;
+    pointer-events: none;
+    left: 5px;
+    top: 10px;
+    transition: 0.2s ease all;
+    -moz-transition: 0.2s ease all;
+    -webkit-transition: 0.2s ease all;
+}
+
+.dt-input:focus ~ .label-seartch, .dt-input:valid ~ .label-seartch {
+    top: -20px;
+    font-size: 14px;
+    color: #5264AE;
+}
+
+.bar {
+    position: relative;
+    display: block;
+    width: 200px;
+}
+
+    .bar:before, .bar:after {
+        content: '';
+        height: 2px;
+        width: 0;
+        bottom: 1px;
+        position: absolute;
+        background: #5264AE;
+        transition: 0.2s ease all;
+        -moz-transition: 0.2s ease all;
+        -webkit-transition: 0.2s ease all;
+    }
+
+    .bar:before {
+        left: 50%;
+    }
+
+    .bar:after {
+        right: 50%;
+    }
+
+.dt-input:focus ~ .bar:before, .dt-input:focus ~ .bar:after {
+    width: 50%;
+}
+
+.highlight {
+    position: absolute;
+    height: 60%;
+    width: 100px;
+    top: 25%;
+    left: 0;
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.dt-input:focus ~ .highlight {
+    animation: inputHighlighter 0.3s ease;
+}
+
+@keyframes inputHighlighter {
+    from {
+        background: #5264AE;
+    }
+
+    to {
+        width: 0;
+        background: transparent;
+    }
+}

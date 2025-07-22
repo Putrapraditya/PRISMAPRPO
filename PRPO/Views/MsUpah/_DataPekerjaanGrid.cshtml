@@ -1,0 +1,37 @@
+﻿@{
+    ViewData["Title"] = "Data Pekerjaan Grid";
+}
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+    <div></div>
+    <div></div>
+    <div class="flex justify-end">
+        <a href="@Url.Action("CreatePekerjaan", "MsUpah")"
+           class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none">
+            Tambah Pekerjaan
+        </a>
+    </div>
+</div>
+
+<table id="data-Pekerjaan-table" class="display w-full border-collapse border border-gray-300 rounded-lg">
+    <thead class="bg-gray-100">
+        <tr>
+            <th>Action</th>
+            <th>Kode Pekerjaan</th>
+            <th>Kode Coa</th>
+            <th>Pekerjaan</th>
+            <th>Group</th>
+            <th>Satuan</th>
+            <th>Harga Satuan</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- Data akan diisi melalui DataTable -->
+    </tbody>
+</table>
+
+
+
+ 
+

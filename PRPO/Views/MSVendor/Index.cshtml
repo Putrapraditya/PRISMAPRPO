@@ -1,0 +1,97 @@
+﻿
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Master Vendor";
+}
+
+
+
+<!-- Tab Content -->
+<div id="default-tab-content">
+    <div class="flex justify-between items-center mb-4">
+        <div>
+            <h2 class="text-2xl font-bold">Master Vendor</h2>
+            <p class="text-gray-500">Data Master Vendor</p>
+        </div>
+        <div>
+            <a href="@Url.Action("CreateVendor", "MSVendor")"
+               class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none">
+                Tambah Vendor
+            </a>
+        </div>
+    </div>
+</div>
+
+    <table id="data-Barang-table" class="display w-full border-collapse border border-gray-300 rounded-lg">
+        <thead class="bg-gray-100">
+            <tr>
+                <th>Action</th>
+                   <th>Kode Vendor</th>
+            <th>Nama vendor</th>
+            <th>No Telp </th>
+            <th>Email</th>
+            <th>Alamat</th>
+            <th>PIC</th>
+            <th>No telp PIC</th>
+                <th >Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            
+        </tbody>
+    </table>
+
+</div>
+
+@section Scripts {
+    <script>
+        const editbarangSewa = "@Url.Action("EditVendor", "MSVendor")"
+
+        $(function () {
+            $('#data-Barang-table').DataTable({
+                processing: true,
+                serverSide: false,
+            scrollX: true,     
+                ajax: {
+                url: '@Url.Action("ListDAtaMsVendor", "MSVendor")',
+                type: 'GET',
+                dataType: 'json'
+            },
+                        columns: [
+            {
+                data: null,
+                render: function (data, type, row) {
+                                 const urleditbarangSewa = `${editbarangSewa}/${row.id}`;
+
+                    return ` <button class="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-xs px-2.5 py-2.5 text-center me-2 mb-2  btnEdit"><a href="${urleditbarangSewa}"><i class="h-4 w-4" data-lucide="square-pen"></i></a></button>`;
+                }
+            },
+            { data: 'noVendor' },
+            { data: 'nameVendor' },
+            { data: 'noTelp' },
+            { data: 'email' },
+            { data: 'alamat' },
+            { data: 'pic' },
+            { data: 'noTelpPic' },
+             {
+                    data: 'isActive',
+                    render: function (data, type, row) {
+                        return data == true
+                            ? `@await Component.InvokeAsync("Badge", new { value = "Aktif", type = "success" })`
+                            : `@await Component.InvokeAsync("Badge", new { value = "Tidak Aktif", type = "danger" })`;
+                    }
+                }
+        ],
+                language: {
+                    processing: "Memuat data...",
+                    emptyTable: "Tidak ada data"
+                }
+            });
+        });
+            $('#data-Barang-table').on('draw.dt', function () {
+            lucide.createIcons();
+        });
+
+    </script>
+}

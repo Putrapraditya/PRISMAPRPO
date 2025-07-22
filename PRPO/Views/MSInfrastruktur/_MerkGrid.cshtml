@@ -1,0 +1,219 @@
+﻿@{
+    ViewData["Title"] = "Merk Grid";
+}
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+    <div></div>
+    <div></div>
+    <div class="flex justify-end">
+        <button id="btnAddMerk" onclick="openAddMerkModal()" type="button"
+                class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none">
+            Tambah Merk
+        </button>
+    </div>
+</div>
+
+<table id="data-MerkInfrastruktur-table" class="display w-full border-collapse border border-gray-300 rounded-lg">
+    <thead class="bg-gray-100">
+        <tr>
+            <th>Action</th>
+            <th>Kode</th>
+            <th>Nama Merk</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<!-- Modal Add/Edit -->
+<div id="MerkModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black bg-opacity-50">
+    <div class="flex items-center justify-center min-h-screen px-4">
+        <div class="relative bg-white rounded-lg shadow w-full max-w-md p-6">
+            <h3 id="modalTitleMerk" class="text-xl font-semibold mb-4">Tambah Merk</h3>
+
+            <!-- Form Input -->
+            <input type="hidden" id="MerkId" />
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700">Kode Merk</label>
+                <input type="text" id="kodeMerk" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 bg-gray-100" readonly />
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700">Nama Merk *</label>
+                <input type="text" id="namaMerk" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" required />
+                <span id="error-nama-Merk" class="text-red-500 text-xs hidden">Nama Merk harus diisi.</span>
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700">Status</label>
+                <input type="text" id="statusMerk" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 bg-gray-100" readonly />
+            </div>
+
+            <!-- Tombol Action -->
+            <div class="flex justify-end space-x-3">
+                <button id="ubahStatusBtnMerk" class="hidden inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none">
+                    Ubah Status
+                </button>
+                <button id="simpanMerkBtn" class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none">
+                    Simpan
+                </button>
+                <button onclick="closeMerkModal()" type="button" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-100">
+                    Batal
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AntiForgeryToken untuk AJAX POST -->
+<form method="post" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
+<script>
+    let isEditMerk = false;
+    let currentDataMerk = null;
+
+    function openAddMerkModal() {
+        isEditMerk = false;
+        currentDataMerk = null;
+
+        document.getElementById("modalTitleMerk").innerText = "Tambah Merk";
+        document.getElementById("kodeMerk").value = "AUTO"; // Placeholder
+        document.getElementById("namaMerk").value = "";
+        document.getElementById("statusMerk").value = "Aktif";
+        document.getElementById("ubahStatusBtnMerk").classList.add("hidden");
+        document.getElementById("simpanMerkBtn").innerText = "Simpan";
+        document.getElementById("error-nama-Merk").classList.add("hidden");
+
+        document.getElementById("MerkModal").classList.remove("hidden");
+    }
+
+    function openEditMerkModal(data) {
+        isEditMerk = true;
+        currentDataMerk = data;
+
+        document.getElementById("modalTitleMerk").innerText = "Edit Merk";
+        document.getElementById("kodeMerk").value = data.kodeLookup;
+        document.getElementById("namaMerk").value = data.displayLookup;
+        document.getElementById("statusMerk").value = data.isActive ? "Aktif" : "Tidak Aktif";
+        document.getElementById("ubahStatusBtnMerk").classList.remove("hidden");
+        document.getElementById("simpanMerkBtn").innerText = "Perbarui";
+        document.getElementById("error-nama-Merk").classList.add("hidden");
+
+        document.getElementById("MerkModal").classList.remove("hidden");
+    }
+
+    function closeMerkModal() {
+        document.getElementById("MerkModal").classList.add("hidden");
+    }
+
+    function ubahStatusMerk() {
+        if (!currentDataMerk) return;
+
+        fetch('@Url.Action("ToggleMerkStatus", "MSInfrastruktur")', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+            },
+            body: JSON.stringify({ kodeLookup: currentDataMerk.kodeLookup })
+        }).then(response => response.json())
+          .then(result => {
+              if (result.success) {
+                  showToast('Status berhasil diubah','success');
+                  $('#data-MerkInfrastruktur-table').DataTable().ajax.reload();
+                  closeMerkModal();
+              } else {
+                  showToast('Gagal mengubah status.','error');
+              }
+          });
+    }
+
+    function simpanMerk() {
+        const namaMerk = document.getElementById("namaMerk").value.trim();
+
+        if (!namaMerk) {
+            document.getElementById("error-nama-Merk").classList.remove("hidden");
+            return;
+        }
+
+        const payload = {
+            displayLookup: namaMerk,
+            isActive: true
+        };
+
+        const url = isEditMerk
+            ? '@Url.Action("UpdateMerk", "MSInfrastruktur")'
+            : '@Url.Action("CreateMerk", "MSInfrastruktur")';
+
+        if (isEditMerk) {
+            payload.kodeLookup = currentDataMerk.kodeLookup;
+        }
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+            },
+            body: JSON.stringify(payload)
+        }).then(response => response.json())
+          .then(result => {
+              if (result.success) {
+                  showToast('Data berhasil disimpan.', 'success');
+                  $('#data-MerkInfrastruktur-table').DataTable().ajax.reload();
+                  closeMerkModal();
+              } else {
+                  showToast('Gagal menyimpan data.','error');
+              }
+          });
+    }
+
+    document.getElementById("simpanMerkBtn").addEventListener("click", simpanMerk);
+    document.getElementById("ubahStatusBtnMerk").addEventListener("click", ubahStatusMerk);
+
+    // Inisialisasi DataTable
+    function initMerkScript() {
+        let table = $('#data-MerkInfrastruktur-table').DataTable({
+            processing: true,
+            serverSide: false,
+            ajax: {
+                url: '@Url.Action("GetMerkDetails", "MSInfrastruktur")',
+                type: 'GET',
+                dataType: 'json'
+            },
+            columns: [
+                {
+                    data: null,
+                    render: function (data, type, row) {
+                        return `
+                            <button class="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-xs px-2.5 py-2.5 text-center me-2 mb-2  btnEdit" data-id="${row.kodeLookup}"><i class="w-4 h-4" data-lucide="square-pen"></i></button>
+                        `;
+                    }
+                },
+                { data: 'kodeLookup' },
+                { data: 'displayLookup' },
+                {
+                    data: 'isActive',
+                    render: function (data, type, row) {
+                        return data == true
+                           ? `@await Component.InvokeAsync("Badge", new { value = "Aktif", type = "success" })`
+                            : `@await Component.InvokeAsync("Badge", new { value = "Tidak Aktif", type = "danger" })`;
+                    }
+                }
+            ],
+            language: {
+                processing: "Memuat data...",
+                emptyTable: "Tidak ada data"
+            }
+        });
+
+        // Handle klik tombol edit
+        $('#data-MerkInfrastruktur-table tbody').on('click', '.btnEdit', function () {
+            const rowData = table.row($(this).closest('tr')).data();
+            openEditMerkModal(rowData);
+        });
+
+        $('#data-MerkInfrastruktur-table').on('draw.dt', function () {
+            lucide.createIcons();
+        });
+    }
+</script>

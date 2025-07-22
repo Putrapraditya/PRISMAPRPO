@@ -1,0 +1,49 @@
+﻿@{
+    string colorPrimary = "#384295";
+    string colorSecondary = "#14ADD6";
+    string colorGray = "#A3A3A3";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Auth</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,line-clamp,container-queries"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flowbite@1.4.4/dist/flowbite.min.js"></script>
+    <link rel="icon" type="image/x-icon" href="https://www.wisesa-consulting.com/assets/img/ico-wisesa.svg">
+</head>
+<body>
+    @RenderBody()
+
+    <!--
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2024 - license - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+    -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <script>
+        // Configure Tailwind CSS
+        tailwind.config = {
+            darkMode: false, // Disable dark mode
+            theme: {
+                extend: {
+                    colors: {
+                        customBlue: '#1fb6ff',
+                        customGreen: '#3ac569',
+                    },
+                },
+            },
+        };
+    </script>
+</body>
+</html>

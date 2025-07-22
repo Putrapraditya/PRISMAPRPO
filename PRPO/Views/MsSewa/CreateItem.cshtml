@@ -1,0 +1,64 @@
+﻿@model PRPO.Entities.MsSewa
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Tambah Pekerjaan Baru";
+}
+
+<h2 class="text-2xl font-bold mb-6">Tambah Pekerjaan</h2>
+
+<form asp-action="CreateItem" method="post" enctype="multipart/form-data" class="grid grid-cols-2 gap-6">
+    <div>
+        <label class="block text-sm font-medium text-gray-700">Kode Pekerjaan</label>
+        <input asp-for="kodeItem" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 bg-gray-100" readonly placeholder="AUTO NUMBER" />
+    </div>
+    <div>
+        <label class="block text-sm font-medium text-gray-700">Kode COA</label>
+        <input asp-for="KodeCoa" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 bg-gray-100" readonly placeholder="AUTO GENERATE" />
+    </div>
+    <div>
+        <label class="block text-sm font-medium text-gray-700">Nama Pekerjaan *</label>
+        <input asp-for="namaItem" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" required />
+        <span asp-validation-for="namaItem" class="text-red-500 text-xs"></span>
+    </div>
+    <div>
+        <label class="block text-sm font-medium text-gray-700">Group *</label>
+        <select asp-for="GroupId" asp-items="@(ViewBag.Groups as IEnumerable<SelectListItem>)" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+            <option value="">-- Pilih Group --</option>
+        </select>
+        <span asp-validation-for="GroupId" class="text-danger"></span>
+    </div>
+    <div>
+        <label class="block text-sm font-medium text-gray-700">Satuan  *</label>
+        <select asp-for="SatuanId" asp-items="@(ViewBag.units as IEnumerable<SelectListItem>)" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+            <option value="">-- Pilih Group --</option>
+        </select>        <span asp-validation-for="SatuanId" class="text-red-500 text-xs"></span>
+    </div>
+    <div>
+        <label class="block text-sm font-medium text-gray-700">Harga Satuan *</label>
+        <input asp-for="HargaSatuan" type="number" step="0.01" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" required />
+        <span asp-validation-for="HargaSatuan" class="text-red-500 text-xs"></span>
+    </div>
+    <div>
+        <label class="block text-sm font-medium text-gray-700">Upload Gambar(Optional)</label>
+        <input type="file" name="GambarFile" accept=".jpg,.jpeg,.png" class="mt-1 block w-full text-sm text-gray-500
+            file:mr-4 file:py-2 file:px-4
+            file:rounded-md file:border-0
+            file:text-sm file:font-semibold
+            file:bg-blue-50 file:text-blue-700
+            hover:file:bg-blue-100" />
+
+        @if (ViewData.ModelState["GambarFile"]?.Errors.Count > 0)
+        {
+            <span class="text-red-500 text-xs">@ViewData.ModelState["GambarFile"].Errors.First().ErrorMessage</span>
+        }
+    </div>
+
+    <div class="col-span-2 pt-4 flex justify-end space-x-3">
+        <a asp-action="Index" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+            Batal
+        </a>
+        <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">
+            Simpan
+        </button>
+    </div>
+</form>

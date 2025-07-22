@@ -1,0 +1,174 @@
+﻿
+@{
+	ViewData["Title"] = "Create";
+	
+}
+
+<div class="container mx-auto px-4 py-8 max-w-4xl">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-2xl font-bold text-gray-800">Buat Jadwal</h1>
+        <p class="text-gray-600">Data Buat Jadwal : Unit</p>
+    </div>
+
+    <!-- Project Info Section -->
+    <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+        <h2 class="text-lg font-semibold mb-4">Projek</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Talap</label>
+                <input type="text" class="border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" value="1">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">SM</label>
+                <input type="text" class="border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" value="Budi Suseno">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Tgl. Mulai</label>
+                <input type="date" class="border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" value="2005-05-22">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Total Hari</label>
+                <input type="number" class="border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" value="2">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Tgl. Selesai</label>
+                <input type="date" class="border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" value="2005-05-24">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">THE ROYAL SOMERS...</label>
+                <input type="text" class="border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" value="THE ROYAL SOMERSET">
+            </div>
+        </div>
+    </div>
+
+    <!-- Termin Section -->
+    <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-lg font-semibold">Jenis Termin</h2>
+            <button id="addTerminBtn" type="button" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2 focus:outline-none flex items-center">
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                Add Term
+            </button>
+        </div>
+
+        <div id="terminContainer">
+            <!-- Initial Termin Row -->
+            <div class="termin-row">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Jenis Termin</label>
+                        <input type="text" class="border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" placeholder="Termin-A" value="Termin-A">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Bobot (max 100%)</label>
+                        <input type="number" class="border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" placeholder="10" value="10" max="100">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Item Pekerjaan</label>
+                        <input type="text" class="border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" placeholder="aid dan operasional" value="aid dan operasional">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Hari</label>
+                        <input type="number" class="border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" placeholder="1" value="1">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Summary and Actions -->
+    <div class="bg-white p-6 rounded-lg shadow-md">
+        <div class="flex justify-between items-center">
+            <div class="text-sm font-medium text-gray-700">
+                Total Hari: <span id="totalDays" class="font-bold">1</span> Hari
+            </div>
+            <div class="space-x-2">
+                <button type="button" class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg text-sm px-5 py-2.5">Close</button>
+                <button type="button" class="text-white bg-green-600 hover:bg-green-700 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 focus:outline-none">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const terminContainer = document.getElementById('terminContainer');
+            const addTerminBtn = document.getElementById('addTerminBtn');
+            let terminCount = 1;
+
+            // Add new termin row
+            addTerminBtn.addEventListener('click', function() {
+                terminCount++;
+                const newTerminRow = document.createElement('div');
+                newTerminRow.className = 'termin-row';
+                newTerminRow.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Jenis Termin</label>
+                            <input type="text" class="border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" placeholder="Termin-${String.fromCharCode(64 + terminCount)}">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Bobot (max 100%)</label>
+                            <input type="number" class="border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" placeholder="0" max="100">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Item Pekerjaan</label>
+                            <input type="text" class="border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" placeholder="Item pekerjaan">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Hari</label>
+                            <input type="number" class="border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" placeholder="0">
+                        </div>
+                    </div>
+                    <div class="mt-2 flex justify-end">
+                        <button type="button" class="remove-termin text-red-600 hover:text-red-800 text-sm font-medium">Hapus</button>
+                    </div>
+                `;
+                terminContainer.appendChild(newTerminRow);
+
+                // Add event listener to remove button
+                newTerminRow.querySelector('.remove-termin').addEventListener('click', function() {
+                    terminContainer.removeChild(newTerminRow);
+                    updateTotalDays();
+                });
+
+                // Add event listeners to inputs for auto-calculation
+                const inputs = newTerminRow.querySelectorAll('input');
+                inputs.forEach(input => {
+                    input.addEventListener('change', updateTotalDays);
+                    input.addEventListener('keyup', updateTotalDays);
+                });
+            });
+
+            // Function to update total days
+            function updateTotalDays() {
+                let total = 0;
+                const hariInputs = document.querySelectorAll('.termin-row input[type="number"]:nth-of-type(4)');
+
+                hariInputs.forEach(input => {
+                    const value = parseInt(input.value) || 0;
+                    total += value;
+                });
+
+                document.getElementById('totalDays').textContent = total;
+            }
+
+            // Initialize event listeners for all inputs
+            document.querySelectorAll('input').forEach(input => {
+                if (input.type === 'number' && input.getAttribute('placeholder') === '1') {
+                    input.addEventListener('change', updateTotalDays);
+                    input.addEventListener('keyup', updateTotalDays);
+                }
+            });
+
+            // Initial calculation
+            updateTotalDays();
+        });
+    </script>
+}

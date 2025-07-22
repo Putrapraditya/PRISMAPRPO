@@ -1,0 +1,186 @@
+Time: 2025-07-01 11:40:22
+Path: /Rancangan-Anggaran-Biaya/AddDetailRABBA/eb38a1f1-3912-44de-b61e-9b70491c3127
+Status Code: 200 (OK)
+Error Code: 1002
+Error Type: InvalidOperationException
+Message: The view 'FormDataDebug' was not found. The following locations were searched:
+/Views/RAB/FormDataDebug.cshtml
+/Views/Shared/FormDataDebug.cshtml
+Error Message: Invalid operation: The view 'FormDataDebug' was not found. The following locations were searched:
+/Views/RAB/FormDataDebug.cshtml
+/Views/Shared/FormDataDebug.cshtml
+Stack Trace:    at Microsoft.AspNetCore.Mvc.ViewEngines.ViewEngineResult.EnsureSuccessful(IEnumerable`1 originalLocations)
+   at Microsoft.AspNetCore.Mvc.ViewFeatures.ViewResultExecutor.ExecuteAsync(ActionContext context, ViewResult result)
+   at Microsoft.AspNetCore.Mvc.ViewResult.ExecuteResultAsync(ActionContext context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResultFilterAsync>g__Awaited|30_0[TFilter,TFilterAsync](ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResultExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.ResultNext[TFilter,TFilterAsync](State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.InvokeResultFilters()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Program.<>c.<<<Main>$>b__0_3>d.MoveNext() in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Program.cs:line 116
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------
+Time: 2025-07-01 17:22:12
+Path: /Rancangan-Anggaran-Biaya/GeneratePdf/eb38a1f1-3912-44de-b61e-9b70491c3127
+Status Code: 200 (OK)
+Error Code: 9999
+Error Type: DocumentComposeException
+Message: Cannot load an image under the provided relative path, file not found: uploads/rab_ba/eb38a1f1-3912-44de-b61e-9b70491c3127/a805d94c-845b-484a-8c31-71d94e164f33_Screenshot 2025-01-07 120004.png
+Error Message: Internal server error
+Stack Trace:    at QuestPDF.Infrastructure.StaticImageCache.AdjustPath(String filePath)
+   at QuestPDF.Infrastructure.StaticImageCache.LoadFromCache(String filePath)
+   at QuestPDF.Fluent.ImageExtensions.Image(IContainer parent, String filePath)
+   at PdfGeneratorService.<>c__DisplayClass0_1.<GenerateBeritaAcaraPdf>b__19(IContainer element) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 235
+   at QuestPDF.Fluent.ElementExtensions.Element(IContainer parent, Action`1 handler, String handlerName, String parentName, String sourceFilePath, Int32 sourceLineNumber)
+   at PdfGeneratorService.<>c__DisplayClass0_1.<GenerateBeritaAcaraPdf>b__18(GridDescriptor grid) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 224
+   at QuestPDF.Fluent.GridExtensions.Grid(IContainer element, Action`1 handler)
+   at PdfGeneratorService.<>c__DisplayClass0_1.<GenerateBeritaAcaraPdf>b__17(ColumnDescriptor stack) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 221
+   at QuestPDF.Fluent.ColumnExtensions.Column(IContainer element, Action`1 handler)
+   at QuestPDF.Fluent.ColumnExtensions.Stack(IContainer element, Action`1 handler)
+   at PdfGeneratorService.<>c__DisplayClass0_0.<GenerateBeritaAcaraPdf>b__4(ColumnDescriptor column) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 214
+   at QuestPDF.Fluent.ColumnExtensions.Column(IContainer element, Action`1 handler)
+   at PdfGeneratorService.<>c__DisplayClass0_0.<GenerateBeritaAcaraPdf>b__1(PageDescriptor page) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 49
+   at QuestPDF.Fluent.PageExtensions.Page(IDocumentContainer document, Action`1 handler)
+   at PdfGeneratorService.<>c__DisplayClass0_0.<GenerateBeritaAcaraPdf>b__0(IDocumentContainer container) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 13
+   at QuestPDF.Fluent.Document.Compose(IDocumentContainer container)
+   at QuestPDF.Drawing.DocumentGenerator.ConfigureContent(IDocument document, DocumentSettings settings, Boolean useOriginalImages)
+   at QuestPDF.Drawing.DocumentGenerator.RenderSingleDocument(IDocumentCanvas canvas, IDocument document, DocumentSettings settings)
+   at QuestPDF.Drawing.DocumentGenerator.RenderDocument(IDocumentCanvas canvas, IDocument document, DocumentSettings settings)
+   at QuestPDF.Drawing.DocumentGenerator.GeneratePdf(SkWriteStream stream, IDocument document)
+   at QuestPDF.Fluent.GenerateExtensions.GeneratePdf(IDocument document, Stream stream)
+   at QuestPDF.Fluent.GenerateExtensions.GeneratePdf(IDocument document)
+   at PdfGeneratorService.GenerateBeritaAcaraPdf(BeritaAcaraPdfViewModel model) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 280
+   at PRPO.Controllers.RABController.GeneratePdf(Guid id) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Controllers\RABController.Rancangan.cs:line 987
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfIActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Program.<>c.<<<Main>$>b__0_3>d.MoveNext() in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Program.cs:line 121
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------
+Time: 2025-07-01 17:25:38
+Path: /Rancangan-Anggaran-Biaya/GeneratePdf/eb38a1f1-3912-44de-b61e-9b70491c3127
+Status Code: 200 (OK)
+Error Code: 9999
+Error Type: DocumentComposeException
+Message: Cannot load an image under the provided relative path, file not found: uploads/rab_ba/eb38a1f1-3912-44de-b61e-9b70491c3127/a805d94c-845b-484a-8c31-71d94e164f33_Screenshot 2025-01-07 120004.png
+Error Message: Internal server error
+Stack Trace:    at QuestPDF.Infrastructure.StaticImageCache.AdjustPath(String filePath)
+   at QuestPDF.Infrastructure.StaticImageCache.LoadFromCache(String filePath)
+   at QuestPDF.Fluent.ImageExtensions.Image(IContainer parent, String filePath)
+   at PdfGeneratorService.<>c__DisplayClass0_1.<GenerateBeritaAcaraPdf>b__19(IContainer element) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 235
+   at QuestPDF.Fluent.ElementExtensions.Element(IContainer parent, Action`1 handler, String handlerName, String parentName, String sourceFilePath, Int32 sourceLineNumber)
+   at PdfGeneratorService.<>c__DisplayClass0_1.<GenerateBeritaAcaraPdf>b__18(GridDescriptor grid) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 224
+   at QuestPDF.Fluent.GridExtensions.Grid(IContainer element, Action`1 handler)
+   at PdfGeneratorService.<>c__DisplayClass0_1.<GenerateBeritaAcaraPdf>b__17(ColumnDescriptor stack) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 221
+   at QuestPDF.Fluent.ColumnExtensions.Column(IContainer element, Action`1 handler)
+   at QuestPDF.Fluent.ColumnExtensions.Stack(IContainer element, Action`1 handler)
+   at PdfGeneratorService.<>c__DisplayClass0_0.<GenerateBeritaAcaraPdf>b__4(ColumnDescriptor column) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 214
+   at QuestPDF.Fluent.ColumnExtensions.Column(IContainer element, Action`1 handler)
+   at PdfGeneratorService.<>c__DisplayClass0_0.<GenerateBeritaAcaraPdf>b__1(PageDescriptor page) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 49
+   at QuestPDF.Fluent.PageExtensions.Page(IDocumentContainer document, Action`1 handler)
+   at PdfGeneratorService.<>c__DisplayClass0_0.<GenerateBeritaAcaraPdf>b__0(IDocumentContainer container) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 13
+   at QuestPDF.Fluent.Document.Compose(IDocumentContainer container)
+   at QuestPDF.Drawing.DocumentGenerator.ConfigureContent(IDocument document, DocumentSettings settings, Boolean useOriginalImages)
+   at QuestPDF.Drawing.DocumentGenerator.RenderSingleDocument(IDocumentCanvas canvas, IDocument document, DocumentSettings settings)
+   at QuestPDF.Drawing.DocumentGenerator.RenderDocument(IDocumentCanvas canvas, IDocument document, DocumentSettings settings)
+   at QuestPDF.Drawing.DocumentGenerator.GeneratePdf(SkWriteStream stream, IDocument document)
+   at QuestPDF.Fluent.GenerateExtensions.GeneratePdf(IDocument document, Stream stream)
+   at QuestPDF.Fluent.GenerateExtensions.GeneratePdf(IDocument document)
+   at PdfGeneratorService.GenerateBeritaAcaraPdf(BeritaAcaraPdfViewModel model) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 280
+   at PRPO.Controllers.RABController.GeneratePdf(Guid id) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Controllers\RABController.Rancangan.cs:line 987
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfIActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Program.<>c.<<<Main>$>b__0_3>d.MoveNext() in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Program.cs:line 121
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------
+Time: 2025-07-01 17:30:42
+Path: /Rancangan-Anggaran-Biaya/GeneratePdf/eb38a1f1-3912-44de-b61e-9b70491c3127
+Status Code: 200 (OK)
+Error Code: 9999
+Error Type: DocumentComposeException
+Message: Cannot load an image under the provided absolute path, file not found: /uploads/rab_ba/eb38a1f1-3912-44de-b61e-9b70491c3127/a805d94c-845b-484a-8c31-71d94e164f33_Screenshot 2025-01-07 120004.png
+Error Message: Internal server error
+Stack Trace:    at QuestPDF.Infrastructure.StaticImageCache.AdjustPath(String filePath)
+   at QuestPDF.Infrastructure.StaticImageCache.LoadFromCache(String filePath)
+   at QuestPDF.Fluent.ImageExtensions.Image(IContainer parent, String filePath)
+   at PdfGeneratorService.<>c__DisplayClass0_1.<GenerateBeritaAcaraPdf>b__19(IContainer element) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 235
+   at QuestPDF.Fluent.ElementExtensions.Element(IContainer parent, Action`1 handler, String handlerName, String parentName, String sourceFilePath, Int32 sourceLineNumber)
+   at PdfGeneratorService.<>c__DisplayClass0_1.<GenerateBeritaAcaraPdf>b__18(GridDescriptor grid) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 224
+   at QuestPDF.Fluent.GridExtensions.Grid(IContainer element, Action`1 handler)
+   at PdfGeneratorService.<>c__DisplayClass0_1.<GenerateBeritaAcaraPdf>b__17(ColumnDescriptor stack) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 221
+   at QuestPDF.Fluent.ColumnExtensions.Column(IContainer element, Action`1 handler)
+   at QuestPDF.Fluent.ColumnExtensions.Stack(IContainer element, Action`1 handler)
+   at PdfGeneratorService.<>c__DisplayClass0_0.<GenerateBeritaAcaraPdf>b__4(ColumnDescriptor column) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 214
+   at QuestPDF.Fluent.ColumnExtensions.Column(IContainer element, Action`1 handler)
+   at PdfGeneratorService.<>c__DisplayClass0_0.<GenerateBeritaAcaraPdf>b__1(PageDescriptor page) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 49
+   at QuestPDF.Fluent.PageExtensions.Page(IDocumentContainer document, Action`1 handler)
+   at PdfGeneratorService.<>c__DisplayClass0_0.<GenerateBeritaAcaraPdf>b__0(IDocumentContainer container) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 13
+   at QuestPDF.Fluent.Document.Compose(IDocumentContainer container)
+   at QuestPDF.Drawing.DocumentGenerator.ConfigureContent(IDocument document, DocumentSettings settings, Boolean useOriginalImages)
+   at QuestPDF.Drawing.DocumentGenerator.RenderSingleDocument(IDocumentCanvas canvas, IDocument document, DocumentSettings settings)
+   at QuestPDF.Drawing.DocumentGenerator.RenderDocument(IDocumentCanvas canvas, IDocument document, DocumentSettings settings)
+   at QuestPDF.Drawing.DocumentGenerator.GeneratePdf(SkWriteStream stream, IDocument document)
+   at QuestPDF.Fluent.GenerateExtensions.GeneratePdf(IDocument document, Stream stream)
+   at QuestPDF.Fluent.GenerateExtensions.GeneratePdf(IDocument document)
+   at PdfGeneratorService.GenerateBeritaAcaraPdf(BeritaAcaraPdfViewModel model) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Services\BADokumen.cs:line 280
+   at PRPO.Controllers.RABController.GeneratePdf(Guid id) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Controllers\RABController.Rancangan.cs:line 987
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfIActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Program.<>c.<<<Main>$>b__0_3>d.MoveNext() in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Program.cs:line 121
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\WS24002255\source\repos\New folder\NEWPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------

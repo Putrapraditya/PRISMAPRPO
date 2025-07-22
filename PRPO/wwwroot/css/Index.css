@@ -1,0 +1,28 @@
+﻿.sidebar {
+    transition: all 0.3s ease;
+}
+
+.submenu {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+}
+
+.menu-item.active .submenu {
+    max-height: 500px;
+}
+
+.rotate-chevron {
+    transform: rotate(180deg);
+    transition: transform 0.3s ease;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+}
