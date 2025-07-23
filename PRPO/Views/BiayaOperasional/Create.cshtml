@@ -18,7 +18,8 @@
             <div class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Nama Proyek</label>
-                    <p class="mt-1 text-sm text-gray-900">Bintaro Park</p>
+                    <p class="mt-1 text-sm text-gray-900">@ViewBag.NamaProyek</p>
+                    <input type="hidden" id="id_proyek" name="Proyekid" value="@ViewBag.kodeProyek">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Nomor BOP</label>
@@ -27,8 +28,9 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700">* No RAB</label>
                     <div class="mt-1 flex rounded-md shadow-sm">
-                        <input type="text" name="no_rab" id="no_rab" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" value="RAB2505003">
-                        <button type="button" class="-ml-px relative inline-flex items-center space-x-2 px-4 py-2 border border-gray-300 text-sm font-medium rounded-r-md text-gray-700 bg-gray-50 hover:bg-gray-100 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        <input type="text" id="no_rab" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" disabled>
+                        <input type="hidden" id="no_rab_id" name="Rabhdrid" value="">
+                        <button type="button" onclick="openModalrab()" class="-ml-px relative inline-flex items-center space-x-2 px-4 py-2 border border-gray-300 text-sm font-medium rounded-r-md text-gray-700 bg-gray-50 hover:bg-gray-100 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
                             <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                 <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
                             </svg>
@@ -41,7 +43,7 @@
                         <select id="bop_kategori" name="bop_kategori" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md">
                             <option>Lain-lain</option>
                         </select>
-                        <button type="button" class="-ml-px relative inline-flex items-center space-x-2 px-4 py-2 border border-gray-300 text-sm font-medium rounded-r-md text-gray-700 bg-gray-50 hover:bg-gray-100 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        <button type="button"  class="-ml-px relative inline-flex items-center space-x-2 px-4 py-2 border border-gray-300 text-sm font-medium rounded-r-md text-gray-700 bg-gray-50 hover:bg-gray-100 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
                             <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                 <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
                             </svg>
@@ -50,32 +52,32 @@
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Tipe</label>
-                    <p class="mt-1 text-sm text-gray-900">Infrastruktur</p>
+                    <p class="mt-1 text-sm text-gray-900">: <span id="tipe"></span></p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Tahap</label>
-                    <p class="mt-1 text-sm text-gray-900">:-</p>
+                    <p class="mt-1 text-sm text-gray-900">:<span id="tahap"></span></p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Kategori</label>
-                    <p class="mt-1 text-sm text-gray-900">Saluran</p>
+                    <p class="mt-1 text-sm text-gray-900">: <span id="kategori"></span></p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Tipe Unit</label>
-                    <p class="mt-1 text-sm text-gray-900">:-</p>
+                    <p class="mt-1 text-sm text-gray-900">: <span id="tipe_unit"></span></p>
                 </div>
                 <div class="col-span-2">
                     <label class="block text-sm font-medium text-gray-700">Uraian Pekerjaan</label>
-                    <p class="mt-1 text-sm text-gray-900">Infrastruktur</p>
+                    <p class="mt-1 text-sm text-gray-900">: <span id="uraian_pekerjaan"></span></p>
                 </div>
                 <div class="col-span-2 grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700">* Nama Pengaju (SM)</label>
-                        <input type="text" name="nama_pengaju" id="nama_pengaju" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md bg-yellow-200" value="ZINEDINE ZIDANE">
+                        <input type="text" name="nama_pengaju" id="nama_pengaju" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md bg-yellow-200" readonly>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">* No Rek Pengaju (SM)</label>
-                        <input type="text" name="no_rek_pengaju" id="no_rek_pengaju" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md bg-yellow-200" value="99911188811">
+                        <input type="text" name="no_rek_pengaju" id="no_rek_pengaju" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md bg-yellow-200" readonly>
                     </div>
                 </div>
                 <div class="col-span-2 flex justify-end">
@@ -94,54 +96,67 @@
                 <div>
                     <label class="block font-medium text-gray-700 mb-1">Uraian Material</label>
                     <div class="flex">
-                        <input type="text" name="no_rab" id="uraianMaterial" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" value="RAB2505003">
-                        <input type="hidden" id="selectedMaterialKode" name="Uraian_material">
-                        <button type="button" onclick="openModal()" class="-ml-px relative inline-flex items-center space-x-2 px-4 py-2 border border-gray-300 text-sm font-medium rounded-r-md text-gray-700 bg-gray-50 hover:bg-gray-100 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
-                            <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
-                            </svg>
-                        </button>
+                        <select id="tipe_material" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md">
+                            <option value="" selected>== Pilih Tipe Material ==</option>
+                            <option value="RAB">RAB</option>
+                            <option value="UMUM">UMUM</option>
+                        </select>
                     </div>
                 </div>
                 <div>
                     <label class="block font-medium text-gray-700 mb-1">Item (Material Umum)</label>
-                    <input type="text" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="Item Material Umum">
+                    <div class="flex">
+
+                    <input type="text" name="no_rab" id="uraianMaterial" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" value="">
+                    <input type="hidden" id="selectedMaterialKode" name="Uraian_material">
+                    <button type="button" id="btnOpenModal" onclick="openModal()" class="-ml-px relative inline-flex items-center space-x-2 px-4 py-2 border border-gray-300 text-sm font-medium rounded-r-md text-gray-700 bg-gray-50 hover:bg-gray-100 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                    </div>
                 </div>
             </div>
             <div class="grid grid-cols-3 gap-4 mb-4">
                 <div>
                     <label class="block font-medium text-gray-700 mb-1">Kuantitas</label>
-                    <input type="number" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="Jumlah">
+                    <input type="number" id="kuantitas" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="Jumlah">
                 </div>
                 <div>
                     <label class="block font-medium text-gray-700 mb-1">Satuan</label>
-                    <select class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md">
-                        <option>Satuan</option>
-                        <option>HARI</option>
-                        <option>L</option>
-                        <option>GALON</option>
-                    </select>
+                   <input type="text" id="satuan" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="Satuan">
                 </div>
                 <div>
                     <label class="block font-medium text-gray-700 mb-1">Harga Satuan (Rp)</label>
-                    <input type="text" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="Masukkan harga">
+                    <input type="text" id="hargaSatuan" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="Masukkan harga">
+                    <input type="hidden" id="hargaSatuanRaw" name="harga_satuan">
                 </div>
             </div>
             <div class="grid grid-cols-3 gap-4 mb-4">
                 <div>
                     <label class="block font-medium text-gray-700 mb-1">Diskon</label>
-                    <input type="number" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="0">
+                    
+                    <div class="flex">
+
+                        <input type="number" id="diskon" placeholder="0" max="100" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full xs:text-xs border-gray-300 rounded-l-md" value="">
+                        <span  class="-ml-px relative inline-flex items-center space-x-2 px-4 py-2 border border-gray-300 text-sm font-medium rounded-r-md text-gray-700 bg-gray-50">
+                                %                 
+                                </span>
+                    </div>
+                
                 </div>
                 <div>
                     <label class="block font-medium text-gray-700 mb-1">PPN</label>
-                    <select class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md">
-                        <option>0 %</option>
-                        <option>10 %</option>
+                    <select id="ppn" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md">
+                        <option value="0">0 %</option>
+                        <option value="10">10 %</option>
+                        <option value="11">11 %</option>
                     </select>
                 </div>
                 <div>
                     <label class="block font-medium text-gray-700 mb-1">Total Biaya (Rp)</label>
-                    <input type="text" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md bg-yellow-100" placeholder="0" readonly>
+                    <input type="text" id="totalBiaya" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md bg-yellow-100" placeholder="0" readonly>
+                    <input type="hidden" id="totalBiayaRaw" name="total_biaya">
                 </div>
             </div>
             <div class="flex justify-end">
@@ -253,12 +268,20 @@
 </div>
 
 @await Html.PartialAsync("_ModalMaterial")
+@await Html.PartialAsync("_ModalNoRab")
 
 
 
 @section scripts {
 
     <script>
+                    const input = document.getElementById('diskon');
+        input.addEventListener('input', function () {
+          if (this.value > 100) {
+            this.value = 100;
+          }
+        });
+
             $(document).ready(function () {
                 $('#detailTable').DataTable({
                     columnControl: [
@@ -297,11 +320,14 @@
     </script>
     <!-- Uraian Material -->
         <script>
+
          function handleMaterialSelection(material) {
             document.getElementById('uraianMaterial').value = material.namaBarang;
-            document.getElementById('materialSatuan').value = material.satuanDisplay;
-            document.getElementById('materialHarga').value = formatCurrency(material.hargaSatuan);
             document.getElementById('selectedMaterialKode').value = material.id;
+            document.getElementById('hargaSatuan').value = formatCurrency(material.hargaSatuan);
+            document.getElementById('kuantitas').value = material.kuantitas;
+            document.getElementById('hargaSatuanRaw').value = material.hargaSatuan;
+            document.getElementById('satuan').value = material.satuanDisplay;
             closeModal();
         }
 
@@ -326,8 +352,21 @@
         }
 
         function fetchMaterials() {
-            const url = '@Url.Action("GetMaterialListRABBA", "Rancangan-Anggaran-Biaya", new { id = "955b36f3-0196-4593-86f2-959f4512206c" })';
+                 const noRabId = document.getElementById('no_rab_id').value;
 
+        if (!noRabId) {
+            const tableBody = document.getElementById('materialTableBody');
+            if (tableBody) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="px-4 py-3 text-center text-sm text-gray-500">
+                            Silakan pilih No RAB terlebih dahulu.
+                        </td>
+                    </tr>`;
+            }
+        } else {
+            const baseurl = '@Url.Action("GetMaterialListRABBA", "Rancangan-Anggaran-Biaya")';
+            const url = baseurl + '/' + noRabId;
             fetch(url)
                 .then(response => response.json())
                 .then(data => {
@@ -339,10 +378,9 @@
                         row.className = 'hover:bg-blue-50 cursor-pointer';
                         row.innerHTML = `
                             <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.kode}</td>
-                            <td class="px-4 py-3 text-sm text-gray-900" title="${material.namaBarang}">
-                                ${truncateText(material.namaBarang, 20)}
-                            </td>
-                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.groupDisplay}</td>
+        <td class="px-4 py-3 text-sm text-gray-900" title="${material.namaBarang}">
+                                      ${truncateText(material.namaBarang, 20)}
+                                  </td>                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.groupDisplay}</td>
                             <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.tipeDisplay}</td>
                             <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.merkDisplay}</td>
                             <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.satuanDisplay}</td>
@@ -368,12 +406,193 @@
                     console.error('Error fetching materials:', error);
                 });
         }
-
+        }
     </script>
+    <script>
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID').format(angka);
+        }
 
+        function hitungTotal() {
+            const qty = parseFloat(document.getElementById('kuantitas').value) || 0;
+            const harga = parseFloat(document.getElementById('hargaSatuanRaw').value) || 0;
+            const disc = parseFloat(document.getElementById('diskon').value) || 0;
+            const ppn = parseFloat(document.getElementById('ppn').value) || 0;
+
+            const subtotal = qty * harga;
+            const potongan = subtotal * (disc / 100);
+            const setelahDiskon = subtotal - potongan;
+            const nilaiPPN = setelahDiskon * (ppn / 100);
+            const total = setelahDiskon + nilaiPPN;
+
+            document.getElementById('totalBiaya').value = formatRupiah(total);
+            document.getElementById('totalBiayaRaw').value = total;
+        }
+
+        function formatHargaSatuan() {
+            const input = document.getElementById('hargaSatuan');
+            const raw = document.getElementById('hargaSatuanRaw');
+            const value = input.value.replace(/\D/g, '');
+
+            input.value = formatRupiah(value);
+            raw.value = value;
+            hitungTotal();
+        }
+
+        // Pasang event listeners
+        document.getElementById('hargaSatuan').addEventListener('input', formatHargaSatuan);
+        document.getElementById('kuantitas').addEventListener('input', hitungTotal);
+        document.getElementById('diskon').addEventListener('input', hitungTotal);
+        document.getElementById('ppn').addEventListener('input', hitungTotal);
+    </script>
 
     <!-- NoRab -->
     <script>
+         function handleRabSelection(rab) {
+            document.getElementById('no_rab_id').value = rab.id;
+            document.getElementById('no_rab').value = rab.noRAB;
+            document.getElementById('tipe').textContent = rab.tipe;
+            document.getElementById('tahap').textContent = rab.tahap;
+            document.getElementById('kategori').textContent = rab.kategori;
+            document.getElementById('tipe_unit').textContent = rab.tipeUnit;
+            document.getElementById('uraian_pekerjaan').textContent = rab.uraianPekerjaan;
+            document.getElementById('nama_pengaju').value = rab.accountName;
+            document.getElementById('no_rek_pengaju').value = rab.accountNumber;
+            closeModalrab();
+        }
 
+        // Other JavaScript functions remain the same
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('id-ID').format(amount);
+        }
+
+        function truncateText(text, maxLength) {
+            return text.length > maxLength ? text.substring(0, maxLength) + '...' : text;
+        }
+
+        function openModalrab() {
+            document.getElementById('rabModal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            fetchRabs();
+        }
+
+        function closeModalrab() {
+            document.getElementById('rabModal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function fetchRabs() {
+            const url = '@Url.Action("GetDatarabBiayaOperasional", "BiayaOperasional")';
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    const tableBody = document.getElementById('rabTableBody');
+                    tableBody.innerHTML = '';
+
+                    data.data.forEach(rab => {
+                        const row = document.createElement('tr');
+                        row.className = 'hover:bg-blue-50 cursor-pointer';
+                        row.innerHTML = `
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${rab.noRAB}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${rab.tipe}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${rab.kategori}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${rab.tahap}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${rab.tipeUnit}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${rab.total_Unit}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${rab.uraianPekerjaan}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${formatCurrency(rab.totalBiayaActual)}</td>
+                        `;
+
+                        row.addEventListener('click', () => handleRabSelection(rab));
+                        tableBody.appendChild(row);
+                    });
+
+                    // Initialize search functionality
+                    document.getElementById('rabSearch').addEventListener('input', function(e) {
+                        const searchTerm = e.target.value.toLowerCase();
+                        const rows = tableBody.querySelectorAll('tr');
+
+                        rows.forEach(row => {
+                            const text = row.textContent.toLowerCase();
+                            row.style.display = text.includes(searchTerm) ? '' : 'none';
+                        });
+                    });
+                })
+                .catch(error => {
+                    console.error('Error fetching rabs:', error);
+                });
+        }
+
+    </script>
+
+    <script>
+        // Fungsi update langsung tanpa menunggu DOMContentLoaded
+        function updateMaterialFieldsState() {
+            const tipeMaterialSelect = document.getElementById('tipe_material');
+            const uraianMaterialInput = document.getElementById('uraianMaterial');
+            const selectedMaterialKodeInput = document.getElementById('selectedMaterialKode'); // Tambahkan ini
+            const quantityInput = document.getElementById('kuantitas');
+            const satuanInput = document.getElementById('satuan'); // Ini adalah input text, bukan select
+            const hargaSatuanInput = document.getElementById('hargaSatuan');
+            const materialSearchButton = document.getElementById('btnOpenModal');
+
+            // Cek apakah semua elemen ditemukan (opsional tapi bagus untuk debugging)
+            if (!tipeMaterialSelect || !uraianMaterialInput || !quantityInput || !satuanInput || !hargaSatuanInput || !materialSearchButton) {
+                 console.error("Beberapa elemen tidak ditemukan. Periksa ID-nya.");
+                 return;
+            }
+
+            const selectedValue = tipeMaterialSelect.value;
+            const isRAB = selectedValue === 'RAB';
+            const isUMUM = selectedValue === 'UMUM';
+            const isDefault = selectedValue === "";
+
+            // Reset states terlebih dahulu (opsional, tergantung logika)
+            uraianMaterialInput.disabled = false;
+            quantityInput.disabled = false;
+            satuanInput.disabled = false;
+            hargaSatuanInput.disabled = false;
+            materialSearchButton.disabled = false;
+
+            if (isRAB) {
+                // Mode RAB: Disable input manual, enable tombol pencarian
+                uraianMaterialInput.disabled = true;
+                quantityInput.disabled = true;
+                satuanInput.disabled = true;
+                hargaSatuanInput.disabled = true;
+                materialSearchButton.disabled = false; // Tombol aktif untuk pilih dari RAB
+
+            } else if (isUMUM) {
+                // Mode UMUM: Enable input manual, disable tombol pencarian
+                uraianMaterialInput.disabled = false;
+                quantityInput.disabled = false;
+                satuanInput.disabled = false;
+                hargaSatuanInput.disabled = false;
+                materialSearchButton.disabled = true; // Tombol non-aktif
+
+            } else if(isDefault) {
+                 // Opsi default
+                 uraianMaterialInput.disabled = true;
+                 quantityInput.disabled = true;
+                 satuanInput.disabled = true;
+                 hargaSatuanInput.disabled = true;
+                 materialSearchButton.disabled = true;
+                 // Kosongkan nilai jika perlu
+                 // ...
+            }
+        }
+
+        // Jalankan fungsi sekali saat script pertama kali dijalankan (menangani nilai awal)
+        updateMaterialFieldsState();
+
+        // Tambahkan event listener untuk perubahan select
+        // Kita perlu memastikan elemen sudah ada sebelum menambahkan listener
+        const tipeMaterialSelect = document.getElementById('tipe_material');
+        if (tipeMaterialSelect) {
+            tipeMaterialSelect.addEventListener('change', updateMaterialFieldsState);
+        } else {
+             console.error("Elemen #tipe_material tidak ditemukan untuk menambahkan event listener.");
+        }
     </script>
 }

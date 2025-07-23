@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using PRPO.Data;
-using PRPO.Entities;
+using PRPO.Infrastructure.Data;
+using PRPO.Core.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;

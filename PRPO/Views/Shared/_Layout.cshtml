@@ -1,5 +1,10 @@
 ﻿@using System.Security.Claims
-@inject PRPO.Data.AppDbContext _context
+@using Microsoft.Extensions.Caching.Memory
+@using Microsoft.EntityFrameworkCore
+@using PRPO.Core.Entities.DTOs
+@inject PRPO.Infrastructure.Data.AppDbContext _context
+@inject IMemoryCache _cache
+@inject IHttpContextAccessor _httpContextAccessor
 @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 <!DOCTYPE html>
 <html lang="en">
@@ -52,34 +57,65 @@
             <div class="p-4 overflow-y-auto h-[calc(100%-64px)]">
                 <ul class="space-y-2">
                     @{
-                        var userGroup = User.FindFirst(ClaimTypes.Role)?.Value;
-                        if (!string.IsNullOrEmpty(userGroup))
+                        List<CachedMenuDto> menuToRender = null;
+                        var cacheKey = _httpContextAccessor.HttpContext.Session.GetString("MenuCacheKey");
+
+                        if (!string.IsNullOrEmpty(cacheKey) && _cache.TryGetValue(cacheKey, out List<CachedMenuDto> cachedMenu))
                         {
-                            // Get all menus the user has access to
-                            var accessibleMenus = _context.UtilGroupMenus
-                            .Where(g => g.KodeGroup == userGroup && g.bView)
-                            .Select(g => g.KodeMenu)
-                            .ToList();
-
-                            // Get header menus (bHeader = true)
-                            var headerMenus = _context.UtilMenus
-                            .Where(m => m.bHeader && m.bTampil && accessibleMenus.Contains(m.KodeMenu))
-                            .OrderBy(m => m.UrutanMenu)
-                            .ToList();
-
-                            foreach (var menu in headerMenus)
+                            menuToRender = cachedMenu;
+                        }
+                        else
+                        {
+                            // Fallback logic if cache is not available
+                            var userGroup = User.FindFirst(ClaimTypes.Role)?.Value;
+                            if (!string.IsNullOrEmpty(userGroup))
                             {
-                                // Get menu control info
-                                var menuControl = _context.UtilMenuControls
-                                .FirstOrDefault(mc => mc.KodeMenu == menu.KodeMenu);
+                                var accessibleMenus = _context.UtilGroupMenus
+                                .Where(g => g.KodeGroup == userGroup && g.bView)
+                                .Select(g => g.KodeMenu)
+                                .ToList();
 
-                                // Get submenus for this header
-                                var subMenus = _context.UtilMenus
-                                .Where(m => m.ParentMenu == menu.KodeMenu && m.bTampil && accessibleMenus.Contains(m.KodeMenu))
+                                var dbMenus = _context.UtilMenus
+                                .Where(m => m.bTampil && accessibleMenus.Contains(m.KodeMenu))
+                                .Include(m => m.MenuControl)
                                 .OrderBy(m => m.UrutanMenu)
                                 .ToList();
 
-                                if (subMenus.Any())
+                                var menuItems = dbMenus.Select(d => new CachedMenuDto
+                    {
+                        KodeMenu = d.KodeMenu,
+                        JudulMenu = d.JudulMenu,
+                        ParentMenu = d.ParentMenu,
+                        bHeader = d.bHeader,
+                        NamaAssembly = d.MenuControl?.NamaAssembly,
+                        UrutanMenu = d.UrutanMenu ?? 0
+                    }).ToList();
+
+                                var menuDict = menuItems.ToDictionary(m => m.KodeMenu);
+                                menuToRender = new List<CachedMenuDto>();
+
+                                foreach (var item in menuItems.OrderBy(m => m.UrutanMenu))
+                                {
+                                    if (string.IsNullOrEmpty(item.ParentMenu) || !menuDict.ContainsKey(item.ParentMenu))
+                                    {
+                                        menuToRender.Add(item);
+                                    }
+                                    else
+                                    {
+                                        if (menuDict.TryGetValue(item.ParentMenu, out var parent))
+                                        {
+                                            parent.SubMenus.Add(item);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if (menuToRender != null)
+                        {
+                            foreach (var menu in menuToRender.Where(m => m.bHeader))
+                            {
+                                if (menu.SubMenus.Any())
                                 {
                                     <li class="menu-item">
                                         <button class="w-full flex items-center justify-between p-3 rounded-lg hover:bg-blue-50 text-gray-700 hover:text-blue-600 transition-colors duration-200">
@@ -89,12 +125,10 @@
                                             <i data-lucide="chevron-down" class="w-4 h-4 chevron"></i>
                                         </button>
                                         <ul class="submenu pl-8 mt-1 space-y-1">
-                                            @foreach (var subMenu in subMenus)
+                                            @foreach (var subMenu in menu.SubMenus)
                                             {
-                                                var subMenuControl = _context.UtilMenuControls
-                                                .FirstOrDefault(mc => mc.KodeMenu == subMenu.KodeMenu);
                                                 <li>
-                                                    <a href="@Url.Content("~/" + (subMenuControl?.NamaAssembly ?? "Home"))" class="block p-2 rounded-lg hover:bg-blue-50 text-gray-600 hover:text-blue-600 transition-colors duration-200">
+                                                    <a href="@Url.Content("~/" + (subMenu.NamaAssembly ?? "Home"))" class="block p-2 rounded-lg hover:bg-blue-50 text-gray-600 hover:text-blue-600 transition-colors duration-200">
                                                         <span>@subMenu.JudulMenu</span>
                                                     </a>
                                                 </li>
@@ -105,7 +139,7 @@
                                 else
                                 {
                                     <li>
-                                        <a href="@Url.Content("~/" + (menuControl?.NamaAssembly ?? "Home"))" class="menu-item flex items-center p-3 rounded-lg hover:bg-blue-50 text-gray-700 hover:text-blue-600 transition-colors duration-200">
+                                        <a href="@Url.Content("~/" + (menu.NamaAssembly ?? "Home"))" class="menu-item flex items-center p-3 rounded-lg hover:bg-blue-50 text-gray-700 hover:text-blue-600 transition-colors duration-200">
                                             <span class="ml-3">@menu.JudulMenu</span>
                                         </a>
                                     </li>
@@ -223,11 +257,11 @@
                 <div class="bg-white rounded-lg shadow p-6">
                     @RenderBody()
                 </div>
-              
+
             </div>
         </div>
     </div>
-    
+
     @await RenderSectionAsync("Scripts", required: false)
 
     <script>

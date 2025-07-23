@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using PRPO.Data;
-using PRPO.Entities;
+using PRPO.Infrastructure.Data;
+using PRPO.Core.Entities;
 
 namespace PRPO.Controllers
 {

@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
-using PRPO.Data;
-using PRPO.Entities;
+using PRPO.Infrastructure.Data;
+using PRPO.Core.Entities;
 using System.Security.Claims;
 
 public static class ButtonPermissionHelper

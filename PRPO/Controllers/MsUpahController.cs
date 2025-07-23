@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using PRPO.Entities;
-using PRPO.Data;
+using PRPO.Core.Entities;
+using PRPO.Infrastructure.Data;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc.Rendering;

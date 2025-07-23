@@ -4,11 +4,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using PRPO.Data;
-using PRPO.Entities;
+using PRPO.Infrastructure.Data;
+using PRPO.Core.Entities;
 using PRPO.Helpers;
 using PRPO.Middlewares;
-using PRPO.Repositories.Interfaces;
+using PRPO.Core.Interfaces;
 using System.Security.Claims;
 
 

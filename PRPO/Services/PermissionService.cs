@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
-using PRPO.Data;
-using PRPO.Entities;
+using PRPO.Infrastructure.Data;
+using PRPO.Core.Entities;
 using System.Security.Claims;
 
 public class PermissionService : IPermissionService

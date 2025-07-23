@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PRPO.Models;
-using PRPO.Data;
+using PRPO.Infrastructure.Data;
 using System.Threading.Tasks;
-using PRPO.Entities;
+using PRPO.Core.Entities;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PRPO.Helpers;
 using PRPO.Middlewares;
@@ -60,6 +60,8 @@ namespace PRPO.Controllers
             // Get all RABs for the project
             var rabs = await _context.Rabs
                 .Where(r => r.KodeProyek == kodeProyek)
+                .Include(r => r.TipeLookup)
+                .Include(r => r.KategoriLookup)
                 .ToListAsync();
 
             // Get all RAB Detail IDs for these RABs
@@ -94,14 +96,8 @@ namespace PRPO.Controllers
                     "REJT" => "Rejected",
                     _ => "Unknown"
                 },
-                Tipe = _context.LookupDetails
-                    .Where(x => x.Kode == "RABTP" && x.KodeLookup == rab.Tipe)
-                    .Select(x => x.DisplayLookup)
-                    .FirstOrDefault(),
-                Kategori = _context.LookupDetails
-                    .Where(x => x.Kode == "RABKG" && x.KodeLookup == rab.Kategori)
-                    .Select(x => x.DisplayLookup)
-                    .FirstOrDefault(),
+                Tipe = rab.TipeLookup?.DisplayLookup ?? "",
+                Kategori = rab.KategoriLookup?.DisplayLookup ?? "",
                 TotalBiayaActual = rabDetailTotals.TryGetValue(rab.Id, out var total) ? total : 0m,
                 HargaTerpakai = DanaTerpakai,
                 HargaSelisih =  rabDetailTotals.GetValueOrDefault(rab.Id, 0m) - DanaTerpakai,
@@ -123,10 +119,10 @@ namespace PRPO.Controllers
                 return Unauthorized(new { message = "Silahkan Pilih Proyek Dahulu" });
             }
             var tipe = await _context.LookupDetails
-                .Where(x => x.Kode == "RABTP" && x.NilaiLookup == kodeProyek)
+                .Where(x => x.Kode == "RABTP")
                 .Select(x => new SelectListItem
                 {
-                    Value = x.KodeLookup,
+                    Value = x.Id.ToString(),
                     Text = x.DisplayLookup
                 }).ToListAsync();
 
@@ -146,7 +142,7 @@ namespace PRPO.Controllers
                 .Where(x => x.Kode == "RABKG" && x.NilaiLookup == kodeProyek)
                 .Select(x => new SelectListItem
                 {
-                    Value = x.KodeLookup,
+                    Value = x.Id.ToString(),
                     Text = x.DisplayLookup
                 }).ToListAsync();
 
@@ -281,6 +277,8 @@ namespace PRPO.Controllers
         public async Task<IActionResult> CreateRab(Rab model)
         {
             var kodeProyek = User.Claims.FirstOrDefault(c => c.Type == "KodeProyek")?.Value;
+            var NIKClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
             string documentCode = "RAB";
             var kodeRAB = await _documentNumberHelper.GenerateAndUpdateDocumentNumberAsync(documentCode, tanggal: DateTime.Now);
 
@@ -305,7 +303,7 @@ namespace PRPO.Controllers
                 model.NoRAB = kodeRAB;
                 model.Status = "NEW";
                 model.KodeProyek = kodeProyek;
-                model.DibuatOleh = User.Identity?.Name ?? "System";
+                model.DibuatOleh = NIKClaim ?? "System";
 
                 _context.Rabs.Add(model);
                 await _context.SaveChangesAsync();
@@ -387,6 +385,8 @@ namespace PRPO.Controllers
 
             var detail = await _context.Rabs
                 .Where(r => r.Id == id)
+                .Include(r => r.TipeLookup)
+                .Include(r => r.KategoriLookup)
                 .Select(r => new
                 {
                     r.Id,
@@ -401,14 +401,8 @@ namespace PRPO.Controllers
                              r.Status == "APPR" ? "Approved" :
                              r.Status == "REJT" ? "Rejected" :
                              "Unknown",
-                    Tipe = _context.LookupDetails
-                        .Where(x => x.Kode == "RABTP" && x.KodeLookup == r.Tipe)
-                        .Select(x => x.DisplayLookup)
-                        .FirstOrDefault(),
-                    Kategori = _context.LookupDetails
-                        .Where(x => x.Kode == "RABKG" && x.KodeLookup == r.Kategori)
-                        .Select(x => x.DisplayLookup)
-                        .FirstOrDefault(),
+                    Tipe = r.TipeLookup.DisplayLookup,
+                    Kategori = r.KategoriLookup.DisplayLookup,
                     // Data untuk dropdown kategori BA
 
                 })
@@ -483,20 +477,16 @@ namespace PRPO.Controllers
         {
             // Get RAB information
             var rabData = await _context.Rabs
+                .Include(r => r.TipeLookup)
+                .Include(r => r.KategoriLookup)
                 .Where(x => x.Id == id)
                 .Select(r => new
                 {
                     IdRAB = r.Id,
                     Tahap = r.Tahap,
                     TipeUnit = r.TipeUnit,
-                    Tipe = _context.LookupDetails
-                        .Where(x => x.Kode == "RABTP" && x.KodeLookup == r.Tipe)
-                        .Select(x => x.DisplayLookup)
-                        .FirstOrDefault(),
-                    Kategori = _context.LookupDetails
-                        .Where(x => x.Kode == "RABKG" && x.KodeLookup == r.Kategori)
-                        .Select(x => x.DisplayLookup)
-                        .FirstOrDefault()
+                    Tipe = r.TipeLookup.DisplayLookup,
+                    Kategori = r.KategoriLookup.DisplayLookup
                 })
                 .FirstOrDefaultAsync();
 
@@ -595,6 +585,8 @@ namespace PRPO.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddDetail(RabDetail rabDetail)
         {
+            var NIKClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
             if (!ModelState.IsValid)
             {
                 var errors = ModelState.Values
@@ -624,7 +616,7 @@ namespace PRPO.Controllers
                     Total_Biaya = rabDetail.Total_Biaya,
                     Status = rabDetail.Status,
                     Harga_Satuan_Actual = rabDetail.Harga_Satuan,
-                    DibuatOleh = User.Identity?.Name ?? "System",
+                    DibuatOleh = NIKClaim ?? "System",
                     WaktuDibuat = DateTime.Now,
 
                 };
@@ -667,6 +659,9 @@ namespace PRPO.Controllers
         public async Task<IActionResult> UpdateVolumeHarga(Guid id, int volume, decimal hargaSatuan)
         {
             var detail = await _context.RabDetails.FindAsync(id);
+
+            var NIKClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
             if (detail == null)
                 return NotFound();
 
@@ -678,7 +673,7 @@ namespace PRPO.Controllers
             detail.Volume = volume;
             detail.Harga_Satuan_Actual = hargaSatuan;
             detail.Total_Biaya = volume * hargaSatuan;
-            detail.DubahOleh = User.Identity?.Name ?? "System";
+            detail.DubahOleh = NIKClaim ?? "System";
             detail.WaktuDiubah = DateTime.Now;
 
             // Update flag isEdit berdasarkan perubahan
@@ -763,9 +758,10 @@ namespace PRPO.Controllers
         [HttpPost("CreateBA")]
         public async Task<IActionResult> CreateBA(TrRAB_BAHdr rabBADetail)
         {
+
             var Nama_proyek = User.Claims.FirstOrDefault(c => c.Type == "KodeProyek")?.Value;
             var date = DateTime.Now;
-            var nama = User.Identity?.Name ?? "System";
+            var nama = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "System";
             var isactive = true;
             var status = "SMBT";
             string documentCode = "RABBA";
@@ -954,36 +950,40 @@ namespace PRPO.Controllers
         public async Task<IActionResult> GetMaterialListRABBA(Guid id)
         {
             var result = await _context.MSInfrastrukturs
-                .Where(mi => _context.RabDetails
-                    .Where(t => t.Rabhdrid == id && t.Uraian_material != null)
-                    .Select(t => t.Uraian_material.Value)
-                    .Distinct()
-                    .Contains(mi.Id))
-                    .Select(mi => new
-                    {
-                        Id = mi.Id,
-                        kode = mi.KodeBarang,
-                        kodeCoa = mi.KodeCoa,
-                        NamaBarang = mi.NamaBarang,
-                        groupDisplay = _context.LookupDetails
-                        .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "IPRDGR")
-                        .Select(l => l.DisplayLookup)
-                        .FirstOrDefault(),
-                        TipeDisplay = _context.LookupDetails
-                        .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "TPRDTI")
-                        .Select(l => l.DisplayLookup)
-                        .FirstOrDefault(),
-                        merkDisplay = _context.LookupDetails
-                        .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "IPRDMR")
-                        .Select(l => l.DisplayLookup)
-                        .FirstOrDefault(),
-                        satuanDisplay = _context.LookupDetails
-                        .Where(l => l.KodeLookup == mi.SatuanId && l.Kode == "ISTUAN")
-                        .Select(l => l.DisplayLookup)
-                        .FirstOrDefault(),
-                        HargaSatuan = mi.HargaSatuan,
-                    })
-                .ToListAsync();
+      .Where(mi => _context.RabDetails
+          .Where(t => t.Rabhdrid == id && t.Uraian_material != null)
+          .Select(t => t.Uraian_material.Value)
+          .Distinct()
+          .Contains(mi.Id))
+      .Select(mi => new
+      {
+          Id = mi.Id,
+          kode = mi.KodeBarang,
+          kodeCoa = mi.KodeCoa,
+          NamaBarang = mi.NamaBarang,
+          kuantitas = _context.RabDetails
+              .Where(t => t.Rabhdrid == id && t.Uraian_material == mi.Id)
+              .Sum(t => (decimal?)t.Volume) ?? 0, // gunakan nullable untuk hindari error jika kosong
+          groupDisplay = _context.LookupDetails
+              .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "IPRDGR")
+              .Select(l => l.DisplayLookup)
+              .FirstOrDefault(),
+          TipeDisplay = _context.LookupDetails
+              .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "TPRDTI")
+              .Select(l => l.DisplayLookup)
+              .FirstOrDefault(),
+          merkDisplay = _context.LookupDetails
+              .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "IPRDMR")
+              .Select(l => l.DisplayLookup)
+              .FirstOrDefault(),
+          satuanDisplay = _context.LookupDetails
+              .Where(l => l.KodeLookup == mi.SatuanId && l.Kode == "ISTUAN")
+              .Select(l => l.DisplayLookup)
+              .FirstOrDefault(),
+          HargaSatuan = mi.HargaSatuan,
+      })
+      .ToListAsync();
+
 
             return Json(new { data = result });
         }
@@ -1183,7 +1183,7 @@ namespace PRPO.Controllers
                 query = query.Where(r => r.Approval == 0);
             }
 
-            var rabs = await query.ToListAsync();
+            var rabs = await query.Include(r => r.TipeLookup).Include(r => r.KategoriLookup).ToListAsync();
 
             var rabHdrIds = rabs.Select(r => r.Id).ToList();
 
@@ -1216,14 +1216,8 @@ namespace PRPO.Controllers
                     "REJT" => "Rejected",
                     _ => "Unknown"
                 },
-                Tipe = _context.LookupDetails
-                    .Where(x => x.Kode == "RABTP" && x.KodeLookup == rab.Tipe)
-                    .Select(x => x.DisplayLookup)
-                    .FirstOrDefault(),
-                Kategori = _context.LookupDetails
-                    .Where(x => x.Kode == "RABKG" && x.KodeLookup == rab.Kategori)
-                    .Select(x => x.DisplayLookup)
-                    .FirstOrDefault(),
+                Tipe = rab.TipeLookup?.DisplayLookup ?? "",
+                Kategori = rab.KategoriLookup?.DisplayLookup ?? "",
                 TotalBiayaActual = rabDetailTotals.TryGetValue(rab.Id, out var total) ? total : 0m,
                 HargaTerpakai = DanaTerpakai,
                 HargaSelisih = rabDetailTotals.GetValueOrDefault(rab.Id, 0m) - DanaTerpakai,
@@ -1258,6 +1252,8 @@ namespace PRPO.Controllers
     };
 
             var detail = await _context.Rabs
+                .Include(r => r.TipeLookup)
+                .Include(r => r.KategoriLookup)
                 .Where(r => r.Id == id)
                 .Select(r => new
                 {
@@ -1273,14 +1269,8 @@ namespace PRPO.Controllers
                              r.Status == "APPR" ? "Approved" :
                              r.Status == "REJT" ? "Rejected" :
                              "Unknown",
-                    Tipe = _context.LookupDetails
-                        .Where(x => x.Kode == "RABTP" && x.KodeLookup == r.Tipe)
-                        .Select(x => x.DisplayLookup)
-                        .FirstOrDefault(),
-                    Kategori = _context.LookupDetails
-                        .Where(x => x.Kode == "RABKG" && x.KodeLookup == r.Kategori)
-                        .Select(x => x.DisplayLookup)
-                        .FirstOrDefault(),
+                    Tipe = r.TipeLookup.DisplayLookup,
+                    Kategori = r.KategoriLookup.DisplayLookup,
                     // Data untuk dropdown kategori BA
 
                 })
@@ -1310,20 +1300,16 @@ namespace PRPO.Controllers
         {
             // Get RAB information
             var rabData = await _context.Rabs
+                .Include(r => r.TipeLookup)
+                .Include(r => r.KategoriLookup)
                 .Where(x => x.Id == id)
                 .Select(r => new
                 {
                     IdRAB = r.Id,
                     Tahap = r.Tahap,
                     TipeUnit = r.TipeUnit,
-                    Tipe = _context.LookupDetails
-                        .Where(x => x.Kode == "RABTP" && x.KodeLookup == r.Tipe)
-                        .Select(x => x.DisplayLookup)
-                        .FirstOrDefault(),
-                    Kategori = _context.LookupDetails
-                        .Where(x => x.Kode == "RABKG" && x.KodeLookup == r.Kategori)
-                        .Select(x => x.DisplayLookup)
-                        .FirstOrDefault()
+                    Tipe = r.TipeLookup.DisplayLookup,
+                    Kategori = r.KategoriLookup.DisplayLookup
                 })
                 .FirstOrDefaultAsync();
 
@@ -1596,12 +1582,12 @@ namespace PRPO.Controllers
 
             // Ambil lookup Kategori dan TipeUnit (di luar expression tree)
             var kategori = await _context.LookupDetails
-                .Where(y => y.Kode == "RABKG" && y.KodeLookup == detail.Rab.Kategori)
+                .Where(y =>  y.Id == detail.Rab.Kategori)
                 .Select(y => y.DisplayLookup)
                 .FirstOrDefaultAsync() ?? "-";
 
             var tipeUnit = await _context.LookupDetails
-                .Where(y => y.Kode == "RABTP" && y.KodeLookup == detail.Rab.Tipe)
+                .Where(y =>  y.Id == detail.Rab.Tipe)
                 .Select(y => y.DisplayLookup)
                 .FirstOrDefaultAsync() ?? "-";
 
@@ -1641,17 +1627,13 @@ namespace PRPO.Controllers
         public IActionResult GetAnggaranContent()
         {
             var data = _context.Rabs
+                .Include(rab => rab.TipeLookup)
+                .Include(rab => rab.KategoriLookup)
                 .Select(rab => new
                 {
                     rab.Id,
-                    Tipe = _context.LookupDetails
-                        .Where(x => x.Kode == "RABTP" && x.KodeLookup == rab.Tipe)
-                        .Select(x => x.DisplayLookup)
-                        .FirstOrDefault() ?? "-",
-                    Kategori = _context.LookupDetails
-                        .Where(x => x.Kode == "RABKG" && x.KodeLookup == rab.Kategori)
-                        .Select(x => x.DisplayLookup)
-                        .FirstOrDefault() ?? "-",
+                    Tipe = rab.TipeLookup.DisplayLookup ?? "-",
+                    Kategori = rab.KategoriLookup.DisplayLookup ?? "-",
                     Tahap = rab.Tahap,
                     TotalUnit = rab.Total_Unit,
 

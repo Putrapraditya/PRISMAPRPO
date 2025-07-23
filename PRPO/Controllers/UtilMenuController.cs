@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using PRPO.Data;
+using PRPO.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
-using PRPO.Entities;
+using PRPO.Core.Entities;
 
 namespace PRPO.Controllers
 {
@@ -11,11 +11,13 @@ namespace PRPO.Controllers
     {
         private readonly AppDbContext _context;
         private readonly PrismaDbContext _prismaContext;
+        private readonly PRPO.Services.MenuCacheTokenService _menuCacheTokenService;
 
-        public UtilMenuController(AppDbContext context , PrismaDbContext prismaContext)
+        public UtilMenuController(AppDbContext context , PrismaDbContext prismaContext, PRPO.Services.MenuCacheTokenService menuCacheTokenService)
         {
             _context = context;
             _prismaContext = prismaContext;
+            _menuCacheTokenService = menuCacheTokenService;
         }
 
         public async Task<IActionResult> Index()
@@ -61,6 +63,7 @@ namespace PRPO.Controllers
                 utilMenu.bLock = false; // set default block 0 (false)
                 _context.Add(utilMenu);
                 await _context.SaveChangesAsync();
+                _menuCacheTokenService.InvalidateMenuCache();
                 return RedirectToAction(nameof(Index));
             }
             // Jika validasi gagal, kembalikan data ParentMenu lagi
@@ -105,6 +108,7 @@ namespace PRPO.Controllers
                 {
                     _context.Update(menu);
                     await _context.SaveChangesAsync();
+                    _menuCacheTokenService.InvalidateMenuCache();
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -142,6 +146,7 @@ namespace PRPO.Controllers
             var menu = await _context.UtilMenus.FindAsync(id);
             _context.UtilMenus.Remove(menu!);
             await _context.SaveChangesAsync();
+            _menuCacheTokenService.InvalidateMenuCache();
             return RedirectToAction(nameof(Index));
         }
 
@@ -200,6 +205,7 @@ namespace PRPO.Controllers
                 }
                 
                 await _context.SaveChangesAsync();
+                _menuCacheTokenService.InvalidateMenuCache();
                 return Ok();
             }
             catch (Exception ex)

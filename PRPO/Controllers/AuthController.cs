@@ -6,10 +6,11 @@ using System.Security.Claims;
 using Microsoft.Extensions.Caching.Memory;
 using System.Security.Cryptography;
 using System.Text;
-using PRPO.Data;
+using PRPO.Infrastructure.Data;
 using PRPO.Middlewares;
 using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Http;
 
 
 namespace WISECON_WEB.PAYROLL.Controllers
@@ -21,14 +22,16 @@ namespace WISECON_WEB.PAYROLL.Controllers
         private readonly IMemoryCache _cache;
         private readonly ErrorHandlerMiddleware _errorHandler;
         private readonly PrismaDbContext _prismaContext;
+        private readonly PRPO.Services.MenuCacheTokenService _menuCacheTokenService;
 
-        public AuthController(AppDbContext context, IConfiguration configuration, IMemoryCache cache, ErrorHandlerMiddleware errorHandler, PrismaDbContext prismaContext)
+        public AuthController(AppDbContext context, IConfiguration configuration, IMemoryCache cache, ErrorHandlerMiddleware errorHandler, PrismaDbContext prismaContext, PRPO.Services.MenuCacheTokenService menuCacheTokenService)
         {
             _context = context;
             _configuration = configuration;
             _cache = cache;
             _errorHandler = errorHandler;
             _prismaContext = prismaContext;
+            _menuCacheTokenService = menuCacheTokenService;
         }
 
         private async Task<UMEmployee?> GetEmployeeByNIKAsync(string nik)
@@ -126,6 +129,60 @@ namespace WISECON_WEB.PAYROLL.Controllers
                     ExpiresUtc = DateTimeOffset.UtcNow.Add(rememberMe ? rememberMeExpiration : defaultExpiration)
                 };
 
+                // --- Cache Menu ---
+                var userRole = employee.Role;
+                if (!string.IsNullOrEmpty(userRole))
+                {
+                    var cacheKey = $"menu_{userRole}";
+
+                    var accessibleMenuCodes = await _context.UtilGroupMenus
+                        .Where(g => g.KodeGroup == userRole && g.bView)
+                        .Select(g => g.KodeMenu)
+                        .ToListAsync();
+
+                    var menuData = await _context.UtilMenus
+                        .Include(m => m.MenuControl)
+                        .Where(m => m.bTampil && accessibleMenuCodes.Contains(m.KodeMenu))
+                        .OrderBy(m => m.UrutanMenu)
+                        .ToListAsync();
+
+                    var menuItems = menuData.Select(d => new PRPO.Core.Entities.DTOs.CachedMenuDto
+                    {
+                        KodeMenu = d.KodeMenu,
+                        JudulMenu = d.JudulMenu,
+                        ParentMenu = d.ParentMenu,
+                        bHeader = d.bHeader,
+                        NamaAssembly = d.MenuControl?.NamaAssembly,
+                        UrutanMenu = d.UrutanMenu ?? 0
+                    }).ToList();
+
+                    var menuDict = menuItems.ToDictionary(m => m.KodeMenu);
+                    var hierarchicalMenu = new List<PRPO.Core.Entities.DTOs.CachedMenuDto>();
+
+                    foreach (var item in menuItems.OrderBy(m => m.UrutanMenu))
+                    {
+                        if (string.IsNullOrEmpty(item.ParentMenu) || !menuDict.ContainsKey(item.ParentMenu))
+                        {
+                            hierarchicalMenu.Add(item);
+                        }
+                        else
+                        {
+                            if (menuDict.TryGetValue(item.ParentMenu, out var parent))
+                            {
+                                parent.SubMenus.Add(item);
+                            }
+                        }
+                    }
+
+                    var cacheEntryOptions = new MemoryCacheEntryOptions()
+                        .SetSlidingExpiration(TimeSpan.FromHours(8))
+                        .AddExpirationToken(_menuCacheTokenService.GetChangeToken());
+
+                    _cache.Set(cacheKey, hierarchicalMenu, cacheEntryOptions);
+                    HttpContext.Session.SetString("MenuCacheKey", cacheKey);
+                }
+                // --- End Cache Menu ---
+
                 await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, authProperties);
 
                 if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
@@ -152,6 +209,6 @@ namespace WISECON_WEB.PAYROLL.Controllers
             return RedirectToRoute("default");
         }
 
-       
+
     }
 }

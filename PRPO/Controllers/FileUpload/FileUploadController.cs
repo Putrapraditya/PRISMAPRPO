@@ -2,8 +2,8 @@
 using System;
 using System.IO;
 using System.Linq;
-using PRPO.Entities;
-using PRPO.Data;
+using PRPO.Core.Entities;
+using PRPO.Infrastructure.Data;
 
 namespace PRPO.Controllers
 {

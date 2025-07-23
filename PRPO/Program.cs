@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using MyProject.Repositories;
-using PRPO.Data;
+using PRPO.Infrastructure.Repositories;
+using PRPO.Infrastructure.Data;
 using PRPO.Helpers;
 using PRPO.Middlewares;
-using PRPO.Repositories.Interfaces;
+using PRPO.Core.Interfaces;
 using PRPO.Service;
 using QuestPDF.Infrastructure;
 using System.Data;
@@ -60,6 +60,7 @@ builder.Services.AddAuthorization(AuthorizationPolicies.AddPolicies);
 builder.Services.AddScoped<PrismaDbContext>();
 
 // Services lainnya
+builder.Services.AddSingleton<PRPO.Services.MenuCacheTokenService>();
 builder.Services.AddScoped<DocumentNumberHelper>();
 builder.Services.AddScoped<PdfGeneratorService>();
 

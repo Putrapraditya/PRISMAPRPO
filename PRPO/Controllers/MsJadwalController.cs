@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using PRPO.Data;
+using PRPO.Infrastructure.Data;
 using PRPO.Helpers;
 using PRPO.Middlewares;
 
