@@ -1,0 +1,98 @@
+﻿using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace YourNamespace.Models
+{
+    [Table("trBOPHdr")]
+    public class BOPHdr
+    {
+        [Key]
+        public Guid Id { get; set; }
+
+        [StringLength(20)]
+        public string? NoBOP { get; set; }
+
+        [StringLength(15)]
+        public string? KodeProyek { get; set; }
+
+        public Guid? RABId { get; set; }
+
+        public Guid? BOPKategori { get; set; }
+
+        [StringLength(50)]
+        public string? Nama_Pengaju { get; set; }
+
+        [StringLength(16)]
+        public string? NoRek_Pengaju { get; set; }
+
+        [StringLength(100)]
+        public string? ImageID { get; set; }
+
+        [StringLength(5)]
+        public string? Status { get; set; }
+
+        [StringLength(50)]
+        public string? DibuatOleh { get; set; }
+
+        public DateTime? DibuatTanggal { get; set; }
+
+        [StringLength(50)]
+        public string? DieditOleh { get; set; }
+
+        public DateTime? DieditTanggal { get; set; }
+
+        public int? Approval { get; set; }
+
+        public int? Approval2 { get; set; }
+
+        [StringLength(50)]
+        public string? NamaApproval { get; set; }
+
+        public DateTime? WaktuApproval { get; set; }
+
+        [StringLength(50)]
+        public string? NamaReject { get; set; }
+
+        public string? KeteranganReject { get; set; }
+
+        public DateTime? WaktuReject { get; set; }
+
+        [StringLength(50)]
+        public string? NamaRevision { get; set; }
+
+        public string? KeteranganRevision { get; set; }
+
+        public DateTime? WaktuRevision { get; set; }
+    }
+
+    [Table("trBOPDtl")]
+    public class BOPDtl
+    {
+        [Key]
+        public Guid Id { get; set; }
+
+        public Guid? BOPId { get; set; }
+
+        [StringLength(3)]
+        public string? Uraian_Material { get; set; }
+
+        [StringLength(200)]
+        public string? Item { get; set; }
+
+        public int? Kuantitas { get; set; }
+
+        [StringLength(10)]
+        public string? Satuan { get; set; }
+
+        public decimal? HargaSatuan { get; set; }
+
+        public int? Diskon { get; set; }
+
+        public int? PPN { get; set; }
+
+        public decimal? Total { get; set; }
+
+   
+    }
+}

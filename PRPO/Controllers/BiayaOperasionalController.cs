@@ -4,6 +4,9 @@ using PRPO.Infrastructure.Data;
 using PRPO.Helpers;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using PRPO.Core.Entities;
+using static PRPO.Controllers.RABController;
 
 namespace PRPO.Controllers
 
@@ -165,6 +168,80 @@ namespace PRPO.Controllers
             var kodeRAB = await _documentNumberHelper.GenerateAndUpdateDocumentNumberAsync(documentCode, tanggal: DateTime.Now);
             return Json(new { data = kodeRAB });
         }
+
+
+        [HttpGet("GetKategoriOptions")]
+        public async Task<IActionResult> GetTipeOptions()
+        {
+            var kodeProyek = User.Claims.FirstOrDefault(c => c.Type == "KodeProyek")?.Value;
+
+            if (string.IsNullOrEmpty(kodeProyek))
+            {
+                return Unauthorized(new { message = "Silahkan Pilih Proyek Dahulu" });
+            }
+            var tipe = await _context.LookupDetails
+                .Where(x => x.Kode == "BOPKG")
+                .Select(x => new SelectListItem
+                {
+                    Value = x.Id.ToString(),
+                    Text = x.DisplayLookup
+                }).ToListAsync();
+
+            return Json(tipe);
+        }
+
+        private async Task<string> GenerateNextKategoriCode()
+        {
+
+            var lastRecord = await _context.LookupDetails
+                .Where(x => x.Kode == "BOPKG")
+                .OrderByDescending(x => x.KodeLookup)
+                .FirstOrDefaultAsync();
+
+            int nextNumber = 1;
+            if (lastRecord != null && int.TryParse(lastRecord.KodeLookup, out int lastNumber))
+            {
+                nextNumber = lastNumber + 1;
+            }
+
+            return nextNumber.ToString("D3"); // Format 3 digit: 001, 002, dst
+        }
+
+
+        [HttpPost("Create-Kategori")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateKategori([FromBody] CreateKategoriModel model)
+        {
+            var kodeProyek = User.Claims.FirstOrDefault(c => c.Type == "KodeProyek")?.Value;
+
+            if (string.IsNullOrEmpty(kodeProyek))
+            {
+                return Unauthorized(new { message = "Silahkan Pilih Proyek Dahulu" });
+            }
+            if (string.IsNullOrEmpty(model.displayLookup))
+                return Json(new { success = false, message = "Nama kategori tidak boleh kosong." });
+            var newKodekg = await GenerateNextKategoriCode();
+
+            var lookupDetail = new LookupDetail
+            {
+                Kode = "BOPKG",
+                KodeLookup = newKodekg,
+                NilaiLookup = kodeProyek,
+                DisplayLookup = model.displayLookup
+            };
+
+            _context.LookupDetails.Add(lookupDetail);
+            await _context.SaveChangesAsync();
+
+            return Json(new { success = true, message = "Kategori berhasil ditambahkan.", data = lookupDetail });
+        }
+
+        public class CreateKategoriModel
+        {
+            public string displayLookup { get; set; }
+            public string kodeLookup { get; set; }
+        }
+
         #endregion
 
 
