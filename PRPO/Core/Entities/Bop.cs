@@ -2,7 +2,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace YourNamespace.Models
+namespace PRPO.Core.Entities
 {
     [Table("trBOPHdr")]
     public class BOPHdr
@@ -64,6 +64,12 @@ namespace YourNamespace.Models
         public string? KeteranganRevision { get; set; }
 
         public DateTime? WaktuRevision { get; set; }
+
+        [ForeignKey("RABId")]
+        public virtual Rab? RAB { get; set; }
+
+        [ForeignKey("BOPKategori")]
+        public virtual LookupDetail? BOPKategoriNavigation { get; set; }
     }
 
     [Table("trBOPDtl")]

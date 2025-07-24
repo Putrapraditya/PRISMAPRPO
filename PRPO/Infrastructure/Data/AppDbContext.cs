@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PRPO.Core.Entities;
-using YourNamespace.Models;
 
 namespace PRPO.Infrastructure.Data
 {
@@ -31,7 +30,8 @@ namespace PRPO.Infrastructure.Data
         public DbSet<RabDetail> RabDetails { get; set; }
 
         public DbSet<TrRAB_BAHdr> TrRAB_BAHdrs { get; set; }
-        public DbSet<TrRAB_BADtl> TrRAB_BADtls { get; set; 
+        public DbSet<TrRAB_BADtl> TrRAB_BADtls { get; set; }
+
 
         public DbSet<BOPHdr> BOPHdrs { get; set; }
         public DbSet<BOPDtl> BOPDtls { get; set; }

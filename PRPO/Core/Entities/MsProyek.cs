@@ -12,6 +12,7 @@ namespace PRPO.Core.Entities
 
         public string NamaProyek { get; set; } = null!;
         public string NamaPemilik { get; set; } = null!;
+        public string NamaGudang { get; set; } = null!;
         public string Alamat { get; set; } = null!;
         public string Kecamatan { get; set; } = null!;
         public string Kota { get; set; } = null!;

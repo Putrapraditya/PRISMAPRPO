@@ -247,6 +247,7 @@ namespace PRPO.Controllers
 
                 existingProyek.NamaProyek = proyek.NamaProyek;
                 existingProyek.NamaPemilik = proyek.NamaPemilik;
+                existingProyek.NamaGudang = proyek.NamaGudang;
                 existingProyek.Alamat = proyek.Alamat;
                 existingProyek.Kecamatan = proyek.Kecamatan;
                 existingProyek.Kota = proyek.Kota;
