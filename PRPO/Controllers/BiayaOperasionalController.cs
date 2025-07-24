@@ -242,7 +242,7 @@ namespace PRPO.Controllers
             var kodeProyek = User.Claims.FirstOrDefault(c => c.Type == "KodeProyek")?.Value;
             var NamaProyek = User.Claims.FirstOrDefault(c => c.Type == "NamaProyek")?.Value;
 
-      
+
             if (!id.HasValue)
             {
                 return View("YourViewName"); // atau kembalikan error
@@ -419,11 +419,16 @@ namespace PRPO.Controllers
         [ValidateAntiForgeryToken]
         [RequestSizeLimit(10 * 1024 * 1024)] // 10MB
         [RequestFormLimits(MultipartBodyLengthLimit = 10 * 1024 * 1024)] // 10MB
-        public async Task<IActionResult> UploadFiles(List<IFormFile> files, string norab)
+        public async Task<IActionResult> UploadFiles(List<IFormFile> files, [FromQuery] string norab)
         {
             try
             {
                 if (string.IsNullOrEmpty(norab))
+                    return BadRequest(new { message = "Nomor RAB tidak valid." });
+
+                // Sanitize the norab parameter to prevent path traversal attacks
+                var sanitizedNorab = Path.GetFileName(norab);
+                if (string.IsNullOrEmpty(sanitizedNorab))
                     return BadRequest(new { message = "Nomor RAB tidak valid." });
 
                 if (files == null || files.Count == 0)
@@ -431,7 +436,7 @@ namespace PRPO.Controllers
 
                 var uploadedFiles = new List<object>();
                 var wwwRootPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
-                var uploadPath = Path.Combine(wwwRootPath, "uploads", norab);
+                var uploadPath = Path.Combine(wwwRootPath, "uploads", sanitizedNorab);
 
                 if (!Directory.Exists(uploadPath))
                     Directory.CreateDirectory(uploadPath);
