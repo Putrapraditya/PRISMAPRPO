@@ -403,7 +403,6 @@ namespace PRPO.Controllers
                              "Unknown",
                     Tipe = r.TipeLookup.DisplayLookup,
                     Kategori = r.KategoriLookup.DisplayLookup,
-                    // Data untuk dropdown kategori BA
 
                 })
                 .FirstOrDefaultAsync();
@@ -585,6 +584,14 @@ namespace PRPO.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddDetail(RabDetail rabDetail)
         {
+
+            string status = await CekStatusRabDhrid(rabDetail.Rabhdrid);
+
+            if (status != "New")
+            {
+                NotificationHelper.SetNotification(TempData, "error", "Gagal Menyimpan Data", "Data Tidak tersimpan karena hanya bisa dengan staus New");
+            }
+
             var NIKClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
             if (!ModelState.IsValid)
@@ -636,6 +643,20 @@ namespace PRPO.Controllers
                 return RedirectToAction("Detail", new { id = rabDetail.Rabhdrid });
 
             }
+        }
+
+
+        private async Task<string> CekStatusRabDhrid(Guid id)
+        {
+            var data = await _context.Rabs
+                .Where(r => r.Id == id)
+                .Select(r => new
+                {
+                    Status = r.Status
+                })
+                .FirstOrDefaultAsync();
+
+            return data?.Status ?? "Unknown";
         }
 
         [HttpDelete("DeleteRAB/{id}")]
@@ -758,6 +779,7 @@ namespace PRPO.Controllers
         [HttpPost("CreateBA")]
         public async Task<IActionResult> CreateBA(TrRAB_BAHdr rabBADetail)
         {
+           
 
             var Nama_proyek = User.Claims.FirstOrDefault(c => c.Type == "KodeProyek")?.Value;
             var date = DateTime.Now;
@@ -768,7 +790,7 @@ namespace PRPO.Controllers
                 var No_BA = await _documentNumberHelper.GenerateAndUpdateDocumentNumberAsync(documentCode, tanggal: DateTime.Now);
             var rab = await _context.Rabs.FirstOrDefaultAsync(r => r.Id == rabBADetail.No_RAB);
 
-            if (rab.Status == "NEW" || rab.Status == "DECL")
+            if (rab.Status == "NEW")
             {
                 NotificationHelper.SetNotification(TempData, "error", "BA RAB tidak tersimpan ", "RAB belum disubmit Atau Di approve");
             }
@@ -1161,7 +1183,7 @@ namespace PRPO.Controllers
         public async Task<IActionResult> GetApprovalRAB()
         {
             var kodeProyek = User.Claims.FirstOrDefault(c => c.Type == "KodeProyek")?.Value;
-            var hasPermission = _permissionService.HasButtonAccess("f8b317e2-de16-49e7-95cc-f9524d60b4a8");
+            var hasPermission = _permissionService.HasButtonAccess("7e0aefe3-bac3-40cd-b89e-9eb0d15a6b4a");
 
             if (string.IsNullOrEmpty(kodeProyek))
             {
@@ -1174,8 +1196,7 @@ namespace PRPO.Controllers
             if (hasPermission)
             {
                 // Bisa lihat RAB yang belum di-approve (level 1) atau sudah di-approve level 1 tapi belum director
-                query = query.Where(r => r.Approval == 0 ||
-                                         (r.Approval == 4 && r.ApprovalDirector == 0));
+                query = query.Where(r => r.Approval == 4 && r.ApprovalDirector == 0);
             }
             else
             {
@@ -1407,7 +1428,7 @@ namespace PRPO.Controllers
                     return Json(new { success = false, message = "PIN salah." });
                 }
 
-                var rab = await _context.Rabs.FindAsync(model.RabId);
+                var rab = await _context.Rabs.FirstOrDefaultAsync(r => r.Id == model.RabId);
                 var rabba = await _context.TrRAB_BAHdrs
                     .FirstOrDefaultAsync(r => r.No_RAB == Guid.Parse(rab.Id.ToString()));
                 if (rab == null)
@@ -1448,7 +1469,7 @@ namespace PRPO.Controllers
                             }
                             else
                             {
-                                // Jika belum ada approval level 1, lakukan approval level 1 dulu
+                           
                                 rab.Approval = 4;
                                 rab.NamaApproval = username;
                                 rab.WaktuApproval = DateTime.Now;
@@ -1472,7 +1493,7 @@ namespace PRPO.Controllers
                             rab.NamaApprovalDirector = username;
                             rab.WaktuApprovalDirector = DateTime.Now;
                         }
-                        break;
+                        break;  
 
                     case "DECL":
                         rab.Approval = 3;

@@ -128,7 +128,7 @@
                                             @foreach (var subMenu in menu.SubMenus)
                                             {
                                                 <li>
-                                                    <a href="@Url.Content("~/" + (subMenu.NamaAssembly ?? "Home"))" class="block p-2 rounded-lg hover:bg-blue-50 text-gray-600 hover:text-blue-600 transition-colors duration-200">
+                                                    <a href="@Url.Content("~/" + (subMenu.NamaAssembly ?? "Home"))" data-menu-id="@subMenu.KodeMenu" class="block p-2 rounded-lg hover:bg-blue-50 text-gray-600 hover:text-blue-600 transition-colors duration-200">
                                                         <span>@subMenu.JudulMenu</span>
                                                     </a>
                                                 </li>
@@ -139,7 +139,7 @@
                                 else
                                 {
                                     <li>
-                                        <a href="@Url.Content("~/" + (menu.NamaAssembly ?? "Home"))" class="menu-item flex items-center p-3 rounded-lg hover:bg-blue-50 text-gray-700 hover:text-blue-600 transition-colors duration-200">
+                                        <a href="@Url.Content("~/" + (menu.NamaAssembly ?? "Home"))" data-menu-id="@menu.KodeMenu" class="menu-item flex items-center p-3 rounded-lg hover:bg-blue-50 text-gray-700 hover:text-blue-600 transition-colors duration-200">
                                             <span class="ml-3">@menu.JudulMenu</span>
                                         </a>
                                     </li>
@@ -241,7 +241,6 @@
             <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
             <script src="~/js/Script.js"></script>
             <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-            @* <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script> *@
             <!-- DataTables core -->
             <script src="@Url.Content("~/Datatables/2.3.2/js/dataTables.js")"></script>
 

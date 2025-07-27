@@ -76,7 +76,7 @@ namespace PRPO.Infrastructure.Repositories
                     .OrderByDescending(x => x.WaktuDibuat)
                     .FirstOrDefaultAsync();
 
-                if (lastRecord == null) return "NotFound";
+                if (lastRecord == null) return "I00001";
 
                 int nextNumber = 1;
                 if (lastRecord.KodeBarang.StartsWith("I") &&
@@ -208,9 +208,16 @@ namespace PRPO.Infrastructure.Repositories
 
         private int ExtractNumber(string input)
         {
-            return int.Parse(new String(input.Where(Char.IsDigit).ToArray()));
-        }
+            if (string.IsNullOrWhiteSpace(input))
+                return 0;
 
+            var digitsOnly = new string(input.Where(char.IsDigit).ToArray());
+
+            if (int.TryParse(digitsOnly, out int result))
+                return result;
+
+            return 0;
+        }
         #endregion
 
 

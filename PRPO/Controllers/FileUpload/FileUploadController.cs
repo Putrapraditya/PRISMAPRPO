@@ -21,13 +21,32 @@ namespace PRPO.Controllers
         {
             return View(); // Views/Upload/Index.cshtml
         }
+        [HttpGet("GetFilesBySession")]
+        public IActionResult GetFilesBySession(string sessionId)
+        {
+            if (string.IsNullOrEmpty(sessionId))
+                return BadRequest(new { message = "Session ID tidak valid." });
+
+            var files = _context.FileAttachments
+                .Where(f => f.SessionId == sessionId)
+                .Select(f => new
+                {
+                    f.Id,
+                    f.OriginalName,
+                    f.UploadPath
+                })
+                .ToList();
+
+            return Json(new { files = files });
+        }
+
         [HttpPost("UploadFiles")]
         public IActionResult UploadFiles(IFormFile files, string sessionId)
         {
             try
             {
                 if (files == null || files.Length == 0)
-                    return BadRequest(new { success = false, message = "Tidak ada file yang diupload." });
+                    return BadRequest(new { success = false, message = "Tidak ada file yang diupload. fdsfdsfsfsfsdssdf" });
 
                 var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
                 Directory.CreateDirectory(uploadsFolder);

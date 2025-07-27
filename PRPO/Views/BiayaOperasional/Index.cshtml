@@ -92,7 +92,7 @@
             <button id="closeModalBtn" class="text-gray-500 hover:text-gray-700 text-xl font-bold">&times;</button>
         </div>
         <form asp-action="createBOP" asp-controller="biayaOperasional" enctype="multipart/form-data">
-
+            @Html.AntiForgeryToken()
         <div class="p-6">
            
                 <div class="bg-white p-4 rounded-lg shadow">
@@ -172,7 +172,7 @@
             <button type="submit" class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">
                 save
             </button>
-            <button id="closeModalBtnFooter" class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">
+                <button type="button" id="closeModalBtnFooter" class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">
                 Tutup
             </button>
         </div>
@@ -184,6 +184,103 @@
 @await Html.PartialAsync("_ModalNoRab")
 
         @section scripts {
+    <script>
+        $(document).ready(function () {
+            const table = $('#example').DataTable({
+                ajax: {
+                    url: '@Url.Action("GetDataalldatabopBiayaOperasional", "BiayaOperasional")',
+                    dataSrc: 'data'
+                },
+                columns: [
+                    {
+                        data: null,
+                        render: (data, type, row, meta) => meta.row + 1
+                    },
+                    {
+                        data: 'id',
+                        render: function (data, type, row) {
+                            return `
+                                <button class="btn btn-sm btn-primary" onclick="edit('${data}')">Edit</button>
+                                <button class="btn btn-sm btn-info" onclick="view('${data}')">View</button>
+                                <button class="btn btn-sm btn-success" onclick="download('${data}')">Download</button>
+                            `;
+                        }
+                    },
+                    { data: 'status' },
+                    { data: 'noBOP' },
+                    { data: 'noRAB' },
+                    { data: 'kategori' },
+                    { data: 'tahap' },
+                    {
+                        data: 'totalBiaya',
+                        render: $.fn.dataTable.render.number(',', '.', 2, 'Rp ')
+                    },
+                    { data: 'dibuatOleh' },
+                    {
+                        data: 'dibuatTanggal',
+                        render: function (data) {
+                            return data ? new Date(data).toLocaleString() : '';
+                        }
+                    },
+                    { data: 'dieditOleh' },
+                    {
+                        data: 'dieditTanggal',
+                        render: function (data) {
+                            return data ? new Date(data).toLocaleString() : '';
+                        }
+                    }
+                ],
+               columnControl: [
+            {
+                target: 0,
+                content: ['orderStatus']
+            },
+            {
+                target: 1,
+                content: ['searchText']
+            }
+        ],
+                 columnDefs: [
+                    {
+                        targets: [0, 1],
+                        columnControl:
+                        [
+                        {
+                            target: 0,
+                            content: false
+                        },
+                        {
+                            target: 1,
+                            content: false
+                        }
+                        ]
+
+
+                    }
+                ],
+        ordering: {
+            indicators: false
+            },
+                pageLength: 10,
+                language: {
+                    emptyTable: "Belum ada data BOP"
+                }
+            });
+        });
+
+        function edit(id) {
+            window.location.href = `@Url.Action("CreateBOP", "BiayaOperasional")/${id}`;
+        }
+
+        function view(id) {
+            window.location.href = `/biayaOperasional/View/${id}`;
+        }
+
+        function download(id) {
+            window.location.href = `/biayaOperasional/DownloadDocument/${id}`;
+        }
+    </script>
+
     <script>
                 window.onload = function() {
             refreshKategoriDropdown();

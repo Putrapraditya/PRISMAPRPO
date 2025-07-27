@@ -595,7 +595,7 @@
     align-items: center;
   }
   div.dt-container div.dt-layout-row div.dt-layout-cell.dt-layout-start {
-    justify-content: flex-start;
+
     margin-right: auto;
   }
   div.dt-container div.dt-layout-row div.dt-layout-cell.dt-layout-end {

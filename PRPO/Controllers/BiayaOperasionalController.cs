@@ -10,6 +10,7 @@ using static PRPO.Controllers.RABController;
 using Newtonsoft.Json;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Identity.Client;
 
 namespace PRPO.Controllers
 
@@ -21,13 +22,15 @@ namespace PRPO.Controllers
         private readonly AppDbContext _context;
         private readonly DocumentNumberHelper _documentNumberHelper;
         private readonly IConfiguration _configuration;
+        private readonly IWebHostEnvironment _webHostEnvironment;
 
 
-        public BiayaOperasionalController(AppDbContext context, DocumentNumberHelper documentNumberHelper, IConfiguration configuration)
+        public BiayaOperasionalController(AppDbContext context, DocumentNumberHelper documentNumberHelper, IConfiguration configuration, IWebHostEnvironment webHostEnvironment)
         {
             _context = context;
             _documentNumberHelper = documentNumberHelper;
             _configuration = configuration;
+            _webHostEnvironment = webHostEnvironment;
         }
 
         #region Biaya Operasional Index
@@ -39,6 +42,35 @@ namespace PRPO.Controllers
             ViewBag.KodeProyek = kodeProyek;
             ViewBag.NamaProyek = NamaProyek;
             return View();
+        }
+
+
+        [HttpGet("GetDataalldatabopBiayaOperasional")]
+        public async Task<JsonResult> GetData()
+        {
+            var data = await _context.BOPHdrs
+     .Include(h => h.RAB)
+     .Include(h => h.BOPKategoriNavigation)
+   .Select(hdr => new
+   {
+       hdr.Id,
+       NoBOP = hdr.NoBOP,
+       Status = hdr.Status,
+       RabId = hdr.RABId,
+       NoRAB = hdr.RAB != null ? hdr.RAB.NoRAB : "-",
+       Tahap = hdr.RAB != null && hdr.RAB.Tahap != null ? hdr.RAB.Tahap.ToString() : "-",
+       Kategori = hdr.BOPKategoriNavigation != null ? hdr.BOPKategoriNavigation.DisplayLookup : "-",
+       TotalBiaya = _context.BOPDtls
+                    .Where(dtl => dtl.BOPId == hdr.Id)
+                    .Sum(dtl => (decimal?)dtl.Total) ?? 0,
+       DibuatOleh = hdr.DibuatOleh,
+       DibuatTanggal = hdr.DibuatTanggal,
+       DieditOleh = hdr.DieditOleh,
+       DieditTanggal = hdr.DieditTanggal
+   })
+     .ToListAsync();
+
+            return new JsonResult(new { data });
         }
 
         [HttpGet("GetDatarabBiayaOperasional")]
@@ -158,7 +190,35 @@ namespace PRPO.Controllers
             return Json(new { data = result });
         }
 
+
+        [HttpGet("getdatabopdetail/{id}")]
+        public async Task<IActionResult> detdetail(Guid id)
+        {
+
+            //  ViewBag.bopid
+            var detail = await _context.BOPDtls
+                .Include(x => x.BOP)
+                  .Where(x => x.BOPId == id)
+                  .Select((x) => new {
+                      x.Id,
+                      x.Item,
+                      NoRAB = x.BOP.RAB != null ? x.BOP.RAB.NoRAB : "-",
+                      x.Kuantitas,
+                      x.Satuan,
+                      HargaSatuan = x.HargaSatuan ?? 0,
+                      Diskon = x.Diskon ?? 0,
+                      HargaDiskon = (x.HargaSatuan ?? 0) * (1 - (decimal)(x.Diskon ?? 0) / 100),
+                      PPN = x.PPN ?? 0,
+                      HargaPPN = ((x.HargaSatuan ?? 0) * (1 - (decimal)(x.Diskon ?? 0) / 100)) * (decimal)(x.PPN ?? 0) / 100,
+                      TotalBiaya = x.Total ?? 0
+                  })
+                  .ToListAsync();
+
+            return Json(new { data = detail });
+        }
+
         [HttpPost("createBOP")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> createBOP(string Proyekid, string Rabhdrid, string bop_kategori, string nama_pengaju, string no_rek_pengaju)
         {
             // Validasi input dasar
@@ -194,7 +254,8 @@ namespace PRPO.Controllers
                 Nama_Pengaju = nama_pengaju,
                 NoRek_Pengaju = no_rek_pengaju,
                 ImageID = null, // bisa diisi nanti jika ada upload
-                Status = "1",  // contoh: Draft
+                SessionId = Guid.NewGuid().ToString(),
+                Status = "NEW",  // contoh: Draft
                 DibuatOleh = user,
                 DibuatTanggal = DateTime.Now
             };
@@ -222,13 +283,14 @@ namespace PRPO.Controllers
             return RedirectToAction("Create", new { id = bopHdr.Id });
         }
 
-        [HttpGet("CreateBOP/{id?}")]
+        [HttpGet("CreateBOP/{id}")]
         public async Task<IActionResult> Create(Guid? id)
         {
             // Reset semua ViewBag
             ViewBag.NamaProyek = "-";
             ViewBag.kodeProyek = "";
             ViewBag.NoRAB = "-";
+            ViewBag.NoRABid = "-";
             ViewBag.Tipe = "-";
             ViewBag.Tahap = "-";
             ViewBag.Kategori = "-";
@@ -239,6 +301,9 @@ namespace PRPO.Controllers
             ViewBag.AccountNumber = "-";
             ViewBag.AccountName = "-";
             ViewBag.bopkategori = "-";
+            ViewBag.SessionId = "";
+            ViewBag.SessionId = ""; // default
+
             var kodeProyek = User.Claims.FirstOrDefault(c => c.Type == "KodeProyek")?.Value;
             var NamaProyek = User.Claims.FirstOrDefault(c => c.Type == "NamaProyek")?.Value;
 
@@ -250,9 +315,18 @@ namespace PRPO.Controllers
 
             // Ambil RABId dari BOPHdr
             var bopHdr = await _context.BOPHdrs
-                .Where(x => x.Id == id)
-                .Select(x => x.RABId)
-                .FirstOrDefaultAsync();
+     .Where(x => x.Id == id)
+     .Select(x => new { x.RABId, x.SessionId })
+     .FirstOrDefaultAsync();
+
+            if (bopHdr == null)
+            {
+                ViewBag.SessionId = Guid.NewGuid().ToString();
+            }
+            else
+            {
+                ViewBag.SessionId = bopHdr.SessionId; // Gunakan yang ada
+            }
 
             var bopkategori = await _context.BOPHdrs
                 .Include(x => x.BOPKategoriNavigation)
@@ -260,11 +334,12 @@ namespace PRPO.Controllers
                   .Select(x => x.BOPKategoriNavigation.DisplayLookup)
                   .FirstOrDefaultAsync();
 
+            ViewBag.SessionId = bopHdr.SessionId;
             // Ambil data RAB berdasarkan RABId
             var rabHeader = await _context.Rabs
                 .Include(r => r.TipeLookup)
                 .Include(r => r.KategoriLookup)
-                .Where(r => r.Id == bopHdr && r.Status == "APPR")
+                .Where(r => r.Id == bopHdr.RABId && r.Status == "APPR")
                 .Select(r => new
                 {
                     r.Id,
@@ -284,10 +359,12 @@ namespace PRPO.Controllers
             }
 
             // Isi ViewBag dengan data umum
+            ViewBag.bopid = id;
             ViewBag.KodeProyek = kodeProyek;
             ViewBag.NamaProyek = NamaProyek;
             ViewBag.kodeProyek = rabHeader.Id.ToString(); // atau Proyek.Id jika beda
             ViewBag.NoRAB = rabHeader.NoRAB ?? "-";
+            ViewBag.NoRABid = rabHeader.Id.ToString();
             ViewBag.Tipe = rabHeader.Tipe ?? "-";
             ViewBag.Tahap = rabHeader.Tahap == 0 ? "-" : rabHeader.Tahap.ToString();
             ViewBag.Kategori = rabHeader.Kategori ?? "-";
@@ -341,7 +418,6 @@ namespace PRPO.Controllers
             return View();
         }
 
-
         [HttpGet("GetKategoriOptions")]
         public async Task<IActionResult> GetTipeOptions()
         {
@@ -379,7 +455,6 @@ namespace PRPO.Controllers
             return nextNumber.ToString("D3"); // Format 3 digit: 001, 002, dst
         }
 
-
         [HttpPost("Create-Kategori")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateKategori([FromBody] CreateKategoriModel model)
@@ -414,19 +489,94 @@ namespace PRPO.Controllers
             public string kodeLookup { get; set; }
         }
 
+        [HttpPost("Createdatabopdtl")]
+        public async Task<IActionResult> Create([FromBody] BOPDtlRequest request)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
 
+            try
+            {
+                var bopDetail = new BOPDtl
+                {
+                    Id = Guid.NewGuid(),
+                    BOPId = request.BOPId,
+                    Uraian_Material = request.Uraian_Material?.Trim(),
+                    Item = request.Item?.Trim(),
+                    Kuantitas = request.Kuantitas ?? 0,
+                    Satuan = request.Satuan?.Trim(),
+                    HargaSatuan = request.HargaSatuan ?? 0,
+                    Diskon = request.Diskon ?? 0,
+                    PPN = request.PPN ?? 0,
+                    Total = request.Total ?? 0
+                };
 
+                _context.BOPDtls.Add(bopDetail);
+                await _context.SaveChangesAsync();
+
+                return Ok(new { message = "Data berhasil disimpan", id = bopDetail.Id,data = bopDetail });
+            }
+            catch (Exception ex)
+            {
+                // Lihat error di postman / console
+                throw;
+            }
+        }
+
+        public class BOPDtlRequest
+        {
+            public Guid? BOPId { get; set; }
+            public string? Uraian_Material { get; set; }
+            public string? Item { get; set; }
+            public int? Kuantitas { get; set; }
+            public string? Satuan { get; set; }
+            public decimal? HargaSatuan { get; set; }
+            public int? Diskon { get; set; }
+            public int? PPN { get; set; }
+            public decimal? Total { get; set; }
+        }
+
+        [HttpGet("getdatadetailbopdetail/{id}")]
+        public async Task<IActionResult> GetDataDetailBopDetail(Guid id)
+        {
+            var data = await _context.BOPDtls
+                .Where(x => x.BOPId == id)
+                .Select(x => new
+                {
+                    x.Id,
+                    x.BOPId,
+                    x.Uraian_Material,
+                    x.Item,
+                    x.Kuantitas,
+                    x.Satuan,
+                    x.HargaSatuan,
+                    x.Diskon,
+                    x.PPN,
+                    x.Total,
+                    HargaDiskon = x.HargaSatuan != null && x.Diskon != null
+                        ? x.HargaSatuan - (x.HargaSatuan * x.Diskon / 100)
+                        : x.HargaSatuan,
+                    HargaPPN = x.HargaSatuan != null && x.Diskon != null && x.PPN != null
+                        ? (x.HargaSatuan - (x.HargaSatuan * x.Diskon / 100)) * (1 + (x.PPN.Value / 100m))
+                        : x.HargaSatuan
+                })
+                .ToListAsync();
+
+            return Json(data);
+        }
 
         #endregion
 
+        #region Approval Biaya Operasiona;
+        [HttpGet("Approval")]
+        public async Task<IActionResult> ApprovalBOP()
+        {
+           return View();
+        }
 
-        //[HttpPost("CreateBOP")]
-        //public async Task<IActionResult> Create(model)
-        //{
-        //    string documentCode = "BOP";
-        //    var kodeRAB = await _documentNumberHelper.GenerateAndUpdateDocumentNumberAsync(documentCode, tanggal: DateTime.Now);
-        //    return View();
-        //}
+        #endregion
 
 
     }

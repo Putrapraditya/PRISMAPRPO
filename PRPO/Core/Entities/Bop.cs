@@ -29,6 +29,8 @@ namespace PRPO.Core.Entities
         [StringLength(100)]
         public string? ImageID { get; set; }
 
+        public string? SessionId { get; set; }
+
         [StringLength(5)]
         public string? Status { get; set; }
 
@@ -70,6 +72,9 @@ namespace PRPO.Core.Entities
 
         [ForeignKey("BOPKategori")]
         public virtual LookupDetail? BOPKategoriNavigation { get; set; }
+
+ 
+
     }
 
     [Table("trBOPDtl")]
@@ -99,6 +104,7 @@ namespace PRPO.Core.Entities
 
         public decimal? Total { get; set; }
 
-   
+        [ForeignKey("BOPId")]
+        public virtual BOPHdr? BOP { get; set; }
     }
 }
