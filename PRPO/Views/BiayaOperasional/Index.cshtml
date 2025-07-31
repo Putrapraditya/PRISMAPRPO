@@ -184,9 +184,10 @@
 @await Html.PartialAsync("_ModalNoRab")
 
         @section scripts {
+
+    <script src="@Url.Content("~/js/badge-helper.js")"></script>
     <script>
-        $(document).ready(function () {
-            const table = $('#example').DataTable({
+             var table =    $('#example').DataTable({
                 ajax: {
                     url: '@Url.Action("GetDataalldatabopBiayaOperasional", "BiayaOperasional")',
                     dataSrc: 'data'
@@ -197,16 +198,46 @@
                         render: (data, type, row, meta) => meta.row + 1
                     },
                     {
-                        data: 'id',
+          data: null,
                         render: function (data, type, row) {
-                            return `
-                                <button class="btn btn-sm btn-primary" onclick="edit('${data}')">Edit</button>
-                                <button class="btn btn-sm btn-info" onclick="view('${data}')">View</button>
-                                <button class="btn btn-sm btn-success" onclick="download('${data}')">Download</button>
-                            `;
+                                                    const detailUrl = '@Url.Action("DetailBOP", "BiayaOperasional")';
+
+    let html = `<div class="flex space-x-2">`;
+
+                     if (row.canSend) {
+                   html += `
+                     <button class="p-2 text-green-500 hover:text-green-800 hover:bg-green-50 rounded-lg transition-all duration-200"
+                                 onclick="confirmSend('${data.id}')">
+                         <i data-lucide="send"></i>
+                     </button>`;
+                 }
+
+                     if (row.canedit) {
+                   html += `
+                         <button class="p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50 rounded-lg transition-all duration-200" onclick="edit('${data.id}')"><i data-lucide="square-pen"></i></button>`;
+                 }
+
+                     if (row.canview) {
+                   html += `
+                                         <a href="@Url.Action("DetailBOP", "BiayaOperasional")/${data.id}">
+
+                         <button type="button" class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
+                             <i data-lucide="eye"></i>
+                         </button>
+                     </a>`;
+                 }
+
+                 html += `</div>`;
+                 return html;
                         }
                     },
-                    { data: 'status' },
+                         {
+            data: 'status',
+            render: function (data, type, row) {
+
+                return window.BadgeHelper.renderBadge(data);
+            }
+        },
                     { data: 'noBOP' },
                     { data: 'noRAB' },
                     { data: 'kategori' },
@@ -266,7 +297,7 @@
                     emptyTable: "Belum ada data BOP"
                 }
             });
-        });
+  
 
         function edit(id) {
             window.location.href = `@Url.Action("CreateBOP", "BiayaOperasional")/${id}`;
@@ -279,6 +310,57 @@
         function download(id) {
             window.location.href = `/biayaOperasional/DownloadDocument/${id}`;
         }
+
+          $('#example').on('draw.dt', function () {
+            lucide.createIcons();
+        });
+    </script>
+    <script>
+          function refreshTable() {
+                table.ajax.reload(null, false); // false agar tetap di halaman saat ini
+            }
+
+
+        function confirmSend(id) {
+           const baseUrl = '@Url.Action("SendSummitData", "BiayaOperasional")';
+           const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+           Swal.fire({
+               title: 'Kirim Data?',
+               text: "Status BOP akan diubah menjadi 'Submmited'.",
+               icon: 'warning',
+               showCancelButton: true,
+               confirmButtonText: 'Ya, Kirim!',
+               cancelButtonText: 'Batal'
+           }).then((result) => {
+               if (result.isConfirmed) {
+                   fetch(`${baseUrl}/${id}`, {
+                       method: 'PUT',
+                       headers: {
+                           'Content-Type': 'application/json',
+                               'RequestVerificationToken': csrfToken
+                       }
+                   })
+                   .then(async response => {
+                       const text = await response.text();
+                       try {
+                           const data = JSON.parse(text);
+                           if (!response.ok || !data.success) {
+                               throw new Error(data.message || 'Gagal memperbarui status.');
+                           }
+                           Swal.fire('Berhasil!', data.message, 'success').then(() => {
+                               refreshTable();
+                           });
+                       } catch (err) {
+                           Swal.fire('Error', 'Response bukan JSON:\n' + text, 'error');
+                       }
+                   })
+                   .catch(error => {
+                       Swal.fire('Error', error.message, 'error');
+                   });
+               }
+           });
+           }
     </script>
 
     <script>

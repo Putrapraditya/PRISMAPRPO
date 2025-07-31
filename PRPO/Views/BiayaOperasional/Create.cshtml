@@ -72,7 +72,7 @@
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Nomor BOP</label>
-                    <p class="mt-1 text-sm text-gray-900">Auto Generate</p>
+                    <p class="mt-1 text-sm text-gray-900">@ViewBag.NoBOP</p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">* No RAB</label>
@@ -125,11 +125,21 @@
                     </div>
                 </div>
                 <div class="col-span-2 flex justify-end">
-                    <button type="button"  data-modal-target="upload-modal" data-modal-toggle="upload-modal" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                        <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                            <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                    <button type="button"
+                            id="btn-upload-edit"
+                            data-session="@ViewBag.SessionId"
+                            data-modal-target="upload-modal"
+                            data-modal-toggle="upload-modal"
+                            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        <svg class="-ml-1 mr-2 h-5 w-5"
+                             xmlns="http://www.w3.org/2000/svg"
+                             viewBox="0 0 20 20"
+                             fill="currentColor">
+                            <path fill-rule="evenodd"
+                                  d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z"
+                                  clip-rule="evenodd" />
                         </svg>
-                        Upload Bukti Bayar
+                        <span id="btn-text">Upload Bukti Bayar</span>
                     </button>
                 </div>
             </div>
@@ -140,17 +150,6 @@
                 <div>
                     <label class="block font-medium text-gray-700 mb-1">Uraian Material</label>
                     <div class="flex">
-                        <select id="tipe_material" name="tipe_material" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md">
-                            <option value="" selected>== Pilih Tipe Material ==</option>
-                            <option value="RAB">RAB</option>
-                            <option value="UMUM">UMUM</option>
-                        </select>
-                    </div>
-                </div>
-                <div>
-                    <label class="block font-medium text-gray-700 mb-1">Item (Material Umum)</label>
-                    <div class="flex">
-
                         <input type="text" name="no_rab" id="uraianMaterial" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" value="">
                         <input type="hidden" id="selectedMaterialKode" name="Uraian_material">
                         <button type="button" id="btnOpenModal" onclick="openModal()" class="-ml-px relative inline-flex items-center space-x-2 px-4 py-2 border border-gray-300 text-sm font-medium rounded-r-md text-gray-700 bg-gray-50 hover:bg-gray-100 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
@@ -158,6 +157,14 @@
                                 <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
                             </svg>
                         </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-medium text-gray-700 mb-1">Item (Material Umum)</label>
+                    <div class="flex">
+                        <input type="text" name="Item_umum" id="item" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" value="">
+
+                   
                     </div>
                 </div>
             </div>
@@ -223,15 +230,18 @@
                     <th>No</th>
                     <th>Aksi</th>
                     <th>No RAB</th>
+                    <th>Tahap</th>
+                    <th>uraian pekerjaan</th>
+                    <th>Uraian Material</th>
                     <th>Item</th>
                     <th>Kuantitas</th>
                     <th>Satuan</th>
-                    <th>Harga Satuan (Rp)</th>
+                    <th>Harga satuan</th>
                     <th>Diskon</th>
-                    <th>Harga Diskon (Rp)</th>
+                    <th>Harga Diskon</th>
                     <th>PPN</th>
-                    <th>Harga PPN (Rp)</th>
-                    <th>Total Biaya (Rp)</th>
+                    <th>Harga PPN</th>
+                    <th>Total Biaya</th>
                 </tr>
             </thead>
             <tbody>
@@ -270,11 +280,76 @@
                 // --- Variabel Global ---
                 let tempData = []; // Menyimpan data sementara
                 let table;         // Menyimpan instance DataTable
-
+                const url = '@Url.Action("getdatadetailBOP", "BiayaOperasional")';
+                
                 // --- Inisialisasi DataTable saat DOM siap ---
                 $(document).ready(function () {
                     table = $('#detailTable').DataTable({
-                     
+                       ajax: {
+                url: '@Url.Action("getdatadetailBOP", "BiayaOperasional", new { id = ViewBag.bopid })',
+        // ganti dengan url endpoint Anda
+            dataSrc: 'data'
+        },
+        columns: [
+            { data: null, render: (data, type, row, meta) => meta.row + 1 },       // No
+            { data: null, defaultContent: '' },                                    // kolom kosong
+            { data: 'noRAB' },
+            { data: 'tahap' },
+            { data: 'uraianPekerjaan'},
+            { data: 'uraianMaterial' },
+            { data: 'item', title: 'Item' },
+            { data: 'kuantitas' },
+            { data: 'satuan' },
+            {
+                data: 'hargaSatuan',
+                render: $.fn.dataTable.render.number('.', ',', 0, 'Rp ')
+            },
+            { data: 'diskon', title: 'Diskon (%)' },
+            {
+                data: 'hargaDiskon',
+                render: $.fn.dataTable.render.number('.', ',', 0, 'Rp ')
+            },
+            { data: 'ppn', title: 'PPN (%)' },
+            {
+                data: 'hargaPPN',
+                render: $.fn.dataTable.render.number('.', ',', 2, 'Rp ')
+            },
+            {
+                data: 'totalBiaya',
+                render: $.fn.dataTable.render.number('.', ',', 2, 'Rp ')
+            }
+        ],
+         columnControl: [
+            {
+                target: 0,
+                content: ['orderStatus']
+            },
+            {
+                target: 1,
+                content: ['searchText']
+            }
+        ],
+        columnDefs: [
+                    {
+                        targets: [0, 1],
+                        columnControl:
+                        [
+                        {
+                            target: 0,
+                            content: false
+                        },
+                        {
+                            target: 1,
+                            content: false
+                        }
+                        ]
+
+
+                    }
+                ],
+        ordering: {
+            indicators: false
+            }
                     });
 
                     // Event listener untuk hitung otomatis
@@ -288,17 +363,79 @@
 
     <script>
 
-         function handleMaterialSelection(material) {
+              function handleMaterialSelection(material) {
             document.getElementById('uraianMaterial').value = material.namaBarang;
-            document.getElementById('selectedMaterialKode').value = material.id;
-            document.getElementById('hargaSatuan').value = formatCurrency(material.hargaSatuan);
-            document.getElementById('kuantitas').value = material.kuantitas;
-            document.getElementById('hargaSatuanRaw').value = material.hargaSatuan;
+            document.getElementById('selectedMaterialKode').value = material.rabDetailIds;
+
+            // Validasi untuk material UMUM
+            const isUmum = material.namaBarang.toUpperCase() === 'UMUM';
+
+            if (isUmum) {
+                document.getElementById('kuantitas').value = '';
+                document.getElementById('hargaSatuan').value = '';
+                document.getElementById('hargaSatuanRaw').value = '';
+
+                // Enable input untuk material UMUM
+                                document.getElementById('item').disabled = false;
+
+                document.getElementById('kuantitas').disabled = false;
+                document.getElementById('hargaSatuan').disabled = false;
+
+                // Set max attribute untuk kuantitas
+                document.getElementById('kuantitas').setAttribute('max', material.volume || 999999);
+                document.getElementById('hargaSatuan').setAttribute('max', material.hargaSatuan || 999999);
+            } else {
+                // Set nilai normal untuk material selain UMUM
+                document.getElementById('hargaSatuan').value = formatCurrency(material.hargaSatuan);
+                document.getElementById('kuantitas').value = material.kuantitas;
+                document.getElementById('hargaSatuanRaw').value = material.hargaSatuan;
+
+                document.getElementById('item').disabled = true;
+                document.getElementById('kuantitas').disabled = false;
+                document.getElementById('hargaSatuan').disabled = false;
+
+                // Hapus max attribute untuk material selain UMUM
+                document.getElementById('kuantitas').removeAttribute('max');
+                document.getElementById('hargaSatuan').removeAttribute('max');
+            }
+
             document.getElementById('satuan').value = material.satuanDisplay;
+                        hitungTotal();
+
             closeModal();
         }
 
-        // Other JavaScript functions remain the same
+        // Tambahkan event listener untuk validasi kuantitas saat input berubah
+        document.addEventListener('DOMContentLoaded', function() {
+            const kuantitasInput = document.getElementById('kuantitas');
+            const hargaSatuanInput = document.getElementById('hargaSatuan');
+
+            if (kuantitasInput) {
+                kuantitasInput.addEventListener('input', function(e) {
+                    const max = parseFloat(e.target.getAttribute('max'));
+                    const value = parseFloat(e.target.value);
+
+                    if (max && value > max) {
+                        e.target.value = max;
+                        alert('Kuantitas tidak boleh melebihi volume maksimum: ' + max);
+                    }
+                });
+            }
+
+            if (hargaSatuanInput) {
+                hargaSatuanInput.addEventListener('input', function(e) {
+                    const rawValue = e.target.value.replace(/[^0-9]/g, '');
+                    const maxHarga = parseFloat(document.getElementById('hargaSatuanRaw').value);
+
+                    if (maxHarga && parseFloat(rawValue) > maxHarga) {
+                        e.target.value = formatCurrency(maxHarga);
+                        alert('Harga satuan tidak boleh melebihi harga maksimum: ' + formatCurrency(maxHarga));
+                    }
+                });
+            }
+        });
+
+        // Fungsi lainnya tetap sama
         function formatCurrency(amount) {
             return new Intl.NumberFormat('id-ID').format(amount);
         }
@@ -319,61 +456,59 @@
         }
 
         function fetchMaterials() {
+            const noRabId = '@ViewBag.NoRABid';
 
-                        const noRabId = '@ViewBag.NoRABid';
+            if (!noRabId) {
+                const tableBody = document.getElementById('materialTableBody');
+                if (tableBody) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="px-4 py-3 text-center text-sm text-gray-500">
+                                Silakan pilih No RAB terlebih dahulu.
+                            </td>
+                        </tr>`;
+                }
+            } else {
+                const baseurl = '@Url.Action("GetMaterialBOPListRABBA", "BiayaOperasional")';
+                const url = baseurl + '/' + noRabId;
+                fetch(url)
+                    .then(response => response.json())
+                    .then(data => {
+                        const tableBody = document.getElementById('materialTableBody');
+                        tableBody.innerHTML = '';
 
-        if (!noRabId) {
-            const tableBody = document.getElementById('materialTableBody');
-            if (tableBody) {
-                tableBody.innerHTML = `
-                    <tr>
-                        <td colspan="7" class="px-4 py-3 text-center text-sm text-gray-500">
-                            Silakan pilih No RAB terlebih dahulu.
-                        </td>
-                    </tr>`;
-            }
-        } else {
-            const baseurl = '@Url.Action("GetMaterialListRABBA", "Rancangan-Anggaran-Biaya")';
-            const url = baseurl + '/' + noRabId;
-            fetch(url)
-                .then(response => response.json())
-                .then(data => {
-                    const tableBody = document.getElementById('materialTableBody');
-                    tableBody.innerHTML = '';
+                        data.data.forEach(material => {
+                            const row = document.createElement('tr');
+                            row.className = 'hover:bg-blue-50 cursor-pointer';
+                            row.innerHTML = `
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.kode}</td>
+                                <td class="px-4 py-3 text-sm text-gray-900" title="${material.namaBarang}">
+                                    ${truncateText(material.namaBarang, 20)}
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.groupDisplay}</td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.satuanDisplay}</td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${formatCurrency(material.hargaSatuan)}</td>
+                            `;
 
-                    data.data.forEach(material => {
-                        const row = document.createElement('tr');
-                        row.className = 'hover:bg-blue-50 cursor-pointer';
-                        row.innerHTML = `
-                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.kode}</td>
-        <td class="px-4 py-3 text-sm text-gray-900" title="${material.namaBarang}">
-                                      ${truncateText(material.namaBarang, 20)}
-                                  </td>                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.groupDisplay}</td>
-                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.tipeDisplay}</td>
-                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.merkDisplay}</td>
-                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.satuanDisplay}</td>
-                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${formatCurrency(material.hargaSatuan)}</td>
-                        `;
-
-                        row.addEventListener('click', () => handleMaterialSelection(material));
-                        tableBody.appendChild(row);
-                    });
-
-                    // Initialize search functionality
-                    document.getElementById('materialSearch').addEventListener('input', function(e) {
-                        const searchTerm = e.target.value.toLowerCase();
-                        const rows = tableBody.querySelectorAll('tr');
-
-                        rows.forEach(row => {
-                            const text = row.textContent.toLowerCase();
-                            row.style.display = text.includes(searchTerm) ? '' : 'none';
+                            row.addEventListener('click', () => handleMaterialSelection(material));
+                            tableBody.appendChild(row);
                         });
+
+                        // Initialize search functionality
+                        document.getElementById('materialSearch').addEventListener('input', function(e) {
+                            const searchTerm = e.target.value.toLowerCase();
+                            const rows = tableBody.querySelectorAll('tr');
+
+                            rows.forEach(row => {
+                                const text = row.textContent.toLowerCase();
+                                row.style.display = text.includes(searchTerm) ? '' : 'none';
+                            });
+                        });
+                    })
+                    .catch(error => {
+                        console.error('Error fetching materials:', error);
                     });
-                })
-                .catch(error => {
-                    console.error('Error fetching materials:', error);
-                });
-        }
+            }
         }
     </script>
 
@@ -415,469 +550,73 @@
         document.getElementById('ppn').addEventListener('input', hitungTotal);
     </script>
 
-    <!-- NoRab -->
-   
-
     <script>
-        // Fungsi update langsung tanpa menunggu DOMContentLoaded
-        function updateMaterialFieldsState() {
-            const tipeMaterialSelect = document.getElementById('tipe_material');
-            const uraianMaterialInput = document.getElementById('uraianMaterial');
-            const selectedMaterialKodeInput = document.getElementById('selectedMaterialKode'); // Tambahkan ini
-            const quantityInput = document.getElementById('kuantitas');
-            const satuanInput = document.getElementById('satuan'); // Ini adalah input text, bukan select
-            const hargaSatuanInput = document.getElementById('hargaSatuan');
-            const materialSearchButton = document.getElementById('btnOpenModal');
-
-            // Cek apakah semua elemen ditemukan (opsional tapi bagus untuk debugging)
-            if (!tipeMaterialSelect || !uraianMaterialInput || !quantityInput || !satuanInput || !hargaSatuanInput || !materialSearchButton) {
-                 console.error("Beberapa elemen tidak ditemukan. Periksa ID-nya.");
-                 return;
-            }
-
-            const selectedValue = tipeMaterialSelect.value;
-            const isRAB = selectedValue === 'RAB';
-            const isUMUM = selectedValue === 'UMUM';
-            const isDefault = selectedValue === "";
-
-            // Reset states terlebih dahulu (opsional, tergantung logika)
-            uraianMaterialInput.disabled = false;
-            quantityInput.disabled = false;
-            satuanInput.disabled = false;
-            hargaSatuanInput.disabled = false;
-            materialSearchButton.disabled = false;
-
-            if (isRAB) {
-                // Mode RAB: Disable input manual, enable tombol pencarian
-                uraianMaterialInput.disabled = true;
-                quantityInput.disabled = true;
-                satuanInput.disabled = true;
-                hargaSatuanInput.disabled = true;
-                materialSearchButton.disabled = false; // Tombol aktif untuk pilih dari RAB
-
-            } else if (isUMUM) {
-                // Mode UMUM: Enable input manual, disable tombol pencarian
-                uraianMaterialInput.disabled = false;
-                quantityInput.disabled = false;
-                satuanInput.disabled = false;
-                hargaSatuanInput.disabled = false;
-                materialSearchButton.disabled = true; // Tombol non-aktif
-
-            } else if(isDefault) {
-                 // Opsi default
-                 uraianMaterialInput.disabled = true;
-                 quantityInput.disabled = true;
-                 satuanInput.disabled = true;
-                 hargaSatuanInput.disabled = true;
-                 materialSearchButton.disabled = true;
-                 // Kosongkan nilai jika perlu
-                 // ...
-            }
-        }
-
-        // Jalankan fungsi sekali saat script pertama kali dijalankan (menangani nilai awal)
-        updateMaterialFieldsState();
-
-        // Tambahkan event listener untuk perubahan select
-        // Kita perlu memastikan elemen sudah ada sebelum menambahkan listener
-        const tipeMaterialSelect = document.getElementById('tipe_material');
-        if (tipeMaterialSelect) {
-            tipeMaterialSelect.addEventListener('change', updateMaterialFieldsState);
-        } else {
-             console.error("Elemen #tipe_material tidak ditemukan untuk menambahkan event listener.");
-        }
+           
     </script>
+    <!-- File Uploader -->
 
+    <script type="module">
+        import { UploadManager } from '@Url.Content("~/js/uploadManager.js")';
+        const baseurl = '@Url.Content("~")';
+        const sessionId = '@ViewBag.SessionId';
+        const uploadUrl = '@Url.Action("UploadFiles", "Upload")';
+        const syncFileUrl = '@Url.Action("SyncFiles", "Upload")'; 
+        const cekSessionIdUrl = '@Url.Action("CheckSessionId", "Upload")';
 
-    <script>
-        class FileUploader {
-            constructor() {
-                this.sessionId = '@ViewBag.SessionId';
-                this.token = document.querySelector('input[name="__RequestVerificationToken"]').value;
-                this.uploadUrl = '@Url.Action("UploadFiles", "Upload")';
-                this.checkUrl = '@Url.Action("GetFilesBySession", "Upload")';
-                this.deleteUrl = '@Url.Action("DeleteFile", "Upload")';
+        const uploadManager = new UploadManager(
+            document.getElementById('preview-container'),
+            document.getElementById('message'),
+            document.getElementById('progress-container'),
+            5,
+            uploadUrl,
+            syncFileUrl,
+            cekSessionIdUrl,
+            baseurl,
+            sessionId
+        );
 
-                if (!this.sessionId) {
-                    alert('Session ID tidak tersedia.');
-                    console.error('Session ID is missing');
-                    return;
-                }
+        document.addEventListener('DOMContentLoaded', async () => {
+            const btn = document.getElementById('btn-upload-edit');
+            const btnText = document.getElementById('btn-text');
 
-                this.dropzone = document.getElementById('dropzone-file');
-                this.saveBtn = document.getElementById('save-btn');
-                this.cancelBtn = document.getElementById('cancel-btn');
-                this.previewContainer = document.getElementById('preview-container');
-                this.uploadProgressContainer = document.getElementById('upload-progress-container');
-                this.totalProgressContainer = document.getElementById('total-progress-container');
-                this.totalProgressBar = document.getElementById('total-progress-bar');
-                this.totalProgressPercent = document.getElementById('total-progress-percent');
-
-                this.imageCache = [];
-                this.uploadInProgress = false;
-
-                this.initEventListeners();
-                this.loadExistingFiles(); // Muat file dari DB
-            }
-
-            initEventListeners() {
-                const dropzoneLabel = document.querySelector('label[for="dropzone-file"]');
-
-                ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(e => {
-                    dropzoneLabel.addEventListener(e, e => e.preventDefault(), false);
-                });
-
-                ['dragenter', 'dragover'].forEach(e => {
-                    dropzoneLabel.addEventListener(e, () => this.highlight(dropzoneLabel), false);
-                });
-
-                ['dragleave', 'drop'].forEach(e => {
-                    dropzoneLabel.addEventListener(e, () => this.unhighlight(dropzoneLabel), false);
-                });
-
-                dropzoneLabel.addEventListener('drop', e => this.handleDrop(e), false);
-
-                this.dropzone.addEventListener('change', e => {
-                    if (this.uploadInProgress) return;
-                    const files = Array.from(e.target.files);
-                    if (files.length > 0) this.cacheAndPreviewImages(files);
-                });
-
-                this.saveBtn.addEventListener('click', () => {
-                    if (this.uploadInProgress) return;
-                    if (this.imageCache.length === 0) {
-                        alert('Tidak ada file untuk diupload.');
-                        return;
-                    }
-                    this.startUpload();
-                });
-
-                this.cancelBtn.addEventListener('click', () => {
-                    if (this.uploadInProgress) {
-                        if (confirm('Upload sedang berlangsung. Batalkan?')) {
-                            this.uploadInProgress = false;
-                            this.resetUploadUI();
-                        }
-                        return;
-                    }
-                    this.resetUploadUI();
-                    closeUploadModal();
-                });
-            }
-
-            highlight(el) {
-                if (this.uploadInProgress) return;
-                el.classList.add('border-blue-500', 'bg-blue-50');
-            }
-
-            unhighlight(el) {
-                el.classList.remove('border-blue-500', 'bg-blue-50');
-            }
-
-            handleDrop(e) {
-                if (this.uploadInProgress) return;
-                const files = Array.from(e.dataTransfer.files);
-                if (files.length > 0) this.cacheAndPreviewImages(files);
-            }
-
-            cacheAndPreviewImages(files) {
-                if (!this.uploadInProgress) {
-                    this.previewContainer.innerHTML = '';
-                    this.imageCache = [];
-                }
-                this.previewContainer.classList.remove('hidden');
-
-                files.forEach((file, index) => {
-                    if (!file.type.match('image.*|application/pdf')) {
-                        alert(`File ${file.name} bukan gambar atau PDF.`);
-                        return;
-                    }
-                    const reader = new FileReader();
-                    reader.onload = (e) => {
-                        const id = Date.now() + index;
-                        const imageData = {
-                            id,
-                            name: file.name,
-                            size: file.size,
-                            type: file.type,
-                            dataUrl: e.target.result,
-                            file,
-                            uploaded: false,
-                            progress: 0
-                        };
-                        this.imageCache.push(imageData);
-                        this.previewContainer.appendChild(this.createPreviewItem(imageData));
-                    };
-                    reader.readAsDataURL(file);
-                });
-            }
-
-            createPreviewItem(imageData) {
-                const item = document.createElement('div');
-                item.className = 'relative bg-gray-100 rounded-lg overflow-hidden';
-                item.dataset.id = imageData.id;
-
-                const img = document.createElement('img');
-                img.src = imageData.dataUrl;
-                img.className = 'w-full h-20 object-cover';
-                img.alt = imageData.name;
-
-                const removeBtn = document.createElement('button');
-                removeBtn.className = 'absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 hover:bg-red-600';
-                removeBtn.innerHTML = `<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 14 14"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/></svg>`;
-                removeBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    this.removeImageFromCache(imageData.id);
-                    item.remove();
-                    this.updateTotalProgress();
-                });
-
-                item.appendChild(img);
-                item.appendChild(removeBtn);
-                return item;
-            }
-
-            removeImageFromCache(id) {
-                this.imageCache = this.imageCache.filter(img => img.id !== id);
-            }
-
-            formatFileSize(bytes) {
-                return bytes > 1024 * 1024
-                    ? (bytes / (1024 * 1024)).toFixed(2) + ' MB'
-                    : (bytes / 1024).toFixed(2) + ' KB';
-            }
-
-                    async loadExistingFiles() {
-            try {
-                const res = await fetch(`${this.checkUrl}?sessionId=${encodeURIComponent(this.sessionId)}`);
-
-                // Cek apakah response adalah JSON
-                const contentType = res.headers.get('content-type');
-                if (!contentType || !contentType.includes('application/json')) {
-                    const text = await res.text();
-                    console.error('Response bukan JSON:', text);
-                    if (text.startsWith('<!DOCTYPE') || text.includes('<html')) {
-                        console.error('Server kembalikan HTML (mungkin redirect ke login atau error)');
-                    }
-                    return;
-                }
-
-                const data = await res.json();
-                if (data.files && data.files.length > 0) {
-                    this.previewContainer.classList.remove('hidden');
-                    data.files.forEach(file => {
-                        const item = document.createElement('div');
-                        item.className = 'relative bg-gray-100 rounded-lg overflow-hidden';
-                        const src = file.uploadPath.startsWith('http') ? file.uploadPath : location.origin + file.uploadPath;
-
-                        item.innerHTML = `
-                            <a href="${src}" target="_blank">
-                                <img src="${src}" class="w-full h-20 object-cover" alt="${file.originalName}">
-                            </a>
-                            <button class="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
-                                    onclick="deleteUploadedFile('${file.id}')">
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 14 14">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
-                                </svg>
-                            </button>
-                        `;
-                        this.previewContainer.appendChild(item);
-                    });
-                }
-            } catch (err) {
-                console.error('Gagal muat file lama:', err);
-            }
-        }
-
-            startUpload() {
-                this.uploadInProgress = true;
-                this.totalProgressContainer.classList.remove('hidden');
-                this.uploadProgressContainer.innerHTML = '';
-                this.uploadProgressContainer.classList.remove('hidden');
-                this.saveBtn.disabled = true;
-                this.cancelBtn.disabled = true;
-                this.saveBtn.innerHTML = 'Uploading...';
-
-                this.imageCache.forEach((_, index) => {
-                    const el = this.createProgressElement(_, index);
-                    this.uploadProgressContainer.appendChild(el);
-                });
-
-                this.updateTotalProgress();
-                this.uploadNextFile(0);
-            }
-
-            uploadNextFile(index) {
-                if (index >= this.imageCache.length) {
-                    this.uploadComplete();
-                    return;
-                }
-
-                const image = this.imageCache[index];
-                const formData = new FormData();
-                formData.append('filepond', image.file);
-                formData.append('sessionId', this.sessionId);
-
-                const xhr = new XMLHttpRequest();
-                xhr.open("POST", this.uploadUrl, true);
-                xhr.setRequestHeader('RequestVerificationToken', this.token);
-
-                xhr.upload.onprogress = e => {
-                    if (e.lengthComputable) {
-                        const percent = Math.round((e.loaded / e.total) * 100);
-                        image.progress = percent;
-                        this.updateFileProgress(index, percent);
-                        this.updateTotalProgress();
-                    }
-                };
-
-                xhr.onload = () => {
-                    if (xhr.status === 200) {
-                        image.uploaded = true;
-                        this.markUploadComplete(index);
-                    } else {
-                        const err = JSON.parse(xhr.responseText);
-                        this.markUploadError(index, err.message || 'Upload gagal');
-                    }
-                    this.uploadNextFile(index + 1);
-                };
-
-                xhr.onerror = () => {
-                    this.markUploadError(index, 'Kesalahan jaringan');
-                    this.uploadNextFile(index + 1);
-                };
-
-                xhr.send(formData);
-            }
-
-            updateFileProgress(index, progress) {
-                const bar = document.getElementById(`progress-bar-${index}`);
-                const percent = document.getElementById(`progress-percent-${index}`);
-                if (bar && percent) {
-                    bar.style.width = `${progress}%`;
-                    percent.textContent = `${Math.round(progress)}%`;
-                }
-            }
-
-            markUploadComplete(index) {
-                const el = document.querySelector(`[data-upload-index="${index}"]`);
-                if (el) {
-                    const check = document.createElement('div');
-                    check.innerHTML = `<svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 16 12"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 5.917 5.724 10.5 15 1.5"/></svg>`;
-                    el.querySelector('.flex.items-center.space-x-2').appendChild(check);
-                }
-            }
-
-            markUploadError(index, msg) {
-                const el = document.querySelector(`[data-upload-index="${index}"]`);
-                if (el) {
-                    const errIcon = document.createElement('div');
-                    errIcon.innerHTML = `<svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 20 20"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 11V6m0 8h.01M19 10a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>`;
-                    el.querySelector('.flex.items-center.space-x-2').appendChild(errIcon);
-                    const msgEl = document.createElement('div');
-                    msgEl.className = 'text-red-500 text-xs mt-1';
-                    msgEl.textContent = msg;
-                    el.appendChild(msgEl);
-                }
-            }
-
-            updateTotalProgress() {
-                const totalSize = this.imageCache.reduce((sum, img) => sum + img.size, 0);
-                const uploadedSize = this.imageCache.reduce((sum, img) => sum + (img.progress * img.size / 100), 0);
-                const percent = Math.round((uploadedSize / totalSize) * 100);
-                this.totalProgressBar.style.width = `${percent}%`;
-                this.totalProgressPercent.textContent = `${percent}%`;
-            }
-
-            uploadComplete() {
-                this.uploadInProgress = false;
-                this.saveBtn.disabled = true;
-                this.cancelBtn.disabled = false;
-                this.saveBtn.innerHTML = 'Upload Selesai';
-                this.loadExistingFiles(); // Refresh preview
-            }
-
-            createProgressElement(image, index) {
-                const el = document.createElement('div');
-                el.className = 'flex items-center justify-between p-3 bg-gray-50 rounded-lg';
-                el.dataset.uploadIndex = index;
-                el.innerHTML = `
-                    <div class="flex items-center space-x-2">
-                        <span class="text-sm font-medium truncate max-w-xs">${image.name}</span>
-                    </div>
-                    <div class="flex items-center space-x-4">
-                        <span class="text-sm text-gray-500">${this.formatFileSize(image.size)}</span>
-                        <div class="w-20 bg-gray-200 rounded-full h-2.5">
-                            <div id="progress-bar-${index}" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
-                        </div>
-                        <span id="progress-percent-${index}" class="text-sm font-medium text-blue-600">0%</span>
-                    </div>
-                `;
-                return el;
-            }
-
-            resetUploadUI() {
-                this.imageCache = [];
-                this.previewContainer.innerHTML = '';
-                this.previewContainer.classList.add('hidden');
-                this.uploadProgressContainer.innerHTML = '';
-                this.uploadProgressContainer.classList.add('hidden');
-                this.totalProgressContainer.classList.add('hidden');
-                this.dropzone.value = '';
-                this.saveBtn.disabled = false;
-                this.cancelBtn.disabled = false;
-                this.saveBtn.innerHTML = 'Upload';
-                this.totalProgressBar.style.width = '0%';
-                this.totalProgressPercent.textContent = '0%';
-            }
-        }
-
-        // --- Hapus File dari Server ---
-        window.deleteUploadedFile = function (fileId) {
-            if (!confirm('Yakin hapus file ini?')) return;
-
-            const xhr = new XMLHttpRequest();
-            xhr.open("DELETE", '@Url.Action("DeleteFile", "Upload")?fileId=' + encodeURIComponent(fileId), true);
-            xhr.setRequestHeader('RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
-
-            xhr.onload = () => {
-                if (xhr.status === 200) {
-                    alert('File berhasil dihapus dari server.');
-                    location.reload(); // Refresh agar preview hilang
-                } else {
-                    alert('Gagal menghapus file dari server.');
-                }
-            };
-
-            xhr.onerror = () => {
-                alert('Kesalahan jaringan saat menghapus file.');
-            };
-
-            xhr.send();
-        };
-
-        // Inisialisasi
-        document.addEventListener('DOMContentLoaded', () => {
-            if (document.getElementById('dropzone-file')) {
-                new FileUploader();
-            }
+            // Load file yang sudah ada (dari DB / session)
+            await uploadManager.loadExisting();
+            btnText.textContent = uploadManager.allFiles.length
+                ? 'Edit Bukti Bayar'
+                : 'Upload Bukti Bayar';
+                
         });
+
+        // Event ketika file dipilih
+        document.getElementById('dropzone-file').addEventListener('change', e => {
+            uploadManager.addFiles(e.target.files);
+        });
+
+        // Event ketika tombol simpan ditekan
+        document.getElementById('save-btn').addEventListener('click', async () => {
+            await uploadManager.edit();
+        });
+
+            function closeModal() {
+            document.getElementById('upload-modal').classList.add('hidden');
+        }
     </script>
 
 
     <script>
            async function insertToTable() {
-          const payload = {
-            BOPId: document.getElementById('bopid').value,
-            Uraian_Material: document.getElementById('tipe_material').value,
-            Item: document.getElementById('uraianMaterial').value,
-            Kuantitas: parseInt(document.getElementById('kuantitas').value) || 0,
-            Satuan: document.getElementById('satuan').value,
-            HargaSatuan: parseFloat(document.getElementById('hargaSatuanRaw').value) || 0,
-            Diskon: parseInt(document.getElementById('diskon').value) || 0,
-            PPN: parseInt(document.getElementById('ppn').value) || 0,
-            Total: parseFloat(document.getElementById('totalBiayaRaw').value) || 0
-          };
+               const payload = {
+            BOPId: document.getElementById('bopid').value, // Line 1
+            Uraian_Material: document.getElementById('selectedMaterialKode').value, // Line 2
+            Item: document.getElementById('item').value || null, // Line 3
+            Kuantitas: parseInt(document.getElementById('kuantitas').value) || 0, // Line 4
+            Satuan: document.getElementById('satuan').value, // Line 5
+            HargaSatuan: parseFloat(document.getElementById('hargaSatuanRaw').value) || 0, // Line 6
+            Diskon: parseInt(document.getElementById('diskon').value) || 0, // Line 7
+            PPN: parseInt(document.getElementById('ppn').value) || 0, // Line 8
+            Total: parseFloat(document.getElementById('totalBiayaRaw').value) || 0 // Line 9
+        };
+
 
                         console.log(payload);
 
@@ -908,6 +647,7 @@
         function resetForm() {
           document.getElementById('uraianMaterial').value = '';
           document.getElementById('selectedMaterialKode').value = '';
+          document.getElementById('item').value = '';
           document.getElementById('kuantitas').value = '';
           document.getElementById('satuan').value = '';
           document.getElementById('hargaSatuan').value = '';

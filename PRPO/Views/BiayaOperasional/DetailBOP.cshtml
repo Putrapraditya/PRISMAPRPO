@@ -1,0 +1,351 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Manajemen Upah";
+}
+
+
+<div class="container mx-auto">
+    <h2 class="text-2xl font-bold mb-4">Pengajuan BOP</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div class="mb-8">
+            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <div class="flex justify-between items-start mb-3">
+                    <h3 class="text-lg font-medium text-gray-700">Informasi Umum BOP</h3>
+                </div>
+
+                <!-- Grid layout with 3 columns -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-gray-600 font-medium">Nama Projek</span>
+                        <span class="col-span-2">: @ViewBag.Namaproyek</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-gray-600 font-medium">No BOP</span>
+                        <span class="col-span-2">:   @ViewBag.NoBOP</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-gray-600 font-medium">NO RAB</span>
+                        <span class="col-span-2">: @ViewBag.NoRAB</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-gray-600 font-medium">BOP Kategori</span>
+                        <span class="col-span-2">: @ViewBag.BOPKategori</span>
+                    </div>
+                </div>
+                <hr class="h-px my-8 bg-gray-400 border-0">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-gray-600 font-medium">Tipe</span>
+                        <span class="col-span-2">: @ViewBag.Tipe</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-gray-600 font-medium">Tahap</span>
+                        <span class="col-span-2">: @ViewBag.Tahap</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-gray-600 font-medium">Kategori</span>
+                        <span class="col-span-2">: @ViewBag.Kategori</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-gray-600 font-medium">Tipe Unit</span>
+                        <span class="col-span-2">: @ViewBag.TipeUnit</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 col-span-2">
+                        <span class="text-gray-600 font-medium">Uraian Pekerjaan</span>
+                        <span class="col-span-2">: @ViewBag.UraianPekerjaan</span>
+                    </div>
+                </div>
+                <hr class="h-px my-8 bg-gray-400 border-0">
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-gray-600 font-medium">Nama Pengajuan</span>
+                        <span class="col-span-2">: @ViewBag.accountName</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-gray-600 font-medium">No rek Pengajuan</span>
+                        <span class="col-span-2">: @ViewBag.accountNumber</span>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2">
+                     <button type="button"
+        id="btn-view-files"
+        data-modal-target="file-viewer-modal"
+        data-modal-toggle="file-viewer-modal"
+                                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                            <i data-lucide="eye" class="w-5 h-5 -ml-1 mr-2"></i>
+  <span>View Bukti Bayar</span>
+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Table Section -->
+    <div class="bg-white p-4 rounded-lg shadow">
+        <table id="detailTable" class="display w-full border">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th></th>
+                    <th>Tahap</th>
+                    <th>uraian pekerjaan</th>
+                    <th>Uraian Material</th>
+                    <th>Item</th>
+                    <th>Kuantitas</th>
+                    <th>Satuan</th>
+                    <th>Harga satuan</th>
+                    <th>Diskon</th>
+                    <th>Harga Diskon</th>
+                    <th>PPN</th>
+                    <th>Harga PPN</th>
+                    <th>Total Biaya</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="flex justify-end space-x-2 mt-4">
+        <button onclick="showPinModal('@ViewBag.bopId', 'VFER')" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-grenn-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 flex items-center gap-2">
+            <i data-lucide="check"></i>          
+            Verified
+        </button>
+        <button onclick="showPinModal('@ViewBag.bopId', 'NEW')" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 flex items-center gap-2">
+            <i data-lucide="pencil"></i>    
+            Revise
+        </button>
+        <button onclick="showPinModal('@ViewBag.bopId', 'DECL')" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 flex items-center gap-2">
+            <i data-lucide="x"></i>
+            Decline
+        </button>
+    </div>
+</div>
+@await Html.PartialAsync("_FileViewerList")
+@await Html.PartialAsync("_ImageViewerModal")
+
+
+<script type="module">
+    import { FileViewer } from '@Url.Content("~/js/viewer.js")';
+
+    const baseUrl   = '@Url.Content("~")';
+    const sessionId = '@ViewBag.sesssionid';
+    const checkUrl  = '@Url.Action("CheckSessionId", "Upload")';
+
+    new FileViewer('viewer-list-container', baseUrl, sessionId, checkUrl);
+</script>
+@section scripts {
+
+   
+
+    <!-- 2. initialise viewer -->
+
+   
+
+
+
+<script>
+            // --- Variabel Global ---
+            let tempData = []; // Menyimpan data sementara
+            let table;         // Menyimpan instance DataTable
+            const url = '@Url.Action("getdatadetailBOP", "BiayaOperasional")';
+
+            // --- Inisialisasi DataTable saat DOM siap ---
+            $(document).ready(function () {
+                table = $('#detailTable').DataTable({
+                   ajax: {
+            url: '@Url.Action("getdatadetailBOP", "BiayaOperasional", new { id = ViewBag.bopId })',
+    // ganti dengan url endpoint Anda
+        dataSrc: 'data'
+    },
+    columns: [
+        { data: null, render: (data, type, row, meta) => meta.row + 1 },       // No
+        { data: 'noRAB' },
+        { data: 'tahap' },
+        { data: 'uraianPekerjaan'},
+        { data: 'uraianMaterial' },
+        { data: 'item', title: 'Item' },
+        { data: 'kuantitas' },
+        { data: 'satuan' },
+        {
+            data: 'hargaSatuan',
+            render: $.fn.dataTable.render.number('.', ',', 0, 'Rp ')
+        },
+        { data: 'diskon', title: 'Diskon (%)' },
+        {
+            data: 'hargaDiskon',
+            render: $.fn.dataTable.render.number('.', ',', 0, 'Rp ')
+        },
+        { data: 'ppn', title: 'PPN (%)' },
+        {
+            data: 'hargaPPN',
+            render: $.fn.dataTable.render.number('.', ',', 2, 'Rp ')
+        },
+        {
+            data: 'totalBiaya',
+            render: $.fn.dataTable.render.number('.', ',', 2, 'Rp ')
+        }
+    ],
+     columnControl: [
+        {
+            target: 0,
+            content: ['orderStatus']
+        },
+        {
+            target: 1,
+            content: ['searchText']
+        }
+    ],
+    columnDefs: [
+                {
+                    targets: [0, 1],
+                    columnControl:
+                    [
+                    {
+                        target: 0,
+                        content: false
+                    },
+                    {
+                        target: 1,
+                        content: false
+                    }
+                    ]
+
+
+                }
+            ],
+    ordering: {
+        indicators: false
+        }
+                });
+
+                // Event listener untuk hitung otomatis
+            });
+
+
+                        const approvalIndexUrl = '@Url.Action("Approval", "BiayaOperasional")';
+
+                      async function showPinModal(rabId, newStatus) {
+            const response = await  fetch(`@Url.Action("pin-modal", "BiayaOperasional")?rabId=${rabId}&newStatus=${newStatus}`)
+            const html = await response.text();
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = html;
+            document.body.appendChild(wrapper);
+
+            // Tampilkan modal PIN
+            document.getElementById('pinModal').classList.remove('hidden');
+        }
+
+
+
+              document.addEventListener('submit', async function (e) {
+            if (e.target.id === 'pinForm' || e.target.id === 'keteranganForm') {
+                e.preventDefault();
+
+                const form = e.target;
+                const submitButton = form.querySelector('button[type="submit"]');
+                showLoadingButton(submitButton);
+
+                const formData = new FormData(form);
+
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const contentType = response.headers.get("content-type");
+
+                if (contentType && contentType.includes("application/json")) {
+                    const result = await response.json();
+
+                    hideLoadingButton(submitButton);
+
+                          if (!result.success) {
+            if (result.message === "PIN salah.") {
+                // Tampilkan error di bawah input PIN
+                const pinError = document.querySelector('[asp-validation-for="PIN"]');
+                if (pinError) {
+                    pinError.textContent = result.message;
+                } else {
+                    showToast(result.message, "error");
+                }
+
+            } else if (result.message === "Keterangan diperlukan.") {
+                const url = new URL(form.action.replace('validate-pin', 'keterangan-modal'));
+                const params = new URLSearchParams(formData);
+                url.search = params;
+
+                fetch(url)
+                    .then(res => res.text())
+                    .then(html => {
+                        const modal = document.getElementById('keteranganModal');
+                        if (modal) modal.remove();
+                        document.body.insertAdjacentHTML('beforeend', html);
+                    });
+
+            } else {
+                showToast(result.message, "error");
+            }
+
+            hideLoadingButton(submitButton);
+
+        } else {
+            closePinModal();
+            closeKeteranganModal();
+            showToast(result.message, "success");
+
+            setTimeout(() => {
+                window.location.href = approvalIndexUrl;
+            }, 1500);
+        }
+                } else {
+                    const html = await response.text();
+
+                    hideLoadingButton(submitButton);
+
+                    const modal = document.getElementById('keteranganModal');
+                    if (modal) modal.remove();
+
+                    document.body.insertAdjacentHTML('beforeend', html);
+                }
+            }
+        });
+
+
+            function closePinModal() {
+        const modal = document.getElementById('pinModal');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.remove(); // Hapus dari DOM agar tidak duplikat di next open
+        }
+    }
+        function closeKeteranganModal() {
+        const modal = document.getElementById('keteranganModal');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.remove();
+        }
+    }
+</script>
+<script>
+    function showLoadingButton(button) {
+        button.dataset.originalText = button.innerHTML;
+        button.disabled = true;
+        button.innerHTML = `
+            <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            Loading...
+        `;
+    }
+
+    function hideLoadingButton(button) {
+        button.innerHTML = button.dataset.originalText;
+        button.disabled = false;
+    }
+</script>
+}

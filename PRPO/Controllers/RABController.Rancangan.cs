@@ -149,7 +149,6 @@ namespace PRPO.Controllers
             return Json(kategori);
         }
 
-
         [HttpGet("GetDataById/{id}")]
         public async Task<IActionResult> GetDataById(string id)
         {
@@ -178,9 +177,6 @@ namespace PRPO.Controllers
 
             return Json(data);
         }
-
-
-
 
         private async Task<string> GenerateNextTipeCode()
         {
@@ -365,23 +361,38 @@ namespace PRPO.Controllers
         {
             var namaproyek = User.Claims.FirstOrDefault(c => c.Type == "NamaProyek")?.Value;
 
-            // Data dummy untuk Site Manager
-            var siteManagers = new List<dynamic>
-    {
-        new { Id = Guid.NewGuid(), Nama = "Guntoro", Jabatan = "Site Manager" },
-        new { Id = Guid.NewGuid(), Nama = "Budi Santoso", Jabatan = "Senior Site Manager" },
-        new { Id = Guid.NewGuid(), Nama = "Agus Wijaya", Jabatan = "Project Manager" },
-        new { Id = Guid.NewGuid(), Nama = "Dewi Lestari", Jabatan = "Assistant Site Manager" }
-    };
+            // Ambil semua karyawan aktif
+            // Ambil semua karyawan aktif
+            using var connection = new SqlConnection(_configuration.GetConnectionString("PrismaConnection"));
+            await connection.OpenAsync();
 
-            // Data dummy untuk Logistik
-            var logistiks = new List<dynamic>
-    {
-        new { Id = Guid.NewGuid(), Nama = "Solihin", Jabatan = "Koordinator Logistik" },
-        new { Id = Guid.NewGuid(), Nama = "Rudi Hartono", Jabatan = "Staff Logistik" },
-        new { Id = Guid.NewGuid(), Nama = "Siti Rahayu", Jabatan = "Admin Gudang" },
-        new { Id = Guid.NewGuid(), Nama = "Ahmad Fauzi", Jabatan = "Supervisor Logistik" }
-    };
+            const string query = @"
+        SELECT EmployeeCode AS Id, AccountName AS Nama, EmployeeLevel AS Jabatan
+        FROM DA..HRD_Employee
+        WHERE isAktif = 'Y'";
+
+            var personList = new List<dynamic>();
+
+            using var command = new SqlCommand(query, connection);
+            using var reader = await command.ExecuteReaderAsync();
+
+            while (await reader.ReadAsync())
+            {
+                personList.Add(new
+                {
+                    Id = reader["Id"].ToString(),
+                    Nama = reader["Nama"].ToString(),
+                    Jabatan = reader["Jabatan"].ToString()
+                });
+            }
+
+            ViewBag.PersonList = personList;
+            ViewBag.Logistiks = personList; // Or load a different list if needed
+            ViewBag.NamaProyek = namaproyek;
+            ViewBag.KategoriBAList = _context.LookupDetails
+                .Where(x => x.Kode == "BATP")
+                .Select(x => new { x.KodeLookup, x.DisplayLookup })
+                .ToList();
 
             var detail = await _context.Rabs
                 .Where(r => r.Id == id)
@@ -403,18 +414,8 @@ namespace PRPO.Controllers
                              "Unknown",
                     Tipe = r.TipeLookup.DisplayLookup,
                     Kategori = r.KategoriLookup.DisplayLookup,
-
                 })
                 .FirstOrDefaultAsync();
-
-            // Simpan data dummy di ViewBag untuk diakses di view
-            ViewBag.PersonList = siteManagers;
-            ViewBag.Logistiks = logistiks;
-            ViewBag.NamaProyek = namaproyek;
-            ViewBag.KategoriBAList = _context.LookupDetails
-                .Where(x => x.Kode == "BATP") // Asumsi kode untuk kategori BA
-                .Select(x => new { x.KodeLookup, x.DisplayLookup })
-                .ToList();
 
             return View(detail);
         }
@@ -522,8 +523,22 @@ namespace PRPO.Controllers
                 .ToListAsync();
 
 
+            var sewalist = await _context.MsSewas
+                  .Where(x => x.IsActive == true)
+                .Select(m => new
+                {
+                    Id = m.Id,
+                    KodeItem = m.kodeItem,
+                    namaItem = m.namaItem,
+                    GroupId = m.GroupId,
+                    SatuanId = m.SatuanId
+                })
+                .ToListAsync();
+
+
             ViewBag.pekerjaanList = pekerjaanList;
             ViewBag.materialList = materialList;
+            ViewBag.sewalist = sewalist;
             ViewBag.Tipe = rabData?.Tipe;
             ViewBag.Kategori = rabData?.Kategori;
             ViewBag.Tahap = rabData?.Tahap;
@@ -532,6 +547,15 @@ namespace PRPO.Controllers
 
 
             return View();
+        }
+        [HttpGet("GetSewaById")]
+        public async Task<IActionResult> GetSewaById(Guid id)
+        {
+            var data = await _context.MsSewas
+                .Where(x => x.Id == id)
+                .Select(x => new { satuan = x.SatuanId, hargaSatuan = x.HargaSatuan })
+                .FirstOrDefaultAsync();
+            return Json(data);
         }
 
         [HttpGet("GetPekerjaanById")]
@@ -1366,9 +1390,23 @@ namespace PRPO.Controllers
                 })
                 .ToListAsync();
 
+            var sewalist = await _context.MsSewas
+                  .Where(x => x.IsActive == true)
+                .Select(m => new
+                {
+                    Id = m.Id,
+                    KodeItem = m.kodeItem,
+                    namaItem = m.namaItem,
+                    GroupId = m.GroupId,
+                    SatuanId = m.SatuanId
+                })
+                .ToListAsync();
+
+
 
             ViewBag.pekerjaanList = pekerjaanList;
             ViewBag.materialList = materialList;
+            ViewBag.sewalist = sewalist;
             ViewBag.Tipe = rabData?.Tipe;
             ViewBag.Kategori = rabData?.Kategori;
             ViewBag.Tahap = rabData?.Tahap;

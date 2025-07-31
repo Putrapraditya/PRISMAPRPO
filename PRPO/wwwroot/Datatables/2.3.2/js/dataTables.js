@@ -1,4 +1,4 @@
-/*! DataTables 2.3.2
+/*! DataTables 2.3.2 -2025
  * © SpryMedia Ltd - datatables.net/license
  */
 

@@ -76,9 +76,11 @@
 @section scripts {
     <script>
         $(document).ready(function () {
+             const detailUrl = '@Url.Action("DetailApproval1BOP", "BiayaOperasional")';
+
             const table = $('#example').DataTable({
                 ajax: {
-                    url: '@Url.Action("GetDataalldatabopBiayaOperasional", "BiayaOperasional")',
+                    url: '@Url.Action("Getapproval1DataalldatabopBiayaOperasional", "BiayaOperasional")',
                     dataSrc: 'data'
                 },
                 columns: [
@@ -90,13 +92,28 @@
                         data: 'id',
                         render: function (data, type, row) {
                             return `
-                                <button class="btn btn-sm btn-info" onclick="view('${data}')">View</button>
-                                <button class="btn btn-sm btn-success" onclick="download('${data}')">Download</button>
+                            <div class="flex space-x-2">
+                                         <a href="${detailUrl}/${data}">
+                         <button type="button" class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
+                             <i data-lucide="eye"></i>
+                         </button>
+                     </a>
+                      <a href="#">
+                         <button type="button" class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
+                             <i data-lucide="download"></i>
+                         </button>
+                     </a>
+                     </div>
                             `;
                         }
                     },
-                    { data: 'status' },
-                    { data: 'noBOP' },
+           {
+            data: 'status',
+            render: function (data, type, row) {
+
+                return window.BadgeHelper.renderBadge(data);
+            }
+        },                    { data: 'noBOP' },
                     { data: 'noRAB' },
                     { data: 'kategori' },
                     { data: 'tahap' },
@@ -157,10 +174,10 @@
             });
         });
 
-        function view(id) {
-            window.location.href = `@Url.Action("CreateBOP", "BiayaOperasional")/${id}`;
-        }
-
+      
+           $('#example').on('draw.dt', function () {
+            lucide.createIcons();
+        });
     </script>
 
    

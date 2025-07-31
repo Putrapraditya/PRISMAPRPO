@@ -219,33 +219,15 @@
                     <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
                         <h3 class="text-lg leading-6 font-medium text-gray-900 flex items-center gap-2">
                             <i data-lucide="package"></i>
-                            Daftar Material
+                            <span id="modal-title">Daftar Material</span>
                         </h3>
                         <div class="mt-4 overflow-x-auto">
                             <table class="min-w-full divide-y divide-gray-200">
-                                <thead class="bg-gray-50">
-                                    <tr>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kode Barang</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Barang</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Group</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Satuan</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipe</th>
-                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Merk</th>
-                                    </tr>
+                                <thead id="modal-thead" class="bg-gray-50">
+                                    <!-- Header kolom akan diisi via JS -->
                                 </thead>
-                                <tbody class="bg-white divide-y divide-gray-200">
-                                    @foreach (var material in ViewBag.materialList)
-                                    {
-                                        <tr class="cursor-pointer hover:bg-blue-50"
-                                            onclick="selectMaterial('@material.NamaBarang', '@material.Id')">
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">@material.KodeBarang</td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">@material.NamaBarang</td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">@material.GroupId</td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">@material.SatuanId</td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">@material.TipeId</td>
-                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">@material.MerkId</td>
-                                        </tr>
-                                    }
+                                <tbody id="modal-tbody" class="bg-white divide-y divide-gray-200">
+                                    <!-- Baris akan diisi via JS -->
                                 </tbody>
                             </table>
                         </div>
@@ -260,10 +242,34 @@
         </div>
     </div>
 </div>
-
 @section Scripts {
 
     <script>
+                /* ---- AUTO-SET TIPE MATERIAL BERDASARKAN JENIS ---- */
+        document.getElementById("jenis").addEventListener("change", function () {
+            const jenis = this.value;
+            const tipeMaterial = document.getElementById("tipe-material");
+
+            // Reset dulu nilainya
+            tipeMaterial.value = "";
+
+            // Sesuaikan tipe material berdasarkan jenis
+            switch (jenis) {
+                case "PO":
+                    tipeMaterial.value = "Bahan";
+                    break;
+                case "SPK":
+                    tipeMaterial.value = "Upah";
+                    break;
+                case "BOP":
+                    tipeMaterial.value = "Ops";
+                    break;
+            }
+
+            // Trigger event 'change' agar logika disable/enable & reset field berjalan
+            const event = new Event("change", { bubbles: true });
+            tipeMaterial.dispatchEvent(event);
+        });
 
         lucide.createIcons();
 
@@ -283,7 +289,7 @@
             const tipeMaterial = document.getElementById("tipe-material").value;
 
             // Hanya isi jika tipe material adalah "Upah" atau "Ops"
-            if (tipeMaterial === "Upah" || tipeMaterial === "Ops") {
+            if (tipeMaterial === "Upah" ) {
                 fetch(`@Url.Action("GetPekerjaanById", "Rancangan-Anggaran-Biaya")?id=${id}`)
                     .then(res => res.json())
                     .then(data => {
@@ -295,33 +301,118 @@
             closePekerjaanModal();
         }
 
-        // Modal functions for Material
-        function openMaterialModal() {
+              function openMaterialModal() {
+            const jenis = document.getElementById("jenis").value;
+            const modalTitle = document.getElementById("modal-title");
+            const thead = document.getElementById("modal-thead");
+            const tbody = document.getElementById("modal-tbody");
+
+            // Kosongkan tabel
+            thead.innerHTML = "";
+            tbody.innerHTML = "";
+
+            let data = [];
+            let cols = [];
+
+            // Tentukan sumber data & header kolom berdasarkan jenis
+            if (jenis === "PO") {
+                modalTitle.textContent = "Daftar Material";
+                cols = ["Kode Barang", "Nama Barang", "Group", "Satuan", "Tipe", "Merk"];
+                data = @Html.Raw(Json.Serialize(ViewBag.materialList));
+            } else if (jenis === "SPK") {
+                modalTitle.textContent = "Daftar Pekerjaan";
+                cols = ["Kode Pekerjaan", "Nama Pekerjaan", "Group", "Satuan"];
+                data = @Html.Raw(Json.Serialize(ViewBag.pekerjaanList));
+            } else if (jenis === "BOP") {
+                modalTitle.textContent = "Daftar Sewa";
+                cols = ["Kode Item", "Nama Item", "Group", "Satuan"];
+                data = @Html.Raw(Json.Serialize(ViewBag.sewalist));
+            } else {
+                // Jenis belum dipilih
+                return;
+            }
+
+            // Render header
+            const trHead = document.createElement("tr");
+            cols.forEach(c => {
+                const th = document.createElement("th");
+                th.className = "px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider";
+                th.textContent = c;
+                trHead.appendChild(th);
+            });
+            thead.appendChild(trHead);
+
+            // Render body
+            data.forEach(item => {
+                const tr = document.createElement("tr");
+                tr.className = "cursor-pointer hover:bg-blue-50";
+                tr.onclick = () => selectMaterialDynamic(item, jenis);
+
+                // Kolom sesuai jenis
+                if (jenis === "PO") {
+                    tr.innerHTML = `
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.kodeBarang}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.namaBarang}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.groupId}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.satuanId}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.tipeId}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.merkId}</td>
+                    `;
+                } else if (jenis === "SPK") {
+                    tr.innerHTML = `
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.kodePekerjaan}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.namaPekerjaan}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.groupId}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.satuanId}</td>
+                    `;
+                } else if (jenis === "BOP") {
+                    tr.innerHTML = `
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.kodeItem}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.namaItem}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.groupId}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.satuanId}</td>
+                    `;
+                }
+                tbody.appendChild(tr);
+            });
+
+            // Tampilkan modal
             document.getElementById('material-modal').classList.remove('hidden');
         }
 
         function closeMaterialModal() {
             document.getElementById('material-modal').classList.add('hidden');
         }
-
-               function selectMaterial(material, id) {
-            document.getElementById('uraian-material').value = material;
-            document.getElementById('material-id').value = id;
-
-            const tipeMaterial = document.getElementById("tipe-material").value;
-
-            // Hanya isi jika tipe material adalah "Bahan"
-            if (tipeMaterial === "Bahan") {
-                fetch(`@Url.Action("GetMaterialById", "Rancangan-Anggaran-Biaya")?id=${id}`)
-                    .then(res => res.json())
-                    .then(data => {
-                        document.getElementById("satuan").value = data.satuan || "";
-                        document.getElementById("harga-satuan").value = data.hargaSatuan || "";
-                    });
+                function selectMaterialDynamic(item, jenis) {
+            // Set nilai ke input
+            if (jenis === "PO") {
+                document.getElementById('uraian-material').value = item.namaBarang;
+                document.getElementById('material-id').value = item.id;
+            } else if (jenis === "SPK") {
+                document.getElementById('uraian-material').value = item.namaPekerjaan;
+                document.getElementById('material-id').value = item.id;
+            } else if (jenis === "BOP") {
+                document.getElementById('uraian-material').value = item.namaItem;
+                document.getElementById('material-id').value = item.id;
             }
+
+            // Ambil satuan & harga via AJAX (sesuaikan endpoint Anda)
+            let endpoint = "";
+            if (jenis === "PO") endpoint = "GetMaterialById";
+            else if (jenis === "SPK") endpoint = "GetPekerjaanById";
+            else if (jenis === "BOP") endpoint = "GetSewaById";
+
+            fetch(`@Url.Action("", "Rancangan-Anggaran-Biaya")/${endpoint}?id=${item.id}`)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById("satuan").value = data.satuan || "";
+                    document.getElementById("harga-satuan").value = data.hargaSatuan || "";
+                    calculateTotal();
+                });
 
             closeMaterialModal();
         }
+
 
         // Calculate total biaya automatically
         document.getElementById('volume').addEventListener('input', calculateTotal);

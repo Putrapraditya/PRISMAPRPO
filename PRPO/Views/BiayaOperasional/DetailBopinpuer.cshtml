@@ -1,0 +1,210 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Manajemen Upah";
+}
+
+
+<div class="container mx-auto">
+    <h2 class="text-2xl font-bold mb-4">Detail Pengajuan BOP</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div class="mb-8">
+            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <div class="flex justify-between items-start mb-3">
+                    <h3 class="text-lg font-medium text-gray-700">Informasi Umum BOP</h3>
+                </div>
+
+                <!-- Grid layout with 3 columns -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-gray-600 font-medium">Nama Projek</span>
+                        <span class="col-span-2">: @ViewBag.Namaproyek</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-gray-600 font-medium">No BOP</span>
+                        <span class="col-span-2">:   @ViewBag.NoBOP</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-gray-600 font-medium">NO RAB</span>
+                        <span class="col-span-2">: @ViewBag.NoRAB</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-gray-600 font-medium">BOP Kategori</span>
+                        <span class="col-span-2">: @ViewBag.BOPKategori</span>
+                    </div>
+                </div>
+                <hr class="h-px my-8 bg-gray-400 border-0">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-gray-600 font-medium">Tipe</span>
+                        <span class="col-span-2">: @ViewBag.Tipe</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-gray-600 font-medium">Tahap</span>
+                        <span class="col-span-2">: @ViewBag.Tahap</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-gray-600 font-medium">Kategori</span>
+                        <span class="col-span-2">: @ViewBag.Kategori</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-gray-600 font-medium">Tipe Unit</span>
+                        <span class="col-span-2">: @ViewBag.TipeUnit</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 col-span-2">
+                        <span class="text-gray-600 font-medium">Uraian Pekerjaan</span>
+                        <span class="col-span-2">: @ViewBag.UraianPekerjaan</span>
+                    </div>
+                </div>
+                <hr class="h-px my-8 bg-gray-400 border-0">
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-gray-600 font-medium">Nama Pengajuan</span>
+                        <span class="col-span-2">: @ViewBag.accountName</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-gray-600 font-medium">No rek Pengajuan</span>
+                        <span class="col-span-2">: @ViewBag.accountNumber</span>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2">
+                        <button type="button"
+                                id="btn-view-files"
+                                data-modal-target="file-viewer-modal"
+                                data-modal-toggle="file-viewer-modal"
+                                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                            <i data-lucide="eye" class="w-5 h-5 -ml-1 mr-2"></i>
+                            <span>View Bukti Bayar</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Table Section -->
+    <div class="bg-white p-4 rounded-lg shadow">
+        <table id="detailTable" class="display w-full border">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th></th>
+                    <th>Tahap</th>
+                    <th>uraian pekerjaan</th>
+                    <th>Uraian Material</th>
+                    <th>Item</th>
+                    <th>Kuantitas</th>
+                    <th>Satuan</th>
+                    <th>Harga satuan</th>
+                    <th>Diskon</th>
+                    <th>Harga Diskon</th>
+                    <th>PPN</th>
+                    <th>Harga PPN</th>
+                    <th>Total Biaya</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+</div>
+@await Html.PartialAsync("_FileViewerList")
+@await Html.PartialAsync("_ImageViewerModal")
+
+
+<script type="module">
+    import { FileViewer } from '@Url.Content("~/js/viewer.js")';
+
+    const baseUrl   = '@Url.Content("~")';
+    const sessionId = '@ViewBag.sesssionid';
+    const checkUrl  = '@Url.Action("CheckSessionId", "Upload")';
+
+    new FileViewer('viewer-list-container', baseUrl, sessionId, checkUrl);
+</script>
+@section scripts {
+
+
+    <script>
+                // --- Variabel Global ---
+                let tempData = []; // Menyimpan data sementara
+                let table;         // Menyimpan instance DataTable
+                const url = '@Url.Action("getdatadetailBOP", "BiayaOperasional")';
+
+                // --- Inisialisasi DataTable saat DOM siap ---
+                $(document).ready(function () {
+                    table = $('#detailTable').DataTable({
+                       ajax: {
+                url: '@Url.Action("getdatadetailBOP", "BiayaOperasional", new { id = ViewBag.bopId })',
+        // ganti dengan url endpoint Anda
+            dataSrc: 'data'
+        },
+        columns: [
+            { data: null, render: (data, type, row, meta) => meta.row + 1 },       // No
+            { data: 'noRAB' },
+            { data: 'tahap' },
+            { data: 'uraianPekerjaan'},
+            { data: 'uraianMaterial' },
+            { data: 'item', title: 'Item' },
+            { data: 'kuantitas' },
+            { data: 'satuan' },
+            {
+                data: 'hargaSatuan',
+                render: $.fn.dataTable.render.number('.', ',', 0, 'Rp ')
+            },
+            { data: 'diskon', title: 'Diskon (%)' },
+            {
+                data: 'hargaDiskon',
+                render: $.fn.dataTable.render.number('.', ',', 0, 'Rp ')
+            },
+            { data: 'ppn', title: 'PPN (%)' },
+            {
+                data: 'hargaPPN',
+                render: $.fn.dataTable.render.number('.', ',', 2, 'Rp ')
+            },
+            {
+                data: 'totalBiaya',
+                render: $.fn.dataTable.render.number('.', ',', 2, 'Rp ')
+            }
+        ],
+         columnControl: [
+            {
+                target: 0,
+                content: ['orderStatus']
+            },
+            {
+                target: 1,
+                content: ['searchText']
+            }
+        ],
+        columnDefs: [
+                    {
+                        targets: [0, 1],
+                        columnControl:
+                        [
+                        {
+                            target: 0,
+                            content: false
+                        },
+                        {
+                            target: 1,
+                            content: false
+                        }
+                        ]
+
+
+                    }
+                ],
+        ordering: {
+            indicators: false
+            }
+                    });
+
+                    // Event listener untuk hitung otomatis
+                });
+
+
+                       
+    </script>
+   
+}

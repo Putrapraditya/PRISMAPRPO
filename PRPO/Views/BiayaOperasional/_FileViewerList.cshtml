@@ -1,0 +1,30 @@
+﻿<!-- _FileViewerModal.cshtml -->
+<div id="file-viewer-modal"
+     class="fixed inset-0 bg-black/70 flex items-center justify-center z-[999] p-4 hidden">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-full overflow-hidden">
+        <!-- Header -->
+        <div class="border-b p-6 flex items-center justify-between">
+            <h2 class="text-xl font-semibold text-gray-800">View Files</h2>
+            <button data-modal-hide="file-viewer-modal"
+                    class="text-gray-400 hover:text-gray-500">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div class="p-6">
+            <div id="viewer-list-container"
+                 class="space-y-3 max-h-[60vh] overflow-y-auto">
+                <!-- JS injects rows here -->
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="bg-gray-50 px-6 py-4 flex justify-end">
+            <button data-modal-hide="file-viewer-modal"
+                    class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100">
+                Close
+            </button>
+        </div>
+    </div>
+</div>

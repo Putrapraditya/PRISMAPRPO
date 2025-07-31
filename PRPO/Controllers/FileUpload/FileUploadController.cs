@@ -41,45 +41,64 @@ namespace PRPO.Controllers
         }
 
         [HttpPost("UploadFiles")]
-        public IActionResult UploadFiles(IFormFile files, string sessionId)
+        [RequestFormLimits(MultipartBodyLengthLimit = 50 * 1024 * 1024)] // Max 50MB
+        [RequestSizeLimit(50 * 1024 * 1024)]
+        public async Task<IActionResult> UploadFiles(List<IFormFile> files, string sessionId)
         {
-            try
+            if (string.IsNullOrEmpty(sessionId))
+                return BadRequest(new { success = false, message = "Session ID kosong." });
+
+            if (files == null || !files.Any())
+                return BadRequest(new { success = false, message = "Tidak ada file." });
+
+            if (files.Count > 10)
+                return BadRequest(new { success = false, message = "Maksimal 10 file." });
+
+            var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
+            Directory.CreateDirectory(uploadsFolder);
+
+            var uploadedFiles = new List<object>();
+
+            foreach (var file in files)
             {
-                if (files == null || files.Length == 0)
-                    return BadRequest(new { success = false, message = "Tidak ada file yang diupload. fdsfdsfsfsfsdssdf" });
+                if (file.Length > 10 * 1024 * 1024) // Max 10MB per file
+                    return BadRequest(new { success = false, message = $"{file.FileName} melebihi 10MB." });
 
-                var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
-                Directory.CreateDirectory(uploadsFolder);
-
-                var storedName = $"{Guid.NewGuid()}_{DateTime.Now.Ticks}_{Path.GetFileName(files.FileName)}";
+                var storedName = $"{Guid.NewGuid()}_{Path.GetFileName(file.FileName)}";
                 var filePath = Path.Combine(uploadsFolder, storedName);
 
                 using (var stream = new FileStream(filePath, FileMode.Create))
                 {
-                    files.CopyTo(stream);
+                    await file.CopyToAsync(stream);
                 }
 
                 var fileAttachment = new FileAttachment
                 {
                     Id = Guid.NewGuid(),
-                    OriginalName = files.FileName,
+                    OriginalName = file.FileName,
                     StoredName = storedName,
-                    UploadPath = filePath,
-                    Size = files.Length,
-                    SessionId = sessionId, // ✅ Pastikan ini benar
-                    MimeType = files.ContentType,
+                    UploadPath = $"/uploads/{storedName}",
+                    Size = file.Length,
+                    SessionId = sessionId,
+                    MimeType = file.ContentType,
                     UploadedAt = DateTime.Now
                 };
 
                 _context.FileAttachments.Add(fileAttachment);
-                _context.SaveChanges();
+                await _context.SaveChangesAsync();
 
-                return Json(new { success = true, message = $"File {files.FileName} berhasil diupload." });
+                uploadedFiles.Add(new
+                {
+                    id = fileAttachment.Id,
+                    originalName = fileAttachment.OriginalName,
+                    storedName = fileAttachment.StoredName,
+                    size = fileAttachment.Size,
+                    uploadPath = fileAttachment.UploadPath,
+                    mimeType = fileAttachment.MimeType
+                });
             }
-            catch (Exception ex)
-            {
-                return Json(new { success = false, message = ex.Message });
-            }
+
+            return Json(new { success = true, message = $"{uploadedFiles.Count} file berhasil diupload.", files = uploadedFiles });
         }
 
         [HttpGet("CheckSessionId")]
@@ -135,6 +154,35 @@ namespace PRPO.Controllers
             {
                 return Json(new { success = false, message = ex.Message });
             }
+        }
+
+        [HttpPost("SyncFiles")]
+        public async Task<IActionResult> SyncFiles([FromBody] SyncDto dto)
+        {
+            if (string.IsNullOrEmpty(dto.SessionId))
+                return BadRequest(new { success = false, message = "Session ID kosong." });
+
+            // 1. Hapus file yang tidak ada di dto.KeepIds
+            var toDelete = _context.FileAttachments
+                .Where(f => f.SessionId == dto.SessionId && !dto.KeepIds.Contains(f.Id))
+                .ToList();
+
+            foreach (var file in toDelete)
+            {
+                var physical = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", file.UploadPath.TrimStart('/'));
+                if (System.IO.File.Exists(physical)) System.IO.File.Delete(physical);
+                _context.FileAttachments.Remove(file);
+            }
+
+            // 2. Simpan file baru yang dikirim via form (UploadFiles) sudah tersimpan sebelumnya
+            await _context.SaveChangesAsync();
+            return Json(new { success = true });
+        }
+
+        public class SyncDto
+        {
+            public string SessionId { get; set; } = default!;
+            public List<Guid> KeepIds { get; set; } = new();
         }
     }
 }
