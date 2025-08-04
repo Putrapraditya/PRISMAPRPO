@@ -1,17 +1,17 @@
 ﻿@model PRPO.Core.Entities.MsSewa
 @{
     Layout = "_Layout";
-    ViewData["Title"] = "Edit Pekerjaan";
+    ViewData["Title"] = "Edit Sewa";
 }
 
-<h2 class="text-2xl font-bold mb-6">Edit Pekerjaan</h2>
+<h2 class="text-2xl font-bold mb-6">Edit Sewa</h2>
 
 <form asp-action="EditItem" method="post" enctype="multipart/form-data" class="grid grid-cols-2 gap-6">
     <input type="hidden" asp-for="Id" />
     <input type="hidden" asp-for="IsActive" />
 
     <div>
-        <label class="block text-sm font-medium text-gray-700">Kode Pekerjaan</label>
+        <label class="block text-sm font-medium text-gray-700">Kode Sewa</label>
         <input asp-for="kodeItem" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 bg-gray-100" readonly />
     </div>
     <div>
@@ -20,7 +20,7 @@
     </div>
 
     <div>
-        <label class="block text-sm font-medium text-gray-700">Nama Pekerjaan *</label>
+        <label class="block text-sm font-medium text-gray-700">Nama Sewa *</label>
         <input asp-for="namaItem" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" />
         <span asp-validation-for="namaItem" class="text-red-500 text-xs"></span>
     </div>
@@ -83,10 +83,13 @@
 @section Scripts {
     <script>
         $(document).ready(function () {
+                        let currentStatus = @(Model.IsActive ?? false ? "true" : "false");
+
                     url: '@Url.Action("UpdateStatusItem", "MsSewa")',
 
             $('#statusToggleBtnitem').click(function () {
                 const id = '@Model.Id';
+
                 const $btn = $(this);
 
                 // Simpan isi tombol asli
@@ -104,7 +107,7 @@
                 $btn.prop('disabled', true);
 
                 $.ajax({
-                    url: '@Url.Action("UpdateStatusBarang", "MSInfrastruktur")',
+                    url: '@Url.Action("UpdateStatusItem", "MsSewa")',
                     type: 'POST',
                     data: {
                         id: id,
@@ -117,7 +120,7 @@
                                 location.reload();
                             }, 3000);
                         } else {
-                            location.reload();
+                            showToast("result.message", "success");
                         }
                     },
                     error: function () {

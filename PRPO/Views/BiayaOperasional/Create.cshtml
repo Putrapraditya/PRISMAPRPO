@@ -162,24 +162,22 @@
                 <div>
                     <label class="block font-medium text-gray-700 mb-1">Item (Material Umum)</label>
                     <div class="flex">
-                        <input type="text" name="Item_umum" id="item" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" value="">
-
-                   
+                        <input type="text" name="Item_umum" id="item" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" value="" disabled>
                     </div>
                 </div>
             </div>
             <div class="grid grid-cols-3 gap-4 mb-4">
                 <div>
                     <label class="block font-medium text-gray-700 mb-1">Kuantitas</label>
-                    <input type="number" id="kuantitas" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="Jumlah">
+                    <input type="number" id="kuantitas" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="Jumlah" readOnly>
                 </div>
                 <div>
                     <label class="block font-medium text-gray-700 mb-1">Satuan</label>
-                    <input type="text" id="satuan" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="Satuan">
+                    <input type="text" id="satuan" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="Satuan" readonly>
                 </div>
                 <div>
                     <label class="block font-medium text-gray-700 mb-1">Harga Satuan (Rp)</label>
-                    <input type="text" id="hargaSatuan" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="Masukkan harga">
+                    <input type="text" id="hargaSatuan" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="Masukkan harga" readOnly>
                     <input type="hidden" id="hargaSatuanRaw" name="harga_satuan">
                 </div>
             </div>
@@ -250,18 +248,14 @@
     </div>
 
     <div class="flex justify-end space-x-4 mt-4">
-        <button class="bg-green-500 text-white px-4 py-2 rounded">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-            </svg>
-            Save
-        </button>
-        <button class="bg-red-500 text-white px-4 py-2 rounded">
+        <a asp-action="Index">
+        <button class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
             </svg>
             Close
         </button>
+        </a>
     </div>
 </div>
 
@@ -285,10 +279,10 @@
                 // --- Inisialisasi DataTable saat DOM siap ---
                 $(document).ready(function () {
                     table = $('#detailTable').DataTable({
+                        scrollX: true,
                        ajax: {
                 url: '@Url.Action("getdatadetailBOP", "BiayaOperasional", new { id = ViewBag.bopid })',
-        // ganti dengan url endpoint Anda
-            dataSrc: 'data'
+                dataSrc: 'data'
         },
         columns: [
             { data: null, render: (data, type, row, meta) => meta.row + 1 },       // No
@@ -352,8 +346,9 @@
             }
                     });
 
-                    // Event listener untuk hitung otomatis
-                });
+        window.refreshTable = function () {
+            table.ajax.reload(null, false);
+        };                });
 
            
 
@@ -365,21 +360,21 @@
 
               function handleMaterialSelection(material) {
             document.getElementById('uraianMaterial').value = material.namaBarang;
-            document.getElementById('selectedMaterialKode').value = material.rabDetailIds;
+            document.getElementById('selectedMaterialKode').value = material.rabDetailId;
 
             // Validasi untuk material UMUM
-            const isUmum = material.namaBarang.toUpperCase() === 'UMUM';
+        const isUmum = material.namaBarang.trim().toUpperCase() === 'UMUM';
 
-            if (isUmum) {
+                    if (isUmum) {
                 document.getElementById('kuantitas').value = '';
                 document.getElementById('hargaSatuan').value = '';
                 document.getElementById('hargaSatuanRaw').value = '';
 
                 // Enable input untuk material UMUM
-                                document.getElementById('item').disabled = false;
+                document.getElementById('item').disabled = false;
 
-                document.getElementById('kuantitas').disabled = false;
-                document.getElementById('hargaSatuan').disabled = false;
+                document.getElementById('kuantitas').readOnly = false;
+                document.getElementById('hargaSatuan').readOnly = false;
 
                 // Set max attribute untuk kuantitas
                 document.getElementById('kuantitas').setAttribute('max', material.volume || 999999);
@@ -391,8 +386,8 @@
                 document.getElementById('hargaSatuanRaw').value = material.hargaSatuan;
 
                 document.getElementById('item').disabled = true;
-                document.getElementById('kuantitas').disabled = false;
-                document.getElementById('hargaSatuan').disabled = false;
+                document.getElementById('kuantitas').readOnly= true;
+                document.getElementById('hargaSatuan').readOnly  = true;
 
                 // Hapus max attribute untuk material selain UMUM
                 document.getElementById('kuantitas').removeAttribute('max');
@@ -550,9 +545,7 @@
         document.getElementById('ppn').addEventListener('input', hitungTotal);
     </script>
 
-    <script>
-           
-    </script>
+
     <!-- File Uploader -->
 
     <script type="module">
@@ -620,29 +613,45 @@
 
                         console.log(payload);
 
-          try {
-             const url = '@Url.Action("Createdatabopdtl", "BiayaOperasional")';
+                  try {
+                const url = '@Url.Action("Createdatabopdtl", "BiayaOperasional")';
 
-            const response = await fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload)
-            });
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
 
-            const result = await response.json();
-            if (response.ok) {
-              alert('Data berhasil disimpan!');
-              console.log(result);
-              // Reset form atau tambahkan ke tabel UI
-              resetForm();
-            } else {
-              alert('Gagal: ' + result.message);
+                let result;
+                try {
+                    result = await response.json();
+                } catch (jsonError) {
+                    console.error('Gagal parse JSON:', jsonError);
+                    showToast('Respons server tidak valid.', 'error');
+                    return;
+                }
+
+                // Gunakan 'type' dari hasil, fallback ke 'info' jika tidak ada
+                const type = result.type || result.Type || 'info'; // perhatikan huruf kecil/ besar
+                const message = result.message || 'Respons tidak diketahui';
+
+                // Tampilkan toast meskipun status 200 OK (karena Anda gunakan OK untuk info)
+                showToast(message, type);
+
+                // Jika sukses beneran (misal: type === 'success'), refresh dan reset
+                if (type === 'success') {
+                    refreshTable();
+                    resetForm();
+                }
+
+            } catch (err) {
+                console.error('Error jaringan atau lainnya:', err);
+                showToast('Gagal terhubung ke server. Cek koneksi atau coba lagi.', 'error');
             }
-          } catch (err) {
-            console.error('Error:', err);
-            alert('Terjadi kesalahan saat menyimpan.');
-          }
         }
+
 
         function resetForm() {
           document.getElementById('uraianMaterial').value = '';

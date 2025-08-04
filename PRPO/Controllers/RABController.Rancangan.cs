@@ -12,6 +12,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using System.Data;
 using System.Security.Claims;
+using StackExchange.Profiling.Internal;
 
 namespace PRPO.Controllers
 {
@@ -48,65 +49,206 @@ namespace PRPO.Controllers
         }
 
         [HttpGet("GetRabData")]
-        public async Task<IActionResult> GetRAB()
+        public async Task<IActionResult> GetRAB(DateTime? startDate, DateTime? endDate, string status)
         {
             var kodeProyek = User.Claims.FirstOrDefault(c => c.Type == "KodeProyek")?.Value;
-
             if (string.IsNullOrEmpty(kodeProyek))
-            {
                 return Unauthorized(new { message = "Silahkan Pilih Proyek Dahulu" });
+
+            // Set default rentang tanggal
+            startDate ??= DateTime.Now.Date.AddMonths(-1);
+            endDate ??= DateTime.Now.Date.AddDays(1);
+            DateTime start = startDate.Value.Date;
+            DateTime end = endDate.Value.Date.AddDays(1);
+
+            // Query utama RAB
+            var rabQuery = from rab in _context.Rabs
+                           where rab.KodeProyek == kodeProyek
+                                 && rab.DibuatTanggal >= start
+                                 && rab.DibuatTanggal < end
+                           join detail in _context.RabDetails on rab.Id equals detail.Rabhdrid into details
+                           from d in details.DefaultIfEmpty()
+                           group d by new
+                           {
+                               rab.Id,
+                               rab.NoRAB,
+                               rab.Tahap,
+                               rab.TipeUnit,
+                               rab.Total_Unit,
+                               rab.Status,
+                               rab.DibuatTanggal,
+                               rab.DibuatOleh,
+                               rab.DieditTanggal,
+                               rab.DieditOleh,
+                               rab.NamaApproval,
+                               rab.WaktuApproval,
+                               rab.NamaReject,
+                               rab.KeteranganReject,
+                               rab.WaktuReject,
+                               rab.ApprovalDirector,
+                               rab.NamaApprovalDirector,
+                               rab.WaktuApprovalDirector,
+                               rab.NamaRejectDirector,
+                               rab.KeteranganRejectDirector,
+                               rab.WaktuRejectDirector,
+                               rab.NamaRevisionDirector,
+                               rab.KeteranganRevisionDirector,
+                               rab.WaktuRevisionDirector,
+                               rab.NamaRevision,
+                               rab.KeteranganRevision,
+                               rab.WaktuRevision,
+                               TipeDisplay = rab.TipeLookup.DisplayLookup,
+                               KategoriDisplay = rab.KategoriLookup.DisplayLookup
+                           } into g
+                           select new
+                           {
+                               g.Key.Id,
+                               g.Key.NoRAB,
+                               g.Key.Tahap,
+                               g.Key.TipeUnit,
+                               g.Key.Total_Unit,
+                               g.Key.Status,
+                               g.Key.DibuatTanggal,
+                               g.Key.DibuatOleh,
+                               g.Key.DieditTanggal,
+                               g.Key.DieditOleh,
+                               g.Key.NamaApproval,
+                               g.Key.WaktuApproval,
+                               g.Key.NamaReject,
+                               g.Key.KeteranganReject,
+                               g.Key.WaktuReject,
+                               g.Key.ApprovalDirector,
+                               g.Key.NamaApprovalDirector,
+                               g.Key.WaktuApprovalDirector,
+                               g.Key.NamaRejectDirector,
+                               g.Key.KeteranganRejectDirector,
+                               g.Key.WaktuRejectDirector,
+                               g.Key.NamaRevisionDirector,
+                               g.Key.KeteranganRevisionDirector,
+                               g.Key.WaktuRevisionDirector,
+                               g.Key.NamaRevision,
+                               g.Key.KeteranganRevision,
+                               g.Key.WaktuRevision,
+                               g.Key.TipeDisplay,
+                               g.Key.KategoriDisplay,
+                               TotalBiayaActual = g.Sum(x => x != null ? x.Volume * x.Harga_Satuan_Actual : 0)
+                           };
+
+            var rabData = await rabQuery.ToListAsync();
+
+            // Ambil semua ID RAB untuk query dana terpakai
+            var rabIds = rabData.Select(r => r.Id).ToList();
+
+            // Query dana terpakai dari BOP yang sudah diverifikasi
+            var danaTerpakaiQuery = from bop in _context.BOPHdrs
+                                    join bopDtl in _context.BOPDtls on bop.Id equals bopDtl.BOPId
+                                    where bop.RABId.HasValue &&
+                                          rabIds.Contains(bop.RABId.Value) &&
+                                          bop.Status == "VERIF"
+                                    group bopDtl by bop.RABId.Value into g
+                                    select new
+                                    {
+                                        RabId = g.Key,
+                                        TotalDanaTerpakai = g.Sum(x => x.Total ?? 0)
+                                    };
+
+            var danaTerpakaiDict = await danaTerpakaiQuery.ToDictionaryAsync(x => x.RabId, x => x.TotalDanaTerpakai);
+
+            // --- 🔹 Kumpulkan semua kode karyawan unik ---
+            var employeeCodes = new HashSet<string>();
+            foreach (var r in rabData)
+            {
+                if (!string.IsNullOrEmpty(r.DibuatOleh)) employeeCodes.Add(r.DibuatOleh);
+                if (!string.IsNullOrEmpty(r.DieditOleh)) employeeCodes.Add(r.DieditOleh);
+                if (!string.IsNullOrEmpty(r.NamaApproval)) employeeCodes.Add(r.NamaApproval);
+                if (!string.IsNullOrEmpty(r.NamaReject)) employeeCodes.Add(r.NamaReject);
+                if (!string.IsNullOrEmpty(r.NamaApprovalDirector)) employeeCodes.Add(r.NamaApprovalDirector);
+                if (!string.IsNullOrEmpty(r.NamaRejectDirector)) employeeCodes.Add(r.NamaRejectDirector);
+                if (!string.IsNullOrEmpty(r.NamaRevisionDirector)) employeeCodes.Add(r.NamaRevisionDirector);
+                if (!string.IsNullOrEmpty(r.NamaRevision)) employeeCodes.Add(r.NamaRevision);
             }
 
-            // Get all RABs for the project
-            var rabs = await _context.Rabs
-                .Where(r => r.KodeProyek == kodeProyek)
-                .Include(r => r.TipeLookup)
-                .Include(r => r.KategoriLookup)
-                .ToListAsync();
-
-            // Get all RAB Detail IDs for these RABs
-            var rabHdrIds = rabs.Select(r => r.Id).ToList();
-            var DanaTerpakai = 2000000;
-            // Calculate total actual cost per RabHdr in one query
-            var rabDetailTotals = await _context.RabDetails
-                .Where(rd => rd.Status == true && rabHdrIds.Contains(rd.Rabhdrid))
-                .GroupBy(rd => rd.Rabhdrid)
-                .Select(g => new
-                {
-                    RabHdrId = g.Key,
-                    TotalBiayaActual = g.Sum(x => x.Volume * x.Harga_Satuan_Actual)
-                })
-                .ToDictionaryAsync(x => x.RabHdrId, x => x.TotalBiayaActual);
-
-            // Map the data with the calculated totals
-            var data = rabs.Select(rab => new
+            // --- 🔹 Ambil semua nama karyawan sekaligus ---
+            var employeeNameDict = new Dictionary<string, string>();
+            foreach (var code in employeeCodes)
             {
-                rab.Id,
-                rab.NoRAB,
-                rab.Tahap,
-                rab.TipeUnit,
-                rab.Total_Unit,
-                Status = rab.Status switch
+                employeeNameDict[code] = await GetEmployeeNameByCode(code);
+            }
+
+            // Default jika kode kosong
+            employeeNameDict[""] = "";
+
+            // --- 🔹 Mapping akhir dengan nama lengkap ---
+            var mappedData = rabData.Select(rab =>
+            {
+                var danaTerpakai = danaTerpakaiDict.GetValueOrDefault(rab.Id, 0);
+
+
+                return new
                 {
-                    "NEW" => "New",
-                    "SMBT" => "Submitted",
-                    "DRFT" => "Draft",
-                    "RVSD" => "Revised",
-                    "APPR" => "Approved",
-                    "REJT" => "Rejected",
-                    _ => "Unknown"
-                },
-                Tipe = rab.TipeLookup?.DisplayLookup ?? "",
-                Kategori = rab.KategoriLookup?.DisplayLookup ?? "",
-                TotalBiayaActual = rabDetailTotals.TryGetValue(rab.Id, out var total) ? total : 0m,
-                HargaTerpakai = DanaTerpakai,
-                HargaSelisih =  rabDetailTotals.GetValueOrDefault(rab.Id, 0m) - DanaTerpakai,
-                CanEdit = rab.Status == "NEW",
-                CanSend = rab.Status == "NEW",
-                CanView = true
+                    Id = rab.Id,
+                    NoRAB = rab.NoRAB,
+                    Tahap = rab.Tahap,
+                    TipeUnit = rab.TipeUnit,
+                    Total_Unit = rab.Total_Unit,
+                    Status = rab.Status switch
+                    {
+                        "NEW" => "New",
+                        "SMBT" => "Submited",
+                        "RVSD" => "Revision",
+                        "APPR" => "Approve",
+                        "DECL" => "Decline",
+                        "DEL" => "Deleted",
+                        _ => "Tidak Diketahui"
+                    },
+                    Tipe = rab.TipeDisplay ?? "",
+                    Kategori = rab.KategoriDisplay ?? "",
+                    TotalBiayaActual = rab.TotalBiayaActual,
+                    HargaTerpakai = danaTerpakai,
+                    HargaSelisih = rab.TotalBiayaActual - danaTerpakai,
+
+                    // 🔹 Tambahkan semua kolom log
+                    DibuatOleh = rab.DibuatOleh ?? "",
+                    DibuatTanggal = rab.DibuatTanggal.ToString("yyyy-MM-dd HH:mm"),
+                    DieditOleh = rab.DieditOleh ?? "",
+                    DieditTanggal = rab.DieditTanggal?.ToString("yyyy-MM-dd HH:mm") ?? "",
+
+                    NamaApproval = rab.NamaApproval ?? "",
+                    WaktuApproval = rab.WaktuApproval?.ToString("yyyy-MM-dd HH:mm") ?? "",
+
+                    NamaRevision = rab.NamaRevision ?? "",
+                    WaktuRevision = rab.WaktuRevision?.ToString("yyyy-MM-dd HH:mm") ?? "",
+                    KeteranganRevision = rab.KeteranganRevision ?? "",
+
+                    NamaReject = rab.NamaReject ?? "",
+                    WaktuReject = rab.WaktuReject?.ToString("yyyy-MM-dd HH:mm") ?? "",
+                    KeteranganReject = rab.KeteranganReject ?? "",
+
+                    NamaApprovalDirector = rab.NamaApprovalDirector ?? "",
+                    WaktuApprovalDirector = rab.WaktuApprovalDirector?.ToString("yyyy-MM-dd HH:mm") ?? "",
+
+                    NamaRevisionDirector = rab.NamaRevisionDirector ?? "",
+                    WaktuRevisionDirector = rab.WaktuRevisionDirector?.ToString("yyyy-MM-dd HH:mm") ?? "",
+                    KeteranganRevisionDirector = rab.KeteranganRevisionDirector ?? "",
+
+                    NamaRejectDirector = rab.NamaRejectDirector ?? "",
+                    WaktuRejectDirector = rab.WaktuRejectDirector?.ToString("yyyy-MM-dd HH:mm") ?? "",
+                    KeteranganRejectDirector = rab.KeteranganRejectDirector ?? "",
+
+                    CanEdit = rab.Status == "NEW",
+                    CanSend = rab.Status == "NEW",
+                    Candelete = rab.Status == "NEW",
+                    CanView = true
+                };
             }).ToList();
 
-            return Json(new { data });
+            // Filter berdasarkan status (jika dipilih)
+            if (!string.IsNullOrEmpty(status))
+            {
+                mappedData = mappedData.Where(x => x.Status == status).ToList();
+            }
+
+            return Json(new { data = mappedData });
         }
 
         [HttpGet("GetTipeOptions")]
@@ -313,7 +455,6 @@ namespace PRPO.Controllers
                 return View("Index");
             }
         }
-
         [HttpPut("SendSummitData/{id}")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SendSummitData(Guid id)
@@ -321,30 +462,122 @@ namespace PRPO.Controllers
             try
             {
                 var rab = await _context.Rabs.FindAsync(id);
-
                 if (rab == null)
                 {
-                    return NotFound(new { success = false, message = "Data tidak ditemukan." });
+                    return Ok(new
+                    {
+                        success = false,
+                        message = "Data tidak ditemukan.",
+                        type = "error"
+                    });
+                }
+
+                var rabdtl = await _context.RabDetails.Where(r => r.Rabhdrid == rab.Id).ToListAsync();
+                if (!rabdtl.Any())
+                {
+                    return Ok(new
+                    {
+                        success = false,
+                        message = "Silahkan input Data detail terlebih dahulu",
+                        type = "info"  // 👈 Ini akan muncul sebagai info (biru)
+                    });
                 }
 
                 if (rab.Status != "NEW")
                 {
-                    return BadRequest(new { success = false, message = "Mau Ngapain Mas !!" });
+                    return Ok(new
+                    {
+                        success = false,
+                        message = "Mau Ngapain Mas !! Status hanya bisa dikirim dari NEW.",
+                        type = "warning"  // 👈 Warning (kuning)
+                    });
                 }
 
+                // Update status
                 rab.Status = "SMBT";
                 rab.Approval = 0;
+
                 await _context.SaveChangesAsync();
 
-                return Json(new { success = true, message = "Status berhasil diperbarui." });
+                return Ok(new
+                {
+                    success = true,
+                    message = "Status berhasil diperbarui dan data telah dikirim.",
+                    type = "success"
+                });
             }
             catch (Exception ex)
             {
-                // Anda bisa menambahkan logging error di sini, misalnya: _logger.LogError(ex, "Error saat memperbarui status RAB.");
+                // Log ex ke file jika perlu
+                return Ok(new
+                {
+                    success = false,
+                    message = "Terjadi kesalahan internal server.",
+                    type = "error",
+                    error = ex.Message
+                });
+            }
+        } 
+        
+        [HttpPut("deteleData/{id}")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteData(Guid id)
+        {
+            try
+            {
+                var rab = await _context.Rabs.FindAsync(id);
+                if (rab == null)
+                {
+                    return Ok(new
+                    {
+                        success = false,
+                        message = "Data tidak ditemukan.",
+                        type = "error"
+                    });
+                }
 
-                return StatusCode(500, new { success = false, message = "Terjadi kesalahan internal server.", error = ex.Message });
+                
+
+                if (rab.Status != "NEW")
+                {
+                    return Ok(new
+                    {
+                        success = false,
+                        message = "Mau Ngapain Mas !! Status hanya bisa dikirim dari Delete.",
+                        type = "warning"  // 👈 Warning (kuning)
+                    });
+                }
+
+                // Update status
+                rab.Status = "DEL";
+               rab.DieditOleh = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                rab.DieditTanggal = DateTime.Now;
+
+                await _context.SaveChangesAsync();
+
+                return Ok(new
+                {
+                    success = true,
+                    message = "Status berhasil diperbarui dan data telah DiDelete.",
+                    type = "success"
+                });
+            }
+            catch (Exception ex)
+            {
+                // Log ex ke file jika perlu
+                return Ok(new
+                {
+                    success = false,
+                    message = "Terjadi kesalahan internal server.",
+                    type = "error",
+                    error = ex.Message
+                });
             }
         }
+
+
+
+
         public class CreateTipeModel
         {
             public string displayLookup { get; set; }
@@ -410,7 +643,7 @@ namespace PRPO.Controllers
                              r.Status == "DRFT" ? "Draft" :
                              r.Status == "RVSD" ? "Revised" :
                              r.Status == "APPR" ? "Approved" :
-                             r.Status == "REJT" ? "Rejected" :
+                             r.Status == "DECL" ? "Decline" :
                              "Unknown",
                     Tipe = r.TipeLookup.DisplayLookup,
                     Kategori = r.KategoriLookup.DisplayLookup,
@@ -429,19 +662,48 @@ namespace PRPO.Controllers
 
         private async Task<List<object>> GetRABDetailDataAsync(Guid rabhdrid)
         {
+            // 1. Eager-load everything you will need
             var rawData = await _context.RabDetails
                 .Include(r => r.UraianPekerjaan)
                 .Include(r => r.UraianMaterial)
-                .Where(r => r.Rabhdrid == rabhdrid && r.Status == true)
+                .Include(r => r.Rab)
+                .Where(r => r.Rabhdrid == rabhdrid && r.Status)
                 .ToListAsync();
 
-            var data = rawData.Select(r =>
-            {
-                var volumeActual = r.Volume;
-                var hargaSatuanActual = r.Harga_Satuan_Actual;
+            // 2. Pre-fetch the material names in one round-trip per table
+            var opsIds = rawData.Where(r => r.tipe_material?.ToLower() == "ops")
+                                     .Select(r => r.Uraian_material)
+                                     .Distinct()
+                                     .ToList();
+            var bahanIds = rawData.Where(r => r.tipe_material?.ToLower() == "bahan")
+                                     .Select(r => r.Uraian_material)
+                                     .Distinct()
+                                     .ToList();
 
+            var opsNames = await _context.MsSewas
+                                            .Where(s => opsIds.Contains(s.Id))
+                                            .ToDictionaryAsync(s => s.Id, s => s.namaItem);
+
+            var bahanNames = await _context.MSInfrastrukturs
+                                            .Where(m => bahanIds.Contains(m.Id))
+                                            .ToDictionaryAsync(m => m.Id, m => m.NamaBarang);
+
+            // 3. Build the DTOs – no more EF queries inside the loop
+            var tasks = rawData.Select(async r =>
+            {
                 var totalBiaya = r.Volume * r.Harga_Satuan;
-                var totalBiayaActual = volumeActual * hargaSatuanActual;
+                var totalBiayaActual = r.VolumeActual * r.Harga_Satuan_Actual;
+
+                string uraianMaterialNama = r.tipe_material?.ToLower() switch
+                {
+                    "ops" => r.Uraian_material is { } opsId && opsNames.TryGetValue(opsId, out var o)
+                               ? o ?? ""
+                               : "",
+                    "bahan" => r.Uraian_material is { } bahanId && bahanNames.TryGetValue(bahanId, out var b)
+                               ? b ?? ""
+                               : "",
+                    _ => r.UraianMaterial?.ToString() ?? ""
+                };
 
                 return new
                 {
@@ -449,26 +711,28 @@ namespace PRPO.Controllers
                     r.Jenis,
                     r.Volume,
                     Pekerjaan = r.UraianPekerjaan?.NamaPekerjaan,
-                    Material = r.UraianMaterial?.NamaBarang,
-                    VolumeActual = volumeActual,
-                    SisaVolume = r.Volume - volumeActual,
+                    Material = uraianMaterialNama,
+                    r.VolumeActual,
+                    SisaVolume = r.Volume - r.VolumeActual,
                     r.Catatan,
                     r.Satuan,
                     r.Harga_Satuan,
                     Total_Biaya = totalBiaya,
-                    HargaSatuanActual = hargaSatuanActual,
+                    HargaSatuanActual = r.Harga_Satuan_Actual,
                     TotalBiayaActual = totalBiayaActual,
                     Selisih = totalBiaya - totalBiayaActual,
-                    r.DibuatOleh,
+                    DibuatOleh = await GetEmployeeNameByCode(r.DibuatOleh),
                     r.WaktuDibuat,
-                    r.DubahOleh,
+                    DubahOleh = await GetEmployeeNameByCode(r.DubahOleh),
                     r.WaktuDiubah,
                     r.Harga_Satuan_IsEdit,
-                    r.Volume_IsEdit
+                    r.Volume_IsEdit,
+                    canview = r.Rab.Status != "NEW"
                 };
-            }).Cast<object>().ToList(); 
+            });
 
-            return data;
+            var results = await Task.WhenAll(tasks);
+            return results.Cast<object>().ToList();
         }
 
 
@@ -503,8 +767,14 @@ namespace PRPO.Controllers
                     Id = p.Id,
                     KodePekerjaan = p.KodePekerjaan,
                     NamaPekerjaan = p.NamaPekerjaan,
-                    GroupId = p.GroupId,
-                    SatuanId = p.SatuanId
+                    GroupId = _context.LookupDetails
+                        .Where(ld => ld.KodeLookup == p.GroupId && ld.Kode == "UPRDGR")
+                        .Select(ld => ld.DisplayLookup)
+                        .FirstOrDefault(),
+                    SatuanId = _context.LookupDetails
+                        .Where(ld => ld.KodeLookup == p.SatuanId && ld.Kode == "USTUAN")
+                        .Select(ld => ld.DisplayLookup)
+                        .FirstOrDefault()
                 })
                 .ToListAsync();
 
@@ -515,10 +785,22 @@ namespace PRPO.Controllers
                     Id = m.Id,
                     KodeBarang = m.KodeBarang,
                     NamaBarang = m.NamaBarang,
-                    GroupId = m.GroupId,
-                    SatuanId = m.SatuanId,
-                    TipeId = m.TipeId,
-                    MerkId = m.MerkId
+                    GroupId = _context.LookupDetails
+                        .Where(ld => ld.KodeLookup == m.GroupId && ld.Kode == "IPRDGR")
+                        .Select(ld => ld.DisplayLookup)
+                        .FirstOrDefault(),
+                    SatuanId = _context.LookupDetails
+                        .Where(ld => ld.KodeLookup == m.SatuanId && ld.Kode == "ISTUAN")
+                        .Select(ld => ld.DisplayLookup)
+                        .FirstOrDefault(),
+                    TipeId = _context.LookupDetails
+                        .Where(ld => ld.KodeLookup == m.TipeId && ld.Kode == "TPRDTI")
+                        .Select(ld => ld.DisplayLookup)
+                        .FirstOrDefault(),
+                    MerkId = _context.LookupDetails
+                        .Where(ld => ld.KodeLookup == m.MerkId && ld.Kode == "IPRDMR")
+                        .Select(ld => ld.DisplayLookup)
+                        .FirstOrDefault()
                 })
                 .ToListAsync();
 
@@ -530,8 +812,14 @@ namespace PRPO.Controllers
                     Id = m.Id,
                     KodeItem = m.kodeItem,
                     namaItem = m.namaItem,
-                    GroupId = m.GroupId,
-                    SatuanId = m.SatuanId
+                    GroupId = _context.LookupDetails
+                        .Where(ld => ld.KodeLookup == m.GroupId && ld.Kode == "SPRDGR")
+                        .Select(ld => ld.DisplayLookup)
+                        .FirstOrDefault(),
+                    SatuanId = _context.LookupDetails
+                        .Where(ld => ld.KodeLookup == m.SatuanId && ld.Kode == "SSTUAN")
+                        .Select(ld => ld.DisplayLookup)
+                        .FirstOrDefault(),
                 })
                 .ToListAsync();
 
@@ -642,12 +930,13 @@ namespace PRPO.Controllers
                     Uraian_pekerjaan = rabDetail.Uraian_pekerjaan,
                     Uraian_material = rabDetail.Uraian_material,
                     Volume = rabDetail.Volume,
+                    VolumeActual = rabDetail.Volume,
                     Satuan = rabDetail.Satuan,
                     Harga_Satuan = rabDetail.Harga_Satuan,
                     Total_Biaya = rabDetail.Total_Biaya,
                     Status = rabDetail.Status,
                     Harga_Satuan_Actual = rabDetail.Harga_Satuan,
-                    DibuatOleh = NIKClaim ?? "System",
+                    DibuatOleh = await GetEmployeeNameByCode(NIKClaim),
                     WaktuDibuat = DateTime.Now,
 
                 };
@@ -715,7 +1004,7 @@ namespace PRPO.Controllers
             bool hargaSatuanChanged = detail.Harga_Satuan_Actual != hargaSatuan;
 
             // Update field yang dibutuhkan
-            detail.Volume = volume;
+            detail.VolumeActual = volume;
             detail.Harga_Satuan_Actual = hargaSatuan;
             detail.Total_Biaya = volume * hargaSatuan;
             detail.DubahOleh = NIKClaim ?? "System";
@@ -1155,7 +1444,8 @@ namespace PRPO.Controllers
 
             // Calculate total
             var totalHarga = rabDetails.Sum(x => x.Harga_Satuan_baru * x.Volume);
-
+            var dibuatOleh = await GetEmployeeNameByCode(rabHeader.DibuatOleh);
+            var mengetahui = await GetEmployeeNameByCode(rabHeader.NamaApproval);
             // Map to PDF ViewModel
             var pdfModel = new BeritaAcaraPdfViewModel
             {
@@ -1168,8 +1458,8 @@ namespace PRPO.Controllers
                 Kronologi = rabHeader.Kronologi,
                 TotalHarga = Convert.ToDecimal(totalHarga),
                 Terbilang = TerbilangHelper.ToTerbilang(Convert.ToDecimal(totalHarga)),
-                DibuatOleh = rabHeader.DibuatOleh ?? "Unknown",
-                Mengetahui = rabHeader.NamaApproval ?? "Unknown",
+                DibuatOleh = dibuatOleh,
+                Mengetahui = mengetahui,
                 Materials = rabDetails.Select(x => new MaterialPdfViewModel
                 {
                     NamaMaterial = x.UraianMaterial?.NamaBarang ?? "Unknown",
@@ -1343,11 +1633,33 @@ namespace PRPO.Controllers
         [HttpGet("ApprovalDetailRAB/{id}")]
         public async Task<IActionResult> ApprovalDetail(Guid id)
         {
-            // Get RAB information
+            var rabdtl = await _context.RabDetails
+                .Include(r => r.UraianPekerjaan)
+                .Where(r => r.Id == id)
+                .Select(r => new
+                {
+                    r.Id,
+                    r.Rabhdrid,
+                    r.Jenis,
+                    r.Catatan,
+                    r.tipe_material,
+                    UraianPekerjaan = r.UraianPekerjaan.NamaPekerjaan,
+                    r.Uraian_material, // Ini adalah ID (Guid), bukan nama
+                    r.Volume,
+                    r.Satuan,
+                    r.Harga_Satuan,
+                    r.Total_Biaya,
+                    r.Status
+                })
+                .FirstOrDefaultAsync();
+
+            if (rabdtl == null)
+                return NotFound();
+
             var rabData = await _context.Rabs
                 .Include(r => r.TipeLookup)
                 .Include(r => r.KategoriLookup)
-                .Where(x => x.Id == id)
+                .Where(x => x.Id == rabdtl.Rabhdrid)
                 .Select(r => new
                 {
                     IdRAB = r.Id,
@@ -1358,16 +1670,51 @@ namespace PRPO.Controllers
                 })
                 .FirstOrDefaultAsync();
 
-            if (rabData == null)
+            // Ambil nama UraianMaterial berdasarkan tipe_material
+            string uraianMaterialNama = null;
+
+            if (rabdtl.tipe_material?.ToLower() == "ops")
             {
-                return NotFound();
+                var sewa = await _context.MsSewas
+                    .Where(s => s.Id == rabdtl.Uraian_material && s.IsActive == true)
+                    .Select(s => s.namaItem)
+                    .FirstOrDefaultAsync();
+
+                uraianMaterialNama = sewa;
+            }
+            else if (rabdtl.tipe_material?.ToLower() == "bahan")
+            {
+                var infra = await _context.MSInfrastrukturs
+                    .Where(m => m.Id == rabdtl.Uraian_material && m.IsActive == true)
+                    .Select(m => m.NamaBarang)
+                    .FirstOrDefaultAsync();
+
+                uraianMaterialNama = infra;
+            }
+            else
+            {
+                uraianMaterialNama = rabdtl.Uraian_material.ToString(); // fallback
             }
 
-            // Get pekerjaan and material data
-            var pekerjaanList = await _context.MsUpahs
+            // Set ViewBag
+            ViewBag.Jenis = rabdtl.Jenis;
+            ViewBag.Catatan = rabdtl.Catatan;
+            ViewBag.TipeMaterial = rabdtl.tipe_material;
+            ViewBag.UraianPekerjaan = rabdtl.UraianPekerjaan;
+            ViewBag.UraianMaterial = uraianMaterialNama; // 👈 sudah di-resolve namanya
+            ViewBag.Volume = rabdtl.Volume;
+            ViewBag.Satuan = rabdtl.Satuan;
+            ViewBag.Harga_Satuan = rabdtl.Harga_Satuan;
+            ViewBag.Total_Biaya = rabdtl.Total_Biaya;
+            ViewBag.Status = rabdtl.Status;
+
+            ViewBag.PekerjaanId = rabdtl.UraianPekerjaan;
+            ViewBag.MaterialId = rabdtl.Uraian_material; // tetap simpan ID untuk referensi
+
+            // Data list untuk modal
+            ViewBag.pekerjaanList = await _context.MsUpahs
                 .Where(x => x.IsActive == true)
-                .Select(p => new
-                {
+                .Select(p => new {
                     Id = p.Id,
                     KodePekerjaan = p.KodePekerjaan,
                     NamaPekerjaan = p.NamaPekerjaan,
@@ -1376,10 +1723,9 @@ namespace PRPO.Controllers
                 })
                 .ToListAsync();
 
-            var materialList = await _context.MSInfrastrukturs
+            ViewBag.materialList = await _context.MSInfrastrukturs
                 .Where(x => x.IsActive == true)
-                .Select(m => new
-                {
+                .Select(m => new {
                     Id = m.Id,
                     KodeBarang = m.KodeBarang,
                     NamaBarang = m.NamaBarang,
@@ -1390,10 +1736,9 @@ namespace PRPO.Controllers
                 })
                 .ToListAsync();
 
-            var sewalist = await _context.MsSewas
-                  .Where(x => x.IsActive == true)
-                .Select(m => new
-                {
+            ViewBag.sewalist = await _context.MsSewas
+                .Where(x => x.IsActive == true)
+                .Select(m => new {
                     Id = m.Id,
                     KodeItem = m.kodeItem,
                     namaItem = m.namaItem,
@@ -1402,21 +1747,14 @@ namespace PRPO.Controllers
                 })
                 .ToListAsync();
 
-
-
-            ViewBag.pekerjaanList = pekerjaanList;
-            ViewBag.materialList = materialList;
-            ViewBag.sewalist = sewalist;
             ViewBag.Tipe = rabData?.Tipe;
             ViewBag.Kategori = rabData?.Kategori;
             ViewBag.Tahap = rabData?.Tahap;
             ViewBag.TipeUnit = rabData?.TipeUnit;
             ViewBag.IdRAB = rabData?.IdRAB;
 
-
             return View();
         }
-
 
         [HttpGet("pin-modal")]
         public IActionResult GetPinModal(Guid rabId, string newStatus)
@@ -1685,9 +2023,12 @@ namespace PRPO.Controllers
         [HttpGet("GetAnggaranContent")]
         public IActionResult GetAnggaranContent()
         {
-            var data = _context.Rabs
+            var kodeProyek = User.Claims.FirstOrDefault(c => c.Type == "KodeProyek")?.Value;
+
+            var raw = _context.Rabs
                 .Include(rab => rab.TipeLookup)
                 .Include(rab => rab.KategoriLookup)
+                .Where(rab => rab.KodeProyek == kodeProyek)
                 .Select(rab => new
                 {
                     rab.Id,
@@ -1695,10 +2036,8 @@ namespace PRPO.Controllers
                     Kategori = rab.KategoriLookup.DisplayLookup ?? "-",
                     Tahap = rab.Tahap,
                     TotalUnit = rab.Total_Unit,
-
-                    // Deklarasi variabel biaya
                     TotalBiayaUpah = 100000,
-                    TotalBiayaMaterial = 100000, // bisa diganti dengan properti jika tersedia
+                    TotalBiayaMaterial = 100000
                 })
                 .Select(rab => new
                 {
@@ -1709,23 +2048,81 @@ namespace PRPO.Controllers
                     rab.TotalUnit,
                     rab.TotalBiayaUpah,
                     rab.TotalBiayaMaterial,
-
-                    // Hitung total biaya keseluruhan
                     TotalBiayaKeseluruhan = rab.TotalBiayaUpah + rab.TotalBiayaMaterial,
-
-                    // Hitung biaya per unit dengan pengecekan pembagian
                     BiayaPerUnit = rab.TotalUnit != 0
                         ? (rab.TotalBiayaUpah + rab.TotalBiayaMaterial) / rab.TotalUnit
                         : 0
                 })
                 .ToList();
 
-            return Json(new { data });
+            // Tentukan key grouping yang seragam
+            var grouped = raw
+                .GroupBy(r =>
+                {
+                    bool kategoriNull = string.IsNullOrEmpty(r.Kategori) || r.Kategori == "-";
+
+                    if (kategoriNull)               // Kategori kosong
+                        return (r.Tipe, r.Tahap.ToString(), "Tahap");   // Pakai string Tahap sebagai Item2
+
+                    if (r.Tahap == 0)               // Kategori ada & Tahap = 0
+                        return (r.Tipe, r.Kategori, "Kategori");        // Pakai Kategori sebagai Item2
+
+                    // Sisanya → tidak digrouping, pakai Id sebagai Item3
+                    return (r.Id.ToString(), "", "Id");
+                })
+                .Select(g =>
+                {
+                    var sample = g.First();
+                    return new
+                    {
+                        sample.Id,
+                        sample.Tipe,
+                        sample.Kategori,
+                        sample.Tahap,
+
+                        TotalUnit = g.Sum(x => x.TotalUnit),
+                        TotalBiayaUpah = g.Sum(x => x.TotalBiayaUpah),
+                        TotalBiayaMaterial = g.Sum(x => x.TotalBiayaMaterial),
+                        TotalBiayaKeseluruhan = g.Sum(x => x.TotalBiayaKeseluruhan),
+                        BiayaPerUnit = g.Sum(x => x.TotalUnit) != 0
+                            ? g.Sum(x => x.TotalBiayaKeseluruhan) / g.Sum(x => x.TotalUnit)
+                            : 0
+                    };
+                })
+                .ToList();
+
+            return Json(new { data = grouped });
         }
+
+
         #endregion
 
 
+        private async Task<string> GetEmployeeNameByCode(string employeeCode)
+        {
+            if (string.IsNullOrEmpty(employeeCode))
+                return "";
+
+            try
+            {
+                using var connection = new SqlConnection(_configuration.GetConnectionString("PrismaConnection"));
+
+                const string sql = "SELECT AccountName FROM DA..HRD_Employee WHERE EmployeeCode = @EmployeeCode";
+                using var command = new SqlCommand(sql, connection);
+                command.Parameters.AddWithValue("@EmployeeCode", employeeCode);
+
+                await connection.OpenAsync();
+                var result = await command.ExecuteScalarAsync();
+
+                return result?.ToString() ?? "";
+            }
+            catch
+            {
+                return "";
+            }
+        }
+
+
+
     }
-
-
 }

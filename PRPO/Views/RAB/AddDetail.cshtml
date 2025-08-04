@@ -77,7 +77,9 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label for="tipe-material" class="block text-sm font-medium text-gray-700">Tipe Material</label>
-                    <select id="tipe-material" name="tipe_material" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                    <select onfocus="this.blur()"
+                            onclick="return false"
+                            style="pointer-events: none;" id="tipe-material" name="tipe_material" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
                         <option value="" selected disabled>===== Pilih Tipe Material =====</option>
                         <option value="Bahan">Bahan</option>
                         <option value="Upah">Upah</option>

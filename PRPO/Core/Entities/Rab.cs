@@ -105,6 +105,7 @@ namespace PRPO.Core.Entities
         public Guid? Uraian_material { get; set; }
 
         public int Volume { get; set; }
+        public int VolumeActual { get; set; }
 
         [StringLength(10)]
         public string Satuan { get; set; }

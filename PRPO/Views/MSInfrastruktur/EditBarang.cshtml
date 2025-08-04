@@ -11,7 +11,7 @@
     <input type="hidden" asp-for="IsActive" />
 
     <div>
-        <label class="block text-sm font-medium text-gray-700">Kode Pekerjaan</label>
+        <label class="block text-sm font-medium text-gray-700">Kode Barang</label>
         <input asp-for="KodeBarang" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 bg-gray-100" readonly />
     </div>
     <div>
@@ -20,7 +20,7 @@
     </div>
 
     <div>
-        <label class="block text-sm font-medium text-gray-700">Nama Pekerjaan *</label>
+        <label class="block text-sm font-medium text-gray-700">Nama barang *</label>
         <input asp-for="NamaBarang" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" />
         <span asp-validation-for="NamaBarang" class="text-red-500 text-xs"></span>
     </div>
@@ -99,7 +99,7 @@
         $(document).ready(function () {
             let currentStatus = @(Model.IsActive ?? false ? "true" : "false");
 
-            $('#statusToggleBtn').click(function () {
+            $('#statusToggleBtnBarang').click(function () {
                 const id = '@Model.Id';
                 const $btn = $(this);
 

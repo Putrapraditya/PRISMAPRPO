@@ -126,7 +126,7 @@
                         <th>Total_Biaya</th>
                         <th>Harga_Satuan Actual</th>
                         <th>Total_Biaya Actual</th>
-                        <th>script</th>
+                        <th>Selisih</th>
                         <th>DibuatOleh</th>
                         <th>waktuDibuat</th>
                         <th>dubahOleh</th>
@@ -412,22 +412,37 @@
                 type: 'GET'
             },
             columns: [
-                {
-                    data: 'id',
-                    orderable: false,
-                    render: function (data, type, row) {
-                        return `
-                            <div class="flex space-x-2" id="action-${data}">
-                                <a href="@Url.Action("AddDetailRABBA", "Rancangan-Anggaran-Biaya")/${data}"><button  class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
-                                    <i data-lucide="eye"></i>
-                                </button></a>
-                                <a href="@Url.Action("GeneratePdf", "Rancangan-Anggaran-Biaya")/${data}"><button  class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
-                                    <i data-lucide="download"></i>
-                                </button></a>
-                             
-                            </div>`;
-                    }
-                },
+        {
+            data: null,
+            orderable: false,
+            render: function (data, type, row) {
+                let html = `<div class="flex space-x-2" id="action-${data.id}">`;
+
+                if (row.canview) {
+                    html += `
+                        <a href="@Url.Action("ApprovalDetailRAB", "Rancangan-Anggaran-Biaya")/${data.id}">
+                            <button class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </a>`;
+                } else {
+                    html += `
+                        <a href="@Url.Action("AddDetailRABBA", "Rancangan-Anggaran-Biaya")/${data.id}">
+                            <button class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </a>
+                        <a href="@Url.Action("GeneratePdf", "Rancangan-Anggaran-Biaya")/${data.id}">
+                            <button class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
+                                <i data-lucide="download"></i>
+                            </button>
+                        </a>`;
+                }
+
+                html += `</div>`;
+                return html;
+            }
+        },
                 { data: 'noba' },
                 { data: 'keterangaBa' },
                 { data: 'site_Manager' },
@@ -501,7 +516,7 @@
 
         // Fungsi untuk format angka ke format Rupiah
         function formatRupiah(angka) {
-            return 'Rp. ' + angka.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            return angka.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
         }
 
         // Inisialisasi DataTable
@@ -515,21 +530,35 @@
                 type: 'GET'
             },
                    columns: [
-            {
-                data: 'id',
-                orderable: false,
-                render: function (data, type, row) {
-                    return `
-                        <div class="flex space-x-2" id="action-${data}">
-                            <button onclick="editRow('${data}')" class="p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50 rounded-lg transition-all duration-200">
+          
+
+             {
+            data: null,
+            orderable: false,
+            render: function (data, type, row) {
+                let html = `<div class="flex space-x-2" id="action-${data.id}">`;
+
+                if (row.canview) {
+                    html += `
+                        <a href="@Url.Action("ApprovalDetailRAB", "Rancangan-Anggaran-Biaya")/${data.id}">
+                            <button class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </a>`;
+                } else {
+                    html += `
+                         <button onclick="editRow('${data.id}')" class="p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50 rounded-lg transition-all duration-200">
                                 <i data-lucide="square-pen"></i>
                             </button>
-                            <button onclick="deleteData('${data}')" type="button" class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
+                            <button onclick="deleteData('${data.id}')" type="button" class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
                                 <i data-lucide="trash-2"></i>
-                            </button>
-                        </div>`;
+                            </button>`;
                 }
-            },
+
+                html += `</div>`;
+                return html;
+            }
+        },
             { data: 'jenis' },
             { data: 'pekerjaan' },
             { data: 'material' },
@@ -547,31 +576,59 @@
             { data: 'sisaVolume' },
             { data: 'catatan' },
             { data: 'satuan' },
-            { data: 'harga_Satuan' },
-            {
-                data: 'hargaSatuanActual',
-                render: function (data, type, row) {
-                    if (row.harga_Satuan_IsEdit) {
-                        return `<span style="color: green;">${data}</span>`;
-                    } else {
-                        return data;
-                    }
+                        {
+            data: 'harga_Satuan',
+            render: function (data, type, row) {
+                const num = parseFloat(data);
+                return isNaN(num) ? '0' : formatRupiah(num);
+            }
+        },
+
+        // Kolom: hargaSatuanActual (dengan warna hijau jika diedit)
+        {
+            data: 'hargaSatuanActual',
+            render: function (data, type, row) {
+                const num = parseFloat(data);
+                const formatted = isNaN(num) ? ' 0' : formatRupiah(num);
+
+                if (row.harga_Satuan_IsEdit) {
+                    return `<span style="color: green;">${formatted}</span>`;
                 }
-            },
-            { data: 'total_Biaya' },
-            {
-                data: 'totalBiayaActual',
-                render: function (data, type, row) {
-                    if (row.waktuDiubah) {
-                        return `<span style="color: green;">${data}</span>`;
-                    } else {
-                        return data;
-                    }
+                return formatted;
+            }
+        },
+
+        // Kolom: total_Biaya
+        {
+            data: 'total_Biaya',
+            render: function (data, type, row) {
+                const num = parseFloat(data);
+                return isNaN(num) ? '0' : formatRupiah(num);
+            }
+        },
+
+        // Kolom: totalBiayaActual (dengan warna hijau jika ada perubahan waktu)
+        {
+            data: 'totalBiayaActual',
+            render: function (data, type, row) {
+                const num = parseFloat(data);
+                const formatted = isNaN(num) ? '0' : formatRupiah(num);
+
+                if (row.waktuDiubah) {
+                    return `<span style="color: green;">${formatted}</span>`;
                 }
-            },
-                   {
+                return formatted;
+            }
+        },
+
+        // Kolom: selisih (selalu merah)
+        {
             data: 'selisih',
-            render: (data, type, row) => `<span style="color: red;">${data}</span>`
+            render: function (data, type, row) {
+                const num = parseFloat(data);
+                const formatted = isNaN(num) ? '0' : formatRupiah(num);
+                return `<span style="color: red;">${formatted}</span>`;
+            }
         },
             { data: 'dibuatOleh' },
             {

@@ -71,31 +71,35 @@
         </div>
     </div>
     <!-- Summary Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <!-- Action -->
-        <div class="p-4 rounded-lg border border-blue-100 shadow-sm grid grid-cols-4 gap-2">
-            <button onclick="refreshTable()" class="flex items-center px-4 py-2 border border-blue-600 rounded-md group hover:bg-blue-700">
-                <i data-lucide="refresh-cw" class="w-4 h-4 mr-2 text-blue-600 group-hover:text-white"></i>
-                <span class="text-black group-hover:text-white">Refresh</span>
+    <div class="grid grid-cols-1 xl:grid-cols-3  gap-4 mb-6">
+        <!-- Action Buttons -->
+        <div class="p-4 rounded-lg border border-blue-100 shadow-sm grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <!-- Refresh -->
+            <button onclick="refreshTable()" class="flex items-center justify-center px-3 py-2 border border-blue-600 rounded-md group hover:bg-blue-700 transition-colors">
+                <i data-lucide="refresh-cw" class="w-4 h-4 mr-1 sm:mr-2 text-blue-600 group-hover:text-white"></i>
+                <span class="text-xs sm:text-sm text-black group-hover:text-white">Refresh</span>
             </button>
 
-            <button onclick="showPinModal('@Model.Id', 'APPR')" class="flex items-center px-4 py-2 border border-green-600 rounded-md group hover:bg-blue-700">
-                <i data-lucide="check" class="w-4 h-4 mr-2 text-green-600 group-hover:text-white"></i>
-                <span class="text-black group-hover:text-white">Approve</span>
+            <!-- Approve -->
+            <button onclick="showPinModal('@Model.Id', 'APPR')" class="flex items-center justify-center px-3 py-2 border border-green-600 rounded-md group hover:bg-blue-700 transition-colors">
+                <i data-lucide="check" class="w-4 h-4 mr-1 sm:mr-2 text-green-600 group-hover:text-white"></i>
+                <span class="text-xs sm:text-sm text-black group-hover:text-white">Approve</span>
             </button>
 
-            <button onclick="showPinModal('@Model.Id', 'NEW')" class="flex items-center px-4 py-2 border border-yellow-600 rounded-md group hover:bg-blue-700">
-                <i data-lucide="undo-2" class="w-4 h-4 mr-2 text-yellow-600 group-hover:text-white"></i>
-                <span class="text-black group-hover:text-white">Revision</span>
+            <!-- Revision -->
+            <button onclick="showPinModal('@Model.Id', 'NEW')" class="flex items-center justify-center px-3 py-2 border border-yellow-600 rounded-md group hover:bg-blue-700 transition-colors">
+                <i data-lucide="undo-2" class="w-4 h-4 mr-1 sm:mr-2 text-yellow-600 group-hover:text-white"></i>
+                <span class="text-xs sm:text-sm text-black group-hover:text-white">Revision</span>
             </button>
 
-            <button onclick="showPinModal('@Model.Id', 'DECL')" class="flex items-center px-4 py-2 border border-red-600 rounded-md group hover:bg-blue-700">
-                <i data-lucide="x" class="w-4 h-4 mr-2 text-red-600 group-hover:text-white"></i>
-                <span class="text-black group-hover:text-white">Decline</span>
+            <!-- Decline -->
+            <button onclick="showPinModal('@Model.Id', 'DECL')" class="flex items-center justify-center px-3 py-2 border border-red-600 rounded-md group hover:bg-blue-700 transition-colors">
+                <i data-lucide="x" class="w-4 h-4 mr-1 sm:mr-2 text-red-600 group-hover:text-white"></i>
+                <span class="text-xs sm:text-sm text-black group-hover:text-white">Decline</span>
             </button>
-
         </div>
     </div>
+
 
     <div>
 

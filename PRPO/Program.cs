@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authentication.Cookies;
+﻿using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using PRPO.Infrastructure.Repositories;
@@ -69,7 +69,12 @@ builder.Services.AddHttpContextAccessor();
 // repository
 builder.Services.AddScoped<IInfrastrukturRepository, InfrastrukturRepository>();
 builder.Services.AddScoped<IPermissionService, PermissionService>();
-
+builder.Services.AddMiniProfiler(options =>
+{
+    options.RouteBasePath = "/profiler"; // path akses MiniProfiler
+    options.ColorScheme = StackExchange.Profiling.ColorScheme.Auto;
+    options.TrackConnectionOpenClose = true;
+}).AddEntityFramework();
 
 //  Bangun aplikasi
 var app = builder.Build();
@@ -107,7 +112,7 @@ app.UseAuthorization();
 
 
 app.UseSession();
-
+app.UseMiniProfiler();
 
 // Middleware pengecekan claim KodeProyek & NamaProyek
 app.Use(async (context, next) =>

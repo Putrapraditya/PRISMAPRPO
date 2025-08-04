@@ -1,30 +1,25 @@
 ﻿@model IEnumerable<PRPO.Core.Entities.MsProyek>
 @using PRPO.Helpers
+@using System.Security.Claims
 @{
     Layout = null;
     ViewData["Title"] = "Data Proyek";
 }
-@using System.Security.Claims
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - license</title>
-
-    <link rel="icon" type="image/x-icon" href="https://www.wisesa-consulting.com/assets/img/ico-wisesa.svg">
+    <title>@ViewData["Title"] - PR PO Management</title>
+    <link rel="icon" type="image/x-icon" href="https://www.wisesa-consulting.com/assets/img/ico-wisesa.svg" />
     <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,line-clamp,container-queries"></script>
-    <script src="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.tailwind.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-    <script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.css" />
     <link rel="stylesheet" href="~/css/Index.css" />
 </head>
 <body class="bg-gray-100 font-sans">
+    @await Component.InvokeAsync("Toast")
+
     <div class="flex h-screen">
         <!-- Mobile menu button -->
         <button id="mobileMenuButton" class="md:hidden fixed top-4 left-4 z-50 p-2 rounded-md bg-white shadow-md">
@@ -36,12 +31,9 @@
             <div class="p-4 border-b border-gray-200">
                 <h1 class="text-xl font-bold text-gray-800">PR PO Management System</h1>
             </div>
-
             <div class="p-4 overflow-y-auto h-[calc(100%-64px)]">
                 <ul class="space-y-2">
                     <!-- Dashboard -->
-
-
                 </ul>
             </div>
         </div>
@@ -59,26 +51,19 @@
                                     </svg>
                                 </a>
                             </li>
-
                             <li id="breadcrumb-segments"></li>
                         </ol>
                     </nav>
                 </div>
-
                 <!-- Right side of navbar -->
                 <div class="flex items-center space-x-6">
-                    <!-- Project Info -->
-                  
-
-
                     <!-- Notification Icon -->
                     <button class="relative">
                         <i data-lucide="bell" class="w-6 h-6 text-gray-600"></i>
                         <span class="absolute -top-1 -right-1 bg-red-500 rounded-full w-3 h-3"></span>
                     </button>
-
                     <!-- User Dropdown -->
-                    <div class="relative" data-dropdown-toggle="userDropdown" data-dropdown-placement="bottom-start" type="button">
+                    <div class="relative" data-dropdown-toggle="userDropdown" data-dropdown-placement="bottom-start">
                         <img id="avatarButton" class="h-10 w-10 cursor-pointer rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-5.jpg" alt="User dropdown" />
                         <div class="absolute right-0 mt-2 w-44 rounded-lg shadow-lg bg-white ring-1 ring-black ring-opacity-5 hidden z-20" id="userDropdown">
                             <div class="px-4 py-3 text-gray-900 text-sm">
@@ -95,15 +80,15 @@
                                     }
                                 </div>
                             </div>
-                            <ul class="py-2 text-gray-700 text-sm" aria-labelledby="avatarButton">
+                            <ul class="py-2 text-gray-700 text-sm">
                                 <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">Dashboard</a></li>
                                 <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">Settings</a></li>
                                 <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">Earnings</a></li>
                             </ul>
                             <div class="py-1 border-t border-gray-200">
-                                <form asp-controller="Auth" asp-action="Logout"  method="post">
+                                <form method="post">
                                     @Html.AntiForgeryToken()
-                                    <button type="submit" formaction="@Url.Action("Logout", "Auth")"
+                                    <button type="submit" formaction="@Url.Action("Logout", "MsProyek")"
                                             class="w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100">
                                         Sign out
                                     </button>
@@ -116,57 +101,56 @@
 
             <div class="flex-1 md:ml-64 p-6">
                 <div class="bg-white rounded-lg shadow p-6">
-                
                     <div class="mb-4">
-                        <h2 class="text-2xl font-bold">Mastrer Proyek</h2>
+                        <h2 class="text-2xl font-bold">Master Proyek</h2>
                         <p class="text-gray-500">Data Proyek</p>
-                                              @if (Html.HasButtonAccess("4bb3c6d073ef4b56a804e7d3116c9977")) 
-{ 
-                        <a asp-controller="MsProyek" asp-action="Create">Create New</a>
-}
+                        @if (Html.HasButtonAccess("4bb3c6d073ef4b56a804e7d3116c9977"))
+                        {
+                            <a asp-controller="MsProyek" asp-action="Create" class="text-blue-600 hover:underline">Create New</a>
+                        }
                     </div>
 
                     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
                         <div class="flex w-full md:w-1/2">
-                            <input type="text" class="flex-grow px-4 py-2 border border-gray-300 rounded-l-md focus:outline-none" placeholder="Cari proyek..." />
-                            <button class="bg-blue-600 text-white px-4 py-2 rounded-r-md hover:bg-blue-700">Cari</button>
+                            <input type="text" id="searchInput" class="flex-grow px-4 py-2 border border-gray-300 rounded-l-md focus:outline-none" placeholder="Cari proyek..." />
+                            <button id="searchButton" class="bg-blue-600 text-white px-4 py-2 rounded-r-md hover:bg-blue-700">Cari</button>
                         </div>
-                        <select class="w-full md:w-1/4 border border-gray-300 px-4 py-2 rounded-md">
-                            <option selected>Terbaru</option>
-                            <option>Nama A-Z</option>
+                        <select id="orderBySelect" class="w-full md:w-1/4 border border-gray-300 px-4 py-2 rounded-md">
+                            <option value="latest">Terbaru</option>
+                            <option value="name_asc">Nama A-Z</option>
+                            <option value="name_desc">Nama Z-A</option>
                         </select>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                    <!-- Container untuk update via AJAX -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 project-grid">
                         @foreach (var proyek in Model)
                         {
                             <div class="bg-white shadow rounded-xl overflow-hidden flex flex-col">
-<img src="@(!string.IsNullOrEmpty(proyek.Logo) ? Url.Content("~/" + proyek.Logo) : "https://placehold.co/600x400?text=Gambar+Tidak+ada")" 
+                                <img src="@(string.IsNullOrEmpty(proyek.Logo) ? "https://placehold.co/600x400?text=Gambar+Tidak+ada" : Url.Content("~/" + proyek.Logo))"
                                      alt="Logo Proyek"
                                      class="w-full h-36 object-cover"
                                      onerror="this.onerror=null;this.src='https://placehold.co/600x400?text=Gambar+Tidak+ada';" />
-
                                 <div class="p-4 flex-1 flex flex-col justify-between">
                                     <h3 class="text-center font-semibold text-lg mb-2">@proyek.NamaProyek</h3>
                                 </div>
-
                                 <div class="flex justify-around px-4 pb-4">
-                                   @if (Html.HasButtonAccess("15b11d76fe9747fdb1fafb7c483ecfa8")) 
-{ 
-    <a asp-action="Edit" asp-route-kodeproyek="@proyek.KodeProyek" 
-       class="focus:outline-none text-white bg-yellow-400 hover:bg-yellow-500 focus:ring-4 focus:ring-yellow-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:focus:ring-yellow-900">Edit</a> 
-}
-                      @if (Html.HasButtonAccess("906eea00dc914d63be1665b47d5c314d")) 
-{ 
-
-                                    <a href="@Url.Action("MasukProyek", "MsProyek", new { kodeProyek = proyek.KodeProyek })"
-                                       class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Masuk</a>
-}
+                                    @if (Html.HasButtonAccess("15b11d76fe9747fdb1fafb7c483ecfa8"))
+                                    {
+                                        <a asp-action="Edit" asp-route-kodeproyek="@proyek.KodeProyek"
+                                           class="focus:outline-none text-white bg-yellow-400 hover:bg-yellow-500 focus:ring-4 focus:ring-yellow-300 font-medium rounded-lg text-sm px-5 py-2.5">Edit</a>
+                                    }
+                                    @if (Html.HasButtonAccess("906eea00dc914d63be1665b47d5c314d"))
+                                    {
+                                        <a asp-action="MasukProyek" asp-route-kodeProyek="@proyek.KodeProyek"
+                                           class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5">Masuk</a>
+                                    }
                                 </div>
                             </div>
                         }
                     </div>
                 </div>
+
                 <div class="gap-1 pb-4 mx-auto flex items-center text-center mt-10 mb-4 justify-center font-semibold text-slate-400 text-xs">
                     <span>Copyright © Wisesa Consulting Indonesia 2023</span>
                 </div>
@@ -175,45 +159,64 @@
     </div>
 
     <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
     <script>
         $(document).ready(function () {
-            // Sidebar toggle on mobile
+            lucide.createIcons();
+
+            // Toggle sidebar
             $('#mobileMenuButton').click(function () {
                 $('#sidebar').toggleClass('hidden');
             });
 
-            // Dropdown toggle user menu
+            // Toggle user dropdown
             $('[data-dropdown-toggle="userDropdown"]').click(function () {
                 $('#userDropdown').toggleClass('hidden');
             });
 
-            // Toggle submenu
-            $('.menu-item > button').click(function () {
-                $(this).siblings('.submenu').slideToggle();
-                $(this).find('.chevron').toggleClass('rotate-180');
+            // Breadcrumb
+            const url = window.location.pathname;
+            const segments = url.split('/').filter(s => s);
+            let breadcrumbHtml = '';
+            segments.forEach((seg, i) => {
+                const name = decodeURIComponent(seg).replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                if (i === segments.length - 1) {
+                    breadcrumbHtml += `<li aria-current="page">${name}</li>`;
+                } else {
+                    const link = '/' + segments.slice(0, i + 1).join('/');
+                    breadcrumbHtml += `<li><a href="${link}" class="hover:text-blue-700">${name}</a></li>`;
+                }
             });
+            document.getElementById('breadcrumb-segments').innerHTML = breadcrumbHtml;
 
-            // Breadcrumb dynamic
-            let breadcrumbs = document.getElementById('breadcrumb-segments');
-            if (breadcrumbs) {
-                let url = window.location.pathname;
-                let segments = url.split('/').filter(x => x);
-                let html = '';
-                segments.forEach((segment, index) => {
-                    let name = decodeURIComponent(segment).replace(/-/g, ' ');
-                    name = name.charAt(0).toUpperCase() + name.slice(1);
-                    if (index === segments.length - 1) {
-                        html += `<li aria-current="page" class="text-gray-500">${name}</li>`;
-                    } else {
-                        let link = '/' + segments.slice(0, index + 1).join('/');
-                        html += `<li><a href="${link}" class="hover:text-blue-700">${name}</a></li>`;
+            // AJAX load projects
+            function loadProjects(searchQuery, orderBy) {
+                $.ajax({
+                    url: '@Url.Action("Index", "MsProyek")',
+                    method: 'GET',
+                    data: { search: searchQuery, orderBy: orderBy },
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    success: function (data) {
+                        $('.project-grid').html(data);
+                        lucide.createIcons(); // Re-init icons
+                    },
+                    error: function () {
+                        alert('Gagal memuat data proyek.');
                     }
                 });
-                breadcrumbs.innerHTML = html;
             }
+
+            // Event listeners
+            $('#searchButton').click(function () {
+                loadProjects($('#searchInput').val(), $('#orderBySelect').val());
+            });
+
+            $('#orderBySelect').change(function () {
+                loadProjects($('#searchInput').val(), $(this).val());
+            });
+
+            // Initial load
+            loadProjects('', 'latest');
         });
     </script>
-
 </body>
 </html>

@@ -23,6 +23,8 @@
     <link rel="stylesheet" href="~/css/Index.css" />
 </head>
 <body class="bg-gray-100 font-sans">
+    @await Component.InvokeAsync("Toast")
+
     <div class="flex h-screen">
         <!-- Mobile menu button -->
         <button id="mobileMenuButton" class="md:hidden fixed top-4 left-4 z-50 p-2 rounded-md bg-white shadow-md">
@@ -144,7 +146,7 @@
                             </select>    <span asp-validation-for="NamaPemilik" class="text-red-500 text-xs"></span>
 </div>
                         <div>
-                            <label asp-for="NamaGudang" class="block text-sm font-medium text-gray-700">Nama Pemilik *</label>
+                            <label asp-for="NamaGudang" class="block text-sm font-medium text-gray-700">Nama Gudang *</label>
                             <input asp-for="NamaGudang" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" />
 
                             <span asp-validation-for="NamaGudang" class="text-red-500 text-xs"></span>

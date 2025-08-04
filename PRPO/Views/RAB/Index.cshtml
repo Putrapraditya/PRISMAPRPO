@@ -3,7 +3,7 @@
     ViewData["Title"] = "Manajemen Upah";
 }
 <h2 class="text-2xl font-bold">Rancangan Anggaran Biaya</h2>
-<p class="text-gray-500">Data Rancangan Anggaran Biaya</p><!-- Summary Cards -->
+<p class="text-gray-500">Data Rancangan Anggaran Biaya</p>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
     <!-- Summary Total Biaya -->
     <div class="bg-blue-50 p-4 rounded-lg border border-blue-100 shadow-sm">
@@ -30,8 +30,9 @@
         <div class="w-full sm:w-48">
             <label for="start-date" class="block text-sm font-medium text-gray-700 mb-1">Start Date:</label>
             <div class="relative">
-                <input id="start-date" type="text" class="w-full pl-4 pr-10 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-                       placeholder="Start date" value="">
+                <input id="start-date"
+                       type="date"
+                       class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 shadow-sm" />
                 <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                     <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
@@ -43,8 +44,9 @@
         <div class="w-full sm:w-48">
             <label for="end-date" class="block text-sm font-medium text-gray-700 mb-1">End Date:</label>
             <div class="relative">
-                <input id="end-date" type="text" class="w-full pl-4 pr-10 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-                       placeholder="End date" value="">
+                <input id="end-date"
+                       type="date"
+                       class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 shadow-sm" />
                 <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                     <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
@@ -52,7 +54,20 @@
                 </div>
             </div>
         </div>
-        <button id="apply-filter" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors mt-6 sm:mt-7">
+
+        <div class="w-full sm:w-48">
+            <label for="filter-status" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+            <select id="filter-status" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                <option value="">Semua Status</option>
+                <option value="New">New</option>
+                <option value="Submited">Submited</option>
+                <option value="Revision">Revision</option>
+                <option value="Approve">Approve</option>
+                <option value="Reject">Reject</option>
+            </select>
+        </div>
+        <button id="apply-filter"
+                class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md shadow transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
             Apply Filter
         </button>
     </div>
@@ -94,6 +109,27 @@
                 <th>Total Harga</th>
                 <th>Dana Terpakai</th>
                 <th>Sisa Dana</th>
+                <!-- More Colom -->
+                <th>User Input</th>
+                <th>Time input</th>
+                <th>User Edit</th>
+                <th>Time Edit</th
+                <th>User Approve</th>
+                <th>Time Approve</th>
+                <th>User Revisio</th>
+                <th>Time Revision</th>
+                <th>Keterangan Revision</th>
+                <th>User Decline</th>
+                <th>Time Decline</th>
+                <th>Keterangan Decline</th>
+                <th>User Approve Directur</th>
+                <th>Time Approve Directur</th>
+                <th>User Revisio Directur</th>
+                <th>Time Revision Directur</th>
+                <th>Keterangan Revision Directur</th>
+                <th>User Decline Directur</th>
+                <th>Time Decline Directur</th>
+                <th>Keterangan Decline Directur</th>
             </tr>
         </thead>
         <tbody>
@@ -197,7 +233,8 @@
 </div>
 
 @section scripts {
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="@Url.Content("~/js/badge-helper.js")"></script>
+
     <script>
         flatpickr("#start-date", {
             dateFormat: "d M Y"
@@ -206,7 +243,176 @@
             dateFormat: "d M Y"
         });
     </script>
+    <script>
+        // Fungsi format Rupiah
+                  let table;
 
+
+        $(document).ready(function () {
+            // Set default: 1 bulan lalu sampai +1 hari
+            const today = new Date();
+            const startDate = new Date();
+            startDate.setMonth(today.getMonth() - 1);
+
+            function formatDate(date) {
+                const d = new Date(date);
+                const year = d.getFullYear();
+                const month = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+                $('#start-date').val(new Date(today.getFullYear(), today.getMonth() - 1, today.getDate()).toISOString().split('T')[0]);
+                $('#end-date').val(new Date(today.getTime() + 86400000).toISOString().split('T')[0]);
+
+                table = $('#example').DataTable({
+                    processing: true,
+                    scrollX: true,
+               ajax: {
+                        url: "@Url.Action("GetRabData", "Rancangan-Anggaran-Biaya")",
+                        type: 'GET',
+                        data: function (d) {
+                            d.startDate = $('#start-date').val();
+                            d.endDate = $('#end-date').val();
+                            d.status = $('#filter-status').val();
+                        },
+                        dataSrc: 'data'
+                    },
+        columns: [
+                                    {
+                  data: null,
+                  render: function (data, type, row) {
+                    const detailUrl = '@Url.Action("DetailRAB", "Rancangan-Anggaran-Biaya")';
+                    let html = `<div class="flex space-x-2">`;
+
+                    if (row.canSend) {
+                      html += `
+                        <button class="p-2 text-green-500 hover:text-green-800 hover:bg-green-50 rounded-lg transition-all duration-200"
+                                onclick="confirmSend('${data.id}')">
+                            <i data-lucide="send"></i>
+                        </button>`;
+                    }
+                       
+
+                    if (row.canEdit) {
+                      html += `
+                        <button class="p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50 rounded-lg transition-all duration-200">
+                            <i data-lucide="square-pen"></i>
+                        </button>`;
+                    }
+
+                    if (row.canView) {
+                      html += `
+                        <a href="${detailUrl}/${data.id}">
+                            <button type="button" class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </a>`;
+                    }
+                                         if (row.candelete) {
+                              html += `
+                                <button class="p-2 text-red-500 hover:text-red-800 hover:bg-red-50 rounded-lg transition-all duration-200"
+                                        onclick="confirmdelete('${data.id}')">
+                                            <i data-lucide="trash-2"></i>
+                                </button>`;
+                            }
+
+                    html += `</div>`;
+                    return html;
+                  }
+                },
+            { data: 'noRAB' },
+            { data: 'status', render: data => window.BadgeHelper.renderBadge(data) },
+            { data: 'tipe' },
+            { data: 'kategori' },
+            { data: 'tahap' },
+            { data: 'tipeUnit' },
+            { data: 'total_Unit' },
+            {
+                 data: 'totalBiayaActual',
+              render: (data, type, row) => `${formatRupiah(data)}`,
+             },
+                    {
+            data: 'hargaTerpakai',
+            render: (data, type, row) => `<span style="color: red;">${formatRupiah(data)}</span>`,
+            escape: false // <-- Ini yang penting!
+        },
+        {
+            data: 'hargaSelisih',
+            render: (data, type, row) => `<span style="color: green;">${formatRupiah(data)}</span>`,
+            escape: false // <-- Biarkan HTML dirender
+        },
+        
+    // --- KOLom TAMBAHAN SESUAI HTML ---
+    // 11. User Input (DibuatOleh)
+    { data: 'dibuatOleh' },
+    // 12. Time Input (DibuatTanggal)
+    { data: 'dibuatTanggal' },
+    // 13. User Edit (DieditOleh)
+    { data: 'dieditOleh' },
+    // 14. Time Edit (DieditTanggal)
+    { data: 'dieditTanggal' },
+    // 15. User Approve (NamaApproval)
+    { data: 'namaApproval' },
+    // 16. Time Approve (WaktuApproval)
+    { data: 'waktuApproval' },
+    // 17. User Revision (NamaRevision)
+    { data: 'namaRevision' },
+    // 18. Time Revision (WaktuRevision)
+    { data: 'waktuRevision' },
+    // 19. Keterangan Revision (KeteranganRevision)
+    { data: 'keteranganRevision' },
+    // 20. User Decline (NamaReject)
+    { data: 'namaReject' },
+    // 21. Time Decline (WaktuReject)
+    { data: 'waktuReject' },
+    // 22. Keterangan Decline (KeteranganReject)
+    { data: 'keteranganReject' },
+    // 23. User Approve Director (NamaApprovalDirector)
+    { data: 'namaApprovalDirector' },
+    // 24. Time Approve Director (WaktuApprovalDirector)
+    { data: 'waktuApprovalDirector' },
+    // 25. User Revision Director (NamaRevisionDirector)
+    { data: 'namaRevisionDirector' },
+    // 26. Time Revision Director (WaktuRevisionDirector)
+    { data: 'waktuRevisionDirector' },
+    // 27. Keterangan Revision Director (KeteranganRevisionDirector)
+    { data: 'keteranganRevisionDirector' },
+    // 28. User Decline Director (NamaRejectDirector)
+    { data: 'namaRejectDirector' },
+    // 29. Time Decline Director (WaktuRejectDirector)
+    { data: 'waktuRejectDirector' },
+    // 30. Keterangan Decline Director (KeteranganRejectDirector)
+    { data: 'keteranganRejectDirector' }
+        ],
+
+        columnDefs:
+[
+            { targets: [0, 1], searchable: false, orderable: false }
+        ],
+        ordering: false,
+        footerCallback: function(row, data, start, end, display) {
+    var api = this.api();
+
+    var totalBiaya = api.column(8, { search: 'applied' }).data()
+        .reduce((sum, val) => sum + parseFloat(val || 0), 0);
+
+    var totalBiayaActual = api.column(9, { search: 'applied' }).data()
+        .reduce((sum, val) => sum + parseFloat(val || 0), 0);
+
+    var selisih = Math.abs(totalBiaya - totalBiayaActual);
+
+            $('#summaryTotalBiaya').text(formatRupiah(totalBiaya));
+            $('#summaryTotalBiayaActual').text(formatRupiah(totalBiayaActual));
+            $('#summarySelisih').text(formatRupiah(selisih));
+}
+        });
+
+            // Reload table saat tombol Apply diklik
+            $('#apply-filter').on('click', function () {
+                table.ajax.reload();
+            });
+        });
+    </script>
     <script>
                   function formatRupiah(angka) {
             return angka.toLocaleString('id-ID', {
@@ -215,182 +421,202 @@
             });
         }
 
-    var table =    $('#example').DataTable({
-            processing: true,
-            serverSide: false,
-            ajax: {
-                url: "@Url.Action("GetRabData", "Rancangan-Anggaran-Biaya")",
-                type: 'GET',
-                dataType: 'json',
-                dataSrc: 'data' // <-- diperbaiki di sini
-            },
-            columns: [
-                   {
-          data: null,
-          render: function (data, type, row) {
-            const detailUrl = '@Url.Action("DetailRAB", "Rancangan-Anggaran-Biaya")';
-            let html = `<div class="flex space-x-2">`;
-
-            if (row.canSend) {
-              html += `
-                <button class="p-2 text-green-500 hover:text-green-800 hover:bg-green-50 rounded-lg transition-all duration-200"
-                        onclick="confirmSend('${data.id}')">
-                    <i data-lucide="send"></i>
-                </button>`;
-            }
-
-            if (row.canEdit) {
-              html += `
-                <button class="p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50 rounded-lg transition-all duration-200">
-                    <i data-lucide="square-pen"></i>
-                </button>`;
-            }
-
-            if (row.canView) {
-              html += `
-                <a href="${detailUrl}/${data.id}">
-                    <button type="button" class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
-                        <i data-lucide="eye"></i>
-                    </button>
-                </a>`;
-            }
-
-            html += `</div>`;
-            return html;
-          }
-        },
-              
-                { data: 'noRAB' },
-                { data: 'status' },
-                { data: 'tipe' },
-                { data: 'kategori' },
-                { data: 'tahap' },
-                { data: 'tipeUnit' },
-                { data: 'total_Unit' },
-                {
-                    data: 'totalBiayaActual' ,
-                         render: $.fn.dataTable.render.number( ',', '.', 0 )
-                },
-                { 
-                    data: 'hargaTerpakai',
-                            render: (data, type, row) => `<span style="color: red;">${formatRupiah(data)}</span>`
-
-                },
-                { 
-                    data: 'hargaSelisih',
-                            render: (data, type, row) => `<span style="color: green;">${formatRupiah(data)}</span>`
-
-                }
-            ],
-                columnControl: [
-            {
-                target: 0,
-                content: ['orderStatus']
-            },
-            {
-                target: 1,
-                content: ['searchText']
-            }
-        ],
-                 columnDefs: [
-                    {
-                        targets: [0, 1],
-                        columnControl:
-                        [
-                        {
-                            target: 0,
-                            content: false
-                        },
-                        {
-                            target: 1,
-                            content: false
-                        }
-                        ]
-
-
-                    }
-                ],
-        ordering: {
-            indicators: false
-            },
-                       footerCallback: function (row, data, start, end, display) {
-                var api = this.api();
-
-                // Ambil semua baris (termasuk yang disembunyikan karena pagination)
-                var allData = api.rows({ search: 'applied' }).data(); // atau { page: 'all' }
-
-                // Hitung total Biaya (kolom 10 - total_Biaya)
-                var totalBiaya = allData
-                    .toArray()
-                    .reduce(function (sum, row) {
-                            return sum + parseFloat(row.totalBiayaActual || 0);
-                    }, 0);
-
-                // Hitung total Biaya Actual (kolom 12 - totalBiayaActual)
-                var totalBiayaActual = allData
-                    .toArray()
-                    .reduce(function (sum, row) {
-                            return sum + parseFloat(row.hargaTerpakai || 0);
-                    }, 0);
-
-                // Update summary cards
-                $('#summaryTotalBiaya').text(formatRupiah(totalBiaya));
-                $('#summaryTotalBiayaActual').text(formatRupiah(totalBiayaActual));
-                $('#summarySelisih').text(formatRupiah(Math.abs(totalBiaya - totalBiayaActual)));
-            }
-        });
+      
 
      $('#example').on('draw.dt', function () {
             lucide.createIcons();
         });
 
-              function refreshTable() {
-                table.ajax.reload(null, false); // false agar tetap di halaman saat ini
+                    function refreshTable() {
+            if (table) table.ajax.reload();
+        }
+
+
+
+                        function confirmSend(id) {
+            // Validasi ID
+            if (!id) {
+                Swal.fire('Error', 'ID tidak valid.', 'error');
+                return;
             }
 
-
-
-              function confirmSend(id) {
+            // Dapatkan URL endpoint
             const baseUrl = '@Url.Action("SendSummitData", "Rancangan-Anggaran-Biaya")';
-            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            const url = `${baseUrl}/${id}`;
 
+            // Debug: cek URL di console
+            console.log('Mengirim ke:', url);
+
+            // Ambil CSRF token
+            const csrfToken = document.querySelector('meta[name="csrf-token"]');
+            if (!csrfToken) {
+                Swal.fire('Error', 'CSRF token tidak ditemukan.', 'error');
+                return;
+            }
+
+            // Tampilkan konfirmasi
             Swal.fire({
                 title: 'Kirim Data?',
                 text: "Status RAB akan diubah menjadi 'SMBT'.",
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonText: 'Ya, Kirim!',
-                cancelButtonText: 'Batal'
+                cancelButtonText: 'Batal',
+                reverseButtons: true
             }).then((result) => {
                 if (result.isConfirmed) {
-                    fetch(`${baseUrl}/${id}`, {
+                    // Tampilkan loading
+                    Swal.fire({
+                        title: 'Mengirim...',
+                        text: 'Harap tunggu',
+                        allowOutsideClick: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+
+                    // Kirim request PUT
+                    fetch(url, {
                         method: 'PUT',
                         headers: {
                             'Content-Type': 'application/json',
-                                'RequestVerificationToken': csrfToken
+                            'RequestVerificationToken': csrfToken.getAttribute('content')
                         }
                     })
-                    .then(async response => {
-                        const text = await response.text();
-                        try {
-                            const data = JSON.parse(text);
-                            if (!response.ok || !data.success) {
-                                throw new Error(data.message || 'Gagal memperbarui status.');
-                            }
+                    .then(response => {
+                        // Jika respons tidak ok (500, 404, dll), tapi kita tetap lanjut baca JSON
+                        if (!response.ok) {
+                            throw new Error(`Server error: ${response.status} ${response.statusText}`);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        // Tutup loading
+                        Swal.close();
+
+                        if (data.success) {
+                            // Sukses
                             Swal.fire('Berhasil!', data.message, 'success').then(() => {
-                                refreshTable();
+                                refreshTable(); // Refresh tabel
                             });
-                        } catch (err) {
-                            Swal.fire('Error', 'Response bukan JSON:\n' + text, 'error');
+                        } else {
+                            // Tentukan icon berdasarkan 'type' dari server
+                            const icon = data.type === 'info' ? 'info' :
+                                         data.type === 'warning' ? 'warning' : 'error';
+
+                            Swal.fire({
+                                title: 'Informasi',
+                                text: data.message,
+                                icon: icon,
+                                confirmButtonText: 'OK'
+                            });
                         }
                     })
                     .catch(error => {
-                        Swal.fire('Error', error.message, 'error');
+                        // Tutup loading
+                        Swal.close();
+
+                        // Tangani error jaringan atau parsing
+                        console.error('Fetch error:', error);
+                        Swal.fire('Error', 'Gagal terhubung ke server. Cek koneksi atau coba lagi.', 'error');
                     });
                 }
             });
-        
-        }    </script>
+        }
+
+
+
+                              function confirmdelete(id) {
+               // Validasi ID
+               if (!id) {
+                   Swal.fire('Error', 'ID tidak valid.', 'error');
+                   return;
+               }
+
+               // Dapatkan URL endpoint
+                  const baseUrl = '@Url.Action("deteleData", "Rancangan-Anggaran-Biaya")';
+               const url = `${baseUrl}/${id}`;
+
+               // Debug: cek URL di console
+               console.log('Mengirim ke:', url);
+
+               // Ambil CSRF token
+               const csrfToken = document.querySelector('meta[name="csrf-token"]');
+               if (!csrfToken) {
+                   Swal.fire('Error', 'CSRF token tidak ditemukan.', 'error');
+                   return;
+               }
+
+               // Tampilkan konfirmasi
+               Swal.fire({
+                   title: 'Kirim Data?',
+                   text: "Status RAB akan diubah menjadi Delete.",
+                   icon: 'warning',
+                   showCancelButton: true,
+                   confirmButtonText: 'Ya, Kirim!',
+                   cancelButtonText: 'Batal',
+                   reverseButtons: true
+               }).then((result) => {
+                   if (result.isConfirmed) {
+                       // Tampilkan loading
+                       Swal.fire({
+                           title: 'Mengirim...',
+                           text: 'Harap tunggu',
+                           allowOutsideClick: false,
+                           didOpen: () => {
+                               Swal.showLoading();
+                           }
+                       });
+
+                       // Kirim request PUT
+                       fetch(url, {
+                           method: 'PUT',
+                           headers: {
+                               'Content-Type': 'application/json',
+                               'RequestVerificationToken': csrfToken.getAttribute('content')
+                           }
+                       })
+                       .then(response => {
+                           // Jika respons tidak ok (500, 404, dll), tapi kita tetap lanjut baca JSON
+                           if (!response.ok) {
+                               throw new Error(`Server error: ${response.status} ${response.statusText}`);
+                           }
+                           return response.json();
+                       })
+                       .then(data => {
+                           // Tutup loading
+                           Swal.close();
+
+                           if (data.success) {
+                               // Sukses
+                               Swal.fire('Berhasil!', data.message, 'success').then(() => {
+                                       refreshTable(); // Refresh tabel
+                               });
+                           } else {
+                               // Tentukan icon berdasarkan 'type' dari server
+                               const icon = data.type === 'info' ? 'info' :
+                                            data.type === 'warning' ? 'warning' : 'error';
+
+                               Swal.fire({
+                                   title: 'Informasi',
+                                   text: data.message,
+                                   icon: icon,
+                                   confirmButtonText: 'OK'
+                               });
+                           }
+                       })
+                       .catch(error => {
+                           // Tutup loading
+                           Swal.close();
+
+                           // Tangani error jaringan atau parsing
+                           console.error('Fetch error:', error);
+                           Swal.fire('Error', 'Gagal terhubung ke server. Cek koneksi atau coba lagi.', 'error');
+                       });
+                   }
+               });
+           }
+                            </script>
 
     <script>
         // Fungsi untuk memperbarui dropdown Tipe

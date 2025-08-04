@@ -1,14 +1,14 @@
 ﻿@model PRPO.Core.Entities.MsSewa
 @{
     Layout = "_Layout";
-    ViewData["Title"] = "Tambah Pekerjaan Baru";
+    ViewData["Title"] = "Tambah Sewa Baru";
 }
 
-<h2 class="text-2xl font-bold mb-6">Tambah Pekerjaan</h2>
+<h2 class="text-2xl font-bold mb-6">Tambah Sewa</h2>
 
 <form asp-action="CreateItem" method="post" enctype="multipart/form-data" class="grid grid-cols-2 gap-6">
     <div>
-        <label class="block text-sm font-medium text-gray-700">Kode Pekerjaan</label>
+        <label class="block text-sm font-medium text-gray-700">Kode Sewa</label>
         <input asp-for="kodeItem" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 bg-gray-100" readonly placeholder="AUTO NUMBER" />
     </div>
     <div>
@@ -16,7 +16,7 @@
         <input asp-for="KodeCoa" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 bg-gray-100" readonly placeholder="AUTO GENERATE" />
     </div>
     <div>
-        <label class="block text-sm font-medium text-gray-700">Nama Pekerjaan *</label>
+        <label class="block text-sm font-medium text-gray-700">Nama Sewa *</label>
         <input asp-for="namaItem" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" required />
         <span asp-validation-for="namaItem" class="text-red-500 text-xs"></span>
     </div>

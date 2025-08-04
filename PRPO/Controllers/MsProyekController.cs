@@ -7,6 +7,7 @@ using PRPO.Infrastructure.Data;
 using PRPO.Core.Entities;
 using PRPO.Helpers;
 using System.Security.Claims;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace PRPO.Controllers
 {
@@ -16,20 +17,51 @@ namespace PRPO.Controllers
         private readonly AppDbContext _context;
         private readonly IConfiguration _configuration;
         private readonly DocumentNumberHelper _documentNumberHelper;
+        private readonly IMemoryCache _cache;
 
 
-        public MsProyekController(AppDbContext context, IConfiguration configuration, DocumentNumberHelper documentNumberHelper)
+        public MsProyekController(AppDbContext context, IConfiguration configuration, DocumentNumberHelper documentNumberHelper, IMemoryCache cache)
         {
             _context = context;
             _configuration = configuration;
             _documentNumberHelper = documentNumberHelper;
+            _cache = cache;
 
         }
 
-        public IActionResult Index()
+        public IActionResult Index(string orderBy, string search)
         {
+            var proyekQuery = _context.MsProyeks.AsQueryable();
 
-            var proyekList = _context.MsProyeks.ToList();
+            // Pencarian
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                proyekQuery = proyekQuery.Where(p => p.NamaProyek.Contains(search));
+            }
+
+            // Pengurutan
+            switch (orderBy?.ToLower())
+            {
+                case "name_asc":
+                    proyekQuery = proyekQuery.OrderBy(p => p.NamaProyek);
+                    break;
+                case "name_desc":
+                    proyekQuery = proyekQuery.OrderByDescending(p => p.NamaProyek);
+                    break;
+                case "latest":
+                default:
+                    proyekQuery = proyekQuery.OrderByDescending(p => p.WaktuDibuat); // Terbaru dulu
+                    break;
+            }
+
+            var proyekList = proyekQuery.ToList();
+
+            // Jika request AJAX, kembalikan hanya partial content
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            {
+                return PartialView("_ProjectList", proyekList);
+            }
+
             return View(proyekList);
         }
 
@@ -159,6 +191,7 @@ namespace PRPO.Controllers
                     return View(proyek);
                 }
             }
+            NotificationHelper.SetNotification(TempData, "success", "Berhasil!", "Data berhasil disimpan.");
 
             return View(proyek);
         }
@@ -263,6 +296,7 @@ namespace PRPO.Controllers
 
                 _context.MsProyeks.Update(existingProyek);
                 await _context.SaveChangesAsync();
+                NotificationHelper.SetNotification(TempData, "success", "Berhasil!", "Data berhasil disimpan.");
 
                 return RedirectToAction(nameof(Index));
             }
@@ -273,5 +307,16 @@ namespace PRPO.Controllers
             }
         }
 
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Logout()
+        {
+            var group = User.FindFirst("Group")?.Value;
+            _cache.Remove($"SidebarMenus_{group}");
+            await HttpContext.SignOutAsync("Cookies");
+             return Redirect("~/");
+            //return RedirectToRoute("default");
+        }
     }
 }

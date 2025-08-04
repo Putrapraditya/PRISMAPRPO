@@ -77,6 +77,22 @@
 
 @section scripts {
     <script>
+                     function formatRupiah(angka) {
+            // Jika angka null, undefined, atau bukan angka, kembalikan format default
+            if (angka == null || isNaN(angka)) {
+                return '0';
+            }
+
+            // Konversi ke number jika dalam bentuk string
+            const number = parseFloat(angka);
+
+            if (isNaN(number)) {
+                return '0';
+            }
+
+            return number.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
         $(document).ready(function () {
             $('#example').DataTable({
                 "processing": true,
@@ -95,10 +111,32 @@
                     { "data": "kategori" },
                     { "data": "tahap" },
                     { "data": "totalUnit" },
-                    { "data": "totalBiayaUpah" },
-                    { "data": "totalBiayaMaterial" },
-                    { "data": "totalBiayaKeseluruhan" },
-                    { "data": "biayaPerUnit" }
+                    { 
+                        "data": "totalBiayaUpah",
+                        "render": function (data, type, row) {
+                            return formatRupiah(data);
+                        }
+                    },
+                    {
+                        "data": "totalBiayaMaterial",
+                        "render": function (data, type, row) {
+                            return formatRupiah(data);
+                        }
+
+                    },
+                    {
+                        "data": "totalBiayaKeseluruhan",
+                        "render": function (data, type, row) {
+                            return formatRupiah(data);
+                        }
+
+                    },
+                    { 
+                        "data": "biayaPerUnit" ,
+                        "render": function (data, type, row) {
+                            return formatRupiah(data);
+                        }
+                    }
                 ],
 
             columnControl: [

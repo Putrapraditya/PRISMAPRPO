@@ -1,0 +1,338 @@
+﻿@model PRPO.Core.Entities.MsProyek
+@{
+    Layout = null;
+    ViewData["Title"] = "Edit Proyek";
+}@using System.Security.Claims
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - license</title>
+
+    <link rel="icon" type="image/x-icon" href="https://www.wisesa-consulting.com/assets/img/ico-wisesa.svg">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,line-clamp,container-queries"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.tailwind.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.css" />
+    <link rel="stylesheet" href="~/css/Index.css" />
+</head>
+<body class="bg-gray-100 font-sans">
+        @await Component.InvokeAsync("Toast")
+
+    <div class="flex h-screen">
+        <!-- Mobile menu button -->
+        <button id="mobileMenuButton" class="md:hidden fixed top-4 left-4 z-50 p-2 rounded-md bg-white shadow-md">
+            <i data-lucide="menu"></i>
+        </button>
+
+        <!-- Sidebar -->
+        <div id="sidebar" class="sidebar bg-white w-64 fixed h-full shadow-md z-40">
+            <div class="p-4 border-b border-gray-200">
+                <h1 class="text-xl font-bold text-gray-800">PR PO Management System</h1>
+            </div>
+
+            <div class="p-4 overflow-y-auto h-[calc(100%-64px)]">
+                <ul class="space-y-2">
+                    <!-- Dashboard -->
+
+
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div class="relative flex w-full flex-col" style="background-color: #F2F7FF;">
+            <div class="px-6 py-4 flex justify-between items-center border-b border-gray-300">
+                <div class="my-auto">
+                    <nav class="text-md flex" aria-label="Breadcrumb">
+                        <ol class="space-x-1 inline-flex items-center font-semibold text-[#A3A3A3] rtl:space-x-reverse md:space-x-2">
+                            <li class="inline-flex items-center">
+                                <a href="/" class="inline-flex items-center font-medium hover:text-[#384295]">
+                                    <svg class="me-2.5 h-4 w-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z" />
+                                    </svg>
+                                </a>
+                            </li>
+
+                            <li id="breadcrumb-segments"></li>
+                        </ol>
+                    </nav>
+                </div>
+
+                <!-- Right side of navbar -->
+                <div class="flex items-center space-x-6">
+                    <!-- Project Info -->
+                    <!-- Notification Icon -->
+                    <button class="relative">
+                        <i data-lucide="bell" class="w-6 h-6 text-gray-600"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 rounded-full w-3 h-3"></span>
+                    </button>
+
+                    <!-- User Dropdown -->
+                    <div class="relative" data-dropdown-toggle="userDropdown" data-dropdown-placement="bottom-start" type="button">
+                        <img id="avatarButton" class="h-10 w-10 cursor-pointer rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-5.jpg" alt="User dropdown" />
+                        <div class="absolute right-0 mt-2 w-44 rounded-lg shadow-lg bg-white ring-1 ring-black ring-opacity-5 hidden z-20" id="userDropdown">
+                            <div class="px-4 py-3 text-gray-900 text-sm">
+                                <div>@User.Identity.Name</div>
+                                <div class="truncate font-medium text-gray-600">
+                                    @if (User.Identity.IsAuthenticated)
+                                    {
+                                        var role = User.FindFirst(ClaimTypes.Role)?.Value ?? "User";
+                                        @role
+                                    }
+                                    else
+                                    {
+                                        @:Guest
+                                    }
+                                </div>
+                            </div>
+                            <ul class="py-2 text-gray-700 text-sm" aria-labelledby="avatarButton">
+                                <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">Dashboard</a></li>
+                                <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">Settings</a></li>
+                                <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">Earnings</a></li>
+                            </ul>
+                            <div class="py-1 border-t border-gray-200">
+                                <form asp-controller="Auth" asp-action="Logout" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" formaction="@Url.Action("Logout", "Auth")"
+                                            class="w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                        Sign out
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-1 md:ml-64 p-6">
+                <div class="bg-white rounded-lg shadow p-6">
+
+                    @* <div class="mb-4"> *@
+                    @*     <h2 class="text-2xl font-bold">Proyek</h2> *@
+                    @*     <p class="text-gray-500">Data Proyek</p> *@
+                    @* </div> *@
+                    <form asp-action="Edit" enctype="multipart/form-data" method="post" class="grid grid-cols-2 gap-6">
+                        <input type="hidden" asp-for="KodeProyek" />
+
+                        <div class="col-span-2">
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <h3 class="font-semibold text-blue-800">Informasi Umum Proyek</h3>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label asp-for="KodeProyek" class="block text-sm font-medium text-gray-700">Kode Proyek</label>
+                            <input asp-for="KodeProyek" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" readonly />
+                        </div>
+                        <div>
+                            <label asp-for="NamaProyek" class="block text-sm font-medium text-gray-700">Nama Proyek *</label>
+                            <input asp-for="NamaProyek" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" />
+                            <span asp-validation-for="NamaProyek" class="text-red-500 text-xs"></span>
+                        </div>
+<div>
+    <label asp-for="NamaPemilik" class="block text-sm font-medium text-gray-700">Nama Pemilik *</label>
+                            <select asp-for="NamaPemilik" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2">
+                                <option value="">-- Pilih Nama Proyek --</option>
+                                <option value="PT-PRISMA-INTI-PROPERTINDO">PT. PRISMA INTI PROPERTINDO</option>
+                                <option value="PT-PRIME-INTI=DEVELOPMENT">PT. PRIME INTI DEVELOPMENT</option>
+                                <option value="PT-PRISMA-STEADY">PT. PRISMA STEADY</option>
+                            </select>    <span asp-validation-for="NamaPemilik" class="text-red-500 text-xs"></span>
+</div>
+                        <div>
+                            <label asp-for="NamaGudang" class="block text-sm font-medium text-gray-700">Nama Gudang *</label>
+                            <input asp-for="NamaGudang" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" />
+
+                            <span asp-validation-for="NamaGudang" class="text-red-500 text-xs"></span>
+                        </div>
+                        <!-- Alamat -->
+                        <div class="col-span-2">
+                            <label asp-for="Alamat" class="block text-sm font-medium text-gray-700">Alamat Proyek *</label>
+                            <textarea asp-for="Alamat" rows="3" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2"></textarea>
+                            <span asp-validation-for="Alamat" class="text-red-500 text-xs"></span>
+                        </div>
+
+                        <!-- Kecamatan - Kota -->
+                        <div>
+                            <label asp-for="Kecamatan" class="block text-sm font-medium text-gray-700">Kecamatan *</label>
+                            <input asp-for="Kecamatan" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" />
+                            <span asp-validation-for="Kecamatan" class="text-red-500 text-xs"></span>
+                        </div>
+                        <div>
+                            <label asp-for="Kota" class="block text-sm font-medium text-gray-700">Kota *</label>
+                            <input asp-for="Kota" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" />
+                            <span asp-validation-for="Kota" class="text-red-500 text-xs"></span>
+                        </div>
+
+                        <!-- Provinsi - Kode Pos -->
+                        <div>
+                            <label asp-for="Provinsi" class="block text-sm font-medium text-gray-700">Provinsi *</label>
+                            <input asp-for="Provinsi" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" />
+                            <span asp-validation-for="Provinsi" class="text-red-500 text-xs"></span>
+                        </div>
+                        <div>
+                            <label asp-for="KodePos" class="block text-sm font-medium text-gray-700">Kode Pos *</label>
+                            <input asp-for="KodePos" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" />
+                            <span asp-validation-for="KodePos" class="text-red-500 text-xs"></span>
+                        </div>
+
+                        <!-- Latitude Longitude -->
+                        <div class="col-span-2">
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <h3 class="font-semibold text-blue-800">Koordinat Proyek</h3>
+                            </div>
+                        </div>
+                        <div>
+                            <label asp-for="Lantitude" class="block text-sm font-medium text-gray-700">Latitude</label>
+                            <input asp-for="Lantitude" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" />
+                        </div>
+                        <div>
+                            <label asp-for="Longtitute" class="block text-sm font-medium text-gray-700">Longitude</label>
+                            <input asp-for="Longtitute" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" />
+                        </div>
+
+                        <!-- Luas Tanah - Status -->
+                        <div class="col-span-2">
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <h3 class="font-semibold text-blue-800">Detail Proyek</h3>
+                            </div>
+                        </div>
+                        <div>
+                            <label asp-for="LuasTanah" class="block text-sm font-medium text-gray-700">Luas Tanah (m²) *</label>
+                            <div class="relative mb-6">
+                                <input type="number" asp-for="LuasTanah" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" />
+                                <div class="absolute inset-y-0 end-0 flex items-center pe-3 pointer-events-none">
+                                    <span class="text-sm text-gray-500 dark:text-gray-400">m²</span>
+                                </div>
+                            </div>
+                            <span asp-validation-for="LuasTanah" class="text-red-500 text-xs"></span>
+
+                        </div>
+
+                        <div>
+                            <label asp-for="LuasBangunan" class="block text-sm font-medium text-gray-700">Luas Bangunan (m²) *</label>
+                            <div class="relative mb-6">
+                                <input type="number" asp-for="LuasBangunan" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" />
+                                <div class="absolute inset-y-0 end-0 flex items-center pe-3 pointer-events-none">
+                                    <span class="text-sm text-gray-500 dark:text-gray-400">m²</span>
+                                </div>
+                            </div>
+                            <span asp-validation-for="LuasBangunan" class="text-red-500 text-xs"></span>
+                        </div>
+
+                        <div>
+                            <label asp-for="Status" class="block text-sm font-medium text-gray-700">Status *</label>
+                            <select asp-for="Status" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2">
+                                <option value="">-- Pilih Status --</option>
+                                <option value="IP">In Progress</option>
+                                <option value="DN">Completed</option>
+                                <option value="NON">Nonactive</option>
+                            </select>
+                            <span asp-validation-for="Status" class="text-red-500 text-xs"></span>
+                        </div>
+                        <!-- Preview Logo -->
+                        <div class="row-span-2 flex flex-col justify-end">
+                            <label class="block text-sm font-medium text-gray-700">Logo Proyek</label>
+                            @if (!string.IsNullOrEmpty(Model.Logo))
+                            {
+                                <div class="mt-1">
+                                    <span class="text-sm text-gray-500">File saat ini: </span>
+                                    <a href="@Url.Content("~/"+ Model.Logo)" target="_blank" class="text-blue-600 hover:underline">Lihat Logo</a>
+                                </div>
+                            }
+                            <input type="file" name="LogoFile" accept=".jpg,.jpeg,.png" class="mt-2 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
+                            @if (ViewData.ModelState["LogoFile"]?.Errors.Count > 0)
+                            {
+                                <span class="text-red-500 text-xs">@ViewData.ModelState["LogoFile"]?.Errors.First().ErrorMessage</span>
+                            }
+                        </div>
+
+                        <!-- Preview Denah -->
+                        <div class="col-span-2 md:col-span-1">
+                            <label class="block text-sm font-medium text-gray-700">Denah Proyek</label>
+                            @if (!string.IsNullOrEmpty(Model.Denah))
+                            {
+                                <div class="mt-1">
+                                    <span class="text-sm text-gray-500">File saat ini: </span>
+                                    <a href="@Url.Content("~/"+Model.Denah)" target="_blank" class="text-blue-600 hover:underline">Lihat Denah</a>
+                                </div>
+                            }
+                            <input type="file" name="DenahFile" accept=".svg" class="mt-2 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
+                            @if (ViewData.ModelState["DenahFile"]?.Errors.Count > 0)
+                            {
+                                <span class="text-red-500 text-xs">@ViewData.ModelState["DenahFile"]?.Errors.First().ErrorMessage</span>
+                            }
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="col-span-2 pt-4 border-t border-gray-200">
+                            <div class="flex justify-end space-x-3">
+                                <a asp-action="Index" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                                    Batal
+                                </a>
+                                <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">
+                                    Simpan Perubahan
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+             
+                    <div class="gap-1 pb-4 mx-auto flex items-center text-center mt-10 mb-4 justify-center font-semibold text-slate-400 text-xs">
+                        <span>Copyright © Wisesa Consulting Indonesia 2023</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+        <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+        <script>
+            $(document).ready(function () {
+                // Sidebar toggle on mobile
+                $('#mobileMenuButton').click(function () {
+                    $('#sidebar').toggleClass('hidden');
+                });
+
+                // Dropdown toggle user menu
+                $('[data-dropdown-toggle="userDropdown"]').click(function () {
+                    $('#userDropdown').toggleClass('hidden');
+                });
+
+                // Toggle submenu
+                $('.menu-item > button').click(function () {
+                    $(this).siblings('.submenu').slideToggle();
+                    $(this).find('.chevron').toggleClass('rotate-180');
+                });
+
+                // Breadcrumb dynamic
+                let breadcrumbs = document.getElementById('breadcrumb-segments');
+                if (breadcrumbs) {
+                    let url = window.location.pathname;
+                    let segments = url.split('/').filter(x => x);
+                    let html = '';
+                    segments.forEach((segment, index) => {
+                        let name = decodeURIComponent(segment).replace(/-/g, ' ');
+                        name = name.charAt(0).toUpperCase() + name.slice(1);
+                        if (index === segments.length - 1) {
+                            html += `<li aria-current="page" class="text-gray-500">${name}</li>`;
+                        } else {
+                            let link = '/' + segments.slice(0, index + 1).join('/');
+                            html += `<li><a href="${link}" class="hover:text-blue-700">${name}</a></li>`;
+                        }
+                    });
+                    breadcrumbs.innerHTML = html;
+                }
+            });
+        </script>
+
+</body>
+</html>
+
+

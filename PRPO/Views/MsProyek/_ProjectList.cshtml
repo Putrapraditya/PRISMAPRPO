@@ -1,0 +1,26 @@
+﻿@model IEnumerable<PRPO.Core.Entities.MsProyek>
+
+    @foreach (var proyek in Model)
+    {
+        <div class="bg-white shadow rounded-xl overflow-hidden flex flex-col">
+            <img src="@(string.IsNullOrEmpty(proyek.Logo) ? "https://placehold.co/600x400?text=Gambar+Tidak+ada" : Url.Content("~/" + proyek.Logo))"
+                 alt="Logo Proyek"
+                 class="w-full h-36 object-cover"
+                 onerror="this.onerror=null;this.src='https://placehold.co/600x400?text=Gambar+Tidak+ada';" />
+            <div class="p-4 flex-1 flex flex-col justify-between">
+                <h3 class="text-center font-semibold text-lg mb-2">@proyek.NamaProyek</h3>
+            </div>
+            <div class="flex justify-around px-4 pb-4">
+                @if (Html.HasButtonAccess("15b11d76fe9747fdb1fafb7c483ecfa8"))
+                {
+                    <a asp-action="Edit" asp-route-kodeproyek="@proyek.KodeProyek"
+                       class="focus:outline-none text-white bg-yellow-400 hover:bg-yellow-500 focus:ring-4 focus:ring-yellow-300 font-medium rounded-lg text-sm px-5 py-2.5">Edit</a>
+                }
+                @if (Html.HasButtonAccess("906eea00dc914d63be1665b47d5c314d"))
+                {
+                    <a asp-action="MasukProyek" asp-route-kodeProyek="@proyek.KodeProyek"
+                       class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5">Masuk</a>
+                }
+            </div>
+        </div>
+    }

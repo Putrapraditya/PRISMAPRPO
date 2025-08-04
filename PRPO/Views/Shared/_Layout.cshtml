@@ -6,6 +6,9 @@
 @inject IMemoryCache _cache
 @inject IHttpContextAccessor _httpContextAccessor
 @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -244,6 +247,7 @@
             <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
             <!-- DataTables core -->
             <script src="@Url.Content("~/Datatables/2.3.2/js/dataTables.js")"></script>
+            <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
             <!-- DataTables ColumnControl plugin -->
             <script src="@Url.Content("~/Datatables/columncontrol/1.0.4/dataTables.columnControl.js")"></script>
@@ -255,6 +259,7 @@
             <script src="https://unpkg.com/lucide@latest"></script>
             <div class="flex-1 md:ml-64 p-6">
                 <div class="bg-white rounded-lg shadow p-6">
+
                     @RenderBody()
                 </div>
 
@@ -327,5 +332,7 @@
             });
         });
     </script>
+
+   
 </body>
 </html>
