@@ -13,6 +13,7 @@ using Microsoft.Extensions.Configuration;
 using System.Data;
 using System.Security.Claims;
 using StackExchange.Profiling.Internal;
+using PRPO.Services;
 
 namespace PRPO.Controllers
 {
@@ -24,17 +25,17 @@ namespace PRPO.Controllers
         private readonly ErrorHandlerMiddleware _errorHandler;
         private readonly IConfiguration _configuration;
         private readonly IPermissionService _permissionService;
+        private readonly IEmployeeService _employeeService;
 
 
-        public RABController(AppDbContext context, IPermissionService permissionService, ErrorHandlerMiddleware errorHandler, IConfiguration configuration, DocumentNumberHelper documentNumberHelper = null)
+        public RABController(AppDbContext context, IPermissionService permissionService, ErrorHandlerMiddleware errorHandler, IConfiguration configuration, DocumentNumberHelper documentNumberHelper, IEmployeeService employeeService)
         {
             _context = context;
             _documentNumberHelper = documentNumberHelper;
             _errorHandler = errorHandler;
             _configuration = configuration;
             _permissionService = permissionService;
-
-
+            _employeeService = employeeService;
         }
 
 
@@ -156,8 +157,7 @@ namespace PRPO.Controllers
 
             // --- 🔹 Kumpulkan semua kode karyawan unik ---
             var employeeCodes = new HashSet<string>();
-            foreach (var r in rabData)
-            {
+            rabData.ForEach(r => {
                 if (!string.IsNullOrEmpty(r.DibuatOleh)) employeeCodes.Add(r.DibuatOleh);
                 if (!string.IsNullOrEmpty(r.DieditOleh)) employeeCodes.Add(r.DieditOleh);
                 if (!string.IsNullOrEmpty(r.NamaApproval)) employeeCodes.Add(r.NamaApproval);
@@ -166,23 +166,15 @@ namespace PRPO.Controllers
                 if (!string.IsNullOrEmpty(r.NamaRejectDirector)) employeeCodes.Add(r.NamaRejectDirector);
                 if (!string.IsNullOrEmpty(r.NamaRevisionDirector)) employeeCodes.Add(r.NamaRevisionDirector);
                 if (!string.IsNullOrEmpty(r.NamaRevision)) employeeCodes.Add(r.NamaRevision);
-            }
+            });
 
             // --- 🔹 Ambil semua nama karyawan sekaligus ---
-            var employeeNameDict = new Dictionary<string, string>();
-            foreach (var code in employeeCodes)
-            {
-                employeeNameDict[code] = await GetEmployeeNameByCode(code);
-            }
-
-            // Default jika kode kosong
-            employeeNameDict[""] = "";
+            var employeeNameDict = await _employeeService.GetEmployeeNamesByCodesAsync(employeeCodes);
 
             // --- 🔹 Mapping akhir dengan nama lengkap ---
             var mappedData = rabData.Select(rab =>
             {
                 var danaTerpakai = danaTerpakaiDict.GetValueOrDefault(rab.Id, 0);
-
 
                 return new
                 {
@@ -207,31 +199,30 @@ namespace PRPO.Controllers
                     HargaTerpakai = danaTerpakai,
                     HargaSelisih = rab.TotalBiayaActual - danaTerpakai,
 
-                    // 🔹 Tambahkan semua kolom log
-                    DibuatOleh = rab.DibuatOleh ?? "",
+                    DibuatOleh = employeeNameDict.GetValueOrDefault(rab.DibuatOleh, ""),
                     DibuatTanggal = rab.DibuatTanggal.ToString("yyyy-MM-dd HH:mm"),
-                    DieditOleh = rab.DieditOleh ?? "",
+                    DieditOleh = employeeNameDict.GetValueOrDefault(rab.DieditOleh, ""),
                     DieditTanggal = rab.DieditTanggal?.ToString("yyyy-MM-dd HH:mm") ?? "",
 
-                    NamaApproval = rab.NamaApproval ?? "",
+                    NamaApproval = employeeNameDict.GetValueOrDefault(rab.NamaApproval, ""),
                     WaktuApproval = rab.WaktuApproval?.ToString("yyyy-MM-dd HH:mm") ?? "",
 
-                    NamaRevision = rab.NamaRevision ?? "",
+                    NamaRevision = employeeNameDict.GetValueOrDefault(rab.NamaRevision, ""),
                     WaktuRevision = rab.WaktuRevision?.ToString("yyyy-MM-dd HH:mm") ?? "",
                     KeteranganRevision = rab.KeteranganRevision ?? "",
 
-                    NamaReject = rab.NamaReject ?? "",
+                    NamaReject = employeeNameDict.GetValueOrDefault(rab.NamaReject, ""),
                     WaktuReject = rab.WaktuReject?.ToString("yyyy-MM-dd HH:mm") ?? "",
                     KeteranganReject = rab.KeteranganReject ?? "",
 
-                    NamaApprovalDirector = rab.NamaApprovalDirector ?? "",
+                    NamaApprovalDirector = employeeNameDict.GetValueOrDefault(rab.NamaApprovalDirector, ""),
                     WaktuApprovalDirector = rab.WaktuApprovalDirector?.ToString("yyyy-MM-dd HH:mm") ?? "",
 
-                    NamaRevisionDirector = rab.NamaRevisionDirector ?? "",
+                    NamaRevisionDirector = employeeNameDict.GetValueOrDefault(rab.NamaRevisionDirector, ""),
                     WaktuRevisionDirector = rab.WaktuRevisionDirector?.ToString("yyyy-MM-dd HH:mm") ?? "",
                     KeteranganRevisionDirector = rab.KeteranganRevisionDirector ?? "",
 
-                    NamaRejectDirector = rab.NamaRejectDirector ?? "",
+                    NamaRejectDirector = employeeNameDict.GetValueOrDefault(rab.NamaRejectDirector, ""),
                     WaktuRejectDirector = rab.WaktuRejectDirector?.ToString("yyyy-MM-dd HH:mm") ?? "",
                     KeteranganRejectDirector = rab.KeteranganRejectDirector ?? "",
 
@@ -688,8 +679,16 @@ namespace PRPO.Controllers
                                             .Where(m => bahanIds.Contains(m.Id))
                                             .ToDictionaryAsync(m => m.Id, m => m.NamaBarang);
 
-            // 3. Build the DTOs – no more EF queries inside the loop
-            var tasks = rawData.Select(async r =>
+            // 3. Get Employee names
+            var employeeCodes = new HashSet<string>();
+            rawData.ForEach(r => {
+                if (!string.IsNullOrEmpty(r.DibuatOleh)) employeeCodes.Add(r.DibuatOleh);
+                if (!string.IsNullOrEmpty(r.DubahOleh)) employeeCodes.Add(r.DubahOleh);
+            });
+            var employeeNames = await _employeeService.GetEmployeeNamesByCodesAsync(employeeCodes);
+
+            // 4. Build the DTOs – no more EF queries inside the loop
+            var results = rawData.Select(r =>
             {
                 var totalBiaya = r.Volume * r.Harga_Satuan;
                 var totalBiayaActual = r.VolumeActual * r.Harga_Satuan_Actual;
@@ -721,18 +720,17 @@ namespace PRPO.Controllers
                     HargaSatuanActual = r.Harga_Satuan_Actual,
                     TotalBiayaActual = totalBiayaActual,
                     Selisih = totalBiaya - totalBiayaActual,
-                    DibuatOleh = await GetEmployeeNameByCode(r.DibuatOleh),
+                    DibuatOleh = employeeNames.GetValueOrDefault(r.DibuatOleh, ""),
                     r.WaktuDibuat,
-                    DubahOleh = await GetEmployeeNameByCode(r.DubahOleh),
+                    DubahOleh = employeeNames.GetValueOrDefault(r.DubahOleh, ""),
                     r.WaktuDiubah,
                     r.Harga_Satuan_IsEdit,
                     r.Volume_IsEdit,
                     canview = r.Rab.Status != "NEW"
                 };
-            });
+            }).Cast<object>().ToList();
 
-            var results = await Task.WhenAll(tasks);
-            return results.Cast<object>().ToList();
+            return results;
         }
 
 
@@ -759,69 +757,55 @@ namespace PRPO.Controllers
                 return NotFound();
             }
 
-            // Get pekerjaan and material data
-            var pekerjaanList = await _context.MsUpahs
+            // Pre-fetch all lookup details in one go
+            var lookupCodes = new[] { "UPRDGR", "USTUAN", "IPRDGR", "ISTUAN", "TPRDTI", "IPRDMR", "SPRDGR", "SSTUAN" };
+            var lookups = await _context.LookupDetails
+                .Where(ld => lookupCodes.Contains(ld.Kode))
+                .ToDictionaryAsync(ld => ld.Kode + "_" + ld.KodeLookup, ld => ld.DisplayLookup);
+
+            // Get pekerjaan data
+            var pekerjaanData = await _context.MsUpahs
                 .Where(x => x.IsActive == true)
-                .Select(p => new
-                {
-                    Id = p.Id,
-                    KodePekerjaan = p.KodePekerjaan,
-                    NamaPekerjaan = p.NamaPekerjaan,
-                    GroupId = _context.LookupDetails
-                        .Where(ld => ld.KodeLookup == p.GroupId && ld.Kode == "UPRDGR")
-                        .Select(ld => ld.DisplayLookup)
-                        .FirstOrDefault(),
-                    SatuanId = _context.LookupDetails
-                        .Where(ld => ld.KodeLookup == p.SatuanId && ld.Kode == "USTUAN")
-                        .Select(ld => ld.DisplayLookup)
-                        .FirstOrDefault()
-                })
                 .ToListAsync();
 
-            var materialList = await _context.MSInfrastrukturs
+            var pekerjaanList = pekerjaanData.Select(p => new
+            {
+                p.Id,
+                p.KodePekerjaan,
+                p.NamaPekerjaan,
+                GroupId = lookups.GetValueOrDefault("UPRDGR_" + p.GroupId, ""),
+                SatuanId = lookups.GetValueOrDefault("USTUAN_" + p.SatuanId, "")
+            }).ToList();
+
+            // Get material data
+            var materialData = await _context.MSInfrastrukturs
                 .Where(x => x.IsActive == true)
-                .Select(m => new
-                {
-                    Id = m.Id,
-                    KodeBarang = m.KodeBarang,
-                    NamaBarang = m.NamaBarang,
-                    GroupId = _context.LookupDetails
-                        .Where(ld => ld.KodeLookup == m.GroupId && ld.Kode == "IPRDGR")
-                        .Select(ld => ld.DisplayLookup)
-                        .FirstOrDefault(),
-                    SatuanId = _context.LookupDetails
-                        .Where(ld => ld.KodeLookup == m.SatuanId && ld.Kode == "ISTUAN")
-                        .Select(ld => ld.DisplayLookup)
-                        .FirstOrDefault(),
-                    TipeId = _context.LookupDetails
-                        .Where(ld => ld.KodeLookup == m.TipeId && ld.Kode == "TPRDTI")
-                        .Select(ld => ld.DisplayLookup)
-                        .FirstOrDefault(),
-                    MerkId = _context.LookupDetails
-                        .Where(ld => ld.KodeLookup == m.MerkId && ld.Kode == "IPRDMR")
-                        .Select(ld => ld.DisplayLookup)
-                        .FirstOrDefault()
-                })
                 .ToListAsync();
 
+            var materialList = materialData.Select(m => new
+            {
+                m.Id,
+                m.KodeBarang,
+                m.NamaBarang,
+                GroupId = lookups.GetValueOrDefault("IPRDGR_" + m.GroupId, ""),
+                SatuanId = lookups.GetValueOrDefault("ISTUAN_" + m.SatuanId, ""),
+                TipeId = lookups.GetValueOrDefault("TPRDTI_" + m.TipeId, ""),
+                MerkId = lookups.GetValueOrDefault("IPRDMR_" + m.MerkId, "")
+            }).ToList();
 
-            var sewalist = await _context.MsSewas
-                  .Where(x => x.IsActive == true)
-                .Select(m => new
-                {
-                    Id = m.Id,
-                    KodeItem = m.kodeItem,
-                    namaItem = m.namaItem,
-                    GroupId = _context.LookupDetails
-                        .Where(ld => ld.KodeLookup == m.GroupId && ld.Kode == "SPRDGR")
-                        .Select(ld => ld.DisplayLookup)
-                        .FirstOrDefault(),
-                    SatuanId = _context.LookupDetails
-                        .Where(ld => ld.KodeLookup == m.SatuanId && ld.Kode == "SSTUAN")
-                        .Select(ld => ld.DisplayLookup)
-                        .FirstOrDefault(),
-                })
+            // Get sewa data
+            var sewaData = await _context.MsSewas
+                .Where(x => x.IsActive == true)
                 .ToListAsync();
+
+            var sewalist = sewaData.Select(m => new
+            {
+                m.Id,
+                m.kodeItem,
+                m.namaItem,
+                GroupId = lookups.GetValueOrDefault("SPRDGR_" + m.GroupId, ""),
+                SatuanId = lookups.GetValueOrDefault("SSTUAN_" + m.SatuanId, "")
+            }).ToList();
 
 
             ViewBag.pekerjaanList = pekerjaanList;
@@ -846,49 +830,95 @@ namespace PRPO.Controllers
             return Json(data);
         }
 
+        [HttpGet("GetPekerjaanData")]
+        public async Task<IActionResult> GetPekerjaanData()
+        {
+            var pekerjaanData = await _context.MsUpahs
+                .Where(x => x.IsActive == true)
+                .Select(p => new {
+                    p.Id,
+                    p.KodePekerjaan,
+                    p.NamaPekerjaan,
+                    GroupId = _context.LookupDetails.FirstOrDefault(ld => ld.KodeLookup == p.GroupId && ld.Kode == "UPRDGR").DisplayLookup,
+                    SatuanId = _context.LookupDetails.FirstOrDefault(ld => ld.KodeLookup == p.SatuanId && ld.Kode == "USTUAN").DisplayLookup
+                })
+                .ToListAsync();
+            return Json(new { data = pekerjaanData });
+        }
+
+        [HttpGet("GetMaterialData")]
+        public async Task<IActionResult> GetMaterialData()
+        {
+            var materialData = await _context.MSInfrastrukturs
+                .Where(x => x.IsActive == true)
+                .Select(m => new {
+                    m.Id,
+                    m.KodeBarang,
+                    m.NamaBarang,
+                    GroupId = _context.LookupDetails.FirstOrDefault(ld => ld.KodeLookup == m.GroupId && ld.Kode == "IPRDGR").DisplayLookup,
+                    SatuanId = _context.LookupDetails.FirstOrDefault(ld => ld.KodeLookup == m.SatuanId && ld.Kode == "ISTUAN").DisplayLookup,
+                    TipeId = _context.LookupDetails.FirstOrDefault(ld => ld.KodeLookup == m.TipeId && ld.Kode == "TPRDTI").DisplayLookup,
+                    MerkId = _context.LookupDetails.FirstOrDefault(ld => ld.KodeLookup == m.MerkId && ld.Kode == "IPRDMR").DisplayLookup
+                })
+                .ToListAsync();
+            return Json(new { data = materialData });
+        }
+
+        [HttpGet("GetSewaData")]
+        public async Task<IActionResult> GetSewaData()
+        {
+            var sewaData = await _context.MsSewas
+                .Where(x => x.IsActive == true)
+                .Select(s => new {
+                    s.Id,
+                    s.kodeItem,
+                    s.namaItem,
+                    GroupId = _context.LookupDetails.FirstOrDefault(ld => ld.KodeLookup == s.GroupId && ld.Kode == "SPRDGR").DisplayLookup,
+                    SatuanId = _context.LookupDetails.FirstOrDefault(ld => ld.KodeLookup == s.SatuanId && ld.Kode == "SSTUAN").DisplayLookup
+                })
+                .ToListAsync();
+            return Json(new { data = sewaData });
+        }
+
         [HttpGet("GetPekerjaanById")]
         public async Task<IActionResult> GetPekerjaanById(Guid id)
         {
-            var upah = await _context.MsUpahs
-                .Where(p => p.Id == id)
-                .Select(p => new
-                {
-                    satuan = p.SatuanId,
-                    hargaSatuan = p.HargaSatuan,
-                    satuanNama = _context.LookupDetails
-                        .Where(ld => ld.KodeLookup == p.SatuanId && ld.Kode == "USTUAN")
-                        .Select(ld => ld.DisplayLookup)
-                        .FirstOrDefault()
-                })
-                .FirstOrDefaultAsync();
+            var upah = await (from p in _context.MsUpahs
+                              join ld in _context.LookupDetails on new { Kode = "USTUAN", KodeLookup = p.SatuanId } equals new { ld.Kode, ld.KodeLookup } into lookups
+                              from l in lookups.DefaultIfEmpty()
+                              where p.Id == id
+                              select new
+                              {
+                                  satuan = p.SatuanId,
+                                  hargaSatuan = p.HargaSatuan,
+                                  satuanNama = l.DisplayLookup ?? ""
+                              }).FirstOrDefaultAsync();
 
             return Json(new
             {
-                satuan = upah.satuanNama,
-                hargaSatuan = upah.hargaSatuan
+                satuan = upah?.satuanNama,
+                hargaSatuan = upah?.hargaSatuan
             });
         }
 
         [HttpGet("GetMaterialById")]
         public async Task<IActionResult> GetMaterialById(Guid id)
         {
-            var material = await _context.MSInfrastrukturs
-                .Where(m => m.Id == id)
-                .Select(m => new
-                {
-                    satuan = m.SatuanId,
-                    hargaSatuan = m.HargaSatuan,
-                    satuanNama = _context.LookupDetails
-                        .Where(ld => ld.KodeLookup == m.SatuanId && ld.Kode == "ISTUAN")
-                        .Select(ld => ld.DisplayLookup)
-                        .FirstOrDefault()
-                })
-                .FirstOrDefaultAsync();
+            var material = await (from m in _context.MSInfrastrukturs
+                                  join ld in _context.LookupDetails on new { Kode = "ISTUAN", KodeLookup = m.SatuanId } equals new { ld.Kode, ld.KodeLookup } into lookups
+                                  from l in lookups.DefaultIfEmpty()
+                                  where m.Id == id
+                                  select new
+                                  {
+                                      satuan = m.SatuanId,
+                                      hargaSatuan = m.HargaSatuan,
+                                      satuanNama = l.DisplayLookup ?? ""
+                                  }).FirstOrDefaultAsync();
 
             return Json(new
             {
-                satuan = material.satuanNama,
-                hargaSatuan = material.hargaSatuan
+                satuan = material?.satuanNama,
+                hargaSatuan = material?.hargaSatuan
             });
         }
 
@@ -936,7 +966,7 @@ namespace PRPO.Controllers
                     Total_Biaya = rabDetail.Total_Biaya,
                     Status = rabDetail.Status,
                     Harga_Satuan_Actual = rabDetail.Harga_Satuan,
-                    DibuatOleh = await GetEmployeeNameByCode(NIKClaim),
+                    DibuatOleh = NIKClaim,
                     WaktuDibuat = DateTime.Now,
 
                 };
@@ -1494,7 +1524,7 @@ namespace PRPO.Controllers
         }
 
         [HttpGet("GetApprovalRabData")]
-        public async Task<IActionResult> GetApprovalRAB()
+        public async Task<IActionResult> GetApprovalRAB(DateTime? startDate, DateTime? endDate, string status)
         {
             var kodeProyek = User.Claims.FirstOrDefault(c => c.Type == "KodeProyek")?.Value;
             var hasPermission = _permissionService.HasButtonAccess("7e0aefe3-bac3-40cd-b89e-9eb0d15a6b4a");
@@ -1504,8 +1534,19 @@ namespace PRPO.Controllers
                 return Unauthorized(new { message = "Silahkan Pilih Proyek Dahulu" });
             }
 
+            // Set default date range if not provided
+            startDate ??= DateTime.Now.Date.AddMonths(-1);
+            endDate ??= DateTime.Now.Date.AddDays(1);
+            DateTime start = startDate.Value.Date;
+            DateTime end = endDate.Value.Date.AddDays(1);
+
             var query = _context.Rabs
-                .Where(r => r.KodeProyek == kodeProyek);
+                .Where(r => r.KodeProyek == kodeProyek && r.DibuatTanggal >= start && r.DibuatTanggal < end);
+
+            if (!string.IsNullOrEmpty(status))
+            {
+                query = query.Where(r => r.Status == status);
+            }
 
             if (hasPermission)
             {
@@ -1756,29 +1797,23 @@ namespace PRPO.Controllers
             return View();
         }
 
-        [HttpGet("pin-modal")]
-        public IActionResult GetPinModal(Guid rabId, string newStatus)
-        {
-            var model = new PinViewModel
-            {
-                RabId = rabId,
-                NewStatus = newStatus
-            };
 
-            return PartialView("_PinModal", model);
-        }
-
-        [HttpGet("keterangan-modal")]
-        public IActionResult GetKeteranganModal(Guid rabId, string newStatus, string pin)
+        [HttpGet("GetApprovalActionModal")]
+        public IActionResult GetApprovalActionModal(string itemId, string newStatus, string modalType)
         {
-            var model = new PinViewModel
+            var model = new ApprovalActionViewModel
             {
-                RabId = rabId,
+                FormId = "approvalActionForm",
+                FormActionUrl = Url.Action("ValidatePin", "Rancangan-Anggaran-Biaya"),
+                ModalTitle = $"Konfirmasi {newStatus}",
+                ItemId = itemId,
                 NewStatus = newStatus,
-                PIN = pin
+                IsPinRequired = true,
+                IsKeteranganRequired = modalType == "keterangan",
+                KeteranganLabel = newStatus == "NEW" ? "Alasan Revisi" : "Alasan Penolakan"
             };
 
-            return PartialView("_KeteranganModal", model);
+            return ViewComponent("ApprovalAction", model);
         }
 
         [HttpPost("validate-pin")]
@@ -1796,21 +1831,19 @@ namespace PRPO.Controllers
                     return Json(new { success = false, message = "User tidak dikenali." });
                 }
 
-               
-
-                bool isValidPin = await ValidatePinFromDatabase(userId, model.PIN);
+                bool isValidPin = await _employeeService.ValidatePinAsync(userId, model.PIN);
                 if (!isValidPin)
                 {
                     return Json(new { success = false, message = "PIN salah." });
                 }
 
                 var rab = await _context.Rabs.FirstOrDefaultAsync(r => r.Id == model.RabId);
-                var rabba = await _context.TrRAB_BAHdrs
-                    .FirstOrDefaultAsync(r => r.No_RAB == Guid.Parse(rab.Id.ToString()));
                 if (rab == null)
                 {
                     return Json(new { success = false, message = "Data tidak ditemukan." });
                 }
+
+                var rabbaExists = await _context.TrRAB_BAHdrs.AnyAsync(r => r.No_RAB == rab.Id);
 
                 if (rab.Status != "SMBT")
                 {
@@ -1824,36 +1857,30 @@ namespace PRPO.Controllers
                 switch (model.NewStatus)
                 {
                     case "APPR":
-                        if (rabba == null)
+                        if (!rabbaExists)
                         {
                             rab.Approval = 1;
                             rab.NamaApproval = username;
                             rab.WaktuApproval = DateTime.Now;
-
                             rab.Status = "APPR";
                         }
                         else
                         {
-                            // Jika sudah ada approval level 1, lanjut ke approval director
                             if (rab.Approval == 4)
                             {
                                 rab.ApprovalDirector = 1;
                                 rab.NamaApprovalDirector = username;
                                 rab.WaktuApprovalDirector = DateTime.Now;
-
-                                rab.Status = "APPR"; // Setelah approval director, status jadi APPR
+                                rab.Status = "APPR";
                             }
                             else
                             {
-                           
                                 rab.Approval = 4;
                                 rab.NamaApproval = username;
                                 rab.WaktuApproval = DateTime.Now;
-
-                                rab.Status = "SMBT"; // Status tetap SUBMTD
+                                rab.Status = "SMBT";
                             }
                         }
-
                         break;
 
                     case "NEW":
@@ -1862,14 +1889,13 @@ namespace PRPO.Controllers
                         rab.NamaRevision = username;
                         rab.KeteranganRevision = model.Keterangan;
                         rab.Status = model.NewStatus;
-
                         if (hasPermission)
                         {
                             rab.ApprovalDirector = 2;
                             rab.NamaApprovalDirector = username;
                             rab.WaktuApprovalDirector = DateTime.Now;
                         }
-                        break;  
+                        break;
 
                     case "DECL":
                         rab.Approval = 3;
@@ -1877,7 +1903,6 @@ namespace PRPO.Controllers
                         rab.NamaReject = username;
                         rab.KeteranganReject = model.Keterangan;
                         rab.Status = model.NewStatus;
-
                         if (hasPermission)
                         {
                             rab.ApprovalDirector = 3;
@@ -1887,44 +1912,14 @@ namespace PRPO.Controllers
                         break;
                 }
 
-
                 await _context.SaveChangesAsync();
 
                 return Json(new { success = true, message = "Status berhasil diubah." });
             }
             catch (Exception ex)
             {
-                //                return Json(new { success = false, message = "Terjadi kesalahan.", error = ex.Message });
-                throw;
-            }
-        }
-
-        private async Task<bool> ValidatePinFromDatabase(string nik, string pin)
-        {
-            string query = @"
-        SELECT TOP 1 1
-        FROM UM_DB..UM_Employee a
-        WHERE a.NIK = @NIK
-          AND UM_DB.dbo.FnDecrypt(
-            'ADV' + ISNULL(LEFT(a.ID_Employee, 4), '0') + '8',
-            CONVERT(VARBINARY(MAX), a.PINDCTWEB, 1)
-          ) = @PIN";
-
-            using var connection = new SqlConnection(_configuration.GetConnectionString("PrismaConnection"));
-            using var command = new SqlCommand(query, connection);
-
-            command.Parameters.Add(new SqlParameter("@NIK", SqlDbType.VarChar) { Value = nik });
-            command.Parameters.Add(new SqlParameter("@PIN", SqlDbType.VarChar) { Value = pin });
-
-            try
-            {
-                await connection.OpenAsync();
-                var result = await command.ExecuteScalarAsync();
-                return result != null && result is int && (int)result == 1;
-            }
-            catch
-            {
-                return false;
+                // Log the exception
+                return Json(new { success = false, message = "Terjadi kesalahan.", error = ex.Message });
             }
         }
 
@@ -2021,14 +2016,20 @@ namespace PRPO.Controllers
 
 
         [HttpGet("GetAnggaranContent")]
-        public IActionResult GetAnggaranContent()
+        public async Task<IActionResult> GetAnggaranContent(DateTime? startDate, DateTime? endDate)
         {
             var kodeProyek = User.Claims.FirstOrDefault(c => c.Type == "KodeProyek")?.Value;
 
-            var raw = _context.Rabs
+            // Set default date range if not provided
+            startDate ??= DateTime.Now.Date.AddMonths(-1);
+            endDate ??= DateTime.Now.Date.AddDays(1);
+            DateTime start = startDate.Value.Date;
+            DateTime end = endDate.Value.Date.AddDays(1);
+
+            var raw = await _context.Rabs
                 .Include(rab => rab.TipeLookup)
                 .Include(rab => rab.KategoriLookup)
-                .Where(rab => rab.KodeProyek == kodeProyek)
+                .Where(rab => rab.KodeProyek == kodeProyek && rab.DibuatTanggal >= start && rab.DibuatTanggal < end)
                 .Select(rab => new
                 {
                     rab.Id,
@@ -2096,32 +2097,6 @@ namespace PRPO.Controllers
 
 
         #endregion
-
-
-        private async Task<string> GetEmployeeNameByCode(string employeeCode)
-        {
-            if (string.IsNullOrEmpty(employeeCode))
-                return "";
-
-            try
-            {
-                using var connection = new SqlConnection(_configuration.GetConnectionString("PrismaConnection"));
-
-                const string sql = "SELECT AccountName FROM DA..HRD_Employee WHERE EmployeeCode = @EmployeeCode";
-                using var command = new SqlCommand(sql, connection);
-                command.Parameters.AddWithValue("@EmployeeCode", employeeCode);
-
-                await connection.OpenAsync();
-                var result = await command.ExecuteScalarAsync();
-
-                return result?.ToString() ?? "";
-            }
-            catch
-            {
-                return "";
-            }
-        }
-
 
 
     }

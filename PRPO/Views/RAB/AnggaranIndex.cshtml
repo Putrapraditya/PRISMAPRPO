@@ -76,6 +76,25 @@
 
 
 @section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script>
+        flatpickr("#start-date", {
+            dateFormat: "d M Y",
+            defaultDate: new Date().fp_incr(-30)
+        });
+        flatpickr("#end-date", {
+            dateFormat: "d M Y",
+            defaultDate: new Date().fp_incr(1)
+        });
+
+        $('#apply-filter').on('click', function () {
+            $('#example').DataTable().ajax.reload();
+        });
+
+        function refreshTable() {
+            $('#example').DataTable().ajax.reload();
+        }
+    </script>
     <script>
                      function formatRupiah(angka) {
             // Jika angka null, undefined, atau bukan angka, kembalikan format default
@@ -97,8 +116,12 @@
             $('#example').DataTable({
                 "processing": true,
                 "ajax": {
-                    "url": "@Url.Action("GetAnggaranContent", "Rancangan-Anggaran-Biaya")", // Ganti dengan nama controller kamu
+                    "url": "@Url.Action("GetAnggaranContent", "Rancangan-Anggaran-Biaya")",
                     "type": "GET",
+                    "data": function (d) {
+                        d.startDate = $('#start-date').val();
+                        d.endDate = $('#end-date').val();
+                    }
                 },
                 "columns": [
                     {

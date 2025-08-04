@@ -8,43 +8,53 @@
 <p class="text-gray-500">Data Pengajuan Biaya Operasional</p>
 <hr />
 
-<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-    <!-- Summary Total Biaya -->
-    <div class="p-4 rounded-lg border border-blue-100 shadow-sm">
-        <div class="flex items-center gap-2">
-            <span>Periode :</span>
-            <input type="month" class="border border-gray-300 rounded-md p-2 flex-1">
-            <span>To</span>
-            <input type="month" class="border border-gray-300 rounded-md p-2 flex-1">
+<div class="p-3 rounded-lg border border-blue-100 shadow-sm w-auto max-w-md">
+    <!-- Periode (Flatpickr) -->
+    <div class="flex items-center gap-2 mb-3">
+        <span class="text-sm whitespace-nowrap">Periode:</span>
+        <div class="flex items-center gap-1 flex-1">
+            <input id="start-date" type="text" placeholder="Start" readonly
+                   class="border border-gray-300 rounded text-sm p-1 w-28">
+            <span class="text-sm">s/d</span>
+            <input id="end-date" type="text" placeholder="End" readonly
+                   class="border border-gray-300 rounded text-sm p-1 w-28">
         </div>
+    </div>
 
-        <div class="mt-4 flex items-center gap-2">
-            <span>Kategori</span>
-            <select class="border border-gray-300 rounded-md p-2 flex-1">
-                <option value="0">Semua Kategori</option>
-                <option value="1">Pengeluaran</option>
-                <option value="2">Pemasukan</option>
-            </select>
-        </div>
+    <!-- Kategori -->
+    <div class="flex items-center gap-2 mb-3">
+        <span class="text-sm whitespace-nowrap w-14">Kategori</span>
+        <select id="filterKategori" class="border border-gray-300 rounded text-sm p-1 flex-1">
+            <option value="">Semua</option>
+            <!-- options akan diisi via AJAX -->
+        </select>
+    </div>
 
-        <div class="mt-4 flex items-center gap-2">
-            <span>Status</span>
-            <select class="border border-gray-300 rounded-md p-2 flex-1">
-                <option value="0">Semua Status</option>
-                <option value="1">Belum Disetujui</option>
-                <option value="2">Disetujui</option>
-                <option value="3">Ditolak</option>
-            </select>
-        </div>
+    <!-- Status -->
+    <div class="flex items-center gap-2 mb-3">
+        <span class="text-sm whitespace-nowrap w-14">Status</span>
+        <select id="filterStatus"
+                class="border border-gray-300 rounded text-sm p-1 flex-1">
+            <option value="">Semua</option>
+            <option value="SMBT">Submitted</option>
+        </select>
+    </div>
 
-        <div class="mt-4 grid grid-cols-4 gap-2">
-            <button onclick="refreshTable()" class="flex items-center justify-center px-4 py-2 border border-blue-600 rounded-md group hover:bg-blue-700">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="refresh-cw" class="lucide lucide-refresh-cw w-4 h-4 mr-2 text-blue-600 group-hover:text-white"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
-                <span class="text-black group-hover:text-white">Refresh</span>
-            </button>
-
-
-        </div>
+    <!-- Tombol Aksi -->
+    <div class="grid grid-cols-3 gap-2">
+        <button id="btnRefresh" type="button"
+                class="flex items-center justify-center px-2 py-1 text-sm border border-blue-600 rounded group hover:bg-blue-700">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round"
+                 class="mr-1 text-blue-600 group-hover:text-white">
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                <path d="M8 16H3v5"></path>
+            </svg>
+            <span class="group-hover:text-white">Refresh</span>
+        </button>
     </div>
 </div>
 
@@ -74,13 +84,38 @@
 </div>
 
 @section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script>
-        $(document).ready(function () {
-             const detailUrl = '@Url.Action("DetailApproval1BOP", "BiayaOperasional")';
+        $(function () {
+            flatpickr("#start-date", { dateFormat: "d M Y", defaultDate: new Date().fp_incr(-30) });
+            flatpickr("#end-date", { dateFormat: "d M Y", defaultDate: new Date().fp_incr(1) });
 
-            const table = $('#example').DataTable({
+            $.get('@Url.Action("GetKategoriOptionsfilter", "BiayaOperasional")').done(function (data) {
+                const list = Array.isArray(data) ? data : data.$values || data.data || [];
+                const $ddl = $('#filterKategori');
+                $ddl.empty().append('<option value="">Semua</option>');
+                list.forEach(item => {
+                    $ddl.append($('<option>', { value: item.value, text: item.text }));
+                });
+            });
+        });
+
+        function buildUrl() {
+            const base = '@Url.Action("Getapproval1DataalldatabopBiayaOperasional", "BiayaOperasional")';
+            const start = $('#start-date').val() ? flatpickr.parseDate($('#start-date').val(), "d M Y").toISOString().slice(0, 10) : '';
+            const end = $('#end-date').val() ? flatpickr.parseDate($('#end-date').val(), "d M Y").toISOString().slice(0, 10) : '';
+            const kategori = $('#filterKategori').val();
+            const status = $('#filterStatus').val();
+            const params = new URLSearchParams({ startDate: start, endDate: end, kategori: kategori, status: status });
+            return `${base}?${params.toString()}`;
+        }
+
+        let table;
+        $(function () {
+            const detailUrl = '@Url.Action("DetailApproval1BOP", "BiayaOperasional")';
+            table = $('#example').DataTable({
                 ajax: {
-                    url: '@Url.Action("Getapproval1DataalldatabopBiayaOperasional", "BiayaOperasional")',
+                    url: buildUrl(),
                     dataSrc: 'data'
                 },
                 columns: [

@@ -79,12 +79,6 @@
             </svg>
             Refresh
         </button>
-        <button class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md flex items-center transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            Export
-        </button>
         <button id="openModal" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md flex items-center transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -265,6 +259,16 @@
                 $('#end-date').val(new Date(today.getTime() + 86400000).toISOString().split('T')[0]);
 
                 table = $('#example').DataTable({
+                    dom: 'Bfrtip',
+                    buttons: [
+                        {
+                            extend: 'excelHtml5',
+                            title: 'Data Rancangan Anggaran Biaya',
+                            exportOptions: {
+                                columns: ':visible:not(:first-child)'
+                            }
+                        }
+                    ],
                     processing: true,
                     scrollX: true,
                ajax: {
@@ -433,189 +437,29 @@
 
 
 
-                        function confirmSend(id) {
-            // Validasi ID
-            if (!id) {
-                Swal.fire('Error', 'ID tidak valid.', 'error');
-                return;
-            }
-
-            // Dapatkan URL endpoint
-            const baseUrl = '@Url.Action("SendSummitData", "Rancangan-Anggaran-Biaya")';
-            const url = `${baseUrl}/${id}`;
-
-            // Debug: cek URL di console
-            console.log('Mengirim ke:', url);
-
-            // Ambil CSRF token
-            const csrfToken = document.querySelector('meta[name="csrf-token"]');
-            if (!csrfToken) {
-                Swal.fire('Error', 'CSRF token tidak ditemukan.', 'error');
-                return;
-            }
-
-            // Tampilkan konfirmasi
-            Swal.fire({
+        function confirmSend(id) {
+            AppHelpers.confirmAction({
+                url: `@Url.Action("SendSummitData", "Rancangan-Anggaran-Biaya")/${id}`,
                 title: 'Kirim Data?',
                 text: "Status RAB akan diubah menjadi 'SMBT'.",
-                icon: 'warning',
-                showCancelButton: true,
                 confirmButtonText: 'Ya, Kirim!',
-                cancelButtonText: 'Batal',
-                reverseButtons: true
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    // Tampilkan loading
-                    Swal.fire({
-                        title: 'Mengirim...',
-                        text: 'Harap tunggu',
-                        allowOutsideClick: false,
-                        didOpen: () => {
-                            Swal.showLoading();
-                        }
-                    });
-
-                    // Kirim request PUT
-                    fetch(url, {
-                        method: 'PUT',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'RequestVerificationToken': csrfToken.getAttribute('content')
-                        }
-                    })
-                    .then(response => {
-                        // Jika respons tidak ok (500, 404, dll), tapi kita tetap lanjut baca JSON
-                        if (!response.ok) {
-                            throw new Error(`Server error: ${response.status} ${response.statusText}`);
-                        }
-                        return response.json();
-                    })
-                    .then(data => {
-                        // Tutup loading
-                        Swal.close();
-
-                        if (data.success) {
-                            // Sukses
-                            Swal.fire('Berhasil!', data.message, 'success').then(() => {
-                                refreshTable(); // Refresh tabel
-                            });
-                        } else {
-                            // Tentukan icon berdasarkan 'type' dari server
-                            const icon = data.type === 'info' ? 'info' :
-                                         data.type === 'warning' ? 'warning' : 'error';
-
-                            Swal.fire({
-                                title: 'Informasi',
-                                text: data.message,
-                                icon: icon,
-                                confirmButtonText: 'OK'
-                            });
-                        }
-                    })
-                    .catch(error => {
-                        // Tutup loading
-                        Swal.close();
-
-                        // Tangani error jaringan atau parsing
-                        console.error('Fetch error:', error);
-                        Swal.fire('Error', 'Gagal terhubung ke server. Cek koneksi atau coba lagi.', 'error');
-                    });
+                onSuccess: function() {
+                    refreshTable();
                 }
             });
         }
 
-
-
-                              function confirmdelete(id) {
-               // Validasi ID
-               if (!id) {
-                   Swal.fire('Error', 'ID tidak valid.', 'error');
-                   return;
-               }
-
-               // Dapatkan URL endpoint
-                  const baseUrl = '@Url.Action("deteleData", "Rancangan-Anggaran-Biaya")';
-               const url = `${baseUrl}/${id}`;
-
-               // Debug: cek URL di console
-               console.log('Mengirim ke:', url);
-
-               // Ambil CSRF token
-               const csrfToken = document.querySelector('meta[name="csrf-token"]');
-               if (!csrfToken) {
-                   Swal.fire('Error', 'CSRF token tidak ditemukan.', 'error');
-                   return;
-               }
-
-               // Tampilkan konfirmasi
-               Swal.fire({
-                   title: 'Kirim Data?',
-                   text: "Status RAB akan diubah menjadi Delete.",
-                   icon: 'warning',
-                   showCancelButton: true,
-                   confirmButtonText: 'Ya, Kirim!',
-                   cancelButtonText: 'Batal',
-                   reverseButtons: true
-               }).then((result) => {
-                   if (result.isConfirmed) {
-                       // Tampilkan loading
-                       Swal.fire({
-                           title: 'Mengirim...',
-                           text: 'Harap tunggu',
-                           allowOutsideClick: false,
-                           didOpen: () => {
-                               Swal.showLoading();
-                           }
-                       });
-
-                       // Kirim request PUT
-                       fetch(url, {
-                           method: 'PUT',
-                           headers: {
-                               'Content-Type': 'application/json',
-                               'RequestVerificationToken': csrfToken.getAttribute('content')
-                           }
-                       })
-                       .then(response => {
-                           // Jika respons tidak ok (500, 404, dll), tapi kita tetap lanjut baca JSON
-                           if (!response.ok) {
-                               throw new Error(`Server error: ${response.status} ${response.statusText}`);
-                           }
-                           return response.json();
-                       })
-                       .then(data => {
-                           // Tutup loading
-                           Swal.close();
-
-                           if (data.success) {
-                               // Sukses
-                               Swal.fire('Berhasil!', data.message, 'success').then(() => {
-                                       refreshTable(); // Refresh tabel
-                               });
-                           } else {
-                               // Tentukan icon berdasarkan 'type' dari server
-                               const icon = data.type === 'info' ? 'info' :
-                                            data.type === 'warning' ? 'warning' : 'error';
-
-                               Swal.fire({
-                                   title: 'Informasi',
-                                   text: data.message,
-                                   icon: icon,
-                                   confirmButtonText: 'OK'
-                               });
-                           }
-                       })
-                       .catch(error => {
-                           // Tutup loading
-                           Swal.close();
-
-                           // Tangani error jaringan atau parsing
-                           console.error('Fetch error:', error);
-                           Swal.fire('Error', 'Gagal terhubung ke server. Cek koneksi atau coba lagi.', 'error');
-                       });
-                   }
-               });
-           }
+        function confirmdelete(id) {
+            AppHelpers.confirmAction({
+                url: `@Url.Action("deteleData", "Rancangan-Anggaran-Biaya")/${id}`,
+                title: 'Hapus Data?',
+                text: "Status RAB akan diubah menjadi 'Delete'.",
+                confirmButtonText: 'Ya, Hapus!',
+                onSuccess: function() {
+                    refreshTable();
+                }
+            });
+        }
                             </script>
 
     <script>

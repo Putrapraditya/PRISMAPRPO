@@ -52,6 +52,15 @@
                 </div>
             </div>
         </div>
+        <div class="w-full sm:w-48">
+            <label for="filter-status" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+            <select id="filter-status" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                <option value="">Semua Status</option>
+                <option value="SMBT">Submitted</option>
+                <option value="APPR">Approved</option>
+                <option value="REJT">Rejected</option>
+            </select>
+        </div>
         <button id="apply-filter" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors mt-6 sm:mt-7">
             Apply Filter
         </button>
@@ -95,6 +104,7 @@
     </table>
 </div>
 
+<div id="modal-container"></div>
 
 </div>
 
@@ -123,8 +133,13 @@
                 ajax: {
                     url: "@Url.Action("GetApprovalRabData", "Rancangan-Anggaran-Biaya")",
                     type: 'GET',
+                    data: function (d) {
+                        d.startDate = $('#start-date').val();
+                        d.endDate = $('#end-date').val();
+                        d.status = $('#filter-status').val();
+                    },
                     dataType: 'json',
-                    dataSrc: 'data' 
+                    dataSrc: 'data'
                 },
                 columns: [
                        {
@@ -240,6 +255,36 @@
 
 
          </script>
+    <script>
+        async function showApprovalModal(itemId, newStatus, modalType) {
+            const url = `@Url.Action("GetApprovalActionModal", "Rancangan-Anggaran-Biaya")?itemId=${itemId}&newStatus=${newStatus}&modalType=${modalType}`;
+            const response = await fetch(url);
+            const modalHtml = await response.text();
+            document.getElementById('modal-container').innerHTML = modalHtml;
 
+            // Optional: add event listener for the form submission if you want to handle it with AJAX
+            const form = document.getElementById('approvalActionForm');
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const formData = new FormData(form);
 
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        body: new URLSearchParams(formData)
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        document.getElementById('approvalActionModal').remove();
+                        AppHelpers.showToast(result.message, 'success');
+                        refreshTable();
+                    } else {
+                        AppHelpers.showToast(result.message, 'error');
+                    }
+                } catch (error) {
+                    AppHelpers.showToast('An error occurred.', 'error');
+                }
+            });
+        }
+    </script>
 }

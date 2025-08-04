@@ -35,10 +35,13 @@
         <span class="text-sm whitespace-nowrap w-14">Status</span>
         <select id="filterStatus"
                 class="border border-gray-300 rounded text-sm p-1 flex-1">
-            <option value="0">Semua</option>
-            <option value="1">Belum Disetujui</option>
-            <option value="2">Disetujui</option>
-            <option value="3">Ditolak</option>
+            <option value="">Semua</option>
+            <option value="NEW">New</option>
+            <option value="SMBT">Submitted</option>
+            <option value="VFER">Need Verified</option>
+            <option value="VERIF">Verified</option>
+            <option value="DECL">Decline</option>
+            <option value="COMPL">Completed</option>
         </select>
     </div>
 
@@ -56,19 +59,6 @@
                 <path d="M8 16H3v5"></path>
             </svg>
             <span class="group-hover:text-white">Refresh</span>
-        </button>
-
-        <button type="button"
-                class="flex items-center justify-center px-2 py-1 text-sm border border-green-600 rounded group hover:bg-green-700">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                 fill="none" stroke="currentColor" stroke-width="2"
-                 stroke-linecap="round" stroke-linejoin="round"
-                 class="mr-1 text-green-600 group-hover:text-white">
-                <path d="M12 3v12" />
-                <path d="m17 8-5-5-5 5" />
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            </svg>
-            <span class="group-hover:text-white">Export</span>
         </button>
 
         <button type="button" id="openModalBtn"
@@ -249,7 +239,7 @@
             if (start) params.set('startDate', start);
             if (end)   params.set('endDate', end);
             if (kategori) params.set('kategori', kategori);
-            if (status && status !== '0') params.set('status', status);
+            if (status) params.set('status', status);
 
             return `${base}?${params.toString()}`;
         }
@@ -260,6 +250,16 @@
         let table;
         $(function () {
             table = $('#example').DataTable({
+                dom: 'Bfrtip',
+                buttons: [
+                    {
+                        extend: 'excelHtml5',
+                        title: 'Data Pengajuan Biaya Operasional',
+                        exportOptions: {
+                            columns: ':visible:not(:eq(1))' // Exclude the second column (Aksi)
+                        }
+                    }
+                ],
                 ajax: {
                     url: buildUrl(),
                     dataSrc: 'data'
@@ -394,62 +394,13 @@
 
 
         function confirmSend(id) {
-           const baseUrl = '@Url.Action("SendSummitData", "BiayaOperasional")';
-           const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-
-           Swal.fire({
-               title: 'Kirim Data?',
-               text: "Status BOP akan diubah menjadi 'Submmited'.",
-               icon: 'warning',
-               showCancelButton: true,
-               confirmButtonText: 'Ya, Kirim!',
-               cancelButtonText: 'Batal'
-           }).then((result) => {
-               if (result.isConfirmed) {
-                   fetch(`${baseUrl}/${id}`, {
-                       method: 'PUT',
-                       headers: {
-                           'Content-Type': 'application/json',
-                               'RequestVerificationToken': csrfToken
-                       }
-                   })
-                     .then(response => {
-                        // Jika respons tidak ok (500, 404, dll), tapi kita tetap lanjut baca JSON
-                        if (!response.ok) {
-                            throw new Error(`Server error: ${response.status} ${response.statusText}`);
-                        }
-                        return response.json();
-                    })
-                    .then(data => {
-                        // Tutup loading
-                        Swal.close();
-
-                        if (data.success) {
-                            // Sukses
-                            Swal.fire('Berhasil!', data.message, 'success').then(() => {
-                                refreshTable(); // Refresh tabel
-                            });
-                        } else {
-                            // Tentukan icon berdasarkan 'type' dari server
-                            const icon = data.type === 'info' ? 'info' :
-                                         data.type === 'warning' ? 'warning' : 'error';
-
-                            Swal.fire({
-                                title: 'Informasi',
-                                text: data.message,
-                                icon: icon,
-                                confirmButtonText: 'OK'
-                            });
-                        }
-                    })
-                    .catch(error => {
-                        // Tutup loading
-                        Swal.close();
-
-                        // Tangani error jaringan atau parsing
-                        console.error('Fetch error:', error);
-                        Swal.fire('Error', 'Gagal terhubung ke server. Cek koneksi atau coba lagi.', 'error');
-                    });
+            AppHelpers.confirmAction({
+                url: `@Url.Action("SendSummitData", "BiayaOperasional")/${id}`,
+                title: 'Kirim Data?',
+                text: "Status BOP akan diubah menjadi 'Submmited'.",
+                confirmButtonText: 'Ya, Kirim!',
+                onSuccess: function() {
+                    refreshTable();
                 }
             });
         }
