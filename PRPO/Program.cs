@@ -7,6 +7,7 @@ using PRPO.Helpers;
 using PRPO.Middlewares;
 using PRPO.Core.Interfaces;
 using PRPO.Service;
+using PRPO.Services;
 using QuestPDF.Infrastructure;
 using System.Data;
 
@@ -63,6 +64,7 @@ builder.Services.AddScoped<PrismaDbContext>();
 builder.Services.AddSingleton<PRPO.Services.MenuCacheTokenService>();
 builder.Services.AddScoped<DocumentNumberHelper>();
 builder.Services.AddScoped<PdfGeneratorService>();
+builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpContextAccessor();

@@ -110,15 +110,15 @@
     </div>
 
     <div class="flex justify-end space-x-2 mt-4">
-        <button onclick="showPinModal('@ViewBag.bopId', 'VERIF')" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-grenn-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 flex items-center gap-2">
+        <button onclick="showApprovalModal('@ViewBag.bopId', 'VERIF', 'pin', 'Validat2Pin')" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-grenn-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 flex items-center gap-2">
             <i data-lucide="check"></i>
             Verified
         </button>
-        <button onclick="showPinModal('@ViewBag.bopId', 'NEW')" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 flex items-center gap-2">
+        <button onclick="showApprovalModal('@ViewBag.bopId', 'NEW', 'keterangan', 'Validat2Pin')" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 flex items-center gap-2">
             <i data-lucide="pencil"></i>
             Revise
         </button>
-        <button onclick="showPinModal('@ViewBag.bopId', 'DECL')" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 flex items-center gap-2">
+        <button onclick="showApprovalModal('@ViewBag.bopId', 'DECL', 'keterangan', 'Validat2Pin')" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 flex items-center gap-2">
             <i data-lucide="x"></i>
             Decline
         </button>
@@ -127,6 +127,8 @@
 
 @await Html.PartialAsync("_FileViewerList")
 @await Html.PartialAsync("_ImageViewerModal")
+
+<div id="modal-container"></div>
 
 
 <script type="module">
@@ -219,107 +221,35 @@
 
                         const approvalIndexUrl = '@Url.Action("Approval2", "BiayaOperasional")';
 
-                      async function showPinModal(rabId, newStatus) {
-            const response = await  fetch(`@Url.Action("pin-modal2", "BiayaOperasional")?rabId=${rabId}&newStatus=${newStatus}`)
-            const html = await response.text();
-            const wrapper = document.createElement('div');
-            wrapper.innerHTML = html;
-            document.body.appendChild(wrapper);
+        async function showApprovalModal(itemId, newStatus, modalType, formAction) {
+            const url = `@Url.Action("GetApprovalActionModal", "BiayaOperasional")?itemId=${itemId}&newStatus=${newStatus}&modalType=${modalType}&formAction=${formAction}`;
+            const response = await fetch(url);
+            const modalHtml = await response.text();
+            document.getElementById('modal-container').innerHTML = modalHtml;
 
-            // Tampilkan modal PIN
-            document.getElementById('pinModal').classList.remove('hidden');
-        }
-
-
-
-              document.addEventListener('submit', async function (e) {
-            if (e.target.id === 'pinForm' || e.target.id === 'keteranganForm') {
+            const form = document.getElementById('approvalActionForm');
+            form.addEventListener('submit', async function (e) {
                 e.preventDefault();
-
-                const form = e.target;
-                const submitButton = form.querySelector('button[type="submit"]');
-                showLoadingButton(submitButton);
-
                 const formData = new FormData(form);
 
-                const response = await fetch(form.action, {
-                    method: 'POST',
-                    body: formData
-                });
-
-                const contentType = response.headers.get("content-type");
-
-                if (contentType && contentType.includes("application/json")) {
-                    const result = await response.json();
-
-                    hideLoadingButton(submitButton);
-
-                          if (!result.success) {
-            if (result.message === "PIN salah.") {
-                // Tampilkan error di bawah input PIN
-                const pinError = document.querySelector('[asp-validation-for="PIN"]');
-                if (pinError) {
-                    pinError.textContent = result.message;
-                } else {
-                    showToast(result.message, "error");
-                }
-
-            } else if (result.message === "Keterangan diperlukan.") {
-                const url = new URL(form.action.replace('validate-pin', 'keterangan-modal'));
-                const params = new URLSearchParams(formData);
-                url.search = params;
-
-                fetch(url)
-                    .then(res => res.text())
-                    .then(html => {
-                        const modal = document.getElementById('keteranganModal');
-                        if (modal) modal.remove();
-                        document.body.insertAdjacentHTML('beforeend', html);
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        body: new URLSearchParams(formData)
                     });
-
-            } else {
-                showToast(result.message, "error");
-            }
-
-            hideLoadingButton(submitButton);
-
-        } else {
-            closePinModal();
-            closeKeteranganModal();
-            showToast(result.message, "success");
-
-            setTimeout(() => {
-                window.location.href = approvalIndexUrl;
-            }, 1500);
-        }
-                } else {
-                    const html = await response.text();
-
-                    hideLoadingButton(submitButton);
-
-                    const modal = document.getElementById('keteranganModal');
-                    if (modal) modal.remove();
-
-                    document.body.insertAdjacentHTML('beforeend', html);
+                    const result = await response.json();
+                    if (result.success) {
+                        document.getElementById('approvalActionModal').remove();
+                        AppHelpers.showToast(result.message, 'success');
+                        setTimeout(() => { window.location.href = approvalIndexUrl; }, 1500);
+                    } else {
+                        AppHelpers.showToast(result.message, 'error');
+                    }
+                } catch (error) {
+                    AppHelpers.showToast('An error occurred.', 'error');
                 }
-            }
-        });
-
-
-            function closePinModal() {
-        const modal = document.getElementById('pinModal');
-        if (modal) {
-            modal.classList.add('hidden');
-            modal.remove(); // Hapus dari DOM agar tidak duplikat di next open
+            });
         }
-    }
-        function closeKeteranganModal() {
-        const modal = document.getElementById('keteranganModal');
-        if (modal) {
-            modal.classList.add('hidden');
-            modal.remove();
-        }
-    }
 </script>
 <script>
     function showLoadingButton(button) {

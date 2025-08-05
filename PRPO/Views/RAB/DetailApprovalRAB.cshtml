@@ -81,19 +81,19 @@
             </button>
 
             <!-- Approve -->
-            <button onclick="showPinModal('@Model.Id', 'APPR')" class="flex items-center justify-center px-3 py-2 border border-green-600 rounded-md group hover:bg-blue-700 transition-colors">
+            <button onclick="showApprovalModal('@Model.Id', 'APPR', 'pin')" class="flex items-center justify-center px-3 py-2 border border-green-600 rounded-md group hover:bg-blue-700 transition-colors">
                 <i data-lucide="check" class="w-4 h-4 mr-1 sm:mr-2 text-green-600 group-hover:text-white"></i>
                 <span class="text-xs sm:text-sm text-black group-hover:text-white">Approve</span>
             </button>
 
             <!-- Revision -->
-            <button onclick="showPinModal('@Model.Id', 'NEW')" class="flex items-center justify-center px-3 py-2 border border-yellow-600 rounded-md group hover:bg-blue-700 transition-colors">
+            <button onclick="showApprovalModal('@Model.Id', 'NEW', 'keterangan')" class="flex items-center justify-center px-3 py-2 border border-yellow-600 rounded-md group hover:bg-blue-700 transition-colors">
                 <i data-lucide="undo-2" class="w-4 h-4 mr-1 sm:mr-2 text-yellow-600 group-hover:text-white"></i>
                 <span class="text-xs sm:text-sm text-black group-hover:text-white">Revision</span>
             </button>
 
             <!-- Decline -->
-            <button onclick="showPinModal('@Model.Id', 'DECL')" class="flex items-center justify-center px-3 py-2 border border-red-600 rounded-md group hover:bg-blue-700 transition-colors">
+            <button onclick="showApprovalModal('@Model.Id', 'DECL', 'keterangan')" class="flex items-center justify-center px-3 py-2 border border-red-600 rounded-md group hover:bg-blue-700 transition-colors">
                 <i data-lucide="x" class="w-4 h-4 mr-1 sm:mr-2 text-red-600 group-hover:text-white"></i>
                 <span class="text-xs sm:text-sm text-black group-hover:text-white">Decline</span>
             </button>

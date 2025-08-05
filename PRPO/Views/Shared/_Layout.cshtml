@@ -33,6 +33,7 @@
 
     <!-- DataTables DateTime plugin CSS -->
     <link rel="stylesheet" href="https://cdn.datatables.net/datetime/1.5.5/css/dataTables.dateTime.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
     @* <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css"> *@
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
     <script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
@@ -255,6 +256,10 @@
 
             <!-- DataTables DateTime plugin -->
             <script src="https://cdn.datatables.net/datetime/1.5.5/js/dataTables.dateTime.min.js"></script>
+            <!-- DataTables Buttons plugin -->
+            <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+            <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
             <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
             <script src="https://unpkg.com/lucide@latest"></script>
             <div class="flex-1 md:ml-64 p-6">
@@ -267,6 +272,7 @@
         </div>
     </div>
 
+    <script src="~/js/app-helpers.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 
     <script>
