@@ -20,8 +20,8 @@
     public string DibuatOleh { get; set; }
     public string Mengetahui { get; set; }
     public string LogoPath { get; set; } = "wwwroot/Image/Logo.jpg";
-    public string QRcode { get; set; }
-    // Material Items
+    public string? QRcode { get; set; }         // path file QR (opsional)
+    public byte[]? QRcodeBytes { get; set; }      // Material Items
     public List<DetailBOPPdfViewModel> DetailBOP { get; set; }
 
 }

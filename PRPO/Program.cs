@@ -71,6 +71,8 @@ builder.Services.AddHttpContextAccessor();
 // repository
 builder.Services.AddScoped<IInfrastrukturRepository, InfrastrukturRepository>();
 builder.Services.AddScoped<IPermissionService, PermissionService>();
+builder.Services.AddScoped<PRPO.Services.IBopPdfService, PRPO.Services.BopPdfService>();
+
 builder.Services.AddMiniProfiler(options =>
 {
     options.RouteBasePath = "/profiler"; // path akses MiniProfiler

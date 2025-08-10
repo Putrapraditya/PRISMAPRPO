@@ -360,7 +360,7 @@
 
               function handleMaterialSelection(material) {
             document.getElementById('uraianMaterial').value = material.namaBarang;
-            document.getElementById('selectedMaterialKode').value = material.rabDetailId;
+            document.getElementById('selectedMaterialKode').value = material.rabId;
 
             // Validasi untuk material UMUM
         const isUmum = material.namaBarang.trim().toUpperCase() === 'UMUM';
@@ -482,6 +482,7 @@
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.groupDisplay}</td>
                                 <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.satuanDisplay}</td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.kuantitas}</td>
                                 <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${formatCurrency(material.hargaSatuan)}</td>
                             `;
 

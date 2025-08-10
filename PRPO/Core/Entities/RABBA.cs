@@ -107,7 +107,7 @@ namespace PRPO.Core.Entities
         public string Gambar_Dua { get; set; }
 
         // Navigasi ke Header
-        public TrRAB_BAHdr TrRAB_BAHdr { get; set; }
+        public TrRAB_BAHdr? TrRAB_BAHdr { get; set; }
 
 
         [ForeignKey(nameof(Uraian_material))]

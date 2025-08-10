@@ -250,7 +250,6 @@
         let table;
         $(function () {
             table = $('#example').DataTable({
-                dom: 'Bfrtip',
                 buttons: [
                     {
                         extend: 'excelHtml5',
@@ -291,7 +290,7 @@
                                 </a>`;
                             if (row.candownload)
                                 html += `
-                                  <a href="#">
+                                  <a href="@Url.Action("GenerateBopPDF", "BiayaOperasional")/${data.id}">
                          <button type="button" class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
                              <i data-lucide="download"></i>
                          </button>
@@ -451,7 +450,8 @@
             document.getElementById('tahap').textContent = rab.tahap;
             document.getElementById('kategori').textContent = rab.kategori;
             document.getElementById('tipe_unit').textContent = rab.tipeUnit;
-            document.getElementById('no_rek_pengaju').value = rab.accountNumber;
+        document.getElementById('uraian_pekerjaan').textContent = rab.uraianPekerjaan;
+        document.getElementById('no_rek_pengaju').value = rab.accountNumber;
             closeModalrab();
         }
 

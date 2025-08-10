@@ -1,0 +1,654 @@
+Time: 2025-08-08 09:25:34
+Path: /Rancangan-Anggaran-Biaya/GetMaterialListRABBA/0cfe33d4-70b2-4b81-89bc-06f38886d75a
+Status Code: 200 (OK)
+Error Code: 1002
+Error Type: InvalidOperationException
+Message: The LINQ expression 'DbSet<RabDetail>()
+    .Where(rd => rd.Rabhdrid == __id_0 && rd.Uraian_material != null)
+    .GroupBy(rd => new { 
+        Uraian_material = rd.Uraian_material, 
+        tipe_material = rd.tipe_material
+     })
+    .SelectMany(g => g.Key.tipe_material == "Ops" ? DbSet<MsSewa>()
+        .Where(ms => ms.Id == g.Key.Uraian_material.Value)
+        .Select(ms => new { 
+            Id = ms.Id, 
+            kode = ms.kodeItem, 
+            kodeCoa = ms.KodeCoa, 
+            NamaBarang = ms.namaItem, 
+            kuantitas = g
+                .AsQueryable()
+                .Sum(rd => (decimal?)(decimal)rd.Volume) ?? 0, 
+            groupDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == ms.GroupId && l.Kode == "SPRDGR")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            TipeDisplay = null, 
+            merkDisplay = null, 
+            satuanDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == ms.SatuanId && l.Kode == "SSTUAN")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            HargaSatuan = ms.HargaSatuan
+         }) : DbSet<MSInfrastruktur>()
+        .Where(mi => mi.Id == g.Key.Uraian_material.Value)
+        .Select(mi => new { 
+            Id = mi.Id, 
+            kode = mi.KodeBarang, 
+            kodeCoa = mi.KodeCoa, 
+            NamaBarang = mi.NamaBarang, 
+            kuantitas = g
+                .AsQueryable()
+                .Sum(rd => (decimal?)(decimal)rd.Volume) ?? 0, 
+            groupDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "IPRDGR")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            TipeDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "TPRDTI")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            merkDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "IPRDMR")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            satuanDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.SatuanId && l.Kode == "ISTUAN")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            HargaSatuan = mi.HargaSatuan
+         }))' could not be translated. Either rewrite the query in a form that can be translated, or switch to client evaluation explicitly by inserting a call to 'AsEnumerable', 'AsAsyncEnumerable', 'ToList', or 'ToListAsync'. See https://go.microsoft.com/fwlink/?linkid=2101038 for more information.
+Error Message: Invalid operation: The LINQ expression 'DbSet<RabDetail>()
+    .Where(rd => rd.Rabhdrid == __id_0 && rd.Uraian_material != null)
+    .GroupBy(rd => new { 
+        Uraian_material = rd.Uraian_material, 
+        tipe_material = rd.tipe_material
+     })
+    .SelectMany(g => g.Key.tipe_material == "Ops" ? DbSet<MsSewa>()
+        .Where(ms => ms.Id == g.Key.Uraian_material.Value)
+        .Select(ms => new { 
+            Id = ms.Id, 
+            kode = ms.kodeItem, 
+            kodeCoa = ms.KodeCoa, 
+            NamaBarang = ms.namaItem, 
+            kuantitas = g
+                .AsQueryable()
+                .Sum(rd => (decimal?)(decimal)rd.Volume) ?? 0, 
+            groupDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == ms.GroupId && l.Kode == "SPRDGR")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            TipeDisplay = null, 
+            merkDisplay = null, 
+            satuanDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == ms.SatuanId && l.Kode == "SSTUAN")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            HargaSatuan = ms.HargaSatuan
+         }) : DbSet<MSInfrastruktur>()
+        .Where(mi => mi.Id == g.Key.Uraian_material.Value)
+        .Select(mi => new { 
+            Id = mi.Id, 
+            kode = mi.KodeBarang, 
+            kodeCoa = mi.KodeCoa, 
+            NamaBarang = mi.NamaBarang, 
+            kuantitas = g
+                .AsQueryable()
+                .Sum(rd => (decimal?)(decimal)rd.Volume) ?? 0, 
+            groupDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "IPRDGR")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            TipeDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "TPRDTI")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            merkDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "IPRDMR")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            satuanDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.SatuanId && l.Kode == "ISTUAN")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            HargaSatuan = mi.HargaSatuan
+         }))' could not be translated. Either rewrite the query in a form that can be translated, or switch to client evaluation explicitly by inserting a call to 'AsEnumerable', 'AsAsyncEnumerable', 'ToList', or 'ToListAsync'. See https://go.microsoft.com/fwlink/?linkid=2101038 for more information.
+Stack Trace:    at Microsoft.EntityFrameworkCore.Query.Internal.NavigationExpandingExpressionVisitor.VisitMethodCall(MethodCallExpression methodCallExpression)
+   at Microsoft.EntityFrameworkCore.Query.Internal.NavigationExpandingExpressionVisitor.Expand(Expression query)
+   at Microsoft.EntityFrameworkCore.Query.QueryTranslationPreprocessor.Process(Expression query)
+   at Microsoft.EntityFrameworkCore.Query.QueryCompilationContext.CreateQueryExecutorExpression[TResult](Expression query)
+   at Microsoft.EntityFrameworkCore.Query.QueryCompilationContext.CreateQueryExecutor[TResult](Expression query)
+   at Microsoft.EntityFrameworkCore.Storage.Database.CompileQuery[TResult](Expression query, Boolean async)
+   at Microsoft.EntityFrameworkCore.Query.Internal.QueryCompiler.CompileQueryCore[TResult](IDatabase database, Expression query, IModel model, Boolean async)
+   at Microsoft.EntityFrameworkCore.Query.Internal.QueryCompiler.<>c__DisplayClass11_0`1.<ExecuteCore>b__0()
+   at Microsoft.EntityFrameworkCore.Query.Internal.CompiledQueryCache.GetOrAddQuery[TResult](Object cacheKey, Func`1 compiler)
+   at Microsoft.EntityFrameworkCore.Query.Internal.QueryCompiler.ExecuteCore[TResult](Expression query, Boolean async, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.QueryCompiler.ExecuteAsync[TResult](Expression query, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.EntityQueryProvider.ExecuteAsync[TResult](Expression expression, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.EntityQueryable`1.GetAsyncEnumerator(CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.ConfiguredCancelableAsyncEnumerable`1.GetAsyncEnumerator()
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at PRPO.Controllers.RABController.GetMaterialListRABBA(Guid id) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\RABController.Rancangan.cs:line 1328
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfIActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Logged|12_1(ControllerActionInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.InvokeFilterPipelineAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Program.<>c.<<<Main>$>b__0_5>d.MoveNext() in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Program.cs:line 142
+--- End of stack trace from previous location ---
+   at StackExchange.Profiling.MiniProfilerMiddleware.Invoke(HttpContext context) in C:\projects\dotnet\src\MiniProfiler.AspNetCore\MiniProfilerMiddleware.cs:line 94
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------
+Time: 2025-08-08 09:25:38
+Path: /Rancangan-Anggaran-Biaya/GetMaterialListRABBA/0cfe33d4-70b2-4b81-89bc-06f38886d75a
+Status Code: 200 (OK)
+Error Code: 1002
+Error Type: InvalidOperationException
+Message: The LINQ expression 'DbSet<RabDetail>()
+    .Where(rd => rd.Rabhdrid == __id_0 && rd.Uraian_material != null)
+    .GroupBy(rd => new { 
+        Uraian_material = rd.Uraian_material, 
+        tipe_material = rd.tipe_material
+     })
+    .SelectMany(g => g.Key.tipe_material == "Ops" ? DbSet<MsSewa>()
+        .Where(ms => ms.Id == g.Key.Uraian_material.Value)
+        .Select(ms => new { 
+            Id = ms.Id, 
+            kode = ms.kodeItem, 
+            kodeCoa = ms.KodeCoa, 
+            NamaBarang = ms.namaItem, 
+            kuantitas = g
+                .AsQueryable()
+                .Sum(rd => (decimal?)(decimal)rd.Volume) ?? 0, 
+            groupDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == ms.GroupId && l.Kode == "SPRDGR")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            TipeDisplay = null, 
+            merkDisplay = null, 
+            satuanDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == ms.SatuanId && l.Kode == "SSTUAN")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            HargaSatuan = ms.HargaSatuan
+         }) : DbSet<MSInfrastruktur>()
+        .Where(mi => mi.Id == g.Key.Uraian_material.Value)
+        .Select(mi => new { 
+            Id = mi.Id, 
+            kode = mi.KodeBarang, 
+            kodeCoa = mi.KodeCoa, 
+            NamaBarang = mi.NamaBarang, 
+            kuantitas = g
+                .AsQueryable()
+                .Sum(rd => (decimal?)(decimal)rd.Volume) ?? 0, 
+            groupDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "IPRDGR")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            TipeDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "TPRDTI")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            merkDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "IPRDMR")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            satuanDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.SatuanId && l.Kode == "ISTUAN")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            HargaSatuan = mi.HargaSatuan
+         }))' could not be translated. Either rewrite the query in a form that can be translated, or switch to client evaluation explicitly by inserting a call to 'AsEnumerable', 'AsAsyncEnumerable', 'ToList', or 'ToListAsync'. See https://go.microsoft.com/fwlink/?linkid=2101038 for more information.
+Error Message: Invalid operation: The LINQ expression 'DbSet<RabDetail>()
+    .Where(rd => rd.Rabhdrid == __id_0 && rd.Uraian_material != null)
+    .GroupBy(rd => new { 
+        Uraian_material = rd.Uraian_material, 
+        tipe_material = rd.tipe_material
+     })
+    .SelectMany(g => g.Key.tipe_material == "Ops" ? DbSet<MsSewa>()
+        .Where(ms => ms.Id == g.Key.Uraian_material.Value)
+        .Select(ms => new { 
+            Id = ms.Id, 
+            kode = ms.kodeItem, 
+            kodeCoa = ms.KodeCoa, 
+            NamaBarang = ms.namaItem, 
+            kuantitas = g
+                .AsQueryable()
+                .Sum(rd => (decimal?)(decimal)rd.Volume) ?? 0, 
+            groupDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == ms.GroupId && l.Kode == "SPRDGR")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            TipeDisplay = null, 
+            merkDisplay = null, 
+            satuanDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == ms.SatuanId && l.Kode == "SSTUAN")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            HargaSatuan = ms.HargaSatuan
+         }) : DbSet<MSInfrastruktur>()
+        .Where(mi => mi.Id == g.Key.Uraian_material.Value)
+        .Select(mi => new { 
+            Id = mi.Id, 
+            kode = mi.KodeBarang, 
+            kodeCoa = mi.KodeCoa, 
+            NamaBarang = mi.NamaBarang, 
+            kuantitas = g
+                .AsQueryable()
+                .Sum(rd => (decimal?)(decimal)rd.Volume) ?? 0, 
+            groupDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "IPRDGR")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            TipeDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "TPRDTI")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            merkDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "IPRDMR")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            satuanDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.SatuanId && l.Kode == "ISTUAN")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            HargaSatuan = mi.HargaSatuan
+         }))' could not be translated. Either rewrite the query in a form that can be translated, or switch to client evaluation explicitly by inserting a call to 'AsEnumerable', 'AsAsyncEnumerable', 'ToList', or 'ToListAsync'. See https://go.microsoft.com/fwlink/?linkid=2101038 for more information.
+Stack Trace:    at Microsoft.EntityFrameworkCore.Query.Internal.NavigationExpandingExpressionVisitor.VisitMethodCall(MethodCallExpression methodCallExpression)
+   at Microsoft.EntityFrameworkCore.Query.Internal.NavigationExpandingExpressionVisitor.Expand(Expression query)
+   at Microsoft.EntityFrameworkCore.Query.QueryTranslationPreprocessor.Process(Expression query)
+   at Microsoft.EntityFrameworkCore.Query.QueryCompilationContext.CreateQueryExecutorExpression[TResult](Expression query)
+   at Microsoft.EntityFrameworkCore.Query.QueryCompilationContext.CreateQueryExecutor[TResult](Expression query)
+   at Microsoft.EntityFrameworkCore.Storage.Database.CompileQuery[TResult](Expression query, Boolean async)
+   at Microsoft.EntityFrameworkCore.Query.Internal.QueryCompiler.CompileQueryCore[TResult](IDatabase database, Expression query, IModel model, Boolean async)
+   at Microsoft.EntityFrameworkCore.Query.Internal.QueryCompiler.<>c__DisplayClass11_0`1.<ExecuteCore>b__0()
+   at Microsoft.EntityFrameworkCore.Query.Internal.CompiledQueryCache.GetOrAddQuery[TResult](Object cacheKey, Func`1 compiler)
+   at Microsoft.EntityFrameworkCore.Query.Internal.QueryCompiler.ExecuteCore[TResult](Expression query, Boolean async, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.QueryCompiler.ExecuteAsync[TResult](Expression query, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.EntityQueryProvider.ExecuteAsync[TResult](Expression expression, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.EntityQueryable`1.GetAsyncEnumerator(CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.ConfiguredCancelableAsyncEnumerable`1.GetAsyncEnumerator()
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at PRPO.Controllers.RABController.GetMaterialListRABBA(Guid id) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\RABController.Rancangan.cs:line 1328
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfIActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Logged|12_1(ControllerActionInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.InvokeFilterPipelineAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Program.<>c.<<<Main>$>b__0_5>d.MoveNext() in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Program.cs:line 142
+--- End of stack trace from previous location ---
+   at StackExchange.Profiling.MiniProfilerMiddleware.Invoke(HttpContext context) in C:\projects\dotnet\src\MiniProfiler.AspNetCore\MiniProfilerMiddleware.cs:line 94
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------
+Time: 2025-08-08 09:25:46
+Path: /Rancangan-Anggaran-Biaya/GetMaterialListRABBA/0cfe33d4-70b2-4b81-89bc-06f38886d75a
+Status Code: 200 (OK)
+Error Code: 1002
+Error Type: InvalidOperationException
+Message: The LINQ expression 'DbSet<RabDetail>()
+    .Where(rd => rd.Rabhdrid == __id_0 && rd.Uraian_material != null)
+    .GroupBy(rd => new { 
+        Uraian_material = rd.Uraian_material, 
+        tipe_material = rd.tipe_material
+     })
+    .SelectMany(g => g.Key.tipe_material == "Ops" ? DbSet<MsSewa>()
+        .Where(ms => ms.Id == g.Key.Uraian_material.Value)
+        .Select(ms => new { 
+            Id = ms.Id, 
+            kode = ms.kodeItem, 
+            kodeCoa = ms.KodeCoa, 
+            NamaBarang = ms.namaItem, 
+            kuantitas = g
+                .AsQueryable()
+                .Sum(rd => (decimal?)(decimal)rd.Volume) ?? 0, 
+            groupDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == ms.GroupId && l.Kode == "SPRDGR")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            TipeDisplay = null, 
+            merkDisplay = null, 
+            satuanDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == ms.SatuanId && l.Kode == "SSTUAN")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            HargaSatuan = ms.HargaSatuan
+         }) : DbSet<MSInfrastruktur>()
+        .Where(mi => mi.Id == g.Key.Uraian_material.Value)
+        .Select(mi => new { 
+            Id = mi.Id, 
+            kode = mi.KodeBarang, 
+            kodeCoa = mi.KodeCoa, 
+            NamaBarang = mi.NamaBarang, 
+            kuantitas = g
+                .AsQueryable()
+                .Sum(rd => (decimal?)(decimal)rd.Volume) ?? 0, 
+            groupDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "IPRDGR")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            TipeDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "TPRDTI")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            merkDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "IPRDMR")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            satuanDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.SatuanId && l.Kode == "ISTUAN")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            HargaSatuan = mi.HargaSatuan
+         }))' could not be translated. Either rewrite the query in a form that can be translated, or switch to client evaluation explicitly by inserting a call to 'AsEnumerable', 'AsAsyncEnumerable', 'ToList', or 'ToListAsync'. See https://go.microsoft.com/fwlink/?linkid=2101038 for more information.
+Error Message: Invalid operation: The LINQ expression 'DbSet<RabDetail>()
+    .Where(rd => rd.Rabhdrid == __id_0 && rd.Uraian_material != null)
+    .GroupBy(rd => new { 
+        Uraian_material = rd.Uraian_material, 
+        tipe_material = rd.tipe_material
+     })
+    .SelectMany(g => g.Key.tipe_material == "Ops" ? DbSet<MsSewa>()
+        .Where(ms => ms.Id == g.Key.Uraian_material.Value)
+        .Select(ms => new { 
+            Id = ms.Id, 
+            kode = ms.kodeItem, 
+            kodeCoa = ms.KodeCoa, 
+            NamaBarang = ms.namaItem, 
+            kuantitas = g
+                .AsQueryable()
+                .Sum(rd => (decimal?)(decimal)rd.Volume) ?? 0, 
+            groupDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == ms.GroupId && l.Kode == "SPRDGR")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            TipeDisplay = null, 
+            merkDisplay = null, 
+            satuanDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == ms.SatuanId && l.Kode == "SSTUAN")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            HargaSatuan = ms.HargaSatuan
+         }) : DbSet<MSInfrastruktur>()
+        .Where(mi => mi.Id == g.Key.Uraian_material.Value)
+        .Select(mi => new { 
+            Id = mi.Id, 
+            kode = mi.KodeBarang, 
+            kodeCoa = mi.KodeCoa, 
+            NamaBarang = mi.NamaBarang, 
+            kuantitas = g
+                .AsQueryable()
+                .Sum(rd => (decimal?)(decimal)rd.Volume) ?? 0, 
+            groupDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "IPRDGR")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            TipeDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "TPRDTI")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            merkDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.GroupId && l.Kode == "IPRDMR")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            satuanDisplay = DbSet<LookupDetail>()
+                .Where(l => l.KodeLookup == mi.SatuanId && l.Kode == "ISTUAN")
+                .Select(l => l.DisplayLookup)
+                .FirstOrDefault(), 
+            HargaSatuan = mi.HargaSatuan
+         }))' could not be translated. Either rewrite the query in a form that can be translated, or switch to client evaluation explicitly by inserting a call to 'AsEnumerable', 'AsAsyncEnumerable', 'ToList', or 'ToListAsync'. See https://go.microsoft.com/fwlink/?linkid=2101038 for more information.
+Stack Trace:    at Microsoft.EntityFrameworkCore.Query.Internal.NavigationExpandingExpressionVisitor.VisitMethodCall(MethodCallExpression methodCallExpression)
+   at Microsoft.EntityFrameworkCore.Query.Internal.NavigationExpandingExpressionVisitor.Expand(Expression query)
+   at Microsoft.EntityFrameworkCore.Query.QueryTranslationPreprocessor.Process(Expression query)
+   at Microsoft.EntityFrameworkCore.Query.QueryCompilationContext.CreateQueryExecutorExpression[TResult](Expression query)
+   at Microsoft.EntityFrameworkCore.Query.QueryCompilationContext.CreateQueryExecutor[TResult](Expression query)
+   at Microsoft.EntityFrameworkCore.Storage.Database.CompileQuery[TResult](Expression query, Boolean async)
+   at Microsoft.EntityFrameworkCore.Query.Internal.QueryCompiler.CompileQueryCore[TResult](IDatabase database, Expression query, IModel model, Boolean async)
+   at Microsoft.EntityFrameworkCore.Query.Internal.QueryCompiler.<>c__DisplayClass11_0`1.<ExecuteCore>b__0()
+   at Microsoft.EntityFrameworkCore.Query.Internal.CompiledQueryCache.GetOrAddQuery[TResult](Object cacheKey, Func`1 compiler)
+   at Microsoft.EntityFrameworkCore.Query.Internal.QueryCompiler.ExecuteCore[TResult](Expression query, Boolean async, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.QueryCompiler.ExecuteAsync[TResult](Expression query, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.EntityQueryProvider.ExecuteAsync[TResult](Expression expression, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.EntityQueryable`1.GetAsyncEnumerator(CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.ConfiguredCancelableAsyncEnumerable`1.GetAsyncEnumerator()
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at PRPO.Controllers.RABController.GetMaterialListRABBA(Guid id) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\RABController.Rancangan.cs:line 1328
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfIActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Logged|12_1(ControllerActionInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.InvokeFilterPipelineAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Program.<>c.<<<Main>$>b__0_5>d.MoveNext() in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Program.cs:line 142
+--- End of stack trace from previous location ---
+   at StackExchange.Profiling.MiniProfilerMiddleware.Invoke(HttpContext context) in C:\projects\dotnet\src\MiniProfiler.AspNetCore\MiniProfilerMiddleware.cs:line 94
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------
+Time: 2025-08-08 09:55:07
+Path: /Rancangan-Anggaran-Biaya/AddDetailRABBA/e6932358-699c-441e-b348-41b9119f38aa
+Manual Log: Notification set: Berhasil! - Data berhasil disimpan.
+--------------------------------------------------
+Time: 2025-08-08 13:25:55
+Path: /Rancangan-Anggaran-Biaya/AddDetailRABBA/e6932358-699c-441e-b348-41b9119f38aa
+Status Code: 200 (OK)
+Error Code: 1008
+Error Type: SqlException
+Message: The text data type cannot be selected as DISTINCT because it is not comparable.
+Error Message: SQL Error: The text data type cannot be selected as DISTINCT because it is not comparable.
+Stack Trace:    at Microsoft.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__195_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at PRPO.Controllers.RABController.AddDataBA(Guid id) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\RABController.Rancangan.cs:line 1307
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfIActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Logged|12_1(ControllerActionInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Program.<>c.<<<Main>$>b__0_5>d.MoveNext() in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Program.cs:line 142
+--- End of stack trace from previous location ---
+   at StackExchange.Profiling.MiniProfilerMiddleware.Invoke(HttpContext context) in C:\projects\dotnet\src\MiniProfiler.AspNetCore\MiniProfilerMiddleware.cs:line 94
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------
+Time: 2025-08-08 13:31:57
+Path: /Rancangan-Anggaran-Biaya/AddDetailRABBA/e6932358-699c-441e-b348-41b9119f38aa
+Status Code: 200 (OK)
+Error Code: 1008
+Error Type: SqlException
+Message: The text data type cannot be selected as DISTINCT because it is not comparable.
+Error Message: SQL Error: The text data type cannot be selected as DISTINCT because it is not comparable.
+Stack Trace:    at Microsoft.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__195_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at PRPO.Controllers.RABController.AddDataBA(Guid id) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\RABController.Rancangan.cs:line 1307
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfIActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Logged|12_1(ControllerActionInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Program.<>c.<<<Main>$>b__0_5>d.MoveNext() in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Program.cs:line 142
+--- End of stack trace from previous location ---
+   at StackExchange.Profiling.MiniProfilerMiddleware.Invoke(HttpContext context) in C:\projects\dotnet\src\MiniProfiler.AspNetCore\MiniProfilerMiddleware.cs:line 94
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------
+Time: 2025-08-08 13:33:51
+Path: /Rancangan-Anggaran-Biaya/AddDetailRABBA/e6932358-699c-441e-b348-41b9119f38aa
+Status Code: 200 (OK)
+Error Code: 9999
+Error Type: SqlNullValueException
+Message: Data is Null. This method or property cannot be called on Null values.
+Error Message: Internal server error
+Stack Trace:    at Microsoft.Data.SqlClient.SqlDataReader.GetString(Int32 i)
+   at lambda_method1137(Closure, DbDataReader, Int32[])
+   at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.BufferedDataRecord.ReadObject(DbDataReader reader, Int32 ordinal, ReaderColumn column)
+   at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.BufferedDataRecord.ReadRow()
+   at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.BufferedDataRecord.InitializeAsync(DbDataReader reader, IReadOnlyList`1 columns, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.InitializeAsync(IReadOnlyList`1 columns, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.InitializeAsync(IReadOnlyList`1 columns, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at PRPO.Controllers.RABController.AddDataBA(Guid id) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\RABController.Rancangan.cs:line 1298
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfIActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Logged|12_1(ControllerActionInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Program.<>c.<<<Main>$>b__0_5>d.MoveNext() in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Program.cs:line 142
+--- End of stack trace from previous location ---
+   at StackExchange.Profiling.MiniProfilerMiddleware.Invoke(HttpContext context) in C:\projects\dotnet\src\MiniProfiler.AspNetCore\MiniProfilerMiddleware.cs:line 94
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------
+Time: 2025-08-08 13:34:23
+Path: /Rancangan-Anggaran-Biaya/AddDetailRABBA/e6932358-699c-441e-b348-41b9119f38aa
+Status Code: 200 (OK)
+Error Code: 9999
+Error Type: SqlNullValueException
+Message: Data is Null. This method or property cannot be called on Null values.
+Error Message: Internal server error
+Stack Trace:    at Microsoft.Data.SqlClient.SqlDataReader.GetString(Int32 i)
+   at lambda_method1137(Closure, DbDataReader, Int32[])
+   at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.BufferedDataRecord.ReadObject(DbDataReader reader, Int32 ordinal, ReaderColumn column)
+   at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.BufferedDataRecord.ReadRow()
+   at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.BufferedDataRecord.InitializeAsync(DbDataReader reader, IReadOnlyList`1 columns, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.InitializeAsync(IReadOnlyList`1 columns, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.InitializeAsync(IReadOnlyList`1 columns, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at PRPO.Controllers.RABController.AddDataBA(Guid id) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\RABController.Rancangan.cs:line 1298
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfIActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Logged|12_1(ControllerActionInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Program.<>c.<<<Main>$>b__0_5>d.MoveNext() in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Program.cs:line 142
+--- End of stack trace from previous location ---
+   at StackExchange.Profiling.MiniProfilerMiddleware.Invoke(HttpContext context) in C:\projects\dotnet\src\MiniProfiler.AspNetCore\MiniProfilerMiddleware.cs:line 94
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------

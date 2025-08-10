@@ -89,7 +89,7 @@
 </div>
 
 <div class="overflow-x-auto">
-    <table id="example" class="table table-striped table-bordered" style="width:100%">
+    <table id="example" class="table table-striped table-bordered w-full">
         <thead>
             <tr>
                 <th>Aksi</th>
@@ -107,7 +107,7 @@
                 <th>User Input</th>
                 <th>Time input</th>
                 <th>User Edit</th>
-                <th>Time Edit</th
+                <th>Time Edit</th>
                 <th>User Approve</th>
                 <th>Time Approve</th>
                 <th>User Revisio</th>
@@ -230,11 +230,11 @@
     <script src="@Url.Content("~/js/badge-helper.js")"></script>
 
     <script>
-        flatpickr("#start-date", {
-            dateFormat: "d M Y"
+           flatpickr("#start-date", {
+            dateFormat: "d-M-Y"
         });
         flatpickr("#end-date", {
-            dateFormat: "d M Y"
+            dateFormat: "d-M-Y"
         });
     </script>
     <script>
@@ -259,7 +259,7 @@
                 $('#end-date').val(new Date(today.getTime() + 86400000).toISOString().split('T')[0]);
 
                 table = $('#example').DataTable({
-                    dom: 'Bfrtip',
+                    
                     buttons: [
                         {
                             extend: 'excelHtml5',
@@ -271,7 +271,8 @@
                     ],
                     processing: true,
                     scrollX: true,
-               ajax: {
+                            responsive: true,
+                       ajax: {
                         url: "@Url.Action("GetRabData", "Rancangan-Anggaran-Biaya")",
                         type: 'GET',
                         data: function (d) {
@@ -348,51 +349,75 @@
         
     // --- KOLom TAMBAHAN SESUAI HTML ---
     // 11. User Input (DibuatOleh)
-    { data: 'dibuatOleh' },
-    // 12. Time Input (DibuatTanggal)
-    { data: 'dibuatTanggal' },
-    // 13. User Edit (DieditOleh)
-    { data: 'dieditOleh' },
-    // 14. Time Edit (DieditTanggal)
-    { data: 'dieditTanggal' },
-    // 15. User Approve (NamaApproval)
-    { data: 'namaApproval' },
-    // 16. Time Approve (WaktuApproval)
-    { data: 'waktuApproval' },
-    // 17. User Revision (NamaRevision)
-    { data: 'namaRevision' },
-    // 18. Time Revision (WaktuRevision)
-    { data: 'waktuRevision' },
-    // 19. Keterangan Revision (KeteranganRevision)
-    { data: 'keteranganRevision' },
-    // 20. User Decline (NamaReject)
-    { data: 'namaReject' },
-    // 21. Time Decline (WaktuReject)
-    { data: 'waktuReject' },
-    // 22. Keterangan Decline (KeteranganReject)
-    { data: 'keteranganReject' },
-    // 23. User Approve Director (NamaApprovalDirector)
-    { data: 'namaApprovalDirector' },
-    // 24. Time Approve Director (WaktuApprovalDirector)
-    { data: 'waktuApprovalDirector' },
-    // 25. User Revision Director (NamaRevisionDirector)
-    { data: 'namaRevisionDirector' },
-    // 26. Time Revision Director (WaktuRevisionDirector)
-    { data: 'waktuRevisionDirector' },
-    // 27. Keterangan Revision Director (KeteranganRevisionDirector)
-    { data: 'keteranganRevisionDirector' },
-    // 28. User Decline Director (NamaRejectDirector)
-    { data: 'namaRejectDirector' },
-    // 29. Time Decline Director (WaktuRejectDirector)
-    { data: 'waktuRejectDirector' },
-    // 30. Keterangan Decline Director (KeteranganRejectDirector)
-    { data: 'keteranganRejectDirector' }
+            { data: 'dibuatOleh' },
+            // 12. Time Input (DibuatTanggal)
+            { data: 'dibuatTanggal', render: data => formatDateTime(data) },
+            // 13. User Edit (DieditOleh)
+            { data: 'dieditOleh' },
+            // 14. Time Edit (DieditTanggal)
+            { data: 'dieditTanggal', render: data => formatDateTime(data) },
+            // 15. User Approve (NamaApproval)
+            { data: 'namaApproval' },
+            // 16. Time Approve (WaktuApproval)
+            { data: 'waktuApproval', render: data => formatDateTime(data) },
+            // 17. User Revision (NamaRevision)
+            { data: 'namaRevision' },
+            // 18. Time Revision (WaktuRevision)
+            { data: 'waktuRevision', render: data => formatDateTime(data) },
+            // 19. Keterangan Revision (KeteranganRevision)
+            { data: 'keteranganRevision' },
+            // 20. User Decline (NamaReject)
+            { data: 'namaReject' },
+            // 21. Time Decline (WaktuReject)
+            { data: 'waktuReject', render: data => formatDateTime(data) },
+            // 22. Keterangan Decline (KeteranganReject)
+            { data: 'keteranganReject' },
+            // 23. User Approve Director (NamaApprovalDirector)
+            { data: 'namaApprovalDirector' },
+            // 24. Time Approve Director (WaktuApprovalDirector)
+            { data: 'waktuApprovalDirector', render: data => formatDateTime(data) },
+            // 25. User Revision Director (NamaRevisionDirector)
+            { data: 'namaRevisionDirector' },
+            // 26. Time Revision Director (WaktuRevisionDirector)
+            { data: 'waktuRevisionDirector', render: data => formatDateTime(data) },
+            // 27. Keterangan Revision Director (KeteranganRevisionDirector)
+            { data: 'keteranganRevisionDirector' },
+            // 28. User Decline Director (NamaRejectDirector)
+            { data: 'namaRejectDirector' },
+            // 29. Time Decline Director (WaktuRejectDirector)
+            { data: 'waktuRejectDirector', render: data => formatDateTime(data) },
+            // 30. Keterangan Decline Director (KeteranganRejectDirector)
+            { data: 'keteranganRejectDirector' }
         ],
 
-        columnDefs:
-[
-            { targets: [0, 1], searchable: false, orderable: false }
-        ],
+               columnControl: [
+                    {
+                        target: 0,
+                        content: ['orderStatus']
+                    },
+                    {
+                        target: 1,
+                        content: ['searchText']
+                    }
+                ],
+                         columnDefs: [
+                            {
+                                targets: [0],
+                                columnControl:
+                                [
+                                {
+                                    target: 0,
+                                    content: false
+                                },
+                                {
+                                    target: 1,
+                                    content: false
+                                }
+                                ]
+
+
+                            }
+                        ],
         ordering: false,
         footerCallback: function(row, data, start, end, display) {
     var api = this.api();
@@ -425,6 +450,17 @@
             });
         }
 
+
+           function formatDateTime(dateString) {
+               if (!dateString) return '';
+               const date = new Date(dateString);
+               const day = String(date.getDate()).padStart(2, '0');
+               const month = date.toLocaleString('default', { month: 'short' });
+               const year = date.getFullYear();
+               const hours = String(date.getHours()).padStart(2, '0');
+               const minutes = String(date.getMinutes()).padStart(2, '0');
+               return `${day}-${month}-${year} ${hours}:${minutes}`;
+           }
       
 
      $('#example').on('draw.dt', function () {

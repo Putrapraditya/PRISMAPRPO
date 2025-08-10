@@ -1,0 +1,23 @@
+﻿@model PinViewModel
+<div id="approvalReasonModal" class="app-modal fixed inset-0 bg-gray-600/60 flex items-center justify-center z-50">
+    <div class="bg-white rounded-2xl p-6 w-[480px] shadow-xl">
+        <form id="keteranganForm" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="RabId" value="@Model.RabId" />
+            <input type="hidden" name="NewStatus" value="@Model.NewStatus" />
+            <input type="hidden" name="PIN" value="@Model.PIN" />
+
+            <h2 class="text-lg font-semibold mb-3">
+                @(Model.NewStatus == "NEW" ? "Alasan Revisi" : "Alasan Penolakan")
+            </h2>
+
+            <textarea name="Keterangan" rows="4" required
+                      class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-500"></textarea>
+
+            <div class="flex justify-end gap-2 mt-4">
+                <button type="button" onclick="document.getElementById('approvalReasonModal').remove()" class="px-4 py-2 rounded-md bg-gray-200 hover:bg-gray-300">Batal</button>
+                <button type="submit" class="px-4 py-2 rounded-md text-white bg-blue-600 hover:bg-blue-700">Submit</button>
+            </div>
+        </form>
+    </div>
+</div>

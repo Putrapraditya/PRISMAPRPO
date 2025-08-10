@@ -78,8 +78,6 @@ namespace PRPO.Core.Entities
 
         [ForeignKey("Kategori")]
         public virtual LookupDetail? KategoriLookup { get; set; }
-
-
     }
 
 

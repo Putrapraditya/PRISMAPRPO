@@ -25,7 +25,6 @@
                     </div>
                 </div>
                 <div class="flex space-x-2">
-                 
                 </div>
             </div>
         </div>
@@ -44,7 +43,6 @@
                     </div>
                 </div>
                 <div class="flex space-x-2">
-                 
                 </div>
             </div>
         </div>
@@ -110,9 +108,9 @@
             </li>
             @if (Html.HasButtonAccess("f8b317e2-de16-49e7-95cc-f9524d60b4a8"))
             {
-            <li class="mr-2">
-                <a href="#ba-tab" class="text-sm font-medium px-4 py-2 rounded-t-lg border-b-2 border-transparent">BA</a>
-            </li>
+                <li class="mr-2">
+                    <a href="#ba-tab" class="text-sm font-medium px-4 py-2 rounded-t-lg border-b-2 border-transparent">BA</a>
+                </li>
             }
         </ul>
 
@@ -591,6 +589,20 @@
         function hideLoadingButton(button) {
             button.innerHTML = button.dataset.originalText;
             button.disabled = false;
+        }
+    </script>
+    <script>
+        async function showApprovalModal(itemId, newStatus, modalType) {
+            const response = await fetch(`@Url.Action("GetApprovalActionModal", "Rancangan-Anggaran-Biaya")?itemId=${itemId}&newStatus=${newStatus}&modalType=${modalType}`);
+            const html = await response.text();
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = html;
+            document.body.appendChild(wrapper);
+
+            const modal = wrapper.querySelector('.modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+            }
         }
     </script>
 }

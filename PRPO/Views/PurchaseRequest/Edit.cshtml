@@ -1,0 +1,395 @@
+﻿<h1 class="text-2xl font-bold text-gray-800 mb-4">Tambah Data Pengujuan PR</h1>
+<h2 class="text-xl font-semibold text-gray-700 mb-6">Tambah Detail Purchase Request</h2>
+
+<!-- Two Column Layout -->
+<div class="flex flex-col md:flex-row gap-6 mb-8">
+    <!-- Informasi Umum PR Section (Left) -->
+    <div class="flex-1">
+        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-700 mb-4 border-b pb-2">Informasi Umum PR</h3>
+
+            <div class="grid grid-cols-1 gap-4">
+                <!-- Row 1 -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nama Proyek</label>
+                        <div class="w-full px-3 py-2 bg-gray-100 rounded-md">@ViewBag.kodeproyek</div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Vendor</label>
+                        <input type="text" value="@ViewBag.Vendor" class="w-full px-3 py-2 border border-gray-300 rounded-md" readonly>
+                    </div>
+                </div>
+
+                <!-- Row 2 -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nomor PR</label>
+                    <div class="w-full px-3 py-2 bg-gray-100 rounded-md">@ViewBag.NoPR</div>
+                </div>
+
+                <!-- Row 3 -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">No RAB</label>
+                        <input type="text" value="@ViewBag.NoRAB" class="w-full px-3 py-2 border border-gray-300 rounded-md" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Uraian Pekerjaan</label>
+                        <div class="w-full px-3 py-2 bg-gray-100 rounded-md">@ViewBag.UraianPekerjaan</div>
+                    </div>
+                </div>
+
+                <!-- Row 4 -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tipe</label>
+                        <div class="w-full px-3 py-2 bg-gray-100 rounded-md">@ViewBag.TipeLookup</div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tahap</label>
+                        <div class="w-full px-3 py-2 bg-gray-100 rounded-md">@ViewBag.Tahap</div>
+                    </div>
+                </div>
+
+                <!-- Row 5 -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
+                        <div class="w-full px-3 py-2 bg-gray-100 rounded-md">@ViewBag.KategoriLookup</div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tipe Unit</label>
+                        <div class="w-full px-3 py-2 bg-gray-100 rounded-md">@ViewBag.TipeUnit</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Informasi Detail PR Section (Right) -->
+    <div class="flex-1">
+        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-700 mb-4 border-b pb-2">Informasi Detail PR</h3>
+            <form id="formPrDtl" asp-controller="purchaseRequest" asp-action="InsertDetail" method="post">
+                @Html.AntiForgeryToken()
+                <!-- Hidden: PRHdrId (diambil dari ViewBag.Id) -->
+                <input type="hidden" id="inputPRHdrId" name="PRHdrId" value="@ViewBag.Id" />
+
+                <!-- Hidden: Uraian_Material (diisi dari picker modal) -->
+                <input id="inputUraianMaterialIdHidden" name="Uraian_Material" type="hidden" />
+
+            <!-- First Row - Form Fields -->
+                <div class="grid grid-cols-4 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Uraian Material</label>
+                        <div class="flex gap-2">
+                            <input id="inputUraianMaterial" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md" placeholder="Pilih dari daftar" readonly>
+                            <button id="btnOpenPicker"
+                                    type="button"
+                                    class="px-3 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700"
+                                    data-rab-id="@ViewBag.Rabid">
+                                Pilih
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Kuantitas</label>
+                        <input id="inputKuantitas" name="Kuantitas" type="number" min="1" step="1" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Satuan</label>
+                        <input id="inputSatuan" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Kuantitas (Sisa RAB)</label>
+                        <input id="inputSisaRab" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md" readonly>
+                    </div>
+                </div>
+
+
+            <!-- Horizontal Separator -->
+            <hr class="my-4 border-gray-200">
+
+            <!-- Second Row - Insert Button -->
+            <div class="flex justify-end">
+                    <button id="btnSubmitPrDtl" type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center">
+                        <i class="fas fa-plus mr-2"></i> Insert Data
+                    </button>
+            </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<div class="mt-6">
+    <div class="overflow-x-auto">
+        <table  id="tabledetail"class="min-w-full bg-white border border-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No RAB</th>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Uraian Pekerjaan</th>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kode Material</th>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Uraian Material</th>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipe Material</th>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kuantitas</th>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Satuan</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+
+            </tbody>
+        </table>
+    </div>
+</div>
+        </div>
+    </div>
+
+<!-- Modal -->
+<div id="materialPickerModal"
+     class="fixed inset-0 z-50 hidden items-center justify-center">
+    <!-- backdrop -->
+    <div class="absolute inset-0 bg-black/40" data-close></div>
+
+    <!-- panel -->
+    <div class="relative bg-white rounded-xl shadow-xl w-[95vw] max-w-6xl p-5">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Pilih Material dari RAB</h3>
+            <button class="p-2 rounded-md hover:bg-gray-100" data-close aria-label="Tutup">
+                ✕
+            </button>
+        </div>
+
+        <div class="overflow-auto">
+            <table id="materialPickerTable" class="min-w-full text-sm">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-3 py-2 text-left font-semibold">Kode</th>
+                        <th class="px-3 py-2 text-left font-semibold">NamaBarang</th>
+                        <th class="px-3 py-2 text-left font-semibold">Group</th>
+                        <th class="px-3 py-2 text-left font-semibold">Satuan</th>
+                        <th class="px-3 py-2 text-left font-semibold">Tipe</th>
+                        <th class="px-3 py-2 text-left font-semibold">Merk</th>
+                        <th class="px-3 py-2 text-left font-semibold">Kuantitas</th>
+                        <th class="px-3 py-2 text-left font-semibold">Harga Satuan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                  
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-4 flex justify-end">
+            <button class="px-4 py-2 rounded-md border" data-close>Tutup</button>
+        </div>
+    </div>
+    <script>
+        (function() {
+            const nf = new Intl.NumberFormat('id-ID');
+            const modalEl = document.getElementById('materialPickerModal');
+            const openBtn = document.getElementById('btnOpenPicker');
+
+            const inpNama = document.getElementById('inputUraianMaterial');
+            const inpSatuan = document.getElementById('inputSatuan');
+            const inpQty = document.getElementById('inputSisaRab');
+            const inpUraianHidden = document.getElementById('inputUraianMaterialIdHidden');
+
+            // ===== Modal Controls =====
+            function openModal() {
+                modalEl.classList.remove('hidden');
+                modalEl.classList.add('flex');
+            }
+            function closeModal() {
+                modalEl.classList.add('hidden');
+                modalEl.classList.remove('flex');
+            }
+            modalEl.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', closeModal));
+            modalEl.addEventListener('click', e => {
+                if (e.target.getAttribute('data-close') !== null) closeModal();
+            });
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && !modalEl.classList.contains('hidden')) closeModal();
+            });
+
+            // ===== DataTables Init =====
+            function initMaterialTable(rabId) {
+                const $ = window.jQuery;
+                if (!$.fn.DataTable) {
+                    console.error('DataTables belum di-load.');
+                    return;
+                }
+                if ($.fn.DataTable.isDataTable('#materialPickerTable')) {
+                    $('#materialPickerTable').DataTable().clear().destroy();
+                }
+
+                const dt = $('#materialPickerTable').DataTable({
+                    ajax: {
+                        url: `@Url.Action("GetMaterialListRABBA", "PurchaseRequest")/${rabId}`,
+                        dataSrc: 'data'
+                    },
+                    processing: true,
+                    paging: true,
+                    pageLength: 10,
+                    order: [[1, 'asc']],
+                    columns: [
+                        { data: 'kode', defaultContent: '' },
+                        { data: 'namaBarang', defaultContent: '' },
+                        { data: 'groupDisplay', defaultContent: '-' },
+                        { data: 'satuanDisplay', defaultContent: '-' },
+                        { data: 'TipeDisplay', defaultContent: '-' },
+                        { data: 'merkDisplay', defaultContent: '-' },
+                        {
+                            data: 'kuantitas',
+                            render: d => d == null ? '0' : nf.format(d),
+                            className: 'text-right'
+                        },
+                        {
+                            data: 'hargaSatuan',
+                            render: d => d == null ? '-' : nf.format(d),
+                            className: 'text-right'
+                        }
+                    ]
+                });
+
+                // Klik baris → isi form
+                $('#materialPickerTable tbody').off('click').on('click', 'tr', function() {
+                    const rowData = dt.row(this).data();
+                    if (!rowData) return;
+
+                    inpNama.value = rowData.namaBarang ?? '';
+                    inpSatuan.value = rowData.satuanDisplay ?? '';
+                    inpQty.value = rowData.kuantitas ?? 0;
+                    inpUraianHidden.value = rowData.rabDetailId ?? '';
+
+                    closeModal();
+                });
+            }
+
+            // ===== Open Modal Handler =====
+            openBtn.addEventListener('click', () => {
+                const rabId = openBtn.getAttribute('data-rab-id');
+                if (!rabId) {
+                    alert('RAB Id tidak ditemukan.');
+                    return;
+                }
+                openModal();
+                initMaterialTable(rabId);
+            });
+        })();
+    </script>
+    <script>
+        // ... bagian lain dari script picker tetap ...
+        // Saat baris dipilih:
+        $('#materialPickerTable tbody').off('click').on('click', 'tr', function () {
+          const rowData = dt.row(this).data();
+          if (!rowData) return;
+
+          // isi input tampilan
+          document.getElementById('inputUraianMaterial').value = rowData.NamaBarang ?? '';
+          document.getElementById('inputSatuan').value = rowData.satuanDisplay ?? '';
+
+          // isi hidden yang akan dipost ke server (GUID RabDetailId)
+          document.getElementById('inputUraianMaterialIdHidden').value = rowData.rabDetailId ?? '';
+
+          // isi kuantitas default dari data RAB (boleh diubah user)
+          document.getElementById('inputKuantitas').value = rowData.kuantitas ?? 0;
+
+          // kalau kamu punya sisa RAB di payload, bisa set juga:
+          // document.getElementById('inputSisaRab').value = rowData.sisaRab ?? '';
+
+          // tutup modal
+          (function closeModal(){
+            const modalEl = document.getElementById('materialPickerModal');
+            modalEl.classList.add('hidden');
+            modalEl.classList.remove('flex');
+          })();
+        });
+
+        // Validasi ringan sebelum submit
+        document.getElementById('formPrDtl').addEventListener('submit', function (e) {
+          const materialId = document.getElementById('inputUraianMaterialIdHidden').value;
+          const qty = document.getElementById('inputKuantitas').value;
+
+          if (!materialId) {
+            e.preventDefault();
+            alert('Silakan pilih Uraian Material terlebih dahulu.');
+            return;
+          }
+          if (!qty || parseInt(qty, 10) <= 0) {
+            e.preventDefault();
+            alert('Kuantitas harus lebih dari 0.');
+            return;
+          }
+        });
+    </script>
+    <script>
+
+        $('#tabledetail').on('draw.dt', function () {
+               lucide.createIcons();
+           });
+              // Other JavaScript functions remain the same
+           function formatRupiah(angka) {
+            return angka.toLocaleString('id-ID', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            });
+        }
+        $(document).ready(function () {
+            $('#tabledetail').DataTable({
+                ajax: {
+                    url: '@Url.Action("GetPrDetail", "PurchaseRequest")/@ViewBag.Id', // ganti sesuai route
+                    dataSrc: 'data'
+                },
+                columns: [
+                    { data: null, render: (d,t,r,m) => m.row + 1 }, // nomor urut
+        {
+          data: 'prDtlId',
+          render: (id) => `<button class="p-2 text-red-500 hover:text-red-800 hover:bg-red-50 rounded-lg transition-all duration-200" type="button" onclick="confirmDelete('${id}')"><i data-lucide="trash-2"></i></button>`
+        },
+        { data: 'noRAB' },
+                    { data: 'uraianPekerjaan' },
+                    { data: 'kode' },
+                    { data: 'namaBarang' },
+                    { data: 'tipeDisplay' },
+                    { data: 'kuantitas' },
+                    { data: 'satuanDisplay'},
+                ]
+            });
+        });
+                  // helper untuk reload
+        function refreshTable() {
+          $('#tabledetail').DataTable().ajax.reload(null, false);
+        }
+
+        // OPTIONAL: kalau kamu pakai Anti-Forgery dan helper-mu bisa kirim headers
+        function getAntiForgeryToken() {
+          return $('input[name="__RequestVerificationToken"]').val();
+        }
+
+        // konfirmasi + eksekusi delete pakai helper milikmu
+        function confirmDelete(id) {
+          AppHelpers.confirmAction({
+            url: `@Url.Action("DeletePrDetail", "PurchaseRequest")/${id}`,
+            method: 'DELETE',                       // pastikan helper-mu meneruskan method ini
+            title: 'Hapus item ini?',
+            text: 'Baris PR akan dihapus permanen.',
+            confirmButtonText: 'Ya, hapus!',
+            // headers: { 'RequestVerificationToken': getAntiForgeryToken() }, // uncomment jika perlu token
+            onSuccess: function (res) {
+              // res diharapkan { success, message }
+              if (res && res.success) {
+                refreshTable();
+              } else {
+                alert(res?.message ?? 'Gagal menghapus data.');
+              }
+            },
+            onError: function (xhr) {
+              alert('Terjadi kesalahan saat menghapus data.');
+            }
+          });
+        }
+    </script>

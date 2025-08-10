@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
-using PRPO.Entities;
+using PRPO.Core.Entities;
 
 
 namespace PRPO.Repositories.Interfaces
