@@ -1,0 +1,27 @@
+{
+  "sqlLogin": {
+    "table": "ERAPRPO",
+    "User": "sa",
+    "Password": "pass@word1",
+    "host": "10.10.0.223",
+    "dialect": "mssql"
+  },
+  "pendingMsg": {
+    "get": 0,
+    "set": 1
+  },
+  "emailSmtp": {
+    "displayName": "Menara Era",
+    "host": "smtp.hostinger.com",
+    "port": 587,
+    "username": "purchasing@menaraera.com",
+    "password": "Menaraera_123"
+  },
+  "pendingEmail": {
+  "get": 0,
+  "set": 1
+},
+"monitoring": {
+  "port": 8080
+}
+}
