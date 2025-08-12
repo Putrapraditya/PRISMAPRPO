@@ -33,7 +33,7 @@
   "author": "Wikun",
   "license": "MIT",
   "dependencies": {
-    "axios": "^0.27.2",
+    "axios": "^1.11.0",
     "cors": "^2.8.5",
     "date-and-time": "^2.4.1",
     "express": "^4.18.2",
@@ -42,8 +42,8 @@
     "nodemailer": "^7.0.5",
     "qrcode-terminal": "^0.12.0",
     "sequelize": "^6.23.2",
-    "tedious": "^15.1.0",
-    "whatsapp-web.js": "^1.31.0",
+    "tedious": "^18.6.1",
+    "whatsapp-web.js": "^1.23.0",
     "ws": "^8.13.0"
   }
 }

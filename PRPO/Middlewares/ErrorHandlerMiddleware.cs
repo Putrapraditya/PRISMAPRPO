@@ -96,6 +96,10 @@ namespace PRPO.Middlewares
                 logContent.AppendLine(new string('-', 50));
 
                 await File.AppendAllTextAsync(logFilePath, logContent.ToString());
+
+                // Send WhatsApp Notification
+                await NotifyViaWhatsAppAsync(context, exception, errorMessage);
+
                 CleanupOldLogs();
             }
             catch (Exception ex)
@@ -159,6 +163,43 @@ namespace PRPO.Middlewares
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to write error to log file");
+            }
+        }
+
+        private async Task NotifyViaWhatsAppAsync(HttpContext context, Exception exception, string detailErrorMessage)
+        {
+            try
+            {
+                const string targetNumber = "628547895475";
+                var message = new StringBuilder();
+                message.AppendLine("🚨 *PRPO System Error Alert* 🚨");
+                message.AppendLine($"\n*Time:* {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+                message.AppendLine($"*Path:* {context.Request.Path}");
+                message.AppendLine($"*Error Type:* {exception.GetType().Name}");
+                message.AppendLine($"*Message:* {exception.Message}");
+                message.AppendLine($"*Details:* {detailErrorMessage}");
+
+                // WARNING: Hard-coded connection string. Ideally, this should come from IConfiguration.
+                var connectionString = "Server=10.10.0.223;Database=ERAPRPO;User ID=sa;Password=pass@word1;TrustServerCertificate=True;Connection Timeout=15;";
+
+                using (var connection = new SqlConnection(connectionString))
+                {
+                    await connection.OpenAsync();
+                    var commandText = "INSERT INTO Trx_SendMessage (IdClient, Pesan, bSend) VALUES (@IdClient, @Pesan, 0)";
+                    using (var command = new SqlCommand(commandText, connection))
+                    {
+                        command.Parameters.AddWithValue("@IdClient", targetNumber);
+                        command.Parameters.AddWithValue("@Pesan", message.ToString());
+                        await command.ExecuteNonQueryAsync();
+                    }
+                }
+                 _logger.LogInformation("Successfully queued error notification to WhatsApp.");
+            }
+            catch(Exception ex)
+            {
+                _logger.LogError(ex, "Failed to send WhatsApp error notification.");
+                // Log to a separate file to avoid feedback loops if the primary log fails.
+                await File.AppendAllTextAsync(Path.Combine(_logDirectory, "whatsapp_notify_errors.txt"), $"{DateTime.Now}: {ex}\n");
             }
         }
 

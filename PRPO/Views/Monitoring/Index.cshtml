@@ -1,0 +1,69 @@
+@{
+    ViewData["Title"] = "Bot WA Monitoring";
+}
+
+<link rel="stylesheet" href="~/css/monitoring.css" />
+
+<div class="container-fluid">
+    <h1 class="mt-4">Bot WA Monitoring</h1>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-info-circle"></i> Bot Status
+                </div>
+                <div class="card-body">
+                    <p><strong>Status:</strong> <span id="bot-status" class="badge bg-secondary">Initializing...</span></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-qrcode"></i> QR Code
+                </div>
+                <div class="card-body text-center" id="qr-code-container">
+                    <p>Waiting for QR Code...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <i class="fas fa-history"></i> Message Log
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="message-log-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Recipient</th>
+                            <th>Message</th>
+                            <th>Status</th>
+                            <th>Error Info</th>
+                            <th>Time Sent</th>
+                        </tr>
+                    </thead>
+                    <tbody id="message-log-body">
+                        <!-- Rows will be inserted here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="~/js/monitoring.js"></script>
+    <script>
+        // Pass the WebSocket URL to the script
+        const wsUrl = "ws://localhost:8080"; // Reading from BOT_WA/setting.json, port is 8080
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeMonitoring(wsUrl);
+        });
+    </script>
+}

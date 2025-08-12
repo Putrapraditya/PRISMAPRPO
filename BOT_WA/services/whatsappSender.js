@@ -45,6 +45,19 @@ async function saveReceivedMsg(IdClient, IdRoom, msg) {
   });
 }
 
+async function getAndBroadcastMessages(broadcast) {
+  try {
+    const s = `SELECT TOP 20 Id, IdClient, Pesan, bSend, ErrorMsg, TimeSend FROM ${config.sqlLogin.table}..Trx_SendMessage ORDER BY Id DESC`;
+    const [messages] = await SEQUELIZE.query(s);
+    broadcast(JSON.stringify({ type: 'messages', payload: messages }));
+  } catch (error) {
+    const errorMessage = 'Error getting and broadcasting messages: ' + (error.stack || error.message);
+    WriteToFile(errorMessage);
+    // Optionally broadcast an error to the client
+    broadcast(JSON.stringify({ type: 'error', payload: 'Could not fetch message logs.' }));
+  }
+}
+
 async function sendPendingMsg(rows) {
   for (const row of rows) {
     let number = row.IdClient.includes('@') ? row.IdClient : `${row.IdClient}@c.us`;
@@ -111,9 +124,17 @@ function startService({ setBotStatus, setQrCode, broadcast }) {
     console.log('✅ WhatsApp Client siap');
     setQrCode(''); // Clear QR code on successful login
     setBotStatus('Connected');
+
+    // Initial fetch
+    getAndBroadcastMessages(broadcast);
+
     setInterval(async () => {
       const res = await cekPendingMsg();
-      if (res[0].length > 0) await sendPendingMsg(res[0]);
+      if (res[0].length > 0) {
+        await sendPendingMsg(res[0]);
+      }
+      // Always broadcast after the interval
+      await getAndBroadcastMessages(broadcast);
     }, 5000);
   });
 
