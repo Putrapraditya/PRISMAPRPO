@@ -20,29 +20,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - license</title>
 
-    <link rel="icon" type="image/x-icon" href="https://www.wisesa-consulting.com/assets/img/ico-wisesa.svg">
+    <link rel="icon" type="image/x-icon" href="@Url.Content("~/Image/prisma.ico")">
     <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,line-clamp,container-queries"></script>
-    <script src="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.js"></script>
+    <script src="@Url.Content("~/lib/flowbite/3.1.2/flowbite.min.js")"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link href="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.css" rel="stylesheet" />
+    <link href="@Url.Content("~/lib/flowbite/3.1.2/flowbite.min.css")" rel="stylesheet" />
     <link rel="stylesheet" href="@Url.Content("~/Datatables/2.3.2/css/dataTables.dataTables.css")">
 
     <!-- DataTables ColumnControl plugin CSS -->
     <link rel="stylesheet" href="@Url.Content("~/Datatables/columncontrol/1.0.4/css/columnControl.dataTables.css")">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="@Url.Content("~/lib/flatpickr/flatpickr.min.css")">
+    <link href="@Url.Content("~/lib/Select2/4.1.0/select2.min.css")" rel="stylesheet" />
 
     <!-- DataTables DateTime plugin CSS -->
-    <link rel="stylesheet" href="https://cdn.datatables.net/datetime/1.5.5/css/dataTables.dateTime.min.css">
-    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
-    @* <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css"> *@
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-    <script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
+    <link rel="stylesheet" href="@Url.Content("~/Datatables/datetime/1.5.5/css/dataTables.dateTime.min.css")">
+    <link rel="stylesheet" href="@Url.Content("~/Datatables/buttons/2.4.2/css/buttons.dataTables.min.css")">
+    <script src="@Url.Content("~/lib/apexcharts/apexcharts.js")"></script>
+    <script src="@Url.Content("~/lib/driverjs/1.0.1/driver.js.iife.js")"></script>
     <link rel="stylesheet" href="~/css/Index.css" />
     <link rel="stylesheet" href="@Url.Content("~/Datatables/Customcss/style.css")" />
     @await RenderSectionAsync("head", required: false)
-
-
 </head>
 
 <body class="bg-gray-100 font-sans">
@@ -209,7 +206,23 @@
 
                     <!-- User Dropdown -->
                     <div class="relative" data-dropdown-toggle="userDropdown" data-dropdown-placement="bottom-start" type="button">
-                        <img id="avatarButton" class="h-10 w-10 cursor-pointer rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-5.jpg" alt="User dropdown" />
+                        <!-- Trigger -->
+                        <button class="flex flex-col items-start text-sm font-medium text-gray-700 focus:outline-none">
+                            <span>@User.Identity.Name</span>
+                            <span class="text-xs text-gray-500">
+                                @if (User.Identity.IsAuthenticated)
+                                {
+                                    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? "User";
+                                    @role
+                                }
+                                else
+                                {
+                                    @:Guest
+                                }
+                            </span>
+                        </button>
+
+                        <!-- Dropdown Menu -->
                         <div class="absolute right-0 mt-2 w-44 rounded-lg shadow-lg bg-white ring-1 ring-black ring-opacity-5 hidden z-20" id="userDropdown">
                             <div class="px-4 py-3 text-gray-900 text-sm">
                                 <div>@User.Identity.Name</div>
@@ -226,9 +239,8 @@
                                 </div>
                             </div>
                             <ul class="py-2 text-gray-700 text-sm" aria-labelledby="avatarButton">
-                                <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">Dashboard</a></li>
-                                <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">Settings</a></li>
-                                <li><a href="#" class="block px-4 py-2 hover:bg-gray-100">Earnings</a></li>
+                                <li><a href="@Url.Content("~")" class="block px-4 py-2 hover:bg-gray-100">Dashboard</a></li>
+                                <li><a href="@Url.Action("ChangePin", "Home")" class="block px-4 py-2 hover:bg-gray-100">Ganti Pin</a></li>
                             </ul>
                             <div class="py-1 border-t border-gray-200">
                                 <form method="post">
@@ -243,27 +255,28 @@
                     </div>
                 </div>
             </div>
-            <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-            <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+            <script src="@Url.Content("~/lib/jquery/3.7.0/jquery-3.7.0.min.js")"></script>
+            <script src="@Url.Content("~/lib/Select2/4.1.0/select2.min.js")"></script>
             <script src="~/js/Script.js"></script>
             <script src="@Url.Content("~/js/badge-helper.js")"></script>
             <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
             <!-- DataTables core -->
             <script src="@Url.Content("~/Datatables/2.3.2/js/dataTables.js")"></script>
-            <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
             <!-- DataTables ColumnControl plugin -->
             <script src="@Url.Content("~/Datatables/columncontrol/1.0.4/dataTables.columnControl.js")"></script>
             <script src="@Url.Content("~/Datatables/columncontrol/1.0.4/js/columnControl.dataTables.js")" </script>
 
             <!-- DataTables DateTime plugin -->
-            <script src="https://cdn.datatables.net/datetime/1.5.5/js/dataTables.dateTime.min.js"></script>
+            <script src="@Url.Content("~/Datatables/datetime/1.5.5/js/dataTables.dateTime.min.js")"></script>
             <!-- DataTables Buttons plugin -->
-            <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
-            <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-            <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
-            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-            <script src="https://unpkg.com/lucide@latest"></script>
+            <script src="@Url.Content("~/Datatables/buttons/2.4.2/js/dataTables.buttons.min.js")"></script>
+            <script src="@Url.Content("~/lib/jszip/3.10.1/jszip.min.js")"></script>
+            <script src="@Url.Content("~/Datatables/buttons/2.4.2/js/buttons.html5.min.js")"></script>
+            <script src="@Url.Content("~/lib/sweetalert2/sweetalert2@11.js")"></script>
+            <script src="@Url.Content("~/lib/lucide/lucide.min.js")"></script>
+            <script src="@Url.Content("~/lib/flatpickr/flatpickr.js")"></script>
+
             <div class="flex-1 md:ml-64 p-6">
                 <div class="bg-white rounded-lg shadow p-6">
 

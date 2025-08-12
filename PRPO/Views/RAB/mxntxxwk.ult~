@@ -1,0 +1,498 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Manajemen Upah";
+}
+
+@model BAViewModel
+
+<!-- Header Section -->
+<div class="flex justify-between items-center mb-8">
+    <h1 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+        <i data-lucide="file-text" class="text-blue-600"></i>
+        Berita Acara RAB
+    </h1>
+    <div class="flex items-center gap-4">
+        <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">@Model.RABHDR.Rab.NoRAB</span>
+
+    </div>
+</div>
+
+<!-- Page Container -->
+<div class="container mx-auto px-3 sm:px-4 lg:px-6 py-4">
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6">
+
+        <!-- Left Column -->
+        <aside class="lg:col-span-1 space-y-4 sm:space-y-6 min-w-0">
+            <!-- Project Details Card -->
+            <section class="bg-white rounded-xl shadow-md p-4 sm:p-6">
+                <h2 class="text-lg sm:text-xl font-semibold text-gray-800 mb-3 sm:mb-4 flex items-center gap-2">
+                    <i data-lucide="info" class="text-blue-600 w-5 h-5"></i>
+                    <span class="truncate">Informasi Detail Berita Accra</span>
+                </h2>
+
+                <div class="space-y-3 sm:space-y-4">
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-xs sm:text-sm font-medium text-gray-500 col-span-1">Nama Projek</span>
+                        <span class="text-xs sm:text-sm text-gray-900 col-span-2 font-medium break-words">@Model.RABHDR.Proyek.NamaProyek</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-xs sm:text-sm font-medium text-gray-500 col-span-1">Nomor BA</span>
+                        <span class="text-xs sm:text-sm text-gray-900 col-span-2 break-words">@Model.RABHDR.No_BA</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-xs sm:text-sm font-medium text-gray-500 col-span-1">Kategori BA</span>
+                        <span class="text-xs sm:text-sm text-gray-900 col-span-2 break-words">@Model.RABHDR.KeteranganBA.DisplayLookup</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-xs sm:text-sm font-medium text-gray-500 col-span-1">Site Manager</span>
+                        <span class="text-xs sm:text-sm text-gray-900 col-span-2 break-words">@Model.RABHDR.Site_Manager</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Logistics Card -->
+            <section class="bg-white rounded-xl shadow-md p-4 sm:p-6">
+                <h2 class="text-lg sm:text-xl font-semibold text-gray-800 mb-3 sm:mb-4 flex items-center gap-2">
+                    <i data-lucide="truck" class="text-blue-600 w-5 h-5"></i>
+                    <span>Logistik</span>
+                </h2>
+
+                <div class="space-y-3 sm:space-y-4">
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-xs sm:text-sm font-medium text-gray-500 col-span-1">Logistik</span>
+                        <span class="text-xs sm:text-sm text-gray-900 col-span-2 break-words">@Model.RABHDR.Logistik</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-xs sm:text-sm font-medium text-gray-500 col-span-1">Tanggal Ditemukan</span>
+                        <span class="text-xs sm:text-sm text-gray-900 col-span-2">@Model.RABHDR.Tgl_Ditemukan?.ToString("dd-MM-yyyy")</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-xs sm:text-sm font-medium text-gray-500 col-span-1">Kronologi Kejadian</span>
+                        <span class="text-xs sm:text-sm text-gray-900 col-span-2 break-words">@Model.RABHDR.Kronologi</span>
+                    </div>
+                </div>
+            </section>
+        </aside>
+
+        <!-- Right Column -->
+        <main class="lg:col-span-3 min-w-0">
+            <section class="bg-white rounded-xl shadow-md p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3 sm:mb-4">
+                    <h2 class="text-base sm:text-lg font-semibold text-gray-800 flex items-center gap-2">
+                        <i data-lucide="list" class="text-blue-600 w-5 h-5"></i>
+                        <span>Informasi Detail RAB Tambahan</span>
+                    </h2>
+                </div>
+
+                <!-- Hidden input for the BA ID -->
+                <input type="hidden" id="IdBA" name="IdBA" value="@Model.RABHDR.Id" />
+
+                <form id="detailForm"
+                      asp-action="AddDetailRABBA"
+                      asp-controller="Rancangan-Anggaran-Biaya"
+                      asp-route-id="@Model.RABHDR.Id"
+                      method="post"
+                      enctype="multipart/form-data"
+                      class="min-w-0">
+
+                    <!-- Material Form Section -->
+                    <div class="bg-gray-50 border border-gray-200 rounded-lg p-3 sm:p-4">
+                        <h3 class="text-sm sm:text-base md:text-lg font-medium text-gray-900 mb-3 sm:mb-4">
+                            Form Tambah Data Material
+                        </h3>
+
+                        <!-- Inputs Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 sm:gap-4 mb-4">
+
+                            <!-- Uraian Material -->
+                            <div class="relative sm:col-span-2 lg:col-span-2">
+                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Uraian Material*</label>
+                                <div class="relative">
+                                    <input type="text" id="uraianMaterial"
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-100 text-sm"
+                                           readonly>
+                                    <input type="hidden" id="selectedMaterialKode" name="Uraian_material">
+                                    <button type="button" onclick="openModal()"
+                                            class="absolute inset-y-0 right-0 flex items-center pr-3 text-blue-600 hover:text-blue-800"
+                                            aria-label="Cari material">
+                                        <i data-lucide="search" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Volume -->
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Volume*</label>
+                                <input type="number" name="Volume"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                                       required>
+                            </div>
+
+                            <!-- Satuan -->
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Satuan*</label>
+                                <input type="text" id="materialSatuan" name="Satuan"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-100 text-sm"
+                                       readonly>
+                            </div>
+
+                            <!-- Harga Satuan -->
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Harga Satuan*</label>
+                                <input type="text" id="materialHarga" name="Harga_Satuan"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-100 text-sm"
+                                       readonly>
+                            </div>
+
+                            <!-- Harga Satuan Baru -->
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Harga Satuan Baru*</label>
+                                <input type="text" name="Harga_Satuan_baru"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                                       required>
+                            </div>
+
+                            <!-- Untuk Pekerjaan -->
+                            <div class="sm:col-span-2 lg:col-span-2">
+                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Untuk Pekerjaan*</label>
+                                <input type="text" name="Untuk_Pekerjaan"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                                       required>
+                            </div>
+                        </div>
+
+                        <!-- File upload -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4">
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Upload Gambar 1</label>
+                                <input type="file" name="GambarSatu" required
+                                       class="w-full text-xs sm:text-sm text-gray-700 file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                                       accept="image/jpeg,image/png">
+                            </div>
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Upload Gambar 2</label>
+                                <input type="file" name="GambarDua" required
+                                       class="w-full text-xs sm:text-sm text-gray-700 file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                                       accept="image/jpeg,image/png">
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="flex flex-col sm:flex-row justify-end gap-2 sm:gap-3">
+                            <button type="reset"
+                                    class="px-3 sm:px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-100">
+                                Reset
+                            </button>
+                            <button type="submit"
+                                    class="px-3 sm:px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-md text-sm font-medium">
+                                Simpan Data
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Modal (responsive full-screen on small) -->
+            <div id="materialModal"
+                 class="fixed inset-0 z-50 hidden"
+                 role="dialog" aria-modal="true" aria-labelledby="materialModalTitle">
+                <div class="absolute inset-0 bg-gray-900/60"></div>
+
+                <div class="relative h-full w-full overflow-y-auto p-3 sm:p-6">
+                    <div class="mx-auto bg-white rounded-xl shadow-xl w-full max-w-screen-xl">
+                        <!-- Modal Header -->
+                        <div class="flex items-center justify-between gap-3 p-4 sm:p-5 border-b">
+                            <h3 id="materialModalTitle" class="text-base sm:text-lg md:text-xl font-bold text-gray-900">
+                                PILIH MATERIAL
+                            </h3>
+                            <button type="button" onclick="closeModal()" class="text-gray-500 hover:text-gray-700" aria-label="Tutup">
+                                <i data-lucide="x" class="w-6 h-6"></i>
+                            </button>
+                        </div>
+
+                        <!-- Search -->
+                        <div class="p-4 sm:p-5">
+                            <div class="relative">
+                                <input id="materialSearch" type="text" placeholder="Cari material..."
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+                                <i data-lucide="search" class="absolute right-3 top-2.5 text-gray-400 w-4 h-4"></i>
+                            </div>
+                        </div>
+
+                        <!-- Table -->
+                        <div class="px-4 sm:px-5 pb-4">
+                            <div class="overflow-x-auto border rounded-lg max-h-[70vh]">
+                                <table class="min-w-[800px] w-full divide-y divide-gray-200">
+                                    <thead class="bg-gray-100 sticky top-0 z-10">
+                                        <tr>
+                                            <th class="px-3 py-3 text-left text-[11px] sm:text-xs font-bold text-gray-700 uppercase tracking-wider">KODE</th>
+                                            <th class="px-3 py-3 text-left text-[11px] sm:text-xs font-bold text-gray-700 uppercase tracking-wider">NAMA BARANG</th>
+                                            <th class="px-3 py-3 text-left text-[11px] sm:text-xs font-bold text-gray-700 uppercase tracking-wider">GROUP</th>
+                                            <th class="px-3 py-3 text-left text-[11px] sm:text-xs font-bold text-gray-700 uppercase tracking-wider">TIPE</th>
+                                            <th class="px-3 py-3 text-left text-[11px] sm:text-xs font-bold text-gray-700 uppercase tracking-wider">MERK</th>
+                                            <th class="px-3 py-3 text-left text-[11px] sm:text-xs font-bold text-gray-700 uppercase tracking-wider">SATUAN</th>
+                                            <th class="px-3 py-3 text-left text-[11px] sm:text-xs font-bold text-gray-700 uppercase tracking-wider">HARGA SATUAN</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="materialTableBody" class="bg-white divide-y divide-gray-200 text-xs sm:text-sm">
+                                        <!-- rows injected by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="p-4 sm:p-5 border-t flex justify-end">
+                            <button type="button" onclick="closeModal()"
+                                    class="px-5 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 font-medium text-sm">
+                                TUTUP
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Table Section -->
+            <section class="relative left-1/2 right-1/2 -mx-[50vw] w-screen bg-white">
+                <div class="mx-auto max-w-[1400px] px-3 sm:px-6 py-4 sm:py-6">
+                    <div class="flex items-center justify-between mb-3 sm:mb-4">
+                        <h2 class="text-base sm:text-lg font-semibold text-gray-800 flex items-center gap-2">
+                            <i data-lucide="list" class="text-blue-600 w-5 h-5"></i>
+                            <span>Informasi Detail RAB Tambahan</span>
+                        </h2>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table id="rabBaTable" class="w-full min-w-[900px] divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
+                                    <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Uraian Material</th>
+                                    <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Volume</th>
+                                    <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Satuan</th>
+                                    <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Harga Satuan</th>
+                                    <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Harga Baru</th>
+                                    <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pekerjaan</th>
+                                    <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Gambar 1</th>
+                                    <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Gambar 2</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm">
+                                @if (Model.RABBA != null)
+                                {
+                                    @foreach (var item in Model.RABBA)
+                                    {
+                                        <tr class="hover:bg-gray-50">
+                                            <td class="px-3 py-3 whitespace-nowrap text-gray-600">@((Model.RABBA.IndexOf(item) + 1))</td>
+                                            <td class="px-3 py-3 font-medium text-gray-900 min-w-0">
+                                                <span class="block truncate" title="@item.NamaMaterial">@item.NamaMaterial</span>
+                                            </td>
+                                            <td class="px-3 py-3 whitespace-nowrap text-gray-700">@item.Volume</td>
+                                            <td class="px-3 py-3 whitespace-nowrap text-gray-700">@item.Satuan</td>
+                                            <td class="px-3 py-3 whitespace-nowrap text-gray-700">@item.Harga_Satuan.ToString("N0")</td>
+                                            <td class="px-3 py-3 whitespace-nowrap font-semibold text-blue-600">@item.Harga_Satuan_baru.ToString("N0")</td>
+                                            <td class="px-3 py-3 text-gray-700 min-w-0">
+                                                <span class="block break-words">@item.Untuk_Pekerjaan</span>
+                                            </td>
+                                            <td class="px-3 py-3 whitespace-nowrap">
+                                                @if (!string.IsNullOrEmpty(item.Gambar_Satu))
+                                                {
+                                                    <a href="@Url.Content("~/" + item.Gambar_Satu)"
+                                                       class="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 text-sm"
+                                                       download>
+                                                        <i data-lucide="download" class="w-4 h-4"></i> Download
+                                                    </a>
+                                                }
+                                            </td>
+                                            <td class="px-3 py-3 whitespace-nowrap">
+                                                @if (!string.IsNullOrEmpty(item.Gambar_Dua))
+                                                {
+                                                    <a href="@Url.Content("~/" + item.Gambar_Dua)"
+                                                       class="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 text-sm"
+                                                       download>
+                                                        <i data-lucide="download" class="w-4 h-4"></i> Download
+                                                    </a>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+  
+    @section scripts {
+        <script>
+            // Function to handle material selection
+            function handleMaterialSelection(material) {
+                document.getElementById('uraianMaterial').value = material.namaBarang;
+                document.getElementById('materialSatuan').value = material.satuanDisplay;
+                document.getElementById('materialHarga').value = formatCurrency(material.hargaSatuan);
+                document.getElementById('selectedMaterialKode').value = material.id;
+                closeModal();
+            }
+
+            // Other JavaScript functions remain the same
+            function formatCurrency(amount) {
+                return new Intl.NumberFormat('id-ID').format(amount);
+            }
+
+            function truncateText(text, maxLength) {
+                return text.length > maxLength ? text.substring(0, maxLength) + '...' : text;
+            }
+
+            function openModal() {
+                document.getElementById('materialModal').classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+                fetchMaterials();
+            }
+
+            function closeModal() {
+                document.getElementById('materialModal').classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            }
+
+            function fetchMaterials() {
+                const url = '@Url.Action("GetMaterialListRABBA", "Rancangan-Anggaran-Biaya", new { id = Model.RABHDR.Rab.Id })';
+
+                fetch(url)
+                    .then(response => response.json())
+                    .then(data => {
+                        const tableBody = document.getElementById('materialTableBody');
+                        tableBody.innerHTML = '';
+
+                        data.data.forEach(material => {
+                            const row = document.createElement('tr');
+                            row.className = 'hover:bg-blue-50 cursor-pointer';
+                            row.innerHTML = `
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.kode}</td>
+                                <td class="px-4 py-3 text-sm text-gray-900" title="${material.namaBarang}">
+                                    ${truncateText(material.namaBarang, 20)}
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.groupDisplay}</td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.tipeDisplay}</td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.merkDisplay}</td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.satuanDisplay}</td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${formatCurrency(material.hargaSatuan)}</td>
+                            `;
+
+                            row.addEventListener('click', () => handleMaterialSelection(material));
+                            tableBody.appendChild(row);
+                        });
+
+                        // Initialize search functionality
+                        document.getElementById('materialSearch').addEventListener('input', function(e) {
+                            const searchTerm = e.target.value.toLowerCase();
+                            const rows = tableBody.querySelectorAll('tr');
+
+                            rows.forEach(row => {
+                                const text = row.textContent.toLowerCase();
+                                row.style.display = text.includes(searchTerm) ? '' : 'none';
+                            });
+                        });
+                    })
+                    .catch(error => {
+                        console.error('Error fetching materials:', error);
+                    });
+            }
+
+        </script>
+        <script>
+              var table;
+            $(document).ready(function() {
+                 table =  $('#rabBaTable').DataTable({
+                    columnControl: [
+                        {
+                            target: 0,
+                            content: ['orderStatus']
+                        },
+                        {
+                            target: 1,
+                            content: ['searchText']
+                        }
+                    ],
+                    columnDefs: [
+                        {
+                            targets: [0, 1],
+                            columnControl: [
+                                {
+                                    target: 0,
+                                    content: false
+                                },
+                                {
+                                    target: 1,
+                                    content: false
+                                }
+                            ]
+                        },
+                        {
+                            targets: [7, 8], // Image columns
+                            orderable: false,
+                            searchable: false
+                        }
+                    ],
+                    ordering: {
+                        indicators: false
+                    }
+                   
+                });
+
+                // Initialize Lucide icons
+                lucide.createIcons();
+            });
+                             // Handle form submit dengan loading
+            $(document).ready(function () {
+                $('#detailForm').on('submit', function (e) {
+                    e.preventDefault();
+
+                    const form = $(this);
+                    const submitBtn = form.find('button[type="submit"]');
+                    const originalText = submitBtn.html();
+
+                    // Disable button dan tampilkan loading
+                    submitBtn.prop('disabled', true).html(`
+                        <i data-lucide="loader-2" class="animate-spin w-4 h-4 mr-2"></i>
+                        Menyimpan...
+                    `);
+                    lucide.createIcons();
+
+                    const formData = new FormData(form[0]);
+
+                    $.ajax({
+                        url: form.attr('action'),
+                        type: 'POST',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        success: function (response) {
+                            if (response.success) {
+                                showToast('Data berhasil disimpan.', 'success');
+                                form[0].reset();
+                                location.reload(); // Refresh tabel
+                            } else {
+                                showToast(response.message || 'Gagal menyimpan data.', 'error');
+                            }
+                        },
+                        error: function () {
+                            showToast('Terjadi kesalahan saat menyimpan data.', 'error');
+                        },
+                        complete: function () {
+                            // Kembalikan button ke semula
+                            submitBtn.prop('disabled', false).html(originalText);
+                            lucide.createIcons();
+                        }
+                    });
+                });
+            });
+
+        </script>
+}

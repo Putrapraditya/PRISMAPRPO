@@ -35,6 +35,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="wwwroot\lib\flowbite\1.8.1\" />
+    <Folder Include="wwwroot\lib\font-awesome\6.4.0\css\" />
+    <Folder Include="wwwroot\lib\jquery\3.7.0\" />
+    <Folder Include="wwwroot\lib\Lucide\" />
+    <Folder Include="wwwroot\lib\tailwind\2.2.19\dist\" />
+    <Folder Include="wwwroot\lib\tailwind\3.4.1\plugin\" />
     <Folder Include="wwwroot\uploads\proyek\logo\" />
     <Folder Include="wwwroot\uploads\proyek\denah\" />
   </ItemGroup>

@@ -59,31 +59,30 @@ namespace PRPO.Controllers
 
 
         [HttpGet("GetDataalldatabopBiayaOperasional")]
-        public async Task<JsonResult> GetData([FromQuery] DateTimeOffset? startDate = null,[FromQuery] DateTimeOffset? endDate = null,[FromQuery] string kategori = null,[FromQuery] string status = null)
+        public async Task<JsonResult> GetData(
+     [FromQuery] DateTimeOffset? startDate = null,
+     [FromQuery] DateTimeOffset? endDate = null,
+     [FromQuery] string kategori = null,
+     [FromQuery] string status = null)
         {
-            // ---------------------------------
-            // 1. Build default / supplied range
-            // ---------------------------------
+            // 0) Range tanggal (UTC)
             var kodeproyek = User.Claims.FirstOrDefault(c => c.Type == "KodeProyek")?.Value;
             var now = DateTimeOffset.UtcNow;
-            var actualStart = startDate?.UtcDateTime.Date
-                              ?? now.AddMonths(-1).UtcDateTime.Date;
-            var actualEnd = endDate?.UtcDateTime.Date.AddDays(1)   // +1 day inclusive
-                              ?? now.UtcDateTime.Date.AddDays(1);
+            var actualStart = startDate?.UtcDateTime.Date ?? now.AddMonths(-1).UtcDateTime.Date;
+            var actualEnd = endDate?.UtcDateTime.Date.AddDays(1) ?? now.UtcDateTime.Date.AddDays(1); // inclusive
 
-            // ---------------------------------
-            // 2. Build query with filters
-            // ---------------------------------
+            // 1) Base query + filter
             var query = _context.BOPHdrs
                 .Include(h => h.RAB)
                 .Include(h => h.BOPKategoriNavigation)
-                .Where(h => h.KodeProyek == kodeproyek && h.DibuatTanggal >= actualStart && h.DibuatTanggal < actualEnd);
+                .Where(h => h.KodeProyek == kodeproyek &&
+                            h.DibuatTanggal >= actualStart &&
+                            h.DibuatTanggal < actualEnd);
 
-            // Tambahkan filter keterangan hanya jika tidak null/empty
             if (!string.IsNullOrWhiteSpace(kategori))
             {
-                query = query.Where(h => h.BOPKategoriNavigation != null
-                                   && h.BOPKategoriNavigation.DisplayLookup.Contains(kategori));
+                query = query.Where(h => h.BOPKategoriNavigation != null &&
+                                         h.BOPKategoriNavigation.DisplayLookup.Contains(kategori));
             }
 
             if (!string.IsNullOrWhiteSpace(status) && status != "0")
@@ -91,62 +90,142 @@ namespace PRPO.Controllers
                 query = query.Where(h => h.Status == status);
             }
 
-            // ---------------------------------
-            // 3. Pre-calculate totals
-            // ---------------------------------
+            // 2) Totals — skip BOPId NULL biar aman ToDictionary
             var bopTotals = await _context.BOPDtls
-                .GroupBy(dtl => dtl.BOPId)
-                .Select(g => new { BOPId = g.Key, TotalBiaya = g.Sum(d => d.Total ?? 0) })
-                .ToDictionaryAsync(t => t.BOPId, t => t.TotalBiaya);
+                .Where(d => d.BOPId != null)
+                .GroupBy(d => d.BOPId!.Value)
+                .Select(g => new { BOPId = g.Key, TotalBiaya = g.Sum(x => x.Total ?? 0) })
+                .ToDictionaryAsync(x => x.BOPId, x => x.TotalBiaya);
 
-            // ---------------------------------
-            // 4. Select result dengan proyeksi
-            // ---------------------------------
-            var data = await query.Select(hdr => new
+            // 3) Ambil data mentah (tanggal tetap DateTime?/DateTimeOffset?)
+            var data = await query
+                .Select(hdr => new
+                {
+                    hdr.Id,
+                    hdr.NoBOP,
+                    StatusRaw = hdr.Status,
+
+                    RabId = hdr.RABId,
+                    NoRAB = hdr.RAB != null ? hdr.RAB.NoRAB : "-",
+                    Tahap = hdr.RAB != null && hdr.RAB.Tahap != null ? hdr.RAB.Tahap.ToString() : "-",
+                    Kategori = hdr.BOPKategoriNavigation != null ? hdr.BOPKategoriNavigation.DisplayLookup : "-",
+
+                    // KODE (biarkan dulu)
+                    hdr.DibuatOleh,
+                    hdr.DieditOleh,
+                    hdr.NamaApproval,
+                    hdr.NamaReject,
+                    hdr.NamaRevision,
+                    hdr.NamaApproval2,
+                    hdr.NamaReject2,
+                    hdr.NamaRevision2,
+
+                    // TANGGAL mentah (tanpa ToString di SQL)
+                    hdr.DibuatTanggal,
+                    hdr.DieditTanggal,
+                    hdr.WaktuApproval,
+                    hdr.WaktuReject,
+                    hdr.WaktuRevision,
+                    hdr.WaktuApproval2,
+                    hdr.WaktuReject2,
+                    hdr.WaktuRevision2,
+
+                    // Keterangan
+                    hdr.KeteranganReject,
+                    hdr.KeteranganRevision,
+                    hdr.KeteranganReject2,
+                    hdr.KeteranganRevision2,
+
+                    // Flags
+                    canedit = hdr.Status == "NEW",
+                    canview = hdr.Status != "NEW",
+                    canSend = hdr.Status == "NEW",
+                    candownload = hdr.Status == "VERIF" || hdr.Status == "COMPL"
+                })
+                .OrderByDescending(h => h.DibuatTanggal) // urut pakai tipe tanggal mentah (EF bisa translate)
+                .ToListAsync();
+
+            // 4) Kumpulkan kode karyawan unik untuk lookup
+            var employeeCodes = data
+                .SelectMany(d => new[]
+                {
+            d.DibuatOleh, d.DieditOleh,
+            d.NamaApproval, d.NamaReject, d.NamaRevision,
+            d.NamaApproval2, d.NamaReject2, d.NamaRevision2
+                })
+                .Where(code => !string.IsNullOrWhiteSpace(code) && code != "-")
+                .Distinct()
+                .ToList();
+
+            var employeeNames = await _employeeService.GetEmployeeNamesByCodesAsync(employeeCodes);
+            // Asumsi: Dictionary<string, string> { kode -> nama }
+
+            // 5) Helpers (AMAN dari null & konflik nama)
+            static string NameOrCode(string code, IDictionary<string, string> map)
             {
-                hdr.Id,
-                NoBOP = hdr.NoBOP,
-                Status = hdr.Status == "NEW" ? "New" :
-                         hdr.Status == "SMBT" ? "Submitted" :
-                         hdr.Status == "VFER" ? "Need Verified" :
-                         hdr.Status == "DECL" ? "Decline" :
-                         hdr.Status == "VERIF" ? "Verified" :
-                         hdr.Status == "COMPL" ? "Complited" :
-                         hdr.Status == "DEL" ? "Deleted" : "Unknown",
-                RabId = hdr.RABId,
-                NoRAB = hdr.RAB != null ? hdr.RAB.NoRAB : "-",
-                Tahap = hdr.RAB != null && hdr.RAB.Tahap != null ? hdr.RAB.Tahap.ToString() : "-",
-                Kategori = hdr.BOPKategoriNavigation != null ? hdr.BOPKategoriNavigation.DisplayLookup : "-",
-                DibuatOleh = hdr.DibuatOleh,
-                DibuatTanggal = hdr.DibuatTanggal,
-                DieditOleh = hdr.DieditOleh,
-                DieditTanggal = hdr.DieditTanggal,
-                canedit = hdr.Status == "NEW",
-                canview = hdr.Status != "NEW",
-                canSend = hdr.Status == "NEW",
-                candownload = hdr.Status == "VERIF" || hdr.Status == "COMPL"
+                if (string.IsNullOrWhiteSpace(code) || code == "-") return "-";
+                return map.TryGetValue(code, out var nm) ? nm : code;
+            }
 
-            }).OrderBy(hdr => hdr.DibuatOleh) // urutkan berdasarkan DibuatOleh ascending
-.ToListAsync();
+            static string Fdt(DateTime? dt) => dt.HasValue ? dt.Value.ToString("yyyy-MM-dd HH:mm") : "-";
+            static string Fdto(DateTimeOffset? dto) => dto.HasValue ? dto.Value.ToString("yyyy-MM-dd HH:mm") : "-";
 
-            var result = data.Select(hdr => new
+            static string MapStatus(string s) => s switch
             {
-                hdr.Id,
-                hdr.NoBOP,
-                hdr.Status,
-                hdr.RabId,
-                hdr.NoRAB,
-                hdr.Tahap,
-                hdr.Kategori,
-                TotalBiaya = bopTotals.GetValueOrDefault(hdr.Id, 0),
-                hdr.DibuatOleh,
-                hdr.DibuatTanggal,
-                hdr.DieditOleh,
-                hdr.DieditTanggal,
-                hdr.canedit,
-                hdr.canview,
-                hdr.canSend,
-                hdr.candownload
+                "NEW" => "New",
+                "SMBT" => "Submitted",
+                "VFER" => "Need Verified",
+                "DECL" => "Decline",
+                "VERIF" => "Verified",
+                "COMPL" => "Completed",
+                "DEL" => "Deleted",
+                _ => "Unknown"
+            };
+
+            decimal GetTotal(Guid id)
+                => bopTotals.TryGetValue(id, out var total) ? total : 0m;
+
+            // 6) Bentuk hasil final (format tanggal di memory)
+            var result = data.Select(d => new
+            {
+                d.Id,
+                d.NoBOP,
+                Status = MapStatus(d.StatusRaw),
+
+                d.RabId,
+                d.NoRAB,
+                d.Tahap,
+                d.Kategori,
+
+                TotalBiaya = GetTotal(d.Id),
+
+                DibuatOleh = NameOrCode(d.DibuatOleh, employeeNames),
+                DibuatTanggal = Fdto(d.DibuatTanggal),
+                DieditOleh = NameOrCode(d.DieditOleh, employeeNames),
+                DieditTanggal = Fdto(d.DieditTanggal),
+
+                NamaApproval = NameOrCode(d.NamaApproval, employeeNames),
+                WaktuApproval = Fdto(d.WaktuApproval),
+                NamaReject = NameOrCode(d.NamaReject, employeeNames),
+                d.KeteranganReject,
+                WaktuReject = Fdto(d.WaktuReject),
+                NamaRevision = NameOrCode(d.NamaRevision, employeeNames),
+                d.KeteranganRevision,
+                WaktuRevision = Fdto(d.WaktuRevision),
+
+                NamaApproval2 = NameOrCode(d.NamaApproval2, employeeNames),
+                WaktuApproval2 = Fdto(d.WaktuApproval2),
+                NamaReject2 = NameOrCode(d.NamaReject2, employeeNames),
+                d.KeteranganReject2,
+                WaktuReject2 = Fdto(d.WaktuReject2),
+                NamaRevision2 = NameOrCode(d.NamaRevision2, employeeNames),
+                d.KeteranganRevision2,
+                WaktuRevision2 = Fdto(d.WaktuRevision2),
+
+                d.canedit,
+                d.canview,
+                d.canSend,
+                d.candownload
             }).ToList();
 
             return new JsonResult(new { data = result });
@@ -943,76 +1022,81 @@ namespace PRPO.Controllers
             public int Kuantitas { get; set; }
         }
 
-        [HttpPost("validate-pin")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ValidatePin(PinViewModel model)
+        [HttpGet("GetPinModal")]
+        public IActionResult GetPinModal(string itemId, string newStatus, string approvalStep)
         {
-            try
+            var vm = new PinModalViewModel
             {
-                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-                var username = User.FindFirstValue(ClaimTypes.Name);
+                ActionUrl = Url.Action(approvalStep == "1" ? "ValidatePinApproval1" : "ValidatePinApproval2"),
+                ItemId = itemId,
+                NewStatus = newStatus,
+            };
+            return ViewComponent("PinModal", vm);
+        }
 
-                if (string.IsNullOrEmpty(userId))
-                {
-                    return Json(new { success = false, message = "User tidak dikenali." });
-                }
+        [HttpPost("ValidatePinApproval1")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ValidatePinApproval1([FromForm] PinModalViewModel model)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var username = User.FindFirstValue(ClaimTypes.Name);
 
-                bool isValidPin = await _employeeService.ValidatePinAsync(userId, model.PIN);
-                if (!isValidPin)
-                {
-                    return Json(new { success = false, message = "PIN salah." });
-                }
-
-                var bop = await _context.BOPHdrs.FirstOrDefaultAsync(r => r.Id == model.RabId);
-
-                if (bop == null)
-                {
-                    return Json(new { success = false, message = "Data tidak ditemukan." });
-                }
-
-                if (bop.Status != "SMBT")
-                {
-                    return Json(new { success = false, message = "Status tidak bisa diubah." });
-                }
-                if ((model.NewStatus == "NEW" || model.NewStatus == "DECL") && string.IsNullOrEmpty(model.Keterangan))
-                {
-                    return PartialView("_KeteranganModal", model);
-                }
-
-                switch (model.NewStatus)
-                {
-                    case "VFER":
-                        bop.Approval = 1;
-                        bop.Approval2 = 0;
-                        bop.NamaApproval = username;
-                        bop.WaktuApproval = DateTime.Now;
-                        bop.Status = model.NewStatus;
-                        break;
-                    case "NEW":
-                        bop.Approval = 2;
-                        bop.WaktuRevision = DateTime.Now;
-                        bop.NamaRevision = username;
-                        bop.KeteranganRevision = model.Keterangan;
-                        bop.Status = model.NewStatus;
-                        break;
-                    case "DECL":
-                        bop.Approval = 3;
-                        bop.WaktuReject = DateTime.Now;
-                        bop.NamaReject = username;
-                        bop.KeteranganReject = model.Keterangan;
-                        bop.Status = model.NewStatus;
-                        break;
-                }
-
-                await _context.SaveChangesAsync();
-
-                return Json(new { success = true, message = "Status berhasil diubah." });
-            }
-            catch (Exception ex)
+            if (string.IsNullOrEmpty(userId))
             {
-                // Log the exception
-                return Json(new { success = false, message = "Terjadi kesalahan.", error = ex.Message });
+                return Json(new { success = false, message = "User tidak dikenali." });
             }
+
+            bool isValidPin = await _employeeService.ValidatePinAsync(userId, model.PIN);
+            if (!isValidPin)
+            {
+                return Json(new { success = false, message = "PIN salah." });
+            }
+
+            var bop = await _context.BOPHdrs.FirstOrDefaultAsync(r => r.Id == Guid.Parse(model.ItemId));
+
+            if (bop == null)
+            {
+                return Json(new { success = false, message = "Data tidak ditemukan." });
+            }
+
+            if (bop.Status != "SMBT")
+            {
+                return Json(new { success = false, message = "Status tidak bisa diubah." });
+            }
+            if ((model.NewStatus == "NEW" || model.NewStatus == "DECL") && string.IsNullOrEmpty(model.Keterangan))
+            {
+                return PartialView("_ApprovalReasonModal", model);
+            }
+
+            switch (model.NewStatus)
+            {
+                case "VFER":
+                    bop.Approval = 1;
+                    bop.Approval2 = 0;
+                    bop.NamaApproval = username;
+                    bop.WaktuApproval = DateTime.Now;
+                    bop.Status = model.NewStatus;
+                    break;
+                case "NEW":
+                    bop.Approval = 2;
+                    bop.WaktuRevision = DateTime.Now;
+                    bop.NamaRevision = username;
+                    bop.KeteranganRevision = model.Keterangan;
+                    bop.Status = model.NewStatus;
+                    break;
+                case "DECL":
+                    bop.Approval = 3;
+                    bop.WaktuReject = DateTime.Now;
+                    bop.NamaReject = username;
+                    bop.KeteranganReject = model.Keterangan;
+                    bop.Status = model.NewStatus;
+                    break;
+            }
+
+            await _context.SaveChangesAsync();
+
+            NotificationHelper.SetNotification(TempData, "success", "Berhasil!", "Status berhasil diubah.");
+            return Json(new { success = true, redirectUrl = Url.Action("ApprovalBOP") });
         }
 
 
@@ -1047,75 +1131,68 @@ namespace PRPO.Controllers
             return ViewComponent("ApprovalAction", model);
         }
 
-        [HttpPost("validate-pin2")]
+        [HttpPost("ValidatePinApproval2")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Validat2Pin(PinViewModel model)
+        public async Task<IActionResult> ValidatePinApproval2(PinModalViewModel model)
         {
-            try
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var username = User.FindFirstValue(ClaimTypes.Name);
+
+            if (string.IsNullOrEmpty(userId))
             {
-                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-                var username = User.FindFirstValue(ClaimTypes.Name);
-
-                if (string.IsNullOrEmpty(userId))
-                {
-                    return Json(new { success = false, message = "User tidak dikenali." });
-                }
-
-                bool isValidPin = await _employeeService.ValidatePinAsync(userId, model.PIN);
-                if (!isValidPin)
-                {
-                    return Json(new { success = false, message = "PIN salah." });
-                }
-
-                var bop = await _context.BOPHdrs.FirstOrDefaultAsync(r => r.Id == model.RabId);
-
-                if (bop == null)
-                {
-                    return Json(new { success = false, message = "Data tidak ditemukan." });
-                }
-
-                if (bop.Status != "VFER")
-                {
-                    return Json(new { success = false, message = "Status tidak bisa diubah." });
-                }
-                if ((model.NewStatus == "NEW" || model.NewStatus == "DECL") && string.IsNullOrEmpty(model.Keterangan))
-                {
-                    return PartialView("_KeteranganModal2", model);
-                }
-
-                switch (model.NewStatus)
-                {
-                    case "VERIF":
-                        bop.Approval2 = 1;
-                        bop.NamaApproval2 = username;
-                        bop.WaktuApproval2 = DateTime.Now;
-                        bop.Status = model.NewStatus;
-                        break;
-                    case "NEW":
-                        bop.Approval2 = 2;
-                        bop.WaktuRevision2 = DateTime.Now;
-                        bop.NamaRevision2 = username;
-                        bop.KeteranganRevision2 = model.Keterangan;
-                        bop.Status = model.NewStatus;
-                        break;
-                    case "DECL":
-                        bop.Approval2 = 3;
-                        bop.WaktuReject2 = DateTime.Now;
-                        bop.NamaReject2 = username;
-                        bop.KeteranganReject2 = model.Keterangan;
-                        bop.Status = model.NewStatus;
-                        break;
-                }
-
-                await _context.SaveChangesAsync();
-
-                return Json(new { success = true, message = "Status berhasil diubah." });
+                return Json(new { success = false, message = "User tidak dikenali." });
             }
-            catch (Exception ex)
+
+            bool isValidPin = await _employeeService.ValidatePinAsync(userId, model.PIN);
+            if (!isValidPin)
             {
-                // Log the exception
-                return Json(new { success = false, message = "Terjadi kesalahan.", error = ex.Message });
+                return Json(new { success = false, message = "PIN salah." });
             }
+
+            var bop = await _context.BOPHdrs.FirstOrDefaultAsync(r => r.Id == Guid.Parse(model.ItemId));
+
+            if (bop == null)
+            {
+                return Json(new { success = false, message = "Data tidak ditemukan." });
+            }
+
+            if (bop.Status != "VFER")
+            {
+                return Json(new { success = false, message = "Status tidak bisa diubah." });
+            }
+            if ((model.NewStatus == "NEW" || model.NewStatus == "DECL") && string.IsNullOrEmpty(model.Keterangan))
+            {
+                return PartialView("_ApprovalReasonModal", model);
+            }
+
+            switch (model.NewStatus)
+            {
+                case "VERIF":
+                    bop.Approval2 = 1;
+                    bop.NamaApproval2 = username;
+                    bop.WaktuApproval2 = DateTime.Now;
+                    bop.Status = model.NewStatus;
+                    break;
+                case "NEW":
+                    bop.Approval2 = 2;
+                    bop.WaktuRevision2 = DateTime.Now;
+                    bop.NamaRevision2 = username;
+                    bop.KeteranganRevision2 = model.Keterangan;
+                    bop.Status = model.NewStatus;
+                    break;
+                case "DECL":
+                    bop.Approval2 = 3;
+                    bop.WaktuReject2 = DateTime.Now;
+                    bop.NamaReject2 = username;
+                    bop.KeteranganReject2 = model.Keterangan;
+                    bop.Status = model.NewStatus;
+                    break;
+            }
+
+            await _context.SaveChangesAsync();
+
+            NotificationHelper.SetNotification(TempData, "success", "Berhasil!", "Status berhasil diubah.");
+            return Json(new { success = true, redirectUrl = Url.Action("Approval2BOP") });
         }
 
 
@@ -1438,33 +1515,38 @@ html,body,iframe {{ height:100%; width:100%; margin:0; padding:0; border:0 }}
         {
             var namaProyek = User.Claims.FirstOrDefault(c => c.Type == "NamaProyek")?.Value;
 
-            var bopData = await (from bop in _context.BOPHdrs
-                                 where bop.Id == id
-                                 let rab = bop.RAB
-                                 select new
-                                 {
-                                     bop.Id,
-                                     bop.NoBOP,
-                                     BOPKategori = bop.BOPKategoriNavigation.DisplayLookup,
-                                     rab.NoRAB,
-                                     Tipe = rab.TipeLookup.DisplayLookup,
-                                     Kategori = rab.KategoriLookup.DisplayLookup,
-                                     rab.Tahap,
-                                     rab.TipeUnit,
-                                     rab.DibuatOleh,
-                                     bop.SessionId,
-                                     RabHdrId = rab.Id,
-                                     UraianPekerjaan = (from rd in _context.RabDetails
-                                                        where rd.Rabhdrid == rab.Id && rd.Status && rd.UraianPekerjaan != null
-                                                        select rd.UraianPekerjaan.NamaPekerjaan).Distinct()
-                                 }).FirstOrDefaultAsync();
+            var bopData = await (
+                from bop in _context.BOPHdrs.AsNoTracking()
+                where bop.Id == id
+                let rab = bop.RAB
+                select new
+                {
+                    bop.Id,
+                    bop.NoBOP,
+                    BOPKategori = bop.BOPKategoriNavigation.DisplayLookup,
+                    rab.NoRAB,
+                    Tipe = rab.TipeLookup.DisplayLookup,
+                    Kategori = rab.KategoriLookup.DisplayLookup,
+                    rab.Tahap,
+                    rab.TipeUnit,
+                    rab.DibuatOleh,
+                    bop.SessionId,
+                    RabHdrId = rab.Id,
+                    UraianPekerjaan = _context.RabDetails
+                        .Where(rd => rd.Rabhdrid == rab.Id && rd.Status && rd.UraianPekerjaan != null)
+                        .Select(rd => rd.UraianPekerjaan!.NamaPekerjaan)
+                        .Distinct()
+                        .ToList() // ← important: materialize to IEnumerable<T>
+                }
+            ).FirstOrDefaultAsync();
 
             if (bopData == null)
-            {
                 return NotFound("BOP data not found.");
-            }
 
-            var uraianPekerjaanText = string.Join(", ", bopData.UraianPekerjaan);
+            var uraianPekerjaanText = bopData.UraianPekerjaan.Count == 0
+                ? "-"
+                : string.Join(", ", bopData.UraianPekerjaan);
+
             var employee = await _employeeService.GetEmployeeByCodeAsync(bopData.DibuatOleh);
 
             ViewBag.Namaproyek = namaProyek;
@@ -1479,7 +1561,7 @@ html,body,iframe {{ height:100%; width:100%; margin:0; padding:0; border:0 }}
             ViewBag.sesssionid = bopData.SessionId;
             ViewBag.accountNumber = employee?.AccountNumber ?? "-";
             ViewBag.accountName = employee?.AccountName ?? "-";
-            ViewBag.UraianPekerjaan = string.IsNullOrEmpty(uraianPekerjaanText) ? "-" : uraianPekerjaanText;
+            ViewBag.UraianPekerjaan = uraianPekerjaanText;
 
             return View(viewName);
         }

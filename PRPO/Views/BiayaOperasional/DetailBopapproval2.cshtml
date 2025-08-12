@@ -58,21 +58,26 @@
                 </div>
                 <hr class="h-px my-8 bg-gray-400 border-0">
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="grid grid-cols-3 gap-2">
-                        <span class="text-gray-600 font-medium">Nama Pengajuan</span>
-                        <span class="col-span-2">: @ViewBag.accountName</span>
+                <div class="grid grid-cols-1 md:grid-cols-3 items-start gap-4">
+                    <!-- Kolom 1 -->
+                    <div>
+                        <span class="block text-gray-600 font-medium">Nama Pengajuan</span>
+                        <span class="block">@ViewBag.accountName</span>
                     </div>
-                    <div class="grid grid-cols-3 gap-2">
-                        <span class="text-gray-600 font-medium">No rek Pengajuan</span>
-                        <span class="col-span-2">: @ViewBag.accountNumber</span>
+
+                    <!-- Kolom 2 -->
+                    <div>
+                        <span class="block text-gray-600 font-medium">No Rek Pengajuan</span>
+                        <span class="block">@ViewBag.accountNumber</span>
                     </div>
-                    <div class="grid grid-cols-1 gap-2">
+
+                    <!-- Kolom 3 -->
+                    <div class="flex md:justify-end">
                         <button type="button"
                                 id="btn-view-files"
                                 data-modal-target="file-viewer-modal"
                                 data-modal-toggle="file-viewer-modal"
-                                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
                             <i data-lucide="eye" class="w-5 h-5 -ml-1 mr-2"></i>
                             <span>View Bukti Bayar</span>
                         </button>
@@ -110,15 +115,15 @@
     </div>
 
     <div class="flex justify-end space-x-2 mt-4">
-        <button onclick="showApprovalModal('@ViewBag.bopId', 'VERIF', 'pin', 'Validat2Pin')" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-grenn-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 flex items-center gap-2">
+        <button onclick="openPinModal('@ViewBag.bopId', 'VERIF', '2')" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 flex items-center gap-2">
             <i data-lucide="check"></i>
             Verified
         </button>
-        <button onclick="showApprovalModal('@ViewBag.bopId', 'NEW', 'keterangan', 'Validat2Pin')" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 flex items-center gap-2">
+        <button onclick="openPinModal('@ViewBag.bopId', 'NEW', '2')" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 flex items-center gap-2">
             <i data-lucide="pencil"></i>
             Revise
         </button>
-        <button onclick="showApprovalModal('@ViewBag.bopId', 'DECL', 'keterangan', 'Validat2Pin')" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 flex items-center gap-2">
+        <button onclick="openPinModal('@ViewBag.bopId', 'DECL', '2')" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 flex items-center gap-2">
             <i data-lucide="x"></i>
             Decline
         </button>
@@ -130,6 +135,7 @@
 
 <div id="modal-container"></div>
 
+<script src="@Url.Content("~/js/pin-modal.js")"></script>
 
 <script type="module">
     import { FileViewer } from '@Url.Content("~/js/viewer.js")';
@@ -219,37 +225,15 @@
             });
 
 
-                        const approvalIndexUrl = '@Url.Action("Approval2", "BiayaOperasional")';
-
-        async function showApprovalModal(itemId, newStatus, modalType, formAction) {
-            const url = `@Url.Action("GetApprovalActionModal", "BiayaOperasional")?itemId=${itemId}&newStatus=${newStatus}&modalType=${modalType}&formAction=${formAction}`;
-            const response = await fetch(url);
-            const modalHtml = await response.text();
-            document.getElementById('modal-container').innerHTML = modalHtml;
-
-            const form = document.getElementById('approvalActionForm');
-            form.addEventListener('submit', async function (e) {
-                e.preventDefault();
-                const formData = new FormData(form);
-
-                try {
-                    const response = await fetch(form.action, {
-                        method: 'POST',
-                        body: new URLSearchParams(formData)
-                    });
-                    const result = await response.json();
-                    if (result.success) {
-                        document.getElementById('approvalActionModal').remove();
-                        AppHelpers.showToast(result.message, 'success');
-                        setTimeout(() => { window.location.href = approvalIndexUrl; }, 1500);
-                    } else {
-                        AppHelpers.showToast(result.message, 'error');
-                    }
-                } catch (error) {
-                    AppHelpers.showToast('An error occurred.', 'error');
-                }
-            });
-        }
+    function openPinModal(itemId, newStatus, approvalStep) {
+              const url = `@Url.Action("GetPinModal", "BiayaOperasional")?itemId=${itemId}&newStatus=${newStatus}&approvalStep=${approvalStep}`;
+              fetch(url)
+                  .then(response => response.text())
+                  .then(html => {
+                      document.getElementById('modal-container').innerHTML = html;
+                      initPinModalHandlers();
+                  });
+          }
 </script>
 <script>
     function showLoadingButton(button) {

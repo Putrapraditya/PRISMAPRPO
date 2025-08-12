@@ -16,6 +16,8 @@ using StackExchange.Profiling.Internal;
 using PRPO.Services;
 using PRPO.Core.Entities.ViewModel;
 using Microsoft.IdentityModel.Tokens;
+using System.Text.RegularExpressions;
+using System.Globalization;
 
 namespace PRPO.Controllers
 {
@@ -103,6 +105,7 @@ namespace PRPO.Controllers
                                TipeDisplay = rab.TipeLookup.DisplayLookup,
                                KategoriDisplay = rab.KategoriLookup.DisplayLookup
                            } into g
+                           orderby g.Key.DibuatTanggal descending
                            select new
                            {
                                g.Key.Id,
@@ -696,50 +699,54 @@ namespace PRPO.Controllers
 
             // 5. Build hasil
             var results = rawData.Select(r =>
-            {
-                var totalBiaya = r.Volume * r.Harga_Satuan;
-                var totalBiayaActual = r.VolumeActual * r.Harga_Satuan_Actual;
+{
+    var totalBiaya = r.Volume * r.Harga_Satuan;
+    var totalBiayaActual = r.VolumeActual * r.Harga_Satuan_Actual;
 
-                string uraianMaterialNama = r.tipe_material?.ToLower() switch
-                {
-                    "ops" when r.Uraian_material.HasValue &&
-                               opsNames.TryGetValue(r.Uraian_material.Value, out var o) => o ?? "",
-                    "bahan" when r.Uraian_material.HasValue &&
-                                 bahanNames.TryGetValue(r.Uraian_material.Value, out var b) => b ?? "",
-                    _ => r.UraianMaterial?.ToString() ?? ""
-                };
+    string uraianMaterialNama = r.tipe_material?.ToLower() switch
+    {
+        "ops" when r.Uraian_material.HasValue &&
+                   opsNames.TryGetValue(r.Uraian_material.Value, out var o) => o ?? "",
+        "bahan" when r.Uraian_material.HasValue &&
+                     bahanNames.TryGetValue(r.Uraian_material.Value, out var b) => b ?? "",
+        _ => r.UraianMaterial?.ToString() ?? ""
+    };
 
-                return new
-                {
-                    r.Id,
-                    r.Jenis,
-                    r.Volume,
-                    Pekerjaan = r.UraianPekerjaan?.NamaPekerjaan,
-                    Material = uraianMaterialNama,
-                    r.VolumeActual,
-                    SisaVolume = r.Volume - r.VolumeActual,
-                    r.Catatan,
-                    r.Satuan,
-                    r.Harga_Satuan,
-                    Total_Biaya = totalBiaya,
-                    HargaSatuanActual = r.Harga_Satuan_Actual,
-                    TotalBiayaActual = totalBiayaActual,
-                    Selisih = totalBiaya - totalBiayaActual,
-                    DibuatOleh = !string.IsNullOrEmpty(r.DibuatOleh)
-                                   ? employeeNames.GetValueOrDefault(r.DibuatOleh, "")
-                                   : "",
-                    r.WaktuDibuat,
-                    DubahOleh = !string.IsNullOrEmpty(r.DubahOleh)
-                                   ? employeeNames.GetValueOrDefault(r.DubahOleh, "")
-                                   : "",
-                    r.WaktuDiubah,
-                    r.Harga_Satuan_IsEdit,
-                    r.Volume_IsEdit,
-                    canview = r.Rab.Status != "NEW"
-                };
-            })
-            .Cast<object>()
-            .ToList();
+    return new
+    {
+        r.Id,
+        r.Jenis,
+        r.Volume,
+        Pekerjaan = r.UraianPekerjaan?.NamaPekerjaan,
+        Material = uraianMaterialNama,
+        r.VolumeActual,
+        SisaVolume = r.Volume - r.VolumeActual,
+        r.Catatan,
+        r.Satuan,
+        r.Harga_Satuan,
+        Total_Biaya = totalBiaya,
+        HargaSatuanActual = r.Harga_Satuan_Actual,
+        TotalBiayaActual = totalBiayaActual,
+        Selisih = totalBiaya - totalBiayaActual,
+        DibuatOleh = !string.IsNullOrEmpty(r.DibuatOleh)
+                        ? employeeNames.GetValueOrDefault(r.DibuatOleh, "")
+                        : "",
+        WaktuDibuat = r.WaktuDibuat.HasValue
+                        ? r.WaktuDibuat.Value.ToString("yyyy-MM-dd HH:mm")
+                        : null,
+        DubahOleh = !string.IsNullOrEmpty(r.DubahOleh)
+                        ? employeeNames.GetValueOrDefault(r.DubahOleh, "")
+                        : "",
+        WaktuDiubah = r.WaktuDiubah.HasValue
+                        ? r.WaktuDiubah.Value.ToString("yyyy-MM-dd HH:mm")
+                        : null,
+        r.Harga_Satuan_IsEdit,
+        r.Volume_IsEdit,
+        canview = r.Rab.Status != "NEW"
+    };
+})
+.Cast<object>()
+.ToList();
 
             return results;
         }
@@ -1133,7 +1140,11 @@ namespace PRPO.Controllers
         [HttpPost("CreateBA")]
         public async Task<IActionResult> CreateBA(TrRAB_BAHdr rabBADetail)
         {
-
+            if (!ModelState.IsValid)
+            {
+                NotificationHelper.SetNotification(TempData, "error", "Validasi Gagal", "Harap lengkapi data BA RAB dengan benar.");
+                return RedirectToAction("DetailRAB", "Rancangan-Anggaran-Biaya", new { id = rabBADetail.No_RAB });
+            }
 
             var Nama_proyek = User.Claims.FirstOrDefault(c => c.Type == "KodeProyek")?.Value;
             var date = DateTime.Now;
@@ -1180,7 +1191,7 @@ namespace PRPO.Controllers
             {
                 NotificationHelper.SetNotification(TempData, "error", "Terjadi Kesalahan", ex.Message);
                 await _errorHandler.LogErrorManually("Terjadi kesalahan", HttpContext, ex);
-                return View();
+                return RedirectToAction("DetailRAB", "Rancangan-Anggaran-Biaya", new { id = rabBADetail.No_RAB });
             }
         }
 
@@ -1449,6 +1460,7 @@ namespace PRPO.Controllers
             var rabHeader = await _context.TrRAB_BAHdrs
                  .Include(x => x.Proyek)
                 .Include(x => x.KeteranganBA)
+                .Include(x => x.Rab)
                 .FirstOrDefaultAsync(x => x.Id == id);
 
             if (rabHeader == null)
@@ -1464,7 +1476,7 @@ namespace PRPO.Controllers
             // Calculate total
             var totalHarga = rabDetails.Sum(x => x.Harga_Satuan_baru * x.Volume);
             var dibuatOleh = (await _employeeService.GetEmployeeByCodeAsync(rabHeader.DibuatOleh))?.AccountName ?? "";
-            var mengetahui = (await _employeeService.GetEmployeeByCodeAsync(rabHeader.NamaApproval))?.AccountName ?? "";
+            var mengetahui = (await _employeeService.GetEmployeeByCodeAsync(rabHeader.Rab.NamaApprovalDirector))?.AccountName ?? "";
             // Map to PDF ViewModel
             var pdfModel = new BeritaAcaraPdfViewModel
             {
@@ -1663,6 +1675,8 @@ namespace PRPO.Controllers
         [HttpGet("ApprovalDetailRAB/{id}")]
         public async Task<IActionResult> ApprovalDetail(Guid id)
         {
+            var culture = CultureInfo.GetCultureInfo("id-ID");
+
             var rabdtl = await _context.RabDetails
                 .Include(r => r.UraianPekerjaan)
                 .Where(r => r.Id == id)
@@ -1734,8 +1748,8 @@ namespace PRPO.Controllers
             ViewBag.UraianMaterial = uraianMaterialNama; // 👈 sudah di-resolve namanya
             ViewBag.Volume = rabdtl.Volume;
             ViewBag.Satuan = rabdtl.Satuan;
-            ViewBag.Harga_Satuan = rabdtl.Harga_Satuan;
-            ViewBag.Total_Biaya = rabdtl.Total_Biaya;
+            ViewBag.Harga_Satuan = rabdtl.Harga_Satuan.ToString("N0", culture);
+            ViewBag.Total_Biaya = rabdtl.Total_Biaya.ToString("N0", culture);
             ViewBag.Status = rabdtl.Status;
 
             ViewBag.PekerjaanId = rabdtl.UraianPekerjaan;
@@ -1787,129 +1801,116 @@ namespace PRPO.Controllers
         }
 
 
-        [HttpGet("GetApprovalActionModal")]
-        public IActionResult GetApprovalActionModal(string itemId, string newStatus, string modalType)
+        [HttpGet("GetPinModal")]
+        public IActionResult GetPinModal(string itemId, string newStatus)
         {
-            var model = new ApprovalActionViewModel
+            var vm = new PinModalViewModel
             {
-                FormId = "approvalActionForm",
-                FormActionUrl = Url.Action("validate-pin", "Rancangan-Anggaran-Biaya"),
-                ModalTitle = $"Konfirmasi {newStatus}",
+                ActionUrl = Url.Action("ValidatePinRAB"),
                 ItemId = itemId,
                 NewStatus = newStatus,
-                IsPinRequired = true,
-                IsKeteranganRequired = modalType == "keterangan",
-                KeteranganLabel = newStatus == "NEW" ? "Alasan Revisi" : "Alasan Penolakan"
             };
-
-            return ViewComponent("ApprovalAction", model);
+            return ViewComponent("PinModal", vm);
         }
 
-        [HttpPost("validate-pin")]
+        [HttpPost("ValidatePinRAB")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ValidatePin(PinViewModel model)
+        public async Task<IActionResult> ValidatePinRAB(PinModalViewModel model)
         {
-            try
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var username = User.FindFirstValue(ClaimTypes.Name);
+            var hasPermission = _permissionService.HasButtonAccess("f8b317e2-de16-49e7-95cc-f9524d60b4a8");
+
+            if (string.IsNullOrEmpty(userId))
             {
-                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-                var username = User.FindFirstValue(ClaimTypes.Name);
-                var hasPermission = _permissionService.HasButtonAccess("f8b317e2-de16-49e7-95cc-f9524d60b4a8");
+                return Json(new { success = false, message = "User tidak dikenali." });
+            }
 
-                if (string.IsNullOrEmpty(userId))
-                {
-                    return Json(new { success = false, message = "User tidak dikenali." });
-                }
+            bool isValidPin = await _employeeService.ValidatePinAsync(userId, model.PIN);
+            if (!isValidPin)
+            {
+                return Json(new { success = false, message = "PIN salah." });
+            }
 
-                bool isValidPin = await _employeeService.ValidatePinAsync(userId, model.PIN);
-                if (!isValidPin)
-                {
-                    return Json(new { success = false, message = "PIN salah." });
-                }
+            var rab = await _context.Rabs.FirstOrDefaultAsync(r => r.Id == Guid.Parse(model.ItemId));
+            if (rab == null)
+            {
+                return Json(new { success = false, message = "Data tidak ditemukan." });
+            }
 
-                var rab = await _context.Rabs.FirstOrDefaultAsync(r => r.Id == model.RabId);
-                if (rab == null)
-                {
-                    return Json(new { success = false, message = "Data tidak ditemukan." });
-                }
+            var rabbaExists = await _context.TrRAB_BAHdrs.AnyAsync(r => r.No_RAB == rab.Id);
 
-                var rabbaExists = await _context.TrRAB_BAHdrs.AnyAsync(r => r.No_RAB == rab.Id);
+            if (rab.Status != "SMBT")
+            {
+                return Json(new { success = false, message = "Status tidak bisa diubah." });
+            }
+            if ((model.NewStatus == "NEW" || model.NewStatus == "DECL") && string.IsNullOrEmpty(model.Keterangan))
+            {
+                return PartialView("_ApprovalReasonModal", model);
+            }
 
-                if (rab.Status != "SMBT")
-                {
-                    return Json(new { success = false, message = "Status tidak bisa diubah." });
-                }
-                if ((model.NewStatus == "NEW" || model.NewStatus == "DECL") && string.IsNullOrEmpty(model.Keterangan))
-                {
-                    return PartialView("_KeteranganModal", model); // Ini mengembalikan HTML
-                }
-
-                switch (model.NewStatus)
-                {
-                    case "APPR":
-                        if (!rabbaExists)
+            switch (model.NewStatus)
+            {
+                case "APPR":
+                    if (!rabbaExists)
+                    {
+                        rab.Approval = 1;
+                        rab.NamaApproval = username;
+                        rab.WaktuApproval = DateTime.Now;
+                        rab.Status = "APPR";
+                    }
+                    else
+                    {
+                        if (rab.Approval == 4)
                         {
-                            rab.Approval = 1;
-                            rab.NamaApproval = username;
-                            rab.WaktuApproval = DateTime.Now;
+                            rab.ApprovalDirector = 1;
+                            rab.NamaApprovalDirector = username;
+                            rab.WaktuApprovalDirector = DateTime.Now;
                             rab.Status = "APPR";
                         }
                         else
                         {
-                            if (rab.Approval == 4)
-                            {
-                                rab.ApprovalDirector = 1;
-                                rab.NamaApprovalDirector = username;
-                                rab.WaktuApprovalDirector = DateTime.Now;
-                                rab.Status = "APPR";
-                            }
-                            else
-                            {
-                                rab.Approval = 4;
-                                rab.NamaApproval = username;
-                                rab.WaktuApproval = DateTime.Now;
-                                rab.Status = "SMBT";
-                            }
+                            rab.Approval = 4;
+                            rab.NamaApproval = username;
+                            rab.WaktuApproval = DateTime.Now;
+                            rab.Status = "SMBT";
                         }
-                        break;
+                    }
+                    break;
 
-                    case "NEW":
-                        rab.Approval = 2;
-                        rab.WaktuRevision = DateTime.Now;
-                        rab.NamaRevision = username;
-                        rab.KeteranganRevision = model.Keterangan;
-                        rab.Status = model.NewStatus;
-                        if (hasPermission)
-                        {
-                            rab.ApprovalDirector = 2;
-                            rab.NamaApprovalDirector = username;
-                            rab.WaktuApprovalDirector = DateTime.Now;
-                        }
-                        break;
+                case "NEW":
+                    rab.Approval = 2;
+                    rab.WaktuRevision = DateTime.Now;
+                    rab.NamaRevision = username;
+                    rab.KeteranganRevision = model.Keterangan;
+                    rab.Status = model.NewStatus;
+                    if (hasPermission)
+                    {
+                        rab.ApprovalDirector = 2;
+                        rab.NamaApprovalDirector = username;
+                        rab.WaktuApprovalDirector = DateTime.Now;
+                    }
+                    break;
 
-                    case "DECL":
-                        rab.Approval = 3;
-                        rab.WaktuReject = DateTime.Now;
-                        rab.NamaReject = username;
-                        rab.KeteranganReject = model.Keterangan;
-                        rab.Status = model.NewStatus;
-                        if (hasPermission)
-                        {
-                            rab.ApprovalDirector = 3;
-                            rab.NamaApprovalDirector = username;
-                            rab.WaktuApprovalDirector = DateTime.Now;
-                        }
-                        break;
-                }
-
-                await _context.SaveChangesAsync();
-
-                return Json(new { success = true, message = "Status berhasil diubah." });
+                case "DECL":
+                    rab.Approval = 3;
+                    rab.WaktuReject = DateTime.Now;
+                    rab.NamaReject = username;
+                    rab.KeteranganReject = model.Keterangan;
+                    rab.Status = model.NewStatus;
+                    if (hasPermission)
+                    {
+                        rab.ApprovalDirector = 3;
+                        rab.NamaApprovalDirector = username;
+                        rab.WaktuApprovalDirector = DateTime.Now;
+                    }
+                    break;
             }
-            catch (Exception ex)
-            {
-                // Log the exception
-                return Json(new { success = false, message = "Terjadi kesalahan.", error = ex.Message });
-            }
+
+            await _context.SaveChangesAsync();
+
+            NotificationHelper.SetNotification(TempData, "success", "Berhasil!", "Status berhasil diubah.");
+            return Json(new { success = true, redirectUrl = Url.Action("ApprovalList") });
         }
 
 

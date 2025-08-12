@@ -375,6 +375,7 @@
 
                 document.getElementById('kuantitas').readOnly = false;
                 document.getElementById('hargaSatuan').readOnly = false;
+                document.getElementById('satuan').readOnly = false;
 
                 // Set max attribute untuk kuantitas
                 document.getElementById('kuantitas').setAttribute('max', material.volume || 999999);
@@ -388,6 +389,7 @@
                 document.getElementById('item').disabled = true;
                 document.getElementById('kuantitas').readOnly= true;
                 document.getElementById('hargaSatuan').readOnly  = true;
+                document.getElementById('satuan').readOnly  = true;
 
                 // Hapus max attribute untuk material selain UMUM
                 document.getElementById('kuantitas').removeAttribute('max');

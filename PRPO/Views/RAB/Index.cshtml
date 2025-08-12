@@ -24,40 +24,30 @@
     </div>
 </div>
 <!-- Date Range Filter section -->
-<div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6 gap-4">
-    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full lg:w-auto">
+<div class="flex flex-wrap justify-between items-end gap-4 mb-6">
+    <!-- FILTERS (KIRI) -->
+    <div class="flex flex-wrap items-end gap-4">
         <!-- Start Date -->
         <div class="w-full sm:w-48">
             <label for="start-date" class="block text-sm font-medium text-gray-700 mb-1">Start Date:</label>
-            <div class="relative">
-                <input id="start-date"
-                       type="date"
-                       class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 shadow-sm" />
-                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                    <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
-                    </svg>
-                </div>
-            </div>
+            <input id="start-date"
+                   type="date"
+                   class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 shadow-sm" />
         </div>
+
         <!-- End Date -->
         <div class="w-full sm:w-48">
             <label for="end-date" class="block text-sm font-medium text-gray-700 mb-1">End Date:</label>
-            <div class="relative">
-                <input id="end-date"
-                       type="date"
-                       class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 shadow-sm" />
-                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                    <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
-                    </svg>
-                </div>
-            </div>
+            <input id="end-date"
+                   type="date"
+                   class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 shadow-sm" />
         </div>
 
+        <!-- Status -->
         <div class="w-full sm:w-48">
             <label for="filter-status" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
-            <select id="filter-status" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+            <select id="filter-status"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
                 <option value="">Semua Status</option>
                 <option value="New">New</option>
                 <option value="Submited">Submited</option>
@@ -66,28 +56,37 @@
                 <option value="Reject">Reject</option>
             </select>
         </div>
-        <button id="apply-filter"
-                class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md shadow transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
-            Apply Filter
-        </button>
+
+        <!-- Apply Filter -->
+        <div class="flex items-end">
+            <button id="apply-filter"
+                    class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md shadow">
+                Apply Filter
+            </button>
+        </div>
     </div>
-    <!-- Action Buttons -->
-    <div class="flex flex-wrap gap-2 w-full lg:w-auto justify-end">
-        <button onclick="refreshTable()" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md flex items-center transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
+
+    <!-- ACTION BUTTONS (KANAN) -->
+    <div class="flex flex-wrap gap-2 justify-end">
+        <!-- Refresh -->
+        <button onclick="refreshTable()"
+                class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md flex items-center">
             Refresh
         </button>
-        <button id="openModal" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md flex items-center transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-            </svg>
+
+        <!-- Export Excel -->
+        <button id="btnExportExcel"
+                class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md flex items-center">
+            Export Excel
+        </button>
+
+        <!-- Add RAB -->
+        <button id="openModal"
+                class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md flex items-center">
             Add RAB
         </button>
     </div>
 </div>
-
 <div class="overflow-x-auto">
     <table id="example" class="table table-striped table-bordered w-full">
         <thead>
@@ -230,12 +229,23 @@
     <script src="@Url.Content("~/js/badge-helper.js")"></script>
 
     <script>
-           flatpickr("#start-date", {
-            dateFormat: "d-M-Y"
+        // Buat objek tanggal default
+        const today = new Date();
+        const startDate = new Date(today.getFullYear(), today.getMonth() - 1, today.getDate()); // 1 bulan lalu
+        const endDate = new Date(today.getTime() + 86400000); // besok
+
+        // Inisialisasi flatpickr Start Date
+        flatpickr("#start-date", {
+            dateFormat: "d-M-Y",
+            defaultDate: startDate // langsung set default
         });
+
+        // Inisialisasi flatpickr End Date
         flatpickr("#end-date", {
-            dateFormat: "d-M-Y"
+            dateFormat: "d-M-Y",
+            defaultDate: endDate // langsung set default
         });
+    </script>
     </script>
     <script>
         // Fungsi format Rupiah
@@ -244,9 +254,7 @@
 
         $(document).ready(function () {
             // Set default: 1 bulan lalu sampai +1 hari
-            const today = new Date();
-            const startDate = new Date();
-            startDate.setMonth(today.getMonth() - 1);
+        
 
             function formatDate(date) {
                 const d = new Date(date);
@@ -255,20 +263,16 @@
                 const day = String(d.getDate()).padStart(2, '0');
                 return `${year}-${month}-${day}`;
             }
-                $('#start-date').val(new Date(today.getFullYear(), today.getMonth() - 1, today.getDate()).toISOString().split('T')[0]);
-                $('#end-date').val(new Date(today.getTime() + 86400000).toISOString().split('T')[0]);
 
                 table = $('#example').DataTable({
-                    
-                    buttons: [
-                        {
-                            extend: 'excelHtml5',
-                            title: 'Data Rancangan Anggaran Biaya',
-                            exportOptions: {
-                                columns: ':visible:not(:first-child)'
-                            }
-                        }
-                    ],
+
+                            buttons: [
+            {
+              extend: 'excelHtml5',
+              title: 'Data Rancangan Anggaran Biaya',
+              exportOptions: { columns: ':visible:not(:first-child)' }
+            }
+          ],
                     processing: true,
                     scrollX: true,
                             responsive: true,
@@ -440,6 +444,12 @@
             $('#apply-filter').on('click', function () {
                 table.ajax.reload();
             });
+        });
+
+
+        // klik tombol luar -> trigger export excel bawaan DataTables
+        $('#btnExportExcel').on('click', function () {
+          table.button('.buttons-excel').trigger();
         });
     </script>
     <script>

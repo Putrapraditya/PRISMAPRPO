@@ -163,7 +163,7 @@
         @if (@Model.Status != "New" || @Model.Status == "DECL")
         {
         <!-- Modal Body -->
-        <form method="post" action="@Url.Action("CreateBA", "Rancangan-Anggaran-Biaya")" class="p-4 space-y-4">
+            <form method="post" action="@Url.Action("CreateBA", "Rancangan-Anggaran-Biaya")" class="p-4 space-y-4">
             <input type="hidden" name="no_RAB" value="@Model.Id" />
 
             <!-- Nama Proyek -->
@@ -200,7 +200,7 @@
                 <label class="block text-sm font-medium text-gray-700 mb-1">Site Manager</label>
                 <div class="flex space-x-2">
                     <input type="text" id="site_ManagerInput" name="site_Manager" readonly
-                           class="flex-1 px-3 py-2 border border-gray-300 rounded-md bg-gray-100">
+                               class="flex-1 px-3 py-2 border border-gray-300 rounded-md bg-gray-100" required>
                     <button type="button" onclick="showPersonModal('site_Manager')"
                             class="px-3 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600">
                         <i data-lucide="users" class="w-4 h-4"></i>
@@ -213,7 +213,7 @@
                 <label class="block text-sm font-medium text-gray-700 mb-1">Logistik</label>
                 <div class="flex space-x-2">
                     <input type="text" id="logistikInput" name="logistik" readonly
-                           class="flex-1 px-3 py-2 border border-gray-300 rounded-md bg-gray-100">
+                               class="flex-1 px-3 py-2 border border-gray-300 rounded-md bg-gray-100" required>
                     <button type="button" onclick="showPersonModal('logistik')"
                             class="px-3 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600">
                         <i data-lucide="users" class="w-4 h-4"></i>
@@ -407,6 +407,7 @@
             serverSide: false,
             scrollX: true,
             scrollY: false,
+            responsive: true,
             ajax: {
                 url: "@Url.Action("GetDataRABBA", "Rancangan-Anggaran-Biaya", new { id = Model.Id })",
                 type: 'GET'
@@ -525,6 +526,7 @@
             serverSide: false,
             scrollX: true,
             scrollY: false,
+            responsive: true,
             ajax: {
                 url: "@Url.Action("GetRabDetailData", "Rancangan-Anggaran-Biaya", new { id = Model.Id })",
                 type: 'GET'
@@ -633,16 +635,12 @@
             { data: 'dibuatOleh' },
             {
                 data: 'waktuDibuat',
-                render: function (data) {
-                    return data ? new Date(data).toLocaleString() : '';
-                }
+               
             },
             { data: 'dubahOleh' },
             {
                 data: 'waktuDiubah',
-                render: function (data) {
-                    return data ? new Date(data).toLocaleString() : '';
-                }
+               
             }
         ],
             columnControl: [

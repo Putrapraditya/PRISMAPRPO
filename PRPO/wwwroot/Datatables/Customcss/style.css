@@ -1,6 +1,7 @@
 ﻿/* Add styles here */
 /* Modern DataTables CSS */
-.dataTables_wrapper {
+
+wrapper {
     color: #5a5a5a;
     margin: 20px 0;
 }
@@ -219,6 +220,7 @@ table.dataTable span.dtcc div.dtcc-search > div select {
 .dt-input:focus ~ .highlight {
     animation: inputHighlighter 0.3s ease;
 }
+
 
 @keyframes inputHighlighter {
     from {

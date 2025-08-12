@@ -60,7 +60,18 @@
             </svg>
             <span class="group-hover:text-white">Refresh</span>
         </button>
-
+        <button id="btnExportExcel" type="button"
+                class="flex items-center justify-center px-2 py-1 text-sm border border-green-600 rounded group hover:bg-green-700">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round"
+                 class="mr-1 text-green-600 group-hover:text-white">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span class="group-hover:text-white">Export</span>
+        </button>
         <button type="button" id="openModalBtn"
                 class="flex items-center justify-center px-2 py-1 text-sm border border-yellow-600 rounded group hover:bg-yellow-700">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
@@ -91,6 +102,23 @@
                 <th>Time Input</th>
                 <th>user Edit</th>
                 <th>Time Edit</th>
+                <!-- Kolom baru -->
+                <th>Nama Approval</th>
+                <th>Waktu Approval</th>
+                <th>Nama Reject</th>
+                <th>Keterangan Reject</th>
+                <th>Waktu Reject</th>
+                <th>Nama Revision</th>
+                <th>Keterangan Revision</th>
+                <th>Waktu Revision</th>
+                <th>Nama Approval 2</th>
+                <th>Waktu Approval 2</th>
+                <th>Nama Reject 2</th>
+                <th>Keterangan Reject 2</th>
+                <th>Waktu Reject 2</th>
+                <th>Nama Revision 2</th>
+                <th>Keterangan Revision 2</th>
+                <th>Waktu Revision 2</th>
             </tr>
         </thead>
         <tbody>
@@ -250,15 +278,18 @@
         let table;
         $(function () {
             table = $('#example').DataTable({
-                buttons: [
-                    {
-                        extend: 'excelHtml5',
-                        title: 'Data Pengajuan Biaya Operasional',
-                        exportOptions: {
-                            columns: ':visible:not(:eq(1))' // Exclude the second column (Aksi)
-                        }
-                    }
-                ],
+                responsive: true,
+                scrollX: true,
+                prompt: true,
+               buttons: [
+            {
+                extend: 'excelHtml5',
+                title: 'Data Pengajuan Biaya Operasional',
+                exportOptions: {
+                    columns: ':visible:not(:eq(1))' // exclude kolom Aksi
+                }
+            }
+        ],
                 ajax: {
                     url: buildUrl(),
                     dataSrc: 'data'
@@ -299,16 +330,32 @@
                             return html;
                         }
                     },
-                    { data: 'status', render: data => window.BadgeHelper.renderBadge(data) },
+                    { data: 'status',render: data => window.BadgeHelper.renderBadge(data)  },
                     { data: 'noBOP' },
                     { data: 'noRAB' },
                     { data: 'kategori' },
                     { data: 'tahap' },
                     { data: 'totalBiaya', render: $.fn.dataTable.render.number(',', '.', 2, 'Rp ') },
                     { data: 'dibuatOleh' },
-                    { data: 'dibuatTanggal', render: d => d ? new Date(d).toLocaleString() : '' },
+                    { data: 'dibuatTanggal' },
                     { data: 'dieditOleh' },
-                    { data: 'dieditTanggal', render: d => d ? new Date(d).toLocaleString() : '' }
+                    { data: 'dieditTanggal'},
+                    { data: 'namaApproval' },
+                    { data: 'waktuApproval' },
+                    { data: 'namaReject' },
+                    { data: 'keteranganReject' },
+                    { data: 'waktuReject'},
+                    { data: 'namaRevision' },
+                    { data: 'keteranganRevision' },
+                    { data: 'waktuRevision' },
+                    { data: 'namaApproval2' },
+                    { data: 'waktuApproval2' },
+                    { data: 'namaReject2' },
+                    { data: 'keteranganReject2' },
+                    { data: 'waktuReject2' },
+                    { data: 'namaRevision2' },
+                    { data: 'keteranganRevision2' },
+                    { data: 'waktuRevision2' }
                 ],
                  columnControl: [
             {
@@ -321,7 +368,11 @@
             }
         ],
                  columnDefs: [
+                     { targets: 2, width: "130px" },
+                     { targets: 7, width: "150px" },
                     {
+                           // kolom Status lebih lebar
+
                         targets: [0, 1],
                         columnControl:
                         [
@@ -352,6 +403,10 @@
             $('#btnRefresh').on('click', () => {
                 table.ajax.url(buildUrl()).load();
             });
+                   // Tombol luar untuk export
+        $('#btnExportExcel').on('click', function () {
+            table.button('.buttons-excel').trigger();
+        });
 
            
         });

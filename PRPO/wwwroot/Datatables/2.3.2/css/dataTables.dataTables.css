@@ -11,6 +11,9 @@
   :root.dark {
     --dt-html-background: rgb(33, 37, 41);
   }
+  .status-col {
+    width: 150px;
+}
   
   table.dataTable tbody td.dt-control {
     text-align: center;

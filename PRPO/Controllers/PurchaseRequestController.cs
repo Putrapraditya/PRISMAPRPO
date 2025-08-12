@@ -733,22 +733,21 @@ namespace PRPO.Controllers
             return View();
         }
 
-        [HttpGet("GetApprovalActionModal")]
-        public IActionResult GetApprovalActionModalProxy(string itemId, string newStatus)
+        [HttpGet("GetPinModal")]
+        public IActionResult GetPinModal(string itemId, string newStatus)
         {
-            // ViewComponent butuh ActionUrl yang akan dipakai form PIN
-            // Gunakan route POST yang memang ada di controller ini: ValidatePin
-            var vm = new ApprovalFlowParams
+            var vm = new PinModalViewModel
             {
-                ActionUrl = Url.Action(nameof(ValidatePin)), // == /BiayaOperasional/ValidatePin
+                ActionUrl = Url.Action(nameof(ValidatePin)),
                 ItemId = itemId,
-                NewStatus = newStatus
+                NewStatus = newStatus,
             };
-            return ViewComponent("ApprovalFlow", vm);
+            return ViewComponent("PinModal", vm);
         }
+
         [HttpPost("ValidatePin")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ValidatePin([FromForm] ApprovalRequest req)
+        public async Task<IActionResult> ValidatePin([FromForm] PinModalViewModel req)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var username = User.FindFirstValue(ClaimTypes.Name);
@@ -763,7 +762,6 @@ namespace PRPO.Controllers
             var needReason = req.NewStatus == "NEW" || req.NewStatus == "DECL";
             if (needReason && string.IsNullOrWhiteSpace(req.Keterangan))
             {
-                // PENTING: kirim model KELAS (ApprovalRequest), JANGAN anonymous
                 return PartialView("_ApprovalReasonModal", req);
             }
 
@@ -791,7 +789,8 @@ namespace PRPO.Controllers
             await _context.SaveChangesAsync();
 
             // 4) Kembalikan JSON (biar JS yang redirect/toast)
-            return Json(new { success = true, message = "Status berhasil diubah." });
+            NotificationHelper.SetNotification(TempData, "success", "Berhasil!", "Status berhasil diubah.");
+            return Json(new { success = true, redirectUrl = Url.Action("Approval") });
         }
         #endregion
     }

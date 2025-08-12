@@ -1,9 +1,9 @@
-﻿@model PinViewModel
+﻿@model PRPO.Core.Entities.ViewModel.PinModalViewModel
 <div id="approvalReasonModal" class="app-modal fixed inset-0 bg-gray-600/60 flex items-center justify-center z-50">
     <div class="bg-white rounded-2xl p-6 w-[480px] shadow-xl">
         <form id="keteranganForm" method="post">
             @Html.AntiForgeryToken()
-            <input type="hidden" name="RabId" value="@Model.RabId" />
+            <input type="hidden" name="ItemId" value="@Model.ItemId" />
             <input type="hidden" name="NewStatus" value="@Model.NewStatus" />
             <input type="hidden" name="PIN" value="@Model.PIN" />
 

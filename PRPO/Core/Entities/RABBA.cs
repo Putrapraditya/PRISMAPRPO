@@ -14,23 +14,30 @@ namespace PRPO.Core.Entities
         [StringLength(15)]
         public string? No_BA { get; set; }
 
-        
+
+        [Required(ErrorMessage = "RAB wajib dipilih.")]
         public Guid No_RAB { get; set; }
 
-        public string Nama_proyek { get; set; }
+        [Required(ErrorMessage = "Nama proyek wajib diisi.")]
+        [StringLength(255)]
+        public string Nama_proyek { get; set; } = string.Empty;
 
-
+        [Required(ErrorMessage = "Kategori BA wajib dipilih.")]
         public Guid Keterangan_BA { get; set; }
 
+        [Required(ErrorMessage = "Site Manager wajib diisi.")]
         [StringLength(455)]
-        public string Site_Manager { get; set; }
+        public string Site_Manager { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "Logistik wajib diisi.")]
         [StringLength(455)]
-        public string Logistik { get; set; }
+        public string Logistik { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "Tanggal Ditemukan wajib diisi.")]
         public DateTime? Tgl_Ditemukan { get; set; }
 
-        public string Kronologi { get; set; }
+        [Required(ErrorMessage = "Kronologi wajib diisi.")]
+        public string Kronologi { get; set; } = string.Empty;
 
         [StringLength(5)]
         public string Status { get; set; }

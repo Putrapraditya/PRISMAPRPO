@@ -33,7 +33,8 @@
         renderBadge: function (value) {
             const badgeClass = this.getBadgeClass(value);
             const displayText = value || '';
-            return `<span class="${badgeClass} text-sm font-semibold me-2 px-3 py-1 rounded-full">${displayText}</span>`;
+            return `<div class="flex space-x-2"><span class="${badgeClass} inline-block whitespace-normal break-words text-center
+                  text-sm font-semibold px-3 py-1 rounded-xl min-w-[120px]">${displayText}</span></div>`;
         }
     };
 
