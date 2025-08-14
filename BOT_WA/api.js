@@ -5,6 +5,8 @@ const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
 const config = require(path.join(process.cwd(), 'setting.json'));
+const SEQUELIZE = require('./controllers/connectSql');
+const WriteToFile = require('./controllers/logs');
 
 let botStatus = 'initializing';
 let qrCode = '';
@@ -57,11 +59,20 @@ function startApiServer() {
     }
   });
 
-  wss.on('connection', ws => {
+  wss.on('connection', async ws => {
     console.log('🔌 New client connected');
     ws.send(JSON.stringify({ type: 'status', payload: botStatus }));
     if (qrCode) {
       ws.send(JSON.stringify({ type: 'qr', payload: qrCode }));
+    }
+
+    // Send the initial message list to the newly connected client
+    try {
+        const s = `SELECT TOP 20 Id, IdClient, Pesan, bSend, ErrorMsg, TimeSend FROM ${config.sqlLogin.table}..Trx_SendMessage ORDER BY Id DESC`;
+        const [messages] = await SEQUELIZE.query(s);
+        ws.send(JSON.stringify({ type: 'messages', payload: messages }));
+    } catch (error) {
+        WriteToFile('Error sending initial messages to new client: ' + (error.stack || error.message));
     }
   });
 

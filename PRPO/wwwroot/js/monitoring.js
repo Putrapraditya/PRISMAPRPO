@@ -61,7 +61,7 @@ function initializeMonitoring(wsUrl) {
         qrContainer.innerHTML = '';
         if (qrString) {
             if (!qrCodeInstance) {
-                 qrCodeInstance = new QRCode(qrContainer, {
+                qrCodeInstance = new QRCode(qrContainer, {
                     text: qrString,
                     width: 256,
                     height: 256,

@@ -1,0 +1,228 @@
+﻿<main class=" mx-auto p-4 md:p-6">
+    <!-- Header -->
+    <div class="mb-4 flex items-center justify-between">
+        <div>
+            <h1 class="text-xl md:text-2xl font-semibold text-gray-900">Tambah Data Pengajuan PO</h1>
+            <p class="text-sm text-gray-500">Tambah Detail Purchase Order</p>
+        </div>
+
+    </div>
+
+    <!-- GRID LAYOUT -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Sisi Kiri: Informasi Umum PO -->
+        <section class="lg:col-span-1 bg-white border rounded-xl shadow-sm equal-height-column">
+            <header class="px-4 py-3 border-b flex items-center gap-2">
+                <i data-lucide="info" class="w-5 h-5 text-blue-600"></i>
+                <h2 class="font-semibold">Informasi Umum PO</h2>
+            </header>
+            <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
+                <div class="sm:col-span-2">
+                    <label for="projectName" class="block text-sm font-medium mb-1">Nama Proyek</label>
+                    <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@User.FindFirst("NamaProyek")?.Value</div>
+                </div>
+                <div>
+                    <label for="nomorPo" class="block text-sm font-medium mb-1">Nomor PO</label>
+                    <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.NoPO</div>
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="noRab" class="block text-sm font-medium mb-1">No RAB <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                        <input id="noRab" type="text" class="w-full rounded-lg border-gray-300 pr-10" value="@ViewBag.NoRAB" disabled />
+                        <button type="button" class="absolute inset-y-0 right-0 px-3 inline-flex items-center text-gray-500 hover:text-gray-700" disabled>
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label for="tipe" class="block text-sm font-medium mb-1">Tipe</label>
+                    <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.TipeLookup</div>
+                </div>
+                <div>
+                    <label for="tahap" class="block text-sm font-medium mb-1">Tahap</label>
+                    <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.Tahap</div>
+                </div>
+                <div>
+                    <label for="kategori" class="block text-sm font-medium mb-1">Kategori</label>
+                    <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.KategoriLookup</div>
+                </div>
+                <div>
+                    <label for="tipeUnit" class="block text-sm font-medium mb-1">Tipe Unit</label>
+                    <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.TipeUnit</div>
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="uraianPekerjaan" class="block text-sm font-medium mb-1">Uraian Pekerjaan</label>
+                    <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.UraianPekerjaan</div>
+                </div>
+                <div>
+                    <label for="vendor" class="block text-sm font-medium mb-1">Vendor <span class="text-red-500">*</span></label>
+                    <div class="w-full rounded-lg border-gray-300">@ViewBag.Vendor</div>
+                </div>
+                <div>
+                    <label for="waVendor" class="block text-sm font-medium mb-1">No. WA Vendor</label>
+                    <input id="waVendor" type="text" class="w-full rounded-lg border-gray-300" value="@ViewBag.NowaVendor" disabled/>
+                </div>
+                <div>
+                    <label for="ppn" class="block text-sm font-medium mb-1">PPN</label>
+                    <div class="w-full rounded-lg border-gray-300">@ViewBag.ppn</div>
+                </div>
+                <div>
+                    <label for="ongkir" class="block text-sm font-medium mb-1">Ongkos Kirim (Rp)</label>
+                    <input id="ongkir" type="text" class="w-full rounded-lg border-gray-300" value="@ViewBag.ongkir" disabled>
+                </div>
+            </div>
+        </section>
+
+        <div class="lg:col-span-2 equal-height-column">
+            <section class="bg-white border rounded-xl shadow-sm equal-height-row">
+                <header class="px-4 py-3 border-b flex items-center gap-2">
+                    <i data-lucide="list-plus" class="w-5 h-5 text-blue-600"></i>
+                    <h2 class="font-semibold">Informasi Detail PO</h2>
+                </header>
+                <div class="p-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label for="matName" class="block text-sm font-medium mb-1">Uraian Material <span class="text-red-500">*</span></label>
+                            <input id="matName" type="text" class="w-full rounded-lg border-gray-300" placeholder="PAKU" value="PAKU">
+                        </div>
+                        <div>
+                            <label for="qty" class="block text-sm font-medium mb-1">Kuantitas <span class="text-red-500">*</span></label>
+                            <input id="qty" type="number" min="1" class="w-full rounded-lg border-gray-300" value="2">
+                        </div>
+                        <div>
+                            <label for="unit" class="block text-sm font-medium mb-1">Satuan</label>
+                            <input id="unit" type="text" class="w-full rounded-lg border-gray-300" value="DUS">
+                        </div>
+                        <div>
+                            <label for="qtySisa" class="block text-sm font-medium mb-1">Kuantitas (Sisa RAB)</label>
+                            <input id="qtySisa" type="number" class="w-full rounded-lg border-gray-300" value="2" min="0">
+                        </div>
+                        <div>
+                            <label for="priceRab" class="block text-sm font-medium mb-1">Harga Satuan RAB</label>
+                            <input id="priceRab" type="number" class="w-full rounded-lg border-gray-300" value="1400000" min="0">
+                        </div>
+                        <div>
+                            <label for="priceActual" class="block text-sm font-medium mb-1">Harga Satuan Actual</label>
+                            <input id="priceActual" type="number" class="w-full rounded-lg border-gray-300" value="1500000" min="0">
+                        </div>
+                        <div>
+                            <label for="discount" class="block text-sm font-medium mb-1">Diskon</label>
+                            <select id="discount" class="w-full rounded-lg border-gray-300">
+                                <option value="0">0 %</option>
+                                <option value="0.05" selected>5 %</option>
+                                <option value="0.10">10 %</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="totalLine" class="block text-sm font-medium mb-1">Total Biaya</label>
+                            <input id="totalLine" type="text" class="w-full rounded-lg border-gray-300" value="2.850.000" readonly>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button id="btnInsert" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 shadow">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Insert Data</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bagian Bawah: Ringkasan -->
+            <section class="mt-4 bg-white border rounded-xl shadow-sm p-4">
+                <h3 class="font-semibold text-blue-700">Ringkasan</h3>
+                <div class="mt-2 space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Summary Total Biaya</span>
+                        <span id="sumSubtotal" class="font-semibold">7.200.000</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">PPN (<span id="ppnLabel">12%</span>)</span>
+                        <span id="sumPpn" class="font-semibold">864.000</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Ongkos Kirim</span>
+                        <span id="sumOngkir" class="font-semibold">30.000</span>
+                    </div>
+                    <hr>
+                    <div class="flex justify-between text-blue-700 font-semibold text-lg">
+                        <span>Sub Total Biaya</span>
+                        <span id="sumGrand">8.094.000</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Sisi Bawah: Tabel (full width) -->
+        <section class="lg:col-span-3 bg-white border rounded-xl shadow-sm">
+            <div class="p-4 overflow-x-auto thin-scroll">
+                <table id="tblItems" class="min-w-full w-full text-sm">
+                    <thead class="text-xs uppercase bg-gray-50 text-gray-600">
+                        <tr>
+                            <th class="px-3 py-2 text-center">No</th>
+                            <th class="px-3 py-2">Aksi</th>
+                            <th class="px-3 py-2">No RAB</th>
+                            <th class="px-3 py-2">Uraian Pekerjaan</th>
+                            <th class="px-3 py-2">Uraian Material</th>
+                            <th class="px-3 py-2 text-right">Kuantitas</th>
+                            <th class="px-3 py-2 text-right">Kuantitas TTB</th>
+                            <th class="px-3 py-2 text-right">Selisih</th>
+                            <th class="px-3 py-2">Satuan</th>
+                            <th class="px-3 py-2 text-right">Harga Satuan (Rp)</th>
+                            <th class="px-3 py-2 text-right">Diskon</th>
+                            <th class="px-3 py-2 text-right">Harga Diskon (Rp)</th>
+                            <th class="px-3 py-2 text-right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody" class="divide-y">
+                        <tr>
+                            <td class="px-3 py-2 text-center">1</td>
+                            <td class="px-3 py-2"></td>
+                            <td class="px-3 py-2">RAB2505003</td>
+                            <td class="px-3 py-2">Alat dan Ops</td>
+                            <td class="px-3 py-2">PAKU</td>
+                            <td class="px-3 py-2 text-right">2</td>
+                            <td class="px-3 py-2 text-right">0</td>
+                            <td class="px-3 py-2 text-right">0</td>
+                            <td class="px-3 py-2">DUS</td>
+                            <td class="px-3 py-2 text-right">1.500.000</td>
+                            <td class="px-3 py-2 text-right">5%</td>
+                            <td class="px-3 py-2 text-right">150.000</td>
+                            <td class="px-3 py-2 text-right">2.850.000</td>
+                        </tr>
+                        <tr>
+                            <td class="px-3 py-2 text-center">2</td>
+                            <td class="px-3 py-2"></td>
+                            <td class="px-3 py-2">RAB2505003</td>
+                            <td class="px-3 py-2">Alat dan Ops</td>
+                            <td class="px-3 py-2">BENANG</td>
+                            <td class="px-3 py-2 text-right">5</td>
+                            <td class="px-3 py-2 text-right">0</td>
+                            <td class="px-3 py-2 text-right">0</td>
+                            <td class="px-3 py-2">PACK</td>
+                            <td class="px-3 py-2 text-right">10.000</td>
+                            <td class="px-3 py-2 text-right">0%</td>
+                            <td class="px-3 py-2 text-right">0</td>
+                            <td class="px-3 py-2 text-right">50.000</td>
+                        </tr>
+                        <tr>
+                            <td class="px-3 py-2 text-center">3</td>
+                            <td class="px-3 py-2"></td>
+                            <td class="px-3 py-2">RAB2505003</td>
+                            <td class="px-3 py-2">Alat dan Ops</td>
+                            <td class="px-3 py-2">BATU KUBIK</td>
+                            <td class="px-3 py-2 text-right">2</td>
+                            <td class="px-3 py-2 text-right">0</td>
+                            <td class="px-3 py-2 text-right">0</td>
+                            <td class="px-3 py-2">DT</td>
+                            <td class="px-3 py-2 text-right">2.150.000</td>
+                            <td class="px-3 py-2 text-right">0%</td>
+                            <td class="px-3 py-2 text-right">0</td>
+                            <td class="px-3 py-2 text-right">4.300.000</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="mt-3 text-sm text-gray-500">Showing <span id="rowCount">3</span> entries</div>
+            </div>
+        </section>
+    </div>
+</main>

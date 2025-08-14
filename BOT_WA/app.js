@@ -25,4 +25,4 @@ process.on('unhandledRejection', (reason, promise) => {
 startService({ setBotStatus, setQrCode, broadcast });
 
 // Mulai email service
-startEmailService();
+// startEmailService();

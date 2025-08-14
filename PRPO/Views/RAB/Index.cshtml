@@ -275,7 +275,7 @@
           ],
                     processing: true,
                     scrollX: true,
-                            responsive: true,
+                                    responsive: true,
                        ajax: {
                         url: "@Url.Action("GetRabData", "Rancangan-Anggaran-Biaya")",
                         type: 'GET',
@@ -288,10 +288,12 @@
                     },
         columns: [
                                     {
+          className: "dt-nowrap text-center",
+
                   data: null,
                   render: function (data, type, row) {
                     const detailUrl = '@Url.Action("DetailRAB", "Rancangan-Anggaran-Biaya")';
-                    let html = `<div class="flex space-x-2">`;
+            let html = `<div class="flex items-center gap-1 whitespace-nowrap">`;
 
                     if (row.canSend) {
                       html += `

@@ -121,3 +121,15 @@ Time: 2025-08-12 14:39:45
 Path: /account/pin/change
 Manual Log: Notification set: Berhasil! - PIN berhasil diganti.
 --------------------------------------------------
+Time: 2025-08-12 15:29:28
+Path: /account/pin/change
+Manual Log: Notification set: Berhasil! - PIN berhasil diganti.
+--------------------------------------------------
+Time: 2025-08-12 15:37:44
+Path: /account/pin/change
+Manual Log: Notification set: Gagal! - PIN lama anda tidak sesuai
+--------------------------------------------------
+Time: 2025-08-12 15:37:44
+Path: /account/pin/change
+Manual Log: Notification set: Berhasil! - PIN berhasil diganti.
+--------------------------------------------------

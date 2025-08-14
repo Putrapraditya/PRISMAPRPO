@@ -4,7 +4,6 @@
 <hr />
 
 <div class="p-3 rounded-lg border border-blue-100 shadow-sm w-auto max-w-md">
-    <!-- Periode (Flatpickr) -->
     <div class="flex items-center gap-2 mb-3">
         <span class="text-sm whitespace-nowrap">Periode:</span>
         <div class="flex items-center gap-1 flex-1">
@@ -16,7 +15,6 @@
         </div>
     </div>
 
-    <!-- Kategori -->
     <div class="flex items-center gap-2 mb-3">
         <span class="text-sm whitespace-nowrap w-14">Kategori</span>
         <select id="filterKategori" class="border border-gray-300 rounded text-sm p-1 flex-1">
@@ -24,7 +22,6 @@
         </select>
     </div>
 
-    <!-- Status -->
     <div class="flex items-center gap-2 mb-3">
         <span class="text-sm whitespace-nowrap w-14">Status</span>
         <select id="filterStatus" class="border border-gray-300 rounded text-sm p-1 flex-1">
@@ -37,7 +34,6 @@
         </select>
     </div>
 
-    <!-- Tombol Aksi -->
     <div class="grid grid-cols-3 gap-2">
         <button id="btn-refresh" type="button"
                 class="flex items-center justify-center px-2 py-1 text-sm border border-blue-600 rounded group hover:bg-blue-700">
@@ -66,14 +62,16 @@
             <span class="group-hover:text-white">Export</span>
         </button>
 
-        <button type="button" id="openModalBtn"
+        <!-- ADD (buka modal) -->
+        <button id="openModalBtn" type="button"
                 class="flex items-center justify-center px-2 py-1 text-sm border border-yellow-600 rounded group hover:bg-yellow-700">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                 fill="none" stroke="currentColor" stroke-width="2"
+            <!-- lucide: plus -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round"
                  class="mr-1 text-yellow-600 group-hover:text-white">
-                <path d="M5 12h14" />
-                <path d="M12 5v14" />
+                <path d="M5 12h14"></path>
+                <path d="M12 5v14"></path>
             </svg>
             <span class="group-hover:text-white">Add</span>
         </button>
@@ -105,6 +103,249 @@
         </tbody>
     </table>
 </div>
+<!-- ======================= MODAL: Tambah Purchase Order ======================= -->
+<div id="poAddModal"
+     class="fixed inset-0 z-[60] hidden"
+     role="dialog" aria-modal="true" aria-labelledby="poAddTitle">
+    <!-- Backdrop -->
+    <div id="poAddBackdrop" class="absolute inset-0 bg-black/50"></div>
+
+    <!-- Dialog -->
+    <div class="relative mx-auto my-8 w-full max-w-6xl px-4">
+        <div class="rounded-2xl bg-white shadow-xl">
+            <!-- Header -->
+            <div class="flex items-center justify-between border-b px-5 py-3">
+                <h3 id="poAddTitle" class="text-lg font-semibold">Tambah Purchase Order</h3>
+                <button type="button" id="poAddCloseBtn"
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-gray-100"
+                        aria-label="Tutup modal">
+                    &#10005;
+                </button>
+            </div>
+
+            <!-- Form -->
+            <form id="poAddForm" method="post" action="@Url.Action("Create","purchaseOrder")" class="px-5 py-4">
+                @Html.AntiForgeryToken()
+                <div class="form-messages mb-3"></div>
+
+                <div class="grid grid-cols-12 gap-4">
+                    <!-- KIRI: Informasi Umum PO -->
+                    <section class="col-span-12 lg:col-span-7 space-y-3">
+                        <div class="rounded-lg border p-3">
+                            <h4 class="mb-3 text-sm font-semibold text-gray-700">Informasi Umum PO</h4>
+
+                            <div class="grid grid-cols-12 gap-3">
+                                <!-- Nama Proyek (readonly, tidak dikirim) -->
+                                <div class="col-span-12">
+                                    <label class="block text-xs font-medium text-gray-700">Nama Proyek</label>
+                                    <input type="text" id="NamaProyek"
+                                           class="mt-1 w-full rounded border border-gray-300 p-2 text-sm"
+                                           value="@User.FindFirst("NamaProyek")?.Value"
+                                           readonly />
+                                </div>
+
+                                <!-- Nomor PO (opsional, tidak dikirim) -->
+                                <div class="col-span-6">
+                                    <label class="block text-xs font-medium text-gray-700">Nomor PO</label>
+                                    <input type="text" id="NomorPO"
+                                           class="mt-1 w-full rounded border border-gray-300 p-2 text-sm"
+                                           placeholder="Auto Generate" disabled />
+                                </div>
+
+                                <!-- No RAB (WAJIB, DIKIRIM) -->
+                                <div class="col-span-6">
+                                    <label class="block text-xs font-medium text-gray-700">No RAB <span class="text-red-500">*</span></label>
+                                    <div class="mt-1 flex items-stretch rounded-md shadow-sm">
+                                        <input type="text" id="NoRAB" name="NoRAB" disabled
+                                               class="w-full rounded-l-md border border-gray-300 p-2 text-sm
+                focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 disabled:bg-gray-100"
+                                               placeholder="Masukkan No RAB" />
+
+                                        <input type="hidden" id="no_rab_id" name="NoRabId" value="">
+
+                                        <button type="button" onclick="openModalrab()"
+                                                class="-ml-px self-stretch inline-flex items-center justify-center
+                 px-4 border border-gray-300 rounded-r-md text-sm font-medium
+                 text-gray-700 bg-gray-50 hover:bg-gray-100
+                 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                            <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                                <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- ====== INFO SAJA (TIDAK DIKIRIM) ====== -->
+                                <div class="col-span-6">
+                                    <label class="block text-xs font-medium text-gray-700">Tipe</label>
+                                    <p id="InfoTipe" class="mt-1 rounded border border-gray-200 bg-gray-50 p-2 text-sm"></p>
+                                </div>
+
+                                <div class="col-span-6">
+                                    <label class="block text-xs font-medium text-gray-700">Tahap</label>
+                                    <p id="InfoTahap" class="mt-1 rounded border border-gray-200 bg-gray-50 p-2 text-sm">-</p>
+                                </div>
+
+                                <div class="col-span-6">
+                                    <label class="block text-xs font-medium text-gray-700">Kategori</label>
+                                    <p id="InfoKategori" class="mt-1 rounded border border-gray-200 bg-gray-50 p-2 text-sm">-</p>
+                                </div>
+
+                                <div class="col-span-6">
+                                    <label class="block text-xs font-medium text-gray-700">Tipe Unit</label>
+                                    <p id="InfoTipeUnit" class="mt-1 rounded border border-gray-200 bg-gray-50 p-2 text-sm">-</p>
+                                </div>
+
+                                <div class="col-span-12">
+                                    <label class="block text-xs font-medium text-gray-700">Uraian Pekerjaan</label>
+                                    <div id="InfoUraianPekerjaan"
+                                         class="mt-1 min-h-[64px] whitespace-pre-wrap rounded border border-gray-200 bg-gray-50 p-2 text-sm">
+                                        -
+                                    </div>
+                                </div>
+                                <!-- ====== END INFO SAJA ====== -->
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- KANAN: Vendor & Pajak -->
+                    <section class="col-span-12 lg:col-span-5 space-y-3">
+                        <div class="rounded-lg border p-3 lg:min-h-[420px]">
+                            <h4 class="mb-3 text-sm font-semibold text-gray-700">Vendor & Pajak</h4>
+
+                            <!-- Vendor & No WA satu baris -->
+                            <div class="grid grid-cols-12 gap-3">
+                                <!-- Vendor (WAJIB, DIKIRIM) -->
+                                <div class="col-span-6">
+                                    <label class="block text-xs font-medium text-gray-700">Vendor <span class="text-red-500">*</span></label>
+
+                                    <div class="mt-1 flex items-stretch rounded-md shadow-sm">
+                                    <input type="text" id="Vendor" name="Vendor" 
+                                           class="w-full rounded-l-md border border-gray-300 p-2 text-sm
+                        focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                           placeholder="Pilih vendor..." disabled />
+                                        <input type="hidden" id="VendorId" name="VendorSelect" value="">
+
+                                    <button type="button" onclick="openVendorModal()"
+                                            class="-ml-px self-stretch inline-flex items-center justify-center
+                         px-4 border border-gray-300 rounded-r-md text-sm font-medium
+                         text-gray-700 bg-gray-50 hover:bg-gray-100
+                         focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                            <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                                <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                                            </svg>
+                                    </button>
+                                </div>
+                                </div>
+
+                                <!-- No WA (tidak dikirim) -->
+                                <div class="col-span-6">
+                                    <label class="block text-xs font-medium text-gray-700">No WA Vendor</label>
+                                    <input type="text" id="NoWaVendor"
+                                           class="mt-1 w-full rounded border border-gray-300 p-2 text-sm"
+                                           inputmode="numeric" placeholder="08xxxxxxxxxx" disabled/>
+                                </div>
+                            </div>
+
+                            <!-- PPN & Ongkir -->
+                            <div class="mt-3 grid grid-cols-12 gap-3">
+                                <!-- PPN (DIKIRIM) -->
+                                <div class="col-span-6">
+                                    <label class="block text-xs font-medium text-gray-700">PPN</label>
+                                    <select id="PPN" name="PPN"
+                                            class="mt-1 w-full rounded border border-gray-300 p-2 text-sm">
+                                        <option value="0">0%</option>
+                                        <option value="11">11%</option>
+                                        <option value="12">12%</option>
+                                    </select>
+                                </div>
+
+                                <!-- Ongkos Kirim (DIKIRIM) -->
+                                <div class="col-span-6">
+                                    <label class="block text-xs font-medium text-gray-700">Ongkos Kirim</label>
+                                    <input type="number" step="0.01" id="OngkosKirim" name="Ongkir"
+                                           class="mt-1 w-full rounded border border-gray-300 p-2 text-sm text-right"
+                                           placeholder="0.00" />
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Footer -->
+                <div class="mt-4 flex items-center justify-end gap-2 border-t px-1 pt-3">
+                    <button type="button" id="poAddCancelBtn"
+                            class="rounded border px-4 py-2 text-sm hover:bg-gray-50">
+                        Batal
+                    </button>
+                    <button type="submit"
+                            class="rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== END MODAL ===================== -->
+@await Html.PartialAsync("_ModalNoRab")
+<!-- ======================= MODAL: Pilih Vendor ======================= -->
+<div id="vendorModal"
+     class="fixed inset-0 z-[70] hidden"
+     role="dialog" aria-modal="true" aria-labelledby="vendorTitle">
+    <!-- Backdrop -->
+    <div id="vendorBackdrop" class="absolute inset-0 bg-black/50"></div>
+
+    <!-- Dialog -->
+    <div class="relative mx-auto my-10 w-full max-w-5xl px-4">
+        <div class="rounded-2xl bg-white shadow-xl">
+            <!-- Header -->
+            <div class="flex items-center justify-between border-b px-5 py-3">
+                <h3 id="vendorTitle" class="text-lg font-semibold">Pilih Vendor</h3>
+                <button type="button" id="vendorCloseBtn"
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-gray-100"
+                        aria-label="Tutup modal">
+                    &#10005;
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-4">
+                <!-- (Opsional) Pencarian cepat -->
+                <div class="mb-3">
+                    <input type="text" id="vendorSearch" placeholder="Cari vendor..."
+                           class="w-full rounded border border-gray-300 p-2 text-sm"
+                           oninput="filterVendorTable(this.value)">
+                </div>
+
+                <div class="overflow-auto rounded border">
+                    <table class="min-w-full text-sm">
+                        <thead class="bg-gray-50 text-left">
+                            <tr>
+                                <th class="px-3 py-2 border-b">Kode</th>
+                                <th class="px-3 py-2 border-b">Nama Vendor</th>
+                                <th class="px-3 py-2 border-b">No. Telp/WA</th>
+                                <th class="px-3 py-2 border-b">Email</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vendorTbody" class="[&>tr:hover]:bg-gray-50 cursor-pointer"></tbody>
+                    </table>
+                </div>
+
+                <p class="mt-2 text-xs text-gray-500">Klik salah satu baris untuk memilih vendor.</p>
+            </div>
+
+            <!-- Footer -->
+            <div class="flex justify-end gap-2 border-t px-5 py-3">
+                <button type="button" id="vendorCancelBtn"
+                        class="rounded border px-4 py-2 text-sm hover:bg-gray-50">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 <script>
        flatpickr("#start-date", {
         dateFormat: "d-M-Y"
@@ -112,4 +353,217 @@
     flatpickr("#end-date", {
         dateFormat: "d-M-Y"
     });
+</script>
+<script>
+    // ===== Toggle Modal =====
+    (function () {
+      const modal = document.getElementById('poAddModal');
+      const openBtn = document.getElementById('openModalBtn'); // tombol Add di halaman
+      const closeBtn = document.getElementById('poAddCloseBtn');
+      const cancelBtn = document.getElementById('poAddCancelBtn');
+      const backdrop = document.getElementById('poAddBackdrop');
+
+      const show = () => modal.classList.remove('hidden');
+      const hide = () => modal.classList.add('hidden');
+
+      openBtn?.addEventListener('click', show);
+      closeBtn?.addEventListener('click', hide);
+      cancelBtn?.addEventListener('click', hide);
+      backdrop?.addEventListener('click', hide);
+
+      // ESC to close
+      document.addEventListener('keydown', (e) => {
+        if (!modal.classList.contains('hidden') && e.key === 'Escape') hide();
+      });
+    })();
+
+    // ===== Submit via AJAX (kirim hanya field bernama) =====
+
+      function handleRabSelection(rab) {
+            document.getElementById('no_rab_id').value = rab.id;
+            document.getElementById('NoRAB').value = rab.noRAB;
+            document.getElementById('InfoTipe').textContent = rab.tipe;
+            document.getElementById('InfoTahap').textContent = rab.tahap;
+            document.getElementById('InfoKategori').textContent = rab.kategori;
+            document.getElementById('InfoTipeUnit').textContent = rab.tipeUnit;
+        document.getElementById('InfoUraianPekerjaan').textContent = rab.uraianPekerjaan;
+            closeModalrab();
+        }
+
+        // Other JavaScript functions remain the same
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('id-ID').format(amount);
+        }
+
+     function openModalrab() {
+            document.getElementById('rabModal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            fetchRabs();
+        }
+
+        function closeModalrab() {
+            document.getElementById('rabModal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function fetchRabs() {
+            const url = '@Url.Action("GetDatarabBiayaOperasional", "purchaseOrder")';
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    const tableBody = document.getElementById('rabTableBody');
+                    tableBody.innerHTML = '';
+
+                    data.data.forEach(rab => {
+                        const row = document.createElement('tr');
+                        row.className = 'hover:bg-blue-50 cursor-pointer';
+                        row.innerHTML = `
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${rab.noRAB}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${rab.tipe}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${rab.kategori}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${rab.tahap}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${rab.tipeUnit}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${rab.total_Unit}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${rab.uraianPekerjaan}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${formatCurrency(rab.totalBiayaActual)}</td>
+                        `;
+
+                        row.addEventListener('click', () => handleRabSelection(rab));
+                        tableBody.appendChild(row);
+                    });
+
+                    // Initialize search functionality
+                    document.getElementById('rabSearch').addEventListener('input', function(e) {
+                        const searchTerm = e.target.value.toLowerCase();
+                        const rows = tableBody.querySelectorAll('tr');
+
+                        rows.forEach(row => {
+                            const text = row.textContent.toLowerCase();
+                            row.style.display = text.includes(searchTerm) ? '' : 'none';
+                        });
+                    });
+                })
+                .catch(error => {
+                    console.error('Error fetching rabs:', error);
+                });
+        }
+</script>
+
+<script>
+    // ====== URL dari Razor (pastikan action & controller sesuai) ======
+    const vendorUrl = '@Url.Action("GetdataVendor", "PurchaseOrder")';
+
+    // ====== Cache & elemen ======
+    let vendorCache = null; // akan diisi array vendor dari server
+
+    const vendorModal = document.getElementById('vendorModal');
+    const vendorBackdrop = document.getElementById('vendorBackdrop');
+    const vendorCloseBtn = document.getElementById('vendorCloseBtn');
+    const vendorCancelBtn = document.getElementById('vendorCancelBtn');
+    const vendorTbody = document.getElementById('vendorTbody');
+
+    const vendorInput = document.getElementById('Vendor');
+    const vendorIdInput = document.getElementById('VendorId');
+    const noWaInput = document.getElementById('NoWaVendor');
+
+    // ====== Loader data dari server (sekali lalu cache) ======
+    async function ensureVendorsLoaded() {
+      if (Array.isArray(vendorCache)) return vendorCache;
+      try {
+        const res = await fetch(vendorUrl, { headers: { 'Accept': 'application/json' } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        vendorCache = Array.isArray(json) ? json : [];
+      } catch (err) {
+        console.error('Gagal memuat vendor:', err);
+        vendorCache = [];
+        // (opsional) tampilkan pesan ke user di area form-messages
+        const msg = document.querySelector('.form-messages');
+        if (msg) msg.innerHTML = `<div class="rounded border border-red-200 bg-red-50 p-2 text-sm text-red-700">
+          Gagal memuat daftar vendor. Coba lagi atau hubungi admin.</div>`;
+      }
+      return vendorCache;
+    }
+
+    // ====== Modal controls ======
+    async function openVendorModal() {
+      const data = await ensureVendorsLoaded();
+      renderVendorTable(data);
+      vendorModal.classList.remove('hidden');
+    }
+    function closeVendorModal() { vendorModal.classList.add('hidden'); }
+
+    // Tutup modal
+    vendorCloseBtn.addEventListener('click', closeVendorModal);
+    vendorCancelBtn.addEventListener('click', closeVendorModal);
+    vendorBackdrop.addEventListener('click', closeVendorModal);
+    document.addEventListener('keydown', (e) => {
+      if (!vendorModal.classList.contains('hidden') && e.key === 'Escape') closeVendorModal();
+    });
+
+    // ====== Normalisasi properti (jaga-jaga beda nama field) ======
+    function norm(v) {
+      return {
+        id: v.id ?? v.Id ?? v.vendorId ?? v.VendorId ?? '',
+        noVendor: v.noVendor ?? v.NoVendor ?? v.kode ?? v.Kode ?? '',
+        nameVendor: v.nameVendor ?? v.NamaVendor ?? v.name ?? v.Name ?? '',
+        noTelp: v.noTelp ?? v.NoTelp ?? v.noHP ?? v.NoHP ?? v.hp ?? v.Hp ?? '',
+        email: v.email ?? v.Email ?? ''
+      };
+    }
+
+    // ====== Rendering tabel ======
+    function renderVendorTable(data) {
+      vendorTbody.innerHTML = '';
+      data.forEach(raw => {
+        const v = norm(raw);
+        const tr = document.createElement('tr');
+        tr.className = "border-b";
+        tr.innerHTML = `
+          <td class="px-3 py-2">${escapeHtml(v.noVendor)}</td>
+          <td class="px-3 py-2">${escapeHtml(v.nameVendor)}</td>
+          <td class="px-3 py-2">${escapeHtml(v.noTelp)}</td>
+          <td class="px-3 py-2">${escapeHtml(v.email)}</td>
+        `;
+        tr.addEventListener('click', () => selectVendor(v));
+        vendorTbody.appendChild(tr);
+      });
+    }
+
+    // Pencarian cepat
+    function filterVendorTable(q) {
+      const query = (q || '').toLowerCase();
+      const data = (vendorCache ?? []).map(norm).filter(v =>
+        (v.noVendor || '').toLowerCase().includes(query) ||
+        (v.nameVendor || '').toLowerCase().includes(query) ||
+        (v.noTelp || '').toLowerCase().includes(query) ||
+        (v.email || '').toLowerCase().includes(query)
+      );
+      renderVendorTable(data);
+    }
+
+    // ====== Pilih vendor -> set ke input ======
+    function selectVendor(v) {
+      vendorInput.value = v.nameVendor || '';
+      vendorIdInput.value = v.id || '';
+      if (noWaInput) noWaInput.value = v.noTelp || '';
+      closeVendorModal();
+    }
+
+    // Utility aman untuk inject teks
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    // Expose ke global (dipakai tombol "Pilih" di input vendor)
+    window.openVendorModal = openVendorModal;
+
+    // (Opsional) preload data saat halaman siap
+    // ensureVendorsLoaded();
 </script>

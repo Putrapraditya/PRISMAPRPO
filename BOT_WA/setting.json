@@ -1,9 +1,10 @@
 {
-  "sqlLogin": {
-    "table": "ERAPRPO",
+   "sqlLogin": {
+    "table": "PRISMAPRPO",
     "User": "sa",
-    "Password": "pass@word1",
-    "host": "10.10.0.223",
+    "Password": "P4ssw0rd01!",
+    "host": "10.10.0.53",
+    "port": 55555,
     "dialect": "mssql"
   },
   "pendingMsg": {
@@ -15,7 +16,7 @@
     "host": "smtp.hostinger.com",
     "port": 587,
     "username": "purchasing@menaraera.com",
-    "password": "Menaraera_123"
+    "password": "Menaraera_1233"
   },
   "pendingEmail": {
   "get": 0,

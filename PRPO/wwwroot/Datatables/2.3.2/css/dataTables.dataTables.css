@@ -474,6 +474,7 @@
   }
   table.dataTable > tbody > tr > th,
   table.dataTable > tbody > tr > td {
+      width: fit-content;
     padding: 8px 10px;
   }
   table.dataTable.row-border > tbody > tr > *, table.dataTable.display > tbody > tr > * {

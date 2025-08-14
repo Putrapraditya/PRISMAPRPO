@@ -3,14 +3,16 @@
     'use strict';
 
     const BadgeHelper = {
-        // Mapping status ke category
+       
+
         statusToCategory: {
-            'ACTIVE': 'success',
-            'NEW': 'primary',
-            'FAILED': 'danger',
-            'ERROR': 'danger',
-            'PENDING': 'warning',
-            'ARCHIVED': 'secondary'
+            'Approve': 'success',
+            'Verified': 'success',
+            'New': 'primary',
+            'Decline': 'danger',
+            'Submited': 'warning',
+            'Need Verified': 'warning',
+            'Deleted': 'secondary'
         },
 
         // Mapping category ke CSS class
@@ -25,8 +27,7 @@
         getBadgeClass: function (value) {
             if (!value) return 'bg-gray-200 text-gray-800';
 
-            const upperValue = value.toString().toUpperCase();
-            const category = this.statusToCategory[upperValue] || 'default';
+            const category = this.statusToCategory[value] || 'default';
             return this.categoryToClass[category] || 'bg-gray-200 text-gray-800';
         },
 
@@ -34,7 +35,7 @@
             const badgeClass = this.getBadgeClass(value);
             const displayText = value || '';
             return `<div class="flex space-x-2"><span class="${badgeClass} inline-block whitespace-normal break-words text-center
-                  text-sm font-semibold px-3 py-1 rounded-xl min-w-[120px]">${displayText}</span></div>`;
+                  text-sm font-semibold px-3 py-1 rounded-xl">${displayText}</span></div>`;
         }
     };
 

@@ -1,4 +1,8 @@
-﻿
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Manajemen Upah";
+}
+
 <h2 class="text-2xl font-bold">Pengajuan Purchase Request</h2>
 <p class="text-gray-500">Data Pengajuan Purchase Request</p>
 <hr />
@@ -226,12 +230,14 @@
     function formatCurrency(amount) {
             return new Intl.NumberFormat('id-ID').format(amount);
         }
-    flatpickr("#start-date", {
-        dateFormat: "d-M-Y"
-    });
-    flatpickr("#end-date", {
-        dateFormat: "d-M-Y"
-    });
+      flatpickr("#start-date", {
+                dateFormat: "d M Y",
+                defaultDate: start
+            });
+            flatpickr("#end-date", {
+                dateFormat: "d M Y",
+                defaultDate: end
+            });
 
     // Initialize Select2 for Vendor
     $(document).ready(function() {

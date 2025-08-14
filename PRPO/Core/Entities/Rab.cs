@@ -35,6 +35,8 @@ namespace PRPO.Core.Entities
 
         public int? Approval { get; set; }
 
+        public bool IsDelete { get; set; }
+
         // approval 1
 
         public string? NamaApproval { get; set; }

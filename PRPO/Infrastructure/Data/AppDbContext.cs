@@ -40,6 +40,10 @@ namespace PRPO.Infrastructure.Data
         public DbSet<trPRHdr> trPRHdrs { get; set; }
         public DbSet<trPRDtl> trPRDtls { get; set; }
 
+
+        public DbSet<TrPOHdr> TrPOHdrs { get; set; }
+        public DbSet<TrPODtl> TrPODtls { get; set; }
+
         //utility
         public DbSet<UtilGroupMenu> UtilGroupMenus { get; set; }
         public DbSet<UtilMenu> UtilMenus { get; set; }

@@ -71,6 +71,7 @@ namespace PRPO.Controllers
                            where rab.KodeProyek == kodeProyek
                                  && rab.DibuatTanggal >= start
                                  && rab.DibuatTanggal < end
+                                 && rab.IsDelete == false
                            join detail in _context.RabDetails on rab.Id equals detail.Rabhdrid into details
                            from d in details.DefaultIfEmpty()
                            group d by new
@@ -546,6 +547,7 @@ namespace PRPO.Controllers
 
                 // Update status
                 rab.Status = "DEL";
+                rab.IsDelete = true;
                 rab.DieditOleh = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 rab.DieditTanggal = DateTime.Now;
 

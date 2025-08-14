@@ -1,11 +1,12 @@
-﻿// Controllers/ChangePinController.cs
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Data.SqlClient;
 using PRPO.Helpers;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using System.Security.Claims;
+
 
 namespace PRPO.Controllers
 {
@@ -36,9 +37,7 @@ namespace PRPO.Controllers
             if (!ModelState.IsValid)
                 return View("Index", req.WithClearedSecrets());
 
-            var userId = User.FindFirst("KodePemakai")?.Value
-                         ?? User.Identity?.Name
-                         ?? Request.Form["UserID"].ToString();
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
             if (string.IsNullOrWhiteSpace(userId))
             {
@@ -46,22 +45,17 @@ namespace PRPO.Controllers
                 return View("Index", req.WithClearedSecrets());
             }
 
-            // Connection string menunjuk ke DB master; SP dipanggil dengan 3-part name
-            var cs = _config.GetConnectionString("PrismaConnection");
-
-            // Tampung pesan PRINT / RAISERROR severity ≤ 10
-            var serverMessages = new List<string>();
+            var connectionString = _config.GetConnectionString("PrismaConnection");
+            var serverMessages = new List<string>(); // Untuk RAISERROR severity ≤ 10
 
             try
             {
-                await using var conn = new SqlConnection(cs);
-
-                // Agar RAISERROR (≤10) & PRINT ikut ke InfoMessage
+                await using var conn = new SqlConnection(connectionString);
                 conn.FireInfoMessageEventOnUserErrors = true;
-                conn.InfoMessage += (s, e) =>
+                conn.InfoMessage += (sender, args) =>
                 {
-                    if (!string.IsNullOrWhiteSpace(e.Message))
-                        serverMessages.Add(e.Message.Trim());
+                    if (!string.IsNullOrWhiteSpace(args.Message))
+                        serverMessages.Add(args.Message.Trim());
                 };
 
                 await conn.OpenAsync();
@@ -74,117 +68,120 @@ namespace PRPO.Controllers
 
                 cmd.Parameters.Add(new SqlParameter("@UserID", SqlDbType.NVarChar, 50) { Value = userId });
                 cmd.Parameters.Add(new SqlParameter("@PIN", SqlDbType.VarChar, 6) { Value = req.Pin });
-                cmd.Parameters.Add(new SqlParameter("@PINOld", SqlDbType.VarChar, 6) { Value = (object?)req.OldPin ?? DBNull.Value });
+                cmd.Parameters.Add(new SqlParameter("@PINOld", SqlDbType.VarChar, 6)
+                {
+                    Value = string.IsNullOrWhiteSpace(req.OldPin) ? DBNull.Value : (object)req.OldPin
+                });
                 cmd.Parameters.Add(new SqlParameter("@Act", SqlDbType.VarChar, 10) { Value = "CHANGE" });
 
                 await cmd.ExecuteNonQueryAsync();
 
-                // Filter pesan info: abaikan indikasi sukses agar tidak dianggap error
-                var errorsOnly = serverMessages
-                    .Where(m =>
-                        !m.Equals("berhasil", StringComparison.OrdinalIgnoreCase) &&
-                        !m.ToLowerInvariant().Contains("berhasil") &&
-                        !m.ToLowerInvariant().Contains("success"))
+                // Proses pesan dari PRINT / RAISERROR severity ≤ 10
+                var errorMessages = serverMessages
+                    .Where(m => !IsSuccessMessage(m))
                     .ToList();
 
-                if (errorsOnly.Count > 0)
+                if (errorMessages.Count > 0)
                 {
-                    MapMessagesToModelState(errorsOnly, ModelState);
-
-                    // Fallback: jika belum menempel ke field tertentu, sematkan paksa
-                    if ((ModelState[nameof(ChangePinRequest.OldPin)]?.Errors.Count ?? 0) == 0 &&
-                        (ModelState[nameof(ChangePinRequest.Pin)]?.Errors.Count ?? 0) == 0)
-                    {
-                        var combined = string.Join(" | ", errorsOnly);
-                        var lower = combined.ToLowerInvariant();
-                        if (lower.Contains("pin lama") || lower.Contains("old pin"))
-                            ModelState.AddModelError(nameof(ChangePinRequest.OldPin), combined);
-                        else
-                            ModelState.AddModelError(nameof(ChangePinRequest.Pin), combined);
-                    }
-
-                    return View("Index", req.WithClearedSecrets());
+                    MapMessagesToModelState(errorMessages, ModelState);
+                    return HandleErrorView(req);
                 }
 
-                // Sukses murni → notif + redirect ke root
+                // Jika tidak ada error → sukses
                 NotificationHelper.SetNotification(TempData, "success", "Berhasil!", "PIN berhasil diganti.");
                 return Redirect("~/");
             }
             catch (SqlException ex)
             {
-                // RAISERROR severity 11–16 (validasi dari SP) akan masuk ke sini
-                var msgs = new List<string>();
-                foreach (SqlError err in ex.Errors)
-                {
-                    if (!string.IsNullOrWhiteSpace(err.Message))
-                        msgs.Add(err.Message.Trim());
-                }
-                if (msgs.Count == 0 && !string.IsNullOrWhiteSpace(ex.Message))
-                    msgs.Add(ex.Message.Trim());
+                // Tangkap RAISERROR severity 11–16
+                var errorMessages = ex.Errors
+                    .Cast<SqlError>()
+                    .Select(err => err.Message?.Trim())
+                    .Where(msg => !string.IsNullOrEmpty(msg))
+                    .ToList();
 
-                MapMessagesToModelState(msgs, ModelState);
+                if (errorMessages.Count == 0 && !string.IsNullOrEmpty(ex.Message))
+                    errorMessages.Add(ex.Message.Trim());
 
-                // Fallback keras
-                if ((ModelState[nameof(ChangePinRequest.OldPin)]?.Errors.Count ?? 0) == 0 &&
-                    (ModelState[nameof(ChangePinRequest.Pin)]?.Errors.Count ?? 0) == 0)
-                {
-                    var combined = string.Join(" | ", msgs);
-                    var lower = combined.ToLowerInvariant();
-                    if (lower.Contains("pin lama") || lower.Contains("old pin"))
-                        ModelState.AddModelError(nameof(ChangePinRequest.OldPin), combined);
-                    else
-                        ModelState.AddModelError(nameof(ChangePinRequest.Pin), combined);
-                }
-
-                return View("Index", req.WithClearedSecrets());
+                MapMessagesToModelState(errorMessages, ModelState);
+                return HandleErrorView(req);
             }
             catch (Exception ex)
             {
-                // Exception non-SQL
-                ModelState.AddModelError(string.Empty, ex.Message);
+                ModelState.AddModelError(string.Empty, "Terjadi kesalahan sistem: " + ex.Message);
                 return View("Index", req.WithClearedSecrets());
             }
         }
 
-        // Mapping pesan SP -> field
-        private static void MapMessagesToModelState(IEnumerable<string> messages, ModelStateDictionary modelState)
+        private static bool IsSuccessMessage(string message)
         {
-            foreach (var m in messages)
-            {
-                var msg = m ?? string.Empty;
-                var lower = msg.ToLowerInvariant();
+            var lower = message.ToLowerInvariant();
+            return lower.Contains("berhasil") || lower.Contains("success");
+        }
 
-                // OLD PIN
+        private void MapMessagesToModelState(IEnumerable<string> messages, ModelStateDictionary modelState)
+        {
+            foreach (var msg in messages)
+            {
+                var trimmed = (msg ?? string.Empty).Trim();
+                var lower = trimmed.ToLowerInvariant();
+
                 if (lower.Contains("pin lama") || lower.Contains("old pin"))
                 {
-                    modelState.AddModelError(nameof(ChangePinRequest.OldPin), msg);
-                    continue;
+                    modelState.AddModelError(nameof(ChangePinRequest.OldPin), trimmed);
                 }
-
-                // NEW PIN / POLICY
-                if (lower.Contains("pin baru")
-                    || lower.Contains("tidak memenuhi")
-                    || lower.Contains("tidak boleh sama")
-                    || lower.Contains("sequential")
-                    || lower.Contains("history")
-                    || lower.Contains("terakhir")
-                    || lower.Contains("policy")
-                    || lower.Contains("format"))
+                else if (lower.Contains("pin baru") ||
+                         lower.Contains("tidak memenuhi") ||
+                         lower.Contains("tidak boleh sama") ||
+                         lower.Contains("sequential") ||
+                         lower.Contains("history") ||
+                         lower.Contains("terakhir") ||
+                         lower.Contains("policy") ||
+                         lower.Contains("format"))
                 {
-                    modelstate_add_new_pin_error(modelState, msg);
-                    continue;
+                    AddNewPinError(modelState, trimmed);
                 }
+                else
+                {
+                    modelState.AddModelError(string.Empty, trimmed);
+                }
+            }
+        }
 
-                // Umum
-                modelState.AddModelError(string.Empty, msg);
+        private static void AddNewPinError(ModelStateDictionary modelState, string message)
+        {
+            modelState.AddModelError(nameof(ChangePinRequest.Pin), message);
+        }
+
+        private IActionResult HandleErrorView(ChangePinRequest request)
+        {
+            // Fallback: jika error belum terikat ke field tertentu
+            if (!ModelState.HasErrorFor(nameof(ChangePinRequest.OldPin)) &&
+                !ModelState.HasErrorFor(nameof(ChangePinRequest.Pin)))
+            {
+                var combined = string.Join(" | ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
+                var lower = combined.ToLowerInvariant();
+
+                if (lower.Contains("pin lama") || lower.Contains("old pin"))
+                    ModelState.AddModelError(nameof(ChangePinRequest.OldPin), combined);
+                else
+                    ModelState.AddModelError(nameof(ChangePinRequest.Pin), combined);
             }
 
-            static void modelstate_add_new_pin_error(ModelStateDictionary ms, string message)
-                => ms.AddModelError(nameof(ChangePinRequest.Pin), message);
+            return View("Index", request.WithClearedSecrets());
         }
     }
 
-    // DTO form
+    // Ekstensi untuk cek apakah ModelState punya error di field tertentu
+    public static class ModelStateExtensions
+    {
+        public static bool HasErrorFor(this ModelStateDictionary modelState, string key)
+        {
+            return modelState.TryGetValue(key, out var entry) && entry.Errors.Count > 0;
+        }
+    }
+
+    // DTO untuk form ganti PIN
     public class ChangePinRequest
     {
         [Required(ErrorMessage = "Old PIN wajib diisi.")]
@@ -195,6 +192,9 @@ namespace PRPO.Controllers
         [RegularExpression(@"^\d{6}$", ErrorMessage = "New PIN harus 6 digit angka.")]
         public string Pin { get; set; } = string.Empty;
 
+        /// <summary>
+        /// Mengembalikan objek baru tanpa nilai PIN untuk keamanan saat render ulang view.
+        /// </summary>
         public ChangePinRequest WithClearedSecrets()
         {
             return new ChangePinRequest

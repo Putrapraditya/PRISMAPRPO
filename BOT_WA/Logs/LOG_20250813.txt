@@ -1,0 +1,19 @@
+
+----------------------------------------------------------------------
+                      BOT WA Baru untuk internal                      
+                      Wed, 13-08-2025
+----------------------------------------------------------------------
+[15:58:01] Client was logged out: LOGOUT
+[15:58:33] Unhandled Rejection at: [object Promise] reason: Error: Error: EBUSY: resource busy or locked, unlink 'C:\Users\USER\Documents\GitHub\PRISMAPRPO\BOT_WA\session\session\Default\Cookies-journal'
+[15:58:33] UNHANDLED REJECTION: Error: Error: EBUSY: resource busy or locked, unlink 'C:\Users\USER\Documents\GitHub\PRISMAPRPO\BOT_WA\session\session\Default\Cookies-journal'
+    at C:\Users\USER\Documents\GitHub\PRISMAPRPO\BOT_WA\node_modules\whatsapp-web.js\src\authStrategies\LocalAuth.js:51:27
+    at async LocalAuth.logout (C:\Users\USER\Documents\GitHub\PRISMAPRPO\BOT_WA\node_modules\whatsapp-web.js\src\authStrategies\LocalAuth.js:49:13)
+    at async C:\Users\USER\Documents\GitHub\PRISMAPRPO\BOT_WA\node_modules\whatsapp-web.js\src\Client.js:334:17
+[16:02:15] Unhandled Rejection at: [object Promise] reason: ProtocolError: Protocol error (Runtime.callFunctionOn): Target closed.
+[16:02:15] UNHANDLED REJECTION: ProtocolError: Protocol error (Runtime.callFunctionOn): Target closed.
+    at C:\Users\USER\Documents\GitHub\PRISMAPRPO\BOT_WA\node_modules\puppeteer-core\lib\cjs\puppeteer\common\Connection.js:329:24
+    at new Promise (<anonymous>)
+    at CDPSessionImpl.send (C:\Users\USER\Documents\GitHub\PRISMAPRPO\BOT_WA\node_modules\puppeteer-core\lib\cjs\puppeteer\common\Connection.js:325:16)
+    at ExecutionContext._ExecutionContext_evaluate (C:\Users\USER\Documents\GitHub\PRISMAPRPO\BOT_WA\node_modules\puppeteer-core\lib\cjs\puppeteer\common\ExecutionContext.js:211:46)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async ExecutionContext.evaluate (C:\Users\USER\Documents\GitHub\PRISMAPRPO\BOT_WA\node_modules\puppeteer-core\lib\cjs\puppeteer\common\ExecutionContext.js:107:16)
