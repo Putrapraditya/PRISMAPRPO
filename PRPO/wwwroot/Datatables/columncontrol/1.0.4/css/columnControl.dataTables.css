@@ -1,7 +1,7 @@
 :root {
     --dtcc-button_background: transparent;
     --dtcc-button_border: none;
-    --dtcc-button_border-radius: 3px;
+    --dtcc-button_border-radius: 10px;
     --dtcc-button_opacity: 0.4;
     --dtcc-button_padding: 3px;
     --dtcc-button_disabled-opacity: 0.6;
@@ -48,7 +48,7 @@
     --dtcc-search-input_border: 1px solid #aaa;
     --dtcc-search-input_background-color: var(--dt-html-background);
     --dtcc-search-input_background: var(--dt-html-background);
-    --dtcc-search-input_border-radius: 3px;
+    --dtcc-search-input_border-radius: 10px;
     --dtcc-search-input_padding: 5px;
     --dtcc-search-input_flexCalc: 24px;
     --dtcc-list-buttons_max-height: 300px;
@@ -231,11 +231,11 @@
     padding: 0;
   }
   table.dataTable span.dtcc div.dtcc-searchText > div span.dtcc-search-clear {
-    right: 28px;
+    right: 10px;
     z-index: 1;
   }
   table.dataTable span.dtcc div.dtcc-searchText > div input {
-    padding-right: 46px;
+    padding-right: 25px;
   }
   table.dataTable span.dtcc div.dtcc-searchNumber > div div.dtcc-search-type-icon,
   table.dataTable span.dtcc div.dtcc-searchDateTime > div div.dtcc-search-type-icon {
@@ -249,7 +249,8 @@
   }
   table.dataTable span.dtcc div.dtcc-searchNumber > div span.dtcc-search-clear,
   table.dataTable span.dtcc div.dtcc-searchDateTime > div span.dtcc-search-clear {
-    left: 28px;
+    left: 0;
+    z-index: 1;
   }
   table.dataTable span.dtcc div.dtcc-searchNumber > div input,
   table.dataTable span.dtcc div.dtcc-searchDateTime > div input {

@@ -1,0 +1,117 @@
+﻿@model DetailBarangVM
+@{
+    ViewData["Title"] = "History Infrastruktur";
+    var start = Model.PeriodFrom.ToString("yyyy-MM-dd");
+    var end = Model.PeriodTo.ToString("yyyy-MM-dd");
+}
+
+<div class="mb-4">
+    <h1 class="text-2xl font-semibold">History Infrastruktur</h1>
+    <p class="text-sm text-slate-500">Detail @Model.NamaBarang (@Model.SatuanDisplay)</p>
+</div>
+
+<section class="mb-4 rounded-2xl border bg-white p-4 shadow-sm">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <div>
+            <label class="text-xs text-slate-500">Period: From</label>
+            <input id="from" type="date" value="@start" class="w-full border rounded px-3 py-2" />
+        </div>
+        <div>
+            <label class="text-xs text-slate-500">To</label>
+            <input id="to" type="date" value="@end" class="w-full border rounded px-3 py-2" />
+        </div>
+        <div>
+            <label class="text-xs text-slate-500">Jenis</label>
+            <select id="jenis" class="w-full border rounded px-3 py-2">
+                <option value="ALL">ALL</option>
+                <option value="SO">SO</option>
+                <option value="TTB">Diterima (TTB)</option>
+                <option value="PB">Dipakai (PB)</option>
+                <option value="ADD">ADD</option>
+            </select>
+        </div>
+        <div class="flex items-end gap-2">
+            <button id="btnRefresh" class="px-4 py-2 bg-blue-600 text-white rounded">Refresh</button>
+            <a id="btnExport" class="px-4 py-2 border rounded">Export</a>
+        </div>
+    </div>
+</section>
+
+<section class="rounded-2xl border bg-white p-4 shadow-sm">
+    <table id="historyTable" class="table table-striped table-bordered" style="width:100%">
+        <thead>
+            <tr >
+                <th>No</th>
+                <th>Tanggal Stok</th>
+                <th>Jenis Stok</th>
+                <th>No Dokumen</th>
+                <th>Stok Sebelum</th>
+                <th>Jml Terima</th>
+                <th>Jml Pakai</th>
+                <th>Stok Saat Ini</th>
+                <th>Penerima</th>
+                <th>Pemakai</th>
+                <th>Waktu Perubahan</th>
+            </tr>
+        </thead>
+    </table>
+</section>
+
+@section Scripts {
+
+    <script>
+        const msId = '@Model.MsInfraId';
+
+        function jenisBadge(act){
+            if(act === 'TTB') return '<span class="text-green-600 font-semibold">Diterima</span>';
+            if(act === 'PB')  return '<span class="text-red-500 font-semibold">Dipakai</span>';
+            if(act === 'SO')  return '<span class="text-blue-600 font-semibold">SO</span>';
+            if(act === 'ADD') return '<span class="text-gray-700 font-semibold">ADD</span>';
+            return act;
+        }
+
+        let dt;
+
+        function reloadTable(){
+            const f = document.getElementById('from').value;
+            const t = document.getElementById('to').value;
+            const j = document.getElementById('jenis').value;
+
+            const ajaxUrl = `@Url.Action("GetInfraSaldoHistory")?id=${msId}&start=${f}&end=${t}&jenis=${j}`;
+
+            if(!dt){
+                dt = new DataTable('#historyTable', {
+                    ajax: { url: ajaxUrl, dataSrc: 'data' },
+                    processing: true,
+                    columns: [
+          { data: null, render: (d, t, r, m) => m.row + 1 },
+                        { data: 'tanggalStok'},
+                        { data: 'act', render: jenisBadge },
+                        { data: 'noDokumen', defaultContent: '-' },
+                        { data: 'stokSebelum', className: 'text-right' },
+                        { data: 'jmlTerima', className: 'text-right',
+                          render: d => d && d !== 0 ? `<span style="color:#16a34a;font-weight:600;">${d}</span>` : '0'
+                        },
+                        { data: 'jmlPakai', className: 'text-right',
+                          render: d => d && d !== 0 ? `<span style="color:#dc2626;font-weight:600;">${d}</span>` : '0'
+                        },
+                        { data: 'stokSaatIni', className: 'text-right' },
+                        { data: 'penerima', defaultContent: '-' },
+                        { data: 'pemakai', defaultContent: '-' },
+                        { data: 'waktuPerubahan', render: d => d ? new Date(d).toLocaleString() : '-' }
+                    ],
+                   
+                });
+            } else {
+                dt.ajax.url(ajaxUrl).load(null, false);
+            }
+
+            // set export link
+            document.getElementById('btnExport').href =
+                `@Url.Action("ExportInfraSaldoHistory")?id=${msId}&start=${f}&end=${t}&jenis=${j}`;
+        }
+
+        document.getElementById('btnRefresh').addEventListener('click', reloadTable);
+        document.addEventListener('DOMContentLoaded', reloadTable);
+    </script>
+}

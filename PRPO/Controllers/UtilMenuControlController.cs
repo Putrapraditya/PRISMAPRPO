@@ -6,9 +6,12 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Security.Claims;
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
 
 namespace PRPO.Controllers
 {
+    [Authorize]
+
     public class UtilMenuControlController : Controller
     {
         private readonly AppDbContext _context;

@@ -1,20 +1,35 @@
-﻿
-@{
-	ViewData["Title"] = "Index";
+﻿@{
+    ViewData["Title"] = "Index";
 }
+
 <div class="container mx-auto px-4 py-8">
-    <!-- Header -->
     <div class="flex justify-between items-center mb-6">
         <h1 class="text-2xl font-bold text-gray-800">Jadwal</h1>
         <p class="text-gray-600">Data Jadwal</p>
     </div>
 
-    <!-- Add Item Button -->
     <div class="mb-6">
-        <a href="@Url.Action("Create", "MsJadwal")" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 focus:outline-none">
+        <button id="addItemBtn"
+                type="button"
+                class="inline-flex items-center gap-2 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 focus:outline-none"
+                aria-haspopup="true" aria-expanded="false">
             + Add Item
-        </a>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6" />
+            </svg>
+        </button>
     </div>
+
+    <div id="addItemMenu"
+         class="fixed z-[9999] hidden w-56 bg-white border border-gray-200 rounded-lg shadow-lg"
+         role="menu" aria-labelledby="addItemBtn">
+        <button type="button" data-target="Unit" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-t-lg" role="menuitem">Unit</button>
+        <button type="button" data-target="Infrastruktur" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">Infrastuktur</button>
+        <button type="button" data-target="Persiapan" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">Persiapan</button>
+        <button type="button" data-target="Fasum" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">Fasilitas Umum</button>
+        <button type="button" data-target="Fasos" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-b-lg" role="menuitem">Fasilitas Sosial</button>
+    </div>
+        </div>
 
     <!-- Table -->
     <div class="bg-white shadow-md rounded-lg overflow-hidden">
@@ -22,94 +37,71 @@
             <thead class="text-xs text-gray-700 uppercase bg-gray-50">
                 <tr>
                     <th scope="col" class="px-6 py-3">Action</th>
-                    <th scope="col" class="px-6 py-3">Tipo</th>
+                    <th scope="col" class="px-6 py-3">Tipe</th>
                     <th scope="col" class="px-6 py-3">Kategori</th>
                     <th scope="col" class="px-6 py-3">Jadwal</th>
                     <th scope="col" class="px-6 py-3">Projek</th>
                     <th scope="col" class="px-6 py-3">Tahap</th>
                     <th scope="col" class="px-6 py-3">SM</th>
-                    <th scope="col" class="px-6 py-3">Tgl. Mutai</th>
-                    <th scope="col" class="px-6 py-3">Tgl. Seleasi</th>
+                    <th scope="col" class="px-6 py-3">Tgl. Mulai</th>
+                    <th scope="col" class="px-6 py-3">Tgl. Selesai</th>
                     <th scope="col" class="px-6 py-3">Jumlah Hari</th>
                 </tr>
             </thead>
             <tbody>
-                <tr class="bg-white border-b hover:bg-gray-50">
-                    <td class="px-6 py-4">
-                        <a href="@Url.Action("Edit", "MsJadwal")" class="text-blue-600 hover:text-blue-900 mr-2">View</a>
-                        <a href="@Url.Action("ViewJadwal", "MsJadwal")" class="text-blue-600 hover:text-blue-900">View_Jadwal</a>
-                    </td>
-                    <td class="px-6 py-4">Infrastructure</td>
-                    <td class="px-6 py-4">Jalan Kavling</td>
-                    <td class="px-6 py-4">J2505001</td>
-                    <td class="px-6 py-4">Bintaro Park</td>
-                    <td class="px-6 py-4">-</td>
-                    <td class="px-6 py-4">Budi Suseno</td>
-                    <td class="px-6 py-4">15 Apr 2025</td>
-                    <td class="px-6 py-4">19 Apr 2025</td>
-                    <td class="px-6 py-4">4</td>
-                   
-                </tr>
-                <tr class="bg-white border-b hover:bg-gray-50">
-                    <td class="px-6 py-4">
-                        <a href="@Url.Action("Edit", "MsJadwal")" class="text-blue-600 hover:text-blue-900 mr-2">View</a>
-                        <a href="@Url.Action("ViewJadwal", "MsJadwal")" class="text-blue-600 hover:text-blue-900">View_Jadwal</a>
-                    </td>
-                    <td class="px-6 py-4">Unit</td>
-                    <td class="px-6 py-4">-</td>
-                    <td class="px-6 py-4">J2505002</td>
-                    <td class="px-6 py-4">Bintaro Park</td>
-                    <td class="px-6 py-4">1</td>
-                    <td class="px-6 py-4">Budi Suseno</td>
-                    <td class="px-6 py-4">14 Apr 2025</td>
-                    <td class="px-6 py-4">24 Apr 2025</td>
-                    <td class="px-6 py-4">10</td>
-                
-                </tr>
-                <tr class="bg-white border-b hover:bg-gray-50">
-                    <td class="px-6 py-4">
-                        <a href="@Url.Action("Edit", "MsJadwal")" class="text-blue-600 hover:text-blue-900 mr-2">View</a>
-                        <a href="@Url.Action("ViewJadwal", "MsJadwal")" class="text-blue-600 hover:text-blue-900">View_Jadwal</a>
-                    </td>
-                    <td class="px-6 py-4">Infrastructure</td>
-                    <td class="px-6 py-4">SALURAN BETON</td>
-                    <td class="px-6 py-4">J2505003</td>
-                    <td class="px-6 py-4">Bintaro Park</td>
-                    <td class="px-6 py-4">-</td>
-                    <td class="px-6 py-4">Budi Suseno</td>
-                    <td class="px-6 py-4">25 Jan 2025</td>
-                    <td class="px-6 py-4">04 Feb 2025</td>
-                    <td class="px-6 py-4">10</td>
-                  
-                </tr>
-                <tr class="bg-white border-b hover:bg-gray-50">
-                    <td class="px-6 py-4">
-                        <a href="@Url.Action("Edit", "MsJadwal")" class="text-blue-600 hover:text-blue-900 mr-2">View</a>
-                        <a href="@Url.Action("ViewJadwal", "MsJadwal")" class="text-blue-600 hover:text-blue-900">View_Jadwal</a>
-                    </td>
-                    <td class="px-6 py-4">Unit</td>
-                    <td class="px-6 py-4">-</td>
-                    <td class="px-6 py-4">J2505004</td>
-                    <td class="px-6 py-4">Bintaro Park</td>
-                    <td class="px-6 py-4">1</td>
-                    <td class="px-6 py-4">Budi Suseno</td>
-                    <td class="px-6 py-4">24 Des 2024</td>
-                    <td class="px-6 py-4">28 Des 2024</td>
-                    <td class="px-6 py-4">5</td>
-                   
-                </tr>
             </tbody>
         </table>
     </div>
 </div>
 
-@section scripts{
+@section scripts {
     <script>
-        $(document).ready(function() {
+        $(document).ready(function () {
             $('#scheduleTable').DataTable({
-                responsive: true,
-              
+                responsive: true
             });
+        });
+
+        const routes = {
+            Unit: '@Url.Action("Create-unit", "msjadwal")',
+            Infrastruktur: '@Url.Action("Create-infrastruktur", "msjadwal")',
+            Persiapan: '@Url.Action("Create-persiapan", "msjadwal")',
+            Fasum: '@Url.Action("Create-fasum", "msjadwal")',   
+            Fasos: '@Url.Action("Create-fasos", "msjadwal")'    
+        };
+
+
+        const btn = document.getElementById('addItemBtn');
+        const menu = document.getElementById('addItemMenu');
+
+        function toggleMenu(show) {
+            if (show === true) menu.classList.remove('hidden');
+            else if (show === false) menu.classList.add('hidden');
+            else menu.classList.toggle('hidden');
+
+            btn.setAttribute('aria-expanded', !menu.classList.contains('hidden'));
+        }
+
+        btn.addEventListener('click', () => toggleMenu());
+
+        menu.addEventListener('click', (e) => {
+            const target = e.target.closest('[data-target]');
+            if (!target) return;
+            const key = target.getAttribute('data-target');
+            const url = routes[key];
+            if (url && url !== 'undefined') {
+                window.location.href = url;
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!menu.contains(e.target) && !btn.contains(e.target)) {
+                toggleMenu(false);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') toggleMenu(false);
         });
     </script>
 }

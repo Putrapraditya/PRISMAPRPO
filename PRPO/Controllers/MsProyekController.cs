@@ -56,7 +56,6 @@ namespace PRPO.Controllers
 
             var proyekList = proyekQuery.ToList();
 
-            // Jika request AJAX, kembalikan hanya partial content
             if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
             {
                 return PartialView("_ProjectList", proyekList);

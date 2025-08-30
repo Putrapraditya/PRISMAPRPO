@@ -4,9 +4,12 @@ using PRPO.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 using PRPO.Core.Entities;
+using Microsoft.AspNetCore.Authorization;
 
 namespace PRPO.Controllers
 {
+    [Authorize]
+
     public class UtilMenuController : Controller
     {
         private readonly AppDbContext _context;

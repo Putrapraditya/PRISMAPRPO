@@ -1,0 +1,66 @@
+﻿@model PRPO.Controllers.PoDetailVM
+
+<div class="fixed inset-0 bg-black/50 z-40" onclick="closeModal()"></div>
+<div class="fixed inset-0 z-50 flex items-start justify-center p-4">
+    <div class="w-full max-w-3xl bg-white rounded-2xl shadow-lg overflow-hidden">
+        <div class="p-4 border-b flex items-center justify-between">
+            <h3 class="text-lg font-semibold">Detail PO</h3>
+            <button class="px-3 py-1 text-sm bg-red-600 text-white rounded" onclick="closeModal()">Tutup</button>
+        </div>
+
+        <div class="p-4 grid grid-cols-2 gap-4 text-sm">
+            <div>
+                <div class="text-slate-500">Nama Vendor</div>
+                <div class="font-medium">@Model.VendorName</div>
+            </div>
+            <div>
+                <div class="text-slate-500">Kode PO</div>
+                <div class="font-medium">@Model.KodePO</div>
+            </div>
+            <div>
+                <div class="text-slate-500">Tanggal PO</div>
+                <div class="font-medium">
+                    @Model.TanggalPO?.ToString("dd MMM yyyy", new System.Globalization.CultureInfo("id-ID"))
+                </div>
+            </div>
+            <div>
+                <div class="text-slate-500">Total Harga PO</div>
+                <div class="font-medium">
+                    @Model.TotalHargaPO.ToString("N0", new System.Globalization.CultureInfo("id-ID"))
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4">
+            <table class="display stripe hover w-full" id="tbl-po-items">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Material</th>
+                        <th>Kuantitas</th>
+                        <th>Satuan</th>
+                        <th>Harga Satuan (Rp)</th>
+                        <th>Total Harga (Rp)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var it in Model.Items)
+                    {
+                        <tr>
+                            <td class="text-center">@it.No</td>
+                            <td>@it.Material</td>
+                            <td class="text-center">@it.Kuantitas</td>
+                            <td class="text-center">@it.Satuan</td>
+                            <td class="text-right">@it.HargaSatuan.ToString("N0", new System.Globalization.CultureInfo("id-ID"))</td>
+                            <td class="text-right">@it.TotalHarga.ToString("N0", new System.Globalization.CultureInfo("id-ID"))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    try { $('#tbl-po-items').DataTable({ searching:false, paging:false, info:false }); } catch(e){}
+</script>

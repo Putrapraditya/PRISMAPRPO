@@ -25,7 +25,7 @@
     <script src="@Url.Content("~/lib/flowbite/3.1.2/flowbite.min.js")"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="@Url.Content("~/lib/flowbite/3.1.2/flowbite.min.css")" rel="stylesheet" />
-    <link rel="stylesheet" href="@Url.Content("~/Datatables/2.3.2/css/dataTables.dataTables.css")">
+    <link rel="stylesheet" href="@Url.Content("~/Datatables/2.3.2/Tailwind/2.3.2/css/dataTables.tailwindcss.css")">
 
     <!-- DataTables ColumnControl plugin CSS -->
     <link rel="stylesheet" href="@Url.Content("~/Datatables/columncontrol/1.0.4/css/columnControl.dataTables.css")">
@@ -38,8 +38,57 @@
     <script src="@Url.Content("~/lib/apexcharts/apexcharts.js")"></script>
     <script src="@Url.Content("~/lib/driverjs/1.0.1/driver.js.iife.js")"></script>
     <link rel="stylesheet" href="~/css/Index.css" />
-    <!-- <link rel="stylesheet" href="@Url.Content("~/Datatables/Customcss/style.css")" /> -->
+    <script>
+        window.assetBase = '@Url.Content("~/Assets/")';
+    </script>
     @await RenderSectionAsync("head", required: false)
+
+    <style>
+        /* Modal tanpa JS via :target */
+        .modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50
+        }
+
+            .modal:target {
+                display: flex
+            }
+
+        .modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,.5)
+        }
+
+        .modal-card {
+            position: relative;
+            z-index: 10;
+            background: #fff;
+            border-radius: 1rem;
+            padding: 1rem;
+            max-width: 80vw;
+            max-height: 80vh;
+            box-shadow: 0 10px 30px rgba(0,0,0,.3)
+        }
+
+        .modal-img {
+            max-width: 76vw;
+            max-height: 70vh;
+            object-fit: contain
+        }
+
+        .modal-close {
+            position: absolute;
+            top: .5rem;
+            right: .5rem;
+            padding: .25rem .5rem;
+            border-radius: .5rem
+        }
+    </style>
 </head>
 
 <body class="bg-gray-100 font-sans">
@@ -51,12 +100,13 @@
         </button>
 
         <!-- Sidebar -->
-        <div id="sidebar" class="sidebar bg-white w-64 fixed h-full shadow-md z-40">
+        <div id="sidebar"
+             class="sidebar bg-white w-64 fixed inset-y-0 left-0 shadow-md z-40 flex flex-col will-change-transform">
             <div class="p-4 border-b border-gray-200">
                 <h1 class="text-xl font-bold text-gray-800">PR PO Management System</h1>
             </div>
 
-            <div class="p-4 overflow-y-auto h-[calc(100%-64px)]">
+            <div class="p-4 flex-1 overflow-y-auto">
                 <ul class="space-y-2">
                     <li>
                         <a href="@Url.Action("Index", "Home")" data-tooltip-target="tooltip-dashboard" data-tooltip-placement="right"
@@ -131,27 +181,28 @@
                                 if (menu.SubMenus.Any())
                                 {
                                     <li class="menu-item">
-                                        <button data-tooltip-target="tooltip-@menu.KodeMenu" data-tooltip-placement="right" class="w-full flex items-center justify-between p-3 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors duration-200 group">
+                                        <button class="menu-toggle w-full flex items-center justify-between p-3 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors duration-200 group"
+                                                data-target="submenu-@menu.KodeMenu">
                                             <div class="flex items-center truncate">
                                                 <i data-lucide="folder" class="w-5 h-5 mr-3 text-gray-400 group-hover:text-blue-500 flex-shrink-0"></i>
                                                 <span class="truncate">@menu.JudulMenu</span>
                                             </div>
-                                            <i data-lucide="chevron-down" class="w-4 h-4 chevron flex-shrink-0"></i>
+                                            <i data-lucide="chevron-down" class="w-4 h-4 chevron flex-shrink-0 transition-transform duration-200"></i>
                                         </button>
-                                        <div id="tooltip-@menu.KodeMenu" role="tooltip" class="absolute z-50 invisible inline-block px-3 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-lg shadow-sm opacity-0 tooltip">
-                                            @menu.JudulMenu
-                                            <div class="tooltip-arrow" data-popper-arrow></div>
-                                        </div>
-                                        <ul class="submenu pl-4 mt-1 space-y-1">
+
+                                        <ul id="submenu-@menu.KodeMenu"
+                                            class="submenu pl-4 mt-1 space-y-1 max-h-0 overflow-hidden transition-[max-height] duration-300 ease-in-out">
                                             @foreach (var subMenu in menu.SubMenus)
                                             {
                                                 <li>
-                                                    <a href="@Url.Content("~/" + (subMenu.NamaAssembly ?? "Home"))" data-tooltip-target="tooltip-@subMenu.KodeMenu" data-tooltip-placement="right" data-menu-id="@subMenu.KodeMenu"
+                                                    <a href="@Url.Content("~/" + (subMenu.NamaAssembly ?? "Home"))"
+                                                       data-tooltip-target="tooltip-@subMenu.KodeMenu" data-tooltip-placement="right" data-menu-id="@subMenu.KodeMenu"
                                                        class="group flex items-center p-2 rounded-lg text-gray-600 hover:bg-blue-50 hover:text-blue-600 transition-colors duration-200 w-full">
                                                         <i data-lucide="dot" class="w-5 h-5 mr-2 text-gray-400 group-hover:text-blue-500 flex-shrink-0"></i>
                                                         <span class="truncate">@subMenu.JudulMenu</span>
                                                     </a>
-                                                    <div id="tooltip-@subMenu.KodeMenu" role="tooltip" class="absolute z-50 invisible inline-block px-3 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-lg shadow-sm opacity-0 tooltip">
+                                                    <div id="tooltip-@subMenu.KodeMenu" role="tooltip"
+                                                         class="absolute z-50 invisible inline-block px-3 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-lg shadow-sm opacity-0 tooltip">
                                                         @subMenu.JudulMenu
                                                         <div class="tooltip-arrow" data-popper-arrow></div>
                                                     </div>
@@ -266,7 +317,7 @@
                                 </div>
                                 <ul class="py-1 text-gray-700 text-sm">
                                     <li><a href="@Url.Content("~")" class="block px-4 py-2 hover:bg-gray-100">Dashboard</a></li>
-                                    <li><a href="@Url.Action("ChangePin", "Home")" class="block px-4 py-2 hover:bg-gray-100">Ganti Pin</a></li>
+                                    <li><a href="@Url.Action("index", "ChangePin")" class="block px-4 py-2 hover:bg-gray-100">Ganti Pin</a></li>
                                 </ul>
                                 <div class="py-1 border-t border-gray-200">
                                     <form method="post" action="@Url.Action("Logout", "Auth")" class="w-full">
@@ -306,19 +357,13 @@
             <script src="@Url.Content("~/lib/Select2/4.1.0/select2.min.js")"></script>
             <script src="~/js/Script.js"></script>
             <script src="@Url.Content("~/js/badge-helper.js")"></script>
-            <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
             <!-- DataTables core -->
-            <script src="@Url.Content("~/Datatables/2.3.2/js/dataTables.js")"></script>
+                <script src="@Url.Content("~/Datatables/2.3.2/Tailwind/2.3.2/js/dataTables.js")"></script>
+                <script src="@Url.Content("~/Datatables/2.3.2/Tailwind/2.3.2/js/dataTables.tailwindcss.js")"></script>
 
             <!-- DataTables ColumnControl plugin -->
             <script src="@Url.Content("~/Datatables/columncontrol/1.0.4/dataTables.columnControl.js")"></script>
             <script src="@Url.Content("~/Datatables/columncontrol/1.0.4/js/columnControl.dataTables.js")"></script>
-                <script>
-                    // Set default options for all DataTables
-                    $.extend(true, $.fn.dataTable.defaults, {
-                        autoWidth: true
-                    });
-                </script>
             <!-- DataTables DateTime plugin -->
             <script src="@Url.Content("~/Datatables/datetime/1.5.5/js/dataTables.dateTime.min.js")"></script>
             <!-- DataTables Buttons plugin -->
@@ -378,7 +423,56 @@
             lucide.createIcons();
         });
     </script>
+    <script>
+        (function () {
+          // Toggle submenu
+          document.querySelectorAll('.menu-toggle').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.getAttribute('data-target');
+              const panel = document.getElementById(id);
+              if (!panel) return;
 
+              const chevron = btn.querySelector('.chevron');
+              const isOpen = panel.classList.contains('open');
+
+              if (isOpen) {
+                panel.style.maxHeight = panel.scrollHeight + 'px'; // set current height lalu collapse
+                requestAnimationFrame(() => {
+                  panel.classList.remove('open');
+                  panel.style.maxHeight = '0px';
+                  if (chevron) chevron.style.transform = 'rotate(0deg)';
+                });
+              } else {
+                panel.classList.add('open');
+                panel.style.maxHeight = panel.scrollHeight + 'px';
+                if (chevron) chevron.style.transform = 'rotate(180deg)';
+                // setelah transisi selesai, biar responsive saat isi berubah
+                panel.addEventListener('transitionend', function tidy(e){
+                  if (panel.classList.contains('open')) panel.style.maxHeight = 'none';
+                  panel.removeEventListener('transitionend', tidy);
+                });
+              }
+            });
+          });
+
+          // Mobile: show/hide sidebar
+          const mobileBtn = document.getElementById('mobileMenuButton');
+          const sidebar = document.getElementById('sidebar');
+          if (mobileBtn && sidebar) {
+            mobileBtn.addEventListener('click', () => {
+              sidebar.classList.toggle('translate-x-0');
+              sidebar.classList.toggle('-translate-x-full');
+            });
+            // default hidden on mobile
+            sidebar.classList.add('-translate-x-full','md:translate-x-0','transition-transform','duration-200');
+          }
+
+          // Re-render lucide after DOM changes
+          if (window.lucide && typeof lucide.createIcons === 'function') {
+            lucide.createIcons();
+          }
+        })();
+    </script>
 
 </body>
 </html>

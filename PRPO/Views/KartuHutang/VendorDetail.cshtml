@@ -1,0 +1,253 @@
+﻿@model PRPO.Controllers.VendorSummaryVM
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Kartu Hutang - Detail";
+}
+
+<input type="hidden" id="hiddenVendorId" value="@Model.VendorId" />
+
+<div class="mb-4">
+    <h2 class="text-2xl font-bold">Kartu Hutang</h2>
+    <p class="text-gray-500">Detail Data Kartu Hutang</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+    <section class="border rounded-2xl bg-white p-4 shadow-sm">
+        <div class="grid grid-cols-2 gap-y-2 text-sm">
+            <div class="text-slate-500">Nama Vendor</div>
+            <div>: @Model.VendorName</div>
+
+            <div class="text-slate-500">Bank Name</div>
+            <div>: @Model.BankName</div>
+
+            <div class="text-slate-500">Account Bank Name</div>
+            <div>: @Model.AccountName</div>
+
+            <div class="text-slate-500">Account Bank Number</div>
+            <div>: @Model.AccountNumber</div>
+        </div>
+    </section>
+
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4 lg:col-span-2">
+        <div class="rounded-2xl border bg-white p-4 shadow-sm">
+            <div class="text-slate-500 text-sm">Total Hutang (Rp)</div>
+            <div class="text-3xl font-semibold" id="sum-hutang">
+                @Model.TotalHutang.ToString("N0", new System.Globalization.CultureInfo("id-ID"))
+            </div>
+        </div>
+        <div class="rounded-2xl border bg-white p-4 shadow-sm">
+            <div class="text-slate-500 text-sm">Total PO</div>
+            <div class="text-3xl font-semibold">@Model.TotalPO</div>
+        </div>
+        <div class="rounded-2xl border bg-white p-4 shadow-sm">
+            <div class="text-slate-500 text-sm">Terbayar (Rp)</div>
+            <div class="text-3xl font-semibold" id="sum-terbayar">
+                @Model.TotalTerbayar.ToString("N0", new System.Globalization.CultureInfo("id-ID"))
+            </div>
+        </div>
+        <div class="rounded-2xl border bg-white p-4 shadow-sm md:col-span-3">
+            <div class="text-slate-500 text-sm">Sisa Hutang (Rp)</div>
+            <div class="text-3xl font-semibold" id="sum-sisa">
+                @Model.TotalSisa.ToString("N0", new System.Globalization.CultureInfo("id-ID"))
+            </div>
+        </div>
+    </section>
+</div>
+
+<div class="mb-3 flex items-center gap-2">
+    <a href="@Url.Action("Index","KartuHutang")"
+       class="px-3 py-2 text-sm border rounded hover:bg-slate-50">← Kembali</a>
+
+    <button type="button" class="px-3 py-2 text-sm border rounded hover:bg-slate-50"
+            onclick="exportVendorExcel()">
+        Export Excel
+    </button>
+</div>
+
+<section class="rounded-2xl border bg-white p-4 shadow-sm">
+    <div class="overflow-x-auto">
+        <table id="tbl-vendor-pos" class="display stripe hover w-full">
+            <thead>
+                <tr>
+                    <th style="width:50px">No</th>
+                    <th style="width:120px">Aksi</th>
+                    <th>Kode PO</th>
+                    <th>Status Bayar</th>
+                    <th>Tanggal PO</th>
+                    <th>Tanggal Tempo</th>
+                    <th class="text-right">Hutang (Rp)</th>
+                    <th>Tanggal Bayar</th>
+                    <th class="text-right">Total Bayar (Rp)</th>
+                    <th>Metode Pembayaran</th>
+                </tr>
+                <tr>
+                    <th></th>
+                    <th></th>
+                    <th><input type="text" class="border rounded p-1 text-xs w-full" placeholder=""></th>
+                    <th></th>
+                    <th><input type="text" class="border rounded p-1 text-xs w-full" placeholder=""></th>
+                    <th><input type="text" class="border rounded p-1 text-xs w-full" placeholder=""></th>
+                    <th></th>
+                    <th><input type="text" class="border rounded p-1 text-xs w-full" placeholder=""></th>
+                    <th></th>
+                    <th><input type="text" class="border rounded p-1 text-xs w-full" placeholder=""></th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</section>
+
+<div id="modal-shell" class="hidden"></div>
+
+<form id="form-export-vendor" method="post" action="@Url.Action("ExportExcel","KartuHutang")" class="hidden">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="vendorId" value="@Model.VendorId" />
+</form>
+
+@section Scripts {
+    
+        <script>
+            // Helpers
+            function formatRp(n){
+                const x = typeof n==='number' ? n : parseFloat(n||0);
+                if (isNaN(x)) return '-';
+                return x.toLocaleString('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0});
+            }
+            function fmtDate(v){
+                return v ? new Date(v).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}) : '-';
+            }
+            window.showModal = function(html){
+                const shell = document.getElementById('modal-shell');
+                shell.innerHTML = html;
+                shell.classList.remove('hidden');
+            }
+            window.closeModal = function(){
+                const shell = document.getElementById('modal-shell');
+                shell.innerHTML = '';
+                shell.classList.add('hidden');
+            }
+
+            window.openPoDetailModal = function(poId){
+                $.ajax({
+                    url: '@Url.Action("PoDetailModal", "KartuHutang")',
+                    method: 'GET',
+                    data: { poId },
+                    dataType: 'html'
+                })
+                .done(html => showModal(html))
+                .fail(xhr => {
+                    const msg = (xhr.responseJSON && (xhr.responseJSON.message || xhr.responseJSON.title))
+                              || xhr.responseText || xhr.statusText || 'Gagal memuat detail PO.';
+                    alert(msg);
+                    console.error('PoDetailModal error', xhr);
+                });
+            }
+            window.openPaidModal = function(poId){
+                const vendorId = document.getElementById('hiddenVendorId').value;
+                $.ajax({
+                    url: '@Url.Action("PaidModal", "KartuHutang")',
+                    method: 'GET',
+                    data: { vendorId, poId },
+                    dataType: 'html'
+                })
+                .done(html => showModal(html))
+                .fail(xhr => {
+                    const msg = (xhr.responseJSON && (xhr.responseJSON.message || xhr.responseJSON.title))
+                              || xhr.responseText || xhr.statusText || 'Gagal memuat modal Paid.';
+                    alert(msg);
+                    console.error('PaidModal error', xhr);
+                });
+            }
+            window.exportVendorExcel = function(){
+                document.getElementById('form-export-vendor').submit();
+            }
+
+            $(function(){
+                const vendorId = document.getElementById('hiddenVendorId').value;
+
+                const table = $('#tbl-vendor-pos').DataTable({
+                    processing: true, serverSide: false, searching: true, ordering: false, paging: true,
+                    ajax: {
+                        url: '@Url.Action("GetVendorPOs", "KartuHutang")',
+                        data: { vendorId },
+                        dataSrc: 'data'
+                    },
+                    columns: [
+                        { data: null, className:'text-center', render:(d,t,r,m)=> m.row+1 },
+                        {
+                            data: null, orderable:false, searchable:false,
+                            render: (row)=> `
+                                <div class="flex gap-1">
+                                    <button class="px-2 py-1 border rounded text-xs hover:bg-slate-50"
+                                            title="Detail PO"
+                                            onclick="openPoDetailModal('${row.poId}')">Detail</button>
+                                    <button class="px-2 py-1 border rounded text-xs hover:bg-green-50"
+                                            title="Paid"
+                                            onclick="openPaidModal('${row.poId}')">Paid</button>
+                                </div>`
+                        },
+                        { data: 'kodePO' },
+                        { data: 'statusBayar', render: val => {
+                            const color = val==='Paid' ? '#0ea5e9' : (val==='Overdue' ? '#ef4444' : '#eab308');
+                            return `<span style="font-weight:600;color:${color}">${val||'-'}</span>`;
+                        }},
+                        { data: 'tanggalPO', render: fmtDate },
+                        { data: 'tanggalTempo', render: fmtDate }, // DibuatTanggal + 15 hari (dari server)
+                        { data: 'hutang', className:'text-right', render:v => formatRp(v) },
+                        { data: 'tanggalBayar', render: fmtDate },
+                        { data: 'totalBayar', className:'text-right', render: v => v ? formatRp(v) : '-' },
+                        { data: 'metode' }
+                    ],
+                    initComplete: function () {
+                        const api = this.api();
+                        const hdr2 = $(api.table().header()).next('tr');
+                        api.columns().every(function (idx) {
+                            const input = $('input', hdr2.children().eq(idx));
+                            if (input.length) {
+                                $(input).on('keyup change', function () {
+                                    api.column(idx).search(this.value).draw();
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+        </script>
+
+            <script>
+      $(document).on('submit', '#form-paid', function (e) {
+        e.preventDefault();
+
+        const $form = $(this);
+        const url = $form.attr('action');
+        const fd = new FormData(this);
+
+  
+
+        $.ajax({
+          url: url,
+          type: 'POST',
+          data: fd,
+          processData: false,
+          contentType: false
+        })
+        .done(function (res) {
+          if (res && res.success) {
+            alert(res.message || 'Pembayaran tersimpan.');
+            closeModal();
+            try { $('#tbl-vendor-pos').DataTable().ajax.reload(null, false); } catch (e) {}
+          } else {
+            alert((res && res.message) || 'Gagal menyimpan pembayaran.');
+            console.error('SubmitPayment response:', res);
+          }
+        })
+        .fail(function (xhr) {
+          const msg = (xhr.responseJSON && (xhr.responseJSON.message || xhr.responseJSON.title))
+                    || xhr.responseText || xhr.statusText || 'Terjadi kesalahan submit.';
+          alert(msg);
+          console.error('SubmitPayment error', xhr);
+        });
+      });
+    </script>
+}

@@ -1,160 +1,175 @@
-﻿<main class=" mx-auto p-4 md:p-6">
-    <!-- Header -->
+﻿@using Microsoft.AspNetCore.Antiforgery
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var tokens = Antiforgery.GetAndStoreTokens(Context);
+    ViewData["Title"] = "Tambah Detail PO";
+}
+<meta name="csrf-token" content="@tokens.RequestToken" />
+
+<main class="mx-auto p-4 md:p-6">
     <div class="mb-4 flex items-center justify-between">
         <div>
             <h1 class="text-xl md:text-2xl font-semibold text-gray-900">Tambah Data Pengajuan PO</h1>
             <p class="text-sm text-gray-500">Tambah Detail Purchase Order</p>
         </div>
-
     </div>
 
-    <!-- GRID LAYOUT -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <!-- Sisi Kiri: Informasi Umum PO -->
-        <section class="lg:col-span-1 bg-white border rounded-xl shadow-sm equal-height-column">
+        <!-- INFO UMUM -->
+        <section class="lg:col-span-1 bg-white border rounded-xl shadow-sm">
             <header class="px-4 py-3 border-b flex items-center gap-2">
                 <i data-lucide="info" class="w-5 h-5 text-blue-600"></i>
                 <h2 class="font-semibold">Informasi Umum PO</h2>
             </header>
-            <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
+            <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="sm:col-span-2">
-                    <label for="projectName" class="block text-sm font-medium mb-1">Nama Proyek</label>
-                    <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@User.FindFirst("NamaProyek")?.Value</div>
+                    <label class="block text-sm font-medium mb-1">Nama Proyek</label>
+                    <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.kodeproyek</div>
                 </div>
                 <div>
-                    <label for="nomorPo" class="block text-sm font-medium mb-1">Nomor PO</label>
+                    <label class="block text-sm font-medium mb-1">Nomor PO</label>
                     <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.NoPO</div>
                 </div>
                 <div class="sm:col-span-2">
-                    <label for="noRab" class="block text-sm font-medium mb-1">No RAB <span class="text-red-500">*</span></label>
-                    <div class="relative">
-                        <input id="noRab" type="text" class="w-full rounded-lg border-gray-300 pr-10" value="@ViewBag.NoRAB" disabled />
-                        <button type="button" class="absolute inset-y-0 right-0 px-3 inline-flex items-center text-gray-500 hover:text-gray-700" disabled>
-                            <i data-lucide="search" class="w-4 h-4"></i>
-                        </button>
-                    </div>
+                    <label class="block text-sm font-medium mb-1">No RAB</label>
+                    <input id="noRab" type="text" class="w-full rounded-lg border-gray-300" value="@ViewBag.NoRAB" disabled />
                 </div>
                 <div>
-                    <label for="tipe" class="block text-sm font-medium mb-1">Tipe</label>
+                    <label class="block text-sm font-medium mb-1">Tipe</label>
                     <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.TipeLookup</div>
                 </div>
                 <div>
-                    <label for="tahap" class="block text-sm font-medium mb-1">Tahap</label>
+                    <label class="block text-sm font-medium mb-1">Tahap</label>
                     <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.Tahap</div>
                 </div>
                 <div>
-                    <label for="kategori" class="block text-sm font-medium mb-1">Kategori</label>
+                    <label class="block text-sm font-medium mb-1">Kategori</label>
                     <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.KategoriLookup</div>
                 </div>
                 <div>
-                    <label for="tipeUnit" class="block text-sm font-medium mb-1">Tipe Unit</label>
+                    <label class="block text-sm font-medium mb-1">Tipe Unit</label>
                     <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.TipeUnit</div>
                 </div>
                 <div class="sm:col-span-2">
-                    <label for="uraianPekerjaan" class="block text-sm font-medium mb-1">Uraian Pekerjaan</label>
+                    <label class="block text-sm font-medium mb-1">Uraian Pekerjaan</label>
                     <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.UraianPekerjaan</div>
                 </div>
                 <div>
-                    <label for="vendor" class="block text-sm font-medium mb-1">Vendor <span class="text-red-500">*</span></label>
-                    <div class="w-full rounded-lg border-gray-300">@ViewBag.Vendor</div>
+                    <label class="block text-sm font-medium mb-1">Vendor</label>
+                    <div class="w-full rounded-lg border border-gray-300">@ViewBag.Vendor</div>
                 </div>
                 <div>
-                    <label for="waVendor" class="block text-sm font-medium mb-1">No. WA Vendor</label>
-                    <input id="waVendor" type="text" class="w-full rounded-lg border-gray-300" value="@ViewBag.NowaVendor" disabled/>
+                    <label class="block text-sm font-medium mb-1">No. WA Vendor</label>
+                    <input id="waVendor" type="text" class="w-full rounded-lg border-gray-300" value="@ViewBag.NowaVendor" disabled />
                 </div>
                 <div>
-                    <label for="ppn" class="block text-sm font-medium mb-1">PPN</label>
-                    <div class="w-full rounded-lg border-gray-300">@ViewBag.ppn</div>
+                    <label class="block text-sm font-medium mb-1">PPN</label>
+                    <div class="w-full rounded-lg border border-gray-300">@ViewBag.ppn</div>
                 </div>
                 <div>
-                    <label for="ongkir" class="block text-sm font-medium mb-1">Ongkos Kirim (Rp)</label>
-                    <input id="ongkir" type="text" class="w-full rounded-lg border-gray-300" value="@ViewBag.ongkir" disabled>
+                    <label class="block text-sm font-medium mb-1">Ongkos Kirim (Rp)</label>
+                    <input id="ongkir" type="text" class="w-full rounded-lg border-gray-300" value="@ViewBag.ongkir" disabled />
                 </div>
             </div>
         </section>
 
-        <div class="lg:col-span-2 equal-height-column">
-            <section class="bg-white border rounded-xl shadow-sm equal-height-row">
+        <!-- FORM DETAIL + RINGKASAN -->
+        <div class="lg:col-span-2">
+            <section class="bg-white border rounded-xl shadow-sm">
                 <header class="px-4 py-3 border-b flex items-center gap-2">
                     <i data-lucide="list-plus" class="w-5 h-5 text-blue-600"></i>
                     <h2 class="font-semibold">Informasi Detail PO</h2>
                 </header>
-                <div class="p-4">
+
+                <!-- PENTING: asp-route-d gunakan ViewBag.Id -->
+                <form id="poDtlForm"
+                      method="post"
+                      asp-controller="PurchaseOrder"
+                      asp-action="AddDetail"
+                      asp-route-d="@ViewBag.Id"
+                      class="p-4">
+                    @Html.AntiForgeryToken()
+
+                    <!-- Hidden yang dipost -->
+                    <input type="hidden" id="Uraian_Material" name="Uraian_Material" />
+                    <input type="hidden" id="TotalLineRaw" name="TotalLineRaw" value="0" />
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div>
-                            <label for="matName" class="block text-sm font-medium mb-1">Uraian Material <span class="text-red-500">*</span></label>
-                            <input id="matName" type="text" class="w-full rounded-lg border-gray-300" placeholder="PAKU" value="PAKU">
+                            <label class="block text-sm font-medium mb-1">Uraian Material <span class="text-red-500">*</span></label>
+                            <div class="flex">
+                                <input type="text" id="uraianMaterial" class="block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="Pilih dari RAB..." readonly />
+                                <input type="hidden" id="selectedMaterialKode" />
+                                <button type="button" id="btnOpenPicker" data-rab-id="@ViewBag.Rabid"
+                                        class="-ml-px inline-flex items-center gap-2 px-3 py-2 border border-gray-300 text-sm font-medium rounded-r-md bg-gray-50 hover:bg-gray-100">
+                                    <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" /></svg>
+                                    <span>Cari</span>
+                                </button>
+                            </div>
+                            <small class="text-xs text-gray-500">Klik cari untuk memilih material dari RAB.</small>
                         </div>
+
                         <div>
-                            <label for="qty" class="block text-sm font-medium mb-1">Kuantitas <span class="text-red-500">*</span></label>
-                            <input id="qty" type="number" min="1" class="w-full rounded-lg border-gray-300" value="2">
+                            <label class="block text-sm font-medium mb-1">Kuantitas <span class="text-red-500">*</span></label>
+                            <input id="qty" name="Kuantitas" type="number" min="1" class="w-full rounded-lg border-gray-300" />
                         </div>
+
                         <div>
-                            <label for="unit" class="block text-sm font-medium mb-1">Satuan</label>
-                            <input id="unit" type="text" class="w-full rounded-lg border-gray-300" value="DUS">
+                            <label class="block text-sm font-medium mb-1">Satuan</label>
+                            <input id="unit" type="text" class="w-full rounded-lg border-gray-300" readonly />
                         </div>
+
                         <div>
-                            <label for="qtySisa" class="block text-sm font-medium mb-1">Kuantitas (Sisa RAB)</label>
-                            <input id="qtySisa" type="number" class="w-full rounded-lg border-gray-300" value="2" min="0">
+                            <label class="block text-sm font-medium mb-1">Kuantitas (Sisa RAB)</label>
+                            <input id="qtySisa" type="number" class="w-full rounded-lg border-gray-300" min="0" readonly />
                         </div>
+
                         <div>
-                            <label for="priceRab" class="block text-sm font-medium mb-1">Harga Satuan RAB</label>
-                            <input id="priceRab" type="number" class="w-full rounded-lg border-gray-300" value="1400000" min="0">
+                            <label class="block text-sm font-medium mb-1">Harga Satuan RAB</label>
+                            <input id="priceRab" type="number" class="w-full rounded-lg border-gray-300" min="0" readonly />
                         </div>
+
                         <div>
-                            <label for="priceActual" class="block text-sm font-medium mb-1">Harga Satuan Actual</label>
-                            <input id="priceActual" type="number" class="w-full rounded-lg border-gray-300" value="1500000" min="0">
+                            <label class="block text-sm font-medium mb-1">Harga Satuan Actual</label>
+                            <input id="priceActual" name="HargaSatuanActual" type="number" class="w-full rounded-lg border-gray-300" min="0" />
                         </div>
+
                         <div>
-                            <label for="discount" class="block text-sm font-medium mb-1">Diskon</label>
-                            <select id="discount" class="w-full rounded-lg border-gray-300">
-                                <option value="0">0 %</option>
-                                <option value="0.05" selected>5 %</option>
-                                <option value="0.10">10 %</option>
-                            </select>
+                            <label class="block text-sm font-medium mb-1">Diskon (%)</label>
+                            <input id="discount" name="Diskon" type="number" class="w-full rounded-lg border-gray-300" min="0" />
                         </div>
+
                         <div>
-                            <label for="totalLine" class="block text-sm font-medium mb-1">Total Biaya</label>
-                            <input id="totalLine" type="text" class="w-full rounded-lg border-gray-300" value="2.850.000" readonly>
+                            <label class="block text-sm font-medium mb-1">Total Biaya</label>
+                            <input id="totalLine" type="text" class="w-full rounded-lg border-gray-300" value="0" readonly />
                         </div>
                     </div>
+
                     <div class="mt-4 flex justify-end">
-                        <button id="btnInsert" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 shadow">
+                        <button id="btnInsert" type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 shadow">
                             <i data-lucide="plus" class="w-4 h-4"></i>
                             <span>Insert Data</span>
                         </button>
                     </div>
-                </div>
+                </form>
             </section>
 
-            <!-- Bagian Bawah: Ringkasan -->
+            <!-- RINGKASAN -->
             <section class="mt-4 bg-white border rounded-xl shadow-sm p-4">
                 <h3 class="font-semibold text-blue-700">Ringkasan</h3>
                 <div class="mt-2 space-y-2 text-sm">
-                    <div class="flex justify-between">
-                        <span class="text-gray-600">Summary Total Biaya</span>
-                        <span id="sumSubtotal" class="font-semibold">7.200.000</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-gray-600">PPN (<span id="ppnLabel">12%</span>)</span>
-                        <span id="sumPpn" class="font-semibold">864.000</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-gray-600">Ongkos Kirim</span>
-                        <span id="sumOngkir" class="font-semibold">30.000</span>
-                    </div>
-                    <hr>
-                    <div class="flex justify-between text-blue-700 font-semibold text-lg">
-                        <span>Sub Total Biaya</span>
-                        <span id="sumGrand">8.094.000</span>
-                    </div>
+                    <div class="flex justify-between"><span class="text-gray-600">Summary Total Biaya</span><span id="sumSubtotal" class="font-semibold">0</span></div>
+                    <div class="flex justify-between"><span class="text-gray-600">PPN (<span id="ppnLabel">0%</span>)</span><span id="sumPpn" class="font-semibold">0</span></div>
+                    <div class="flex justify-between"><span class="text-gray-600">Ongkos Kirim</span><span id="sumOngkir" class="font-semibold">@ViewBag.ongkir</span></div>
+                    <hr />
+                    <div class="flex justify-between text-blue-700 font-semibold text-lg"><span>Sub Total Biaya</span><span id="sumGrand">0</span></div>
                 </div>
             </section>
         </div>
 
-        <!-- Sisi Bawah: Tabel (full width) -->
+        <!-- TABEL DETAIL -->
         <section class="lg:col-span-3 bg-white border rounded-xl shadow-sm">
-            <div class="p-4 overflow-x-auto thin-scroll">
+            <div class="p-4 overflow-x-auto">
                 <table id="tblItems" class="min-w-full w-full text-sm">
                     <thead class="text-xs uppercase bg-gray-50 text-gray-600">
                         <tr>
@@ -173,56 +188,304 @@
                             <th class="px-3 py-2 text-right">Total</th>
                         </tr>
                     </thead>
-                    <tbody id="tbody" class="divide-y">
-                        <tr>
-                            <td class="px-3 py-2 text-center">1</td>
-                            <td class="px-3 py-2"></td>
-                            <td class="px-3 py-2">RAB2505003</td>
-                            <td class="px-3 py-2">Alat dan Ops</td>
-                            <td class="px-3 py-2">PAKU</td>
-                            <td class="px-3 py-2 text-right">2</td>
-                            <td class="px-3 py-2 text-right">0</td>
-                            <td class="px-3 py-2 text-right">0</td>
-                            <td class="px-3 py-2">DUS</td>
-                            <td class="px-3 py-2 text-right">1.500.000</td>
-                            <td class="px-3 py-2 text-right">5%</td>
-                            <td class="px-3 py-2 text-right">150.000</td>
-                            <td class="px-3 py-2 text-right">2.850.000</td>
-                        </tr>
-                        <tr>
-                            <td class="px-3 py-2 text-center">2</td>
-                            <td class="px-3 py-2"></td>
-                            <td class="px-3 py-2">RAB2505003</td>
-                            <td class="px-3 py-2">Alat dan Ops</td>
-                            <td class="px-3 py-2">BENANG</td>
-                            <td class="px-3 py-2 text-right">5</td>
-                            <td class="px-3 py-2 text-right">0</td>
-                            <td class="px-3 py-2 text-right">0</td>
-                            <td class="px-3 py-2">PACK</td>
-                            <td class="px-3 py-2 text-right">10.000</td>
-                            <td class="px-3 py-2 text-right">0%</td>
-                            <td class="px-3 py-2 text-right">0</td>
-                            <td class="px-3 py-2 text-right">50.000</td>
-                        </tr>
-                        <tr>
-                            <td class="px-3 py-2 text-center">3</td>
-                            <td class="px-3 py-2"></td>
-                            <td class="px-3 py-2">RAB2505003</td>
-                            <td class="px-3 py-2">Alat dan Ops</td>
-                            <td class="px-3 py-2">BATU KUBIK</td>
-                            <td class="px-3 py-2 text-right">2</td>
-                            <td class="px-3 py-2 text-right">0</td>
-                            <td class="px-3 py-2 text-right">0</td>
-                            <td class="px-3 py-2">DT</td>
-                            <td class="px-3 py-2 text-right">2.150.000</td>
-                            <td class="px-3 py-2 text-right">0%</td>
-                            <td class="px-3 py-2 text-right">0</td>
-                            <td class="px-3 py-2 text-right">4.300.000</td>
-                        </tr>
-                    </tbody>
+                    <tbody id="tbody" class="divide-y"></tbody>
                 </table>
-                <div class="mt-3 text-sm text-gray-500">Showing <span id="rowCount">3</span> entries</div>
+                <div class="mt-3 text-sm text-gray-500">Showing <span id="rowCount">0</span> entries</div>
             </div>
         </section>
     </div>
 </main>
+
+@await Html.PartialAsync("_ModalMaterial")
+
+<!-- ================== SCRIPT 1: Helper + Modal + Picker + Submit (anti-double) ================== -->
+<script>
+    (function(){
+      // ====== CONFIG ======
+      const PO_ID  = '@ViewBag.Id';
+      const RAB_ID = '@ViewBag.Rabid';
+
+      // ====== DEPS ======
+      const $ = window.jQuery;
+
+      // lucide
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+
+      // ====== HELPERS ======
+      const nfID = new Intl.NumberFormat('id-ID');
+      function toNum(v){
+        if (v === null || v === undefined) return 0;
+        if (typeof v === 'number') return v;
+        return parseFloat(String(v).replace(/\./g,'').replace(/,/g,'.')) || 0;
+      }
+      function setCurrency(el, raw){ if (el) el.value = nfID.format(raw || 0); }
+
+      // ====== KALKULASI LINE TOTAL ======
+      function recalcLine(){
+        const qty  = toNum(document.getElementById('qty')?.value);
+        const price = toNum(document.getElementById('priceActual')?.value);
+        const disc  = toNum(document.getElementById('discount')?.value);
+
+        const sub = qty * price;
+        const discAmt = Math.round(sub * (disc / 100));
+        const total = Math.max(sub - discAmt, 0);
+
+        setCurrency(document.getElementById('totalLine'), total);
+        const totalRawEl = document.getElementById('TotalLineRaw');
+        if (totalRawEl) totalRawEl.value = total;
+      }
+      ['qty','priceActual','discount'].forEach(id=>{
+        const el = document.getElementById(id);
+        if (el){ el.addEventListener('input', recalcLine); el.addEventListener('change', recalcLine); }
+      });
+
+      // ====== MODAL ======
+      function openModal(){
+        const modalEl = document.getElementById('materialPickerModal');
+        modalEl.classList.remove('hidden');
+        modalEl.classList.add('flex');
+        document.body.classList.add('overflow-hidden');
+        modalEl.querySelector('[role="dialog"]')?.focus();
+      }
+      function closeModal(){
+        const modalEl = document.getElementById('materialPickerModal');
+        modalEl.classList.add('hidden');
+        modalEl.classList.remove('flex');
+        document.body.classList.remove('overflow-hidden');
+      }
+      (function wireModal(){
+        const modalEl = document.getElementById('materialPickerModal');
+        if (!modalEl) return;
+        modalEl.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', closeModal));
+        modalEl.addEventListener('click', e => {
+          if (e.target.getAttribute('data-close') !== null) closeModal();
+        });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modalEl.classList.contains('hidden')) closeModal(); });
+      })();
+
+      // ====== DATA TABLE PICKER (Material) ======
+      function initMaterialTable(rabId){
+        if (!($ && $.fn && $.fn.DataTable)){ console.error('DataTables belum di-load.'); return; }
+
+        const url = '@Url.Action("GetMaterialListRABBA", "PurchaseOrder")' + '/' + encodeURIComponent(rabId || '');
+
+        if ($.fn.DataTable.isDataTable('#materialPickerTable')){
+          $('#materialPickerTable').DataTable().clear().destroy();
+        }
+
+        const dt = $('#materialPickerTable').DataTable({
+          ajax: {
+            url: url,
+            dataSrc: function(json){
+              if (Array.isArray(json)) return json;
+              if (json && Array.isArray(json.data)) return json.data;
+              console.error('Response tidak sesuai ekspektasi:', json);
+              return [];
+            },
+            error: function(xhr){
+              console.error('AJAX error:', xhr.status, xhr.responseText);
+              alert('Gagal memuat data material. Cek console (F12) untuk detail.');
+            }
+          },
+          processing: true,
+          paging: true,
+          pageLength: 10,
+          order: [[1,'asc']],
+          columns: [
+            { data: 'kode', defaultContent: '' },
+            { data: 'namaBarang', defaultContent: '' },
+            { data: 'groupDisplay', defaultContent: '-' },
+            { data: 'satuanDisplay', defaultContent: '-' },
+            { data: 'tipeDisplay', defaultContent: '-' },
+            { data: 'merkDisplay', defaultContent: '-' },
+            { data: 'kuantitas', className: 'text-right', render: d => d==null ? '0' : nfID.format(d) },
+            { data: 'HargaSatuan', className: 'text-right', render: d => d==null ? '-' : nfID.format(d) }
+          ]
+        });
+
+        // Klik baris → isi form
+        $('#materialPickerTable tbody').off('click').on('click', 'tr', function(){
+          const row = dt.row(this).data();
+          if (!row) return;
+
+          document.getElementById('uraianMaterial').value = row.namaBarang ?? '';
+          document.getElementById('unit').value = row.satuanDisplay ?? '';
+          document.getElementById('qtySisa').value = row.kuantitas ?? 0;
+          document.getElementById('priceRab').value = row.hargaSatuan ?? 0;
+
+          document.getElementById('selectedMaterialKode').value = row.rabDetailId ?? '';
+          document.getElementById('Uraian_Material').value = row.rabDetailId ?? '';
+
+          const priceActualEl = document.getElementById('priceActual');
+          if (priceActualEl) priceActualEl.value = (row.HargaSatuan ?? 0);
+          const qtyEl = document.getElementById('qty');
+          if (qtyEl && (!qtyEl.value || toNum(qtyEl.value) <= 0)) qtyEl.value = 1;
+
+          recalcLine();
+          closeModal();
+        });
+      }
+
+      const openBtn = document.getElementById('btnOpenPicker');
+      if (openBtn){
+        openBtn.addEventListener('click', ()=>{
+          const rabId = openBtn.getAttribute('data-rab-id') || RAB_ID;
+          if (!rabId){ alert('RAB Id tidak ditemukan.'); return; }
+          openModal();
+          initMaterialTable(rabId);
+        });
+      }
+
+      // ====== SUBMIT FORM (ANTI DOUBLE + LOADING) ======
+      const form = document.getElementById('poDtlForm');
+      const btnInsert = document.getElementById('btnInsert');
+
+      function setBtnLoading(isLoading){
+        if (!btnInsert) return;
+        if (isLoading){
+          btnInsert.disabled = true;
+          btnInsert.dataset._label = btnInsert.innerHTML;
+          btnInsert.innerHTML = `
+            <svg class="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" opacity="0.25"></circle>
+              <path d="M22 12a10 10 0 0 1-10 10" stroke="currentColor" stroke-width="4" stroke-linecap="round"></path>
+            </svg>
+            <span>Menyimpan…</span>`;
+          btnInsert.classList.add('opacity-75','cursor-not-allowed');
+        } else {
+          btnInsert.disabled = false;
+          btnInsert.innerHTML = btnInsert.dataset._label || '<i data-lucide="plus" class="w-4 h-4"></i><span>Insert Data</span>';
+          btnInsert.classList.remove('opacity-75','cursor-not-allowed');
+          if (window.lucide && typeof lucide.createIcons === 'function') {
+            lucide.createIcons();
+          }
+        }
+      }
+
+      let isSubmitting = false;
+
+      if (form){
+        form.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          if (isSubmitting) return;
+          isSubmitting = true;
+          setBtnLoading(true);
+
+          try{
+            const materialHidden = document.getElementById('Uraian_Material');
+            const selKode = document.getElementById('selectedMaterialKode')?.value;
+            const qty = toNum(document.getElementById('qty')?.value);
+
+            if (selKode) materialHidden.value = selKode;
+            if (!materialHidden?.value){ throw new Error('Silakan pilih Uraian Material.'); }
+            if (!qty || qty <= 0){ throw new Error('Kuantitas harus lebih dari 0.'); }
+
+            const fd = new FormData(form);
+            const res = await fetch(form.action, {
+              method: 'POST',
+              headers: {
+                'RequestVerificationToken': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? ''
+              },
+              body: fd
+            });
+            if (!res.ok) {
+              const msg = await res.text();
+              throw new Error(msg || 'Gagal menyimpan detail PO.');
+            }
+
+            // reset fields
+            ['qty','priceActual','discount','uraianMaterial','unit','qtySisa','priceRab'].forEach(id => {
+              const el = document.getElementById(id); if (el) el.value = '';
+            });
+            const totalRawEl = document.getElementById('TotalLineRaw'); if (totalRawEl) totalRawEl.value = '0';
+            const totalLineEl = document.getElementById('totalLine'); if (totalLineEl) totalLineEl.value = '0';
+            const selEl = document.getElementById('selectedMaterialKode'); if (selEl) selEl.value = '';
+            if (materialHidden) materialHidden.value = '';
+
+            // reload tabel
+            if ($ && $.fn && $.fn.DataTable && $.fn.DataTable.isDataTable('#tblItems')) {
+              $('#tblItems').DataTable().ajax.reload(null, false);
+            }
+
+            // refresh ringkasan
+            if (typeof window.loadPOSummary === 'function') window.loadPOSummary();
+
+          } catch(err){
+            console.error(err);
+            alert(err?.message ?? 'Terjadi kesalahan saat menyimpan.');
+          } finally {
+            setBtnLoading(false);
+            isSubmitting = false;
+          }
+        });
+      }
+
+    })();
+</script>
+
+<!-- ================== SCRIPT 2: Ringkasan + DataTable Detail ================== -->
+<script>
+    (function(){
+      const PO_ID = '@ViewBag.Id';
+
+      // Expose global agar bisa dipanggil dari script submit
+      window.loadPOSummary = async function loadPOSummary(){
+        try {
+          const url = '@Url.Action("GetPOSummary", "PurchaseOrder")' + '/' + PO_ID;
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) throw new Error(await res.text());
+          const j = await res.json();
+
+          const nfID = new Intl.NumberFormat('id-ID');
+          const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = nfID.format(v ?? 0); };
+
+          set('sumSubtotal', j.sumDetail);
+          const ppnLbl = document.getElementById('ppnLabel'); if (ppnLbl) ppnLbl.textContent = (j.ppnPercent ?? 0) + '%';
+          set('sumPpn', j.ppnAmount);
+          set('sumOngkir', j.ongkir);
+          set('sumGrand', j.grand);
+        } catch (e) {
+          console.error('Gagal memuat ringkasan:', e);
+        }
+      };
+      document.addEventListener('DOMContentLoaded', window.loadPOSummary);
+
+      // Init DataTable detail
+      (function initItemsTable(){
+        const $ = window.jQuery;
+        if (!$ || !$.fn || !$.fn.DataTable) return;
+        if ($.fn.DataTable.isDataTable('#tblItems')) return;
+
+        const detailUrl = '@Url.Action("GetPODetails", "PurchaseOrder")' + '/' + PO_ID;
+
+        $('#tblItems').DataTable({
+          ajax: { url: detailUrl, dataSrc: 'data' },
+          processing: true, paging: true,
+          columns: [
+            { data: null, render: (d,t,r,m)=> m.row + 1, className:'text-center' },
+            { data: 'aksi' },
+            { data: 'noRAB' },
+            { data: 'uraianPekerjaan' },
+            { data: 'uraianMaterial' },
+            { data: 'kuantitas', className:'text-right' },
+            { data: 'kuantitasTTB', className:'text-right' },
+            { data: 'selisih', className:'text-right' },
+            { data: 'satuan' },
+            { data: 'hargaSatuan', className:'text-right', render: d => d==null?'-': new Intl.NumberFormat('id-ID').format(d) },
+            { data: 'diskon', className:'text-right', render: d => (d==null?0:d) + '%' },
+            { data: 'hargaDiskon', className:'text-right', render: d => d==null?'-': new Intl.NumberFormat('id-ID').format(d) },
+            { data: 'total', className:'text-right', render: d => d==null?'-': new Intl.NumberFormat('id-ID').format(d) }
+          ],
+          drawCallback: function(){
+            const api = this.api();
+            const rc = document.getElementById('rowCount');
+            if (rc) rc.textContent = api.rows({page:'current'}).data().length;
+            window.loadPOSummary();
+          }
+        });
+      })();
+
+    })();
+</script>

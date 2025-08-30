@@ -34,6 +34,7 @@ namespace PRPO.Core.Entities
         public decimal HargaSatuan { get; set; }
 
         public bool? IsActive { get; set; }
+        public string? Jenis { get; set; }
 
         public string? gambarInfrastruktur { get; set; } = null!;
 
@@ -44,5 +45,37 @@ namespace PRPO.Core.Entities
         public string? DiubahOleh { get; set; }
 
         public DateTime? WaktuDiubah { get; set; }
+    }
+
+    [Table("MSInfrastruktursaldo")]
+    public class MSInfrastruktursaldo
+    {
+        [Key]
+        public Guid Id { get; set; }
+
+        [Required]
+        public Guid MsInfraId { get; set; }
+
+        [StringLength(20)]
+        public string? NoDokumen { get; set; }
+
+        [StringLength(5)]
+        public string? Act { get; set; }
+
+        public int? SaldoAwal { get; set; }
+
+        public int? JmlTerima { get; set; }
+
+        public int? JmlPakai { get; set; }
+
+        public int? SaldoAkhir { get; set; }
+
+        [StringLength(50)]
+        public string? UserPenerima { get; set; }
+
+        [StringLength(50)]
+        public string? UserPemakai { get; set; }
+
+        public DateTime? WaktuPerubahan { get; set; }
     }
 }

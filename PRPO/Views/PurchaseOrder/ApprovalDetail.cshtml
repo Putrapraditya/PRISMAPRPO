@@ -1,0 +1,289 @@
+﻿@using Microsoft.AspNetCore.Antiforgery
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    ViewData["Title"] = "Approval PO";
+}
+
+<main class="mx-auto p-4 md:p-6">
+    <div class="mb-4 flex items-center justify-between">
+        <div>
+            <h1 class="text-xl md:text-2xl font-semibold text-gray-900">Tambah Data Pengajuan PO</h1>
+            <p class="text-sm text-gray-500">Tambah Detail Purchase Order</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- INFO UMUM -->
+        <section class="lg:col-span-1 bg-white border rounded-xl shadow-sm">
+            <header class="px-4 py-3 border-b flex items-center gap-2">
+                <i data-lucide="info" class="w-5 h-5 text-blue-600"></i>
+                <h2 class="font-semibold">Informasi Umum PO</h2>
+            </header>
+            <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                    <label class="block text-sm font-medium mb-1">Nama Proyek</label>
+                    <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.kodeproyek</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Nomor PO</label>
+                    <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.NoPO</div>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-sm font-medium mb-1">No RAB</label>
+                    <input id="noRab" type="text" class="w-full rounded-lg border-gray-300" value="@ViewBag.NoRAB" disabled />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Tipe</label>
+                    <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.TipeLookup</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Tahap</label>
+                    <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.Tahap</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Kategori</label>
+                    <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.KategoriLookup</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Tipe Unit</label>
+                    <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.TipeUnit</div>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-sm font-medium mb-1">Uraian Pekerjaan</label>
+                    <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.UraianPekerjaan</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Vendor</label>
+                    <div class="w-full rounded-lg border border-gray-300">@ViewBag.Vendor</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">No. WA Vendor</label>
+                    <input id="waVendor" type="text" class="w-full rounded-lg border-gray-300" value="@ViewBag.NowaVendor" disabled />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">PPN</label>
+                    <div class="w-full rounded-lg border border-gray-300">@ViewBag.ppn</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Ongkos Kirim (Rp)</label>
+                    <input id="ongkir" type="text" class="w-full rounded-lg border-gray-300" value="@ViewBag.ongkir" disabled />
+                </div>
+            </div>
+        </section>
+
+        <!-- FORM DETAIL + RINGKASAN -->
+        <div class="lg:col-span-2">
+            <section class="bg-white border rounded-xl shadow-sm">
+                <header class="px-4 py-3 border-b flex items-center gap-2">
+                    <i data-lucide="list-plus" class="w-5 h-5 text-blue-600"></i>
+                    <h2 class="font-semibold">Payment Form</h2>
+                </header>
+
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
+
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Account Number <span class="text-red-500">*</span></label>
+                        <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.AccountNumber</div>
+                    </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Account Name <span class="text-red-500">*</span></label>
+                        <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.AccountName</div>
+                    </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Benneficiary Bank Code</label>
+                        <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.BankCode</div>
+                    </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Benneficiary Bank Name </label>
+                        <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.BankName</div>
+                    </div>
+
+                    </div>
+
+            </section>
+
+            <!-- RINGKASAN -->
+            <section class="mt-4 bg-white border rounded-xl shadow-sm p-4">
+                <h3 class="font-semibold text-blue-700">Ringkasan</h3>
+                <div class="mt-2 space-y-2 text-sm">
+                    <div class="flex justify-between"><span class="text-gray-600">Summary Total Biaya</span><span id="sumSubtotal" class="font-semibold">0</span></div>
+                    <div class="flex justify-between"><span class="text-gray-600">PPN (<span id="ppnLabel">0%</span>)</span><span id="sumPpn" class="font-semibold">0</span></div>
+                    <div class="flex justify-between"><span class="text-gray-600">Ongkos Kirim</span><span id="sumOngkir" class="font-semibold">@ViewBag.ongkir</span></div>
+                    <hr />
+                    <div class="flex justify-between text-blue-700 font-semibold text-lg"><span>Sub Total Biaya</span><span id="sumGrand">0</span></div>
+                </div>
+            </section>
+        </div>
+
+        <!-- TABEL DETAIL -->
+        <section class="lg:col-span-3 bg-white border rounded-xl shadow-sm">
+            <div class="p-4 overflow-x-auto">
+                <table id="tblItems" class="min-w-full w-full text-sm">
+                    <thead class="text-xs uppercase bg-gray-50 text-gray-600">
+                        <tr>
+                            <th class="px-3 py-2 text-center">No</th>
+                            <th class="px-3 py-2">Aksi</th>
+                            <th class="px-3 py-2">No RAB</th>
+                            <th class="px-3 py-2">Uraian Pekerjaan</th>
+                            <th class="px-3 py-2">Uraian Material</th>
+                            <th class="px-3 py-2 text-right">Kuantitas</th>
+                            <th class="px-3 py-2 text-right">Kuantitas TTB</th>
+                            <th class="px-3 py-2 text-right">Selisih</th>
+                            <th class="px-3 py-2">Satuan</th>
+                            <th class="px-3 py-2 text-right">Harga Satuan (Rp)</th>
+                            <th class="px-3 py-2 text-right">Diskon</th>
+                            <th class="px-3 py-2 text-right">Harga Diskon (Rp)</th>
+                            <th class="px-3 py-2 text-right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody" class="divide-y"></tbody>
+                </table>
+                <div class="mt-3 text-sm text-gray-500">Showing <span id="rowCount">0</span> entries</div>
+            </div>
+        </section>
+        <div class="flex justify-end space-x-2 mt-4">
+            <button onclick="openPinModal('@ViewBag.Id', 'NAPPR')"
+                    class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 flex items-center gap-2">
+                <i data-lucide="check"></i>
+                Verified
+            </button>
+            <button onclick="openPinModal('@ViewBag.Id', 'NEW')"
+                    class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 flex items-center gap-2">
+                <i data-lucide="pencil"></i>
+                Revise
+            </button>
+            <button onclick="openPinModal('@ViewBag.Id', 'DECL')"
+                    class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 flex items-center gap-2">
+                <i data-lucide="x"></i>
+                Decline
+            </button>
+        </div>
+    </div>
+</main>
+<div id="modal-container"></div>
+
+@await Html.PartialAsync("_ModalMaterial")
+
+
+<script>
+    (function(){
+      const nfID = new Intl.NumberFormat('id-ID');
+      const PO_ID = '@ViewBag.Id';
+
+
+      // ===== RINGKASAN =====
+    async function loadSummary(){
+      try {
+        const url = '@Url.Action("GetPOSummary", "PurchaseOrder")' + '/' + '@ViewBag.Id';
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(await res.text());
+        const j = await res.json();
+
+        const nfID = new Intl.NumberFormat('id-ID');
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = nfID.format(v ?? 0); };
+
+        set('sumSubtotal', j.sumDetail);
+        document.getElementById('ppnLabel').textContent = (j.ppnPercent ?? 0) + '%';
+        set('sumPpn', j.ppnAmount);
+        set('sumOngkir', j.ongkir);
+        set('sumGrand', j.grand);
+      } catch (e) {
+        console.error('Gagal memuat ringkasan:', e);
+      }
+    }
+    document.addEventListener('DOMContentLoaded', loadSummary);
+
+      // ===== Submit form detail (setelah sukses, refresh tabel & ringkasan) =====
+      const form = document.getElementById('poDtlForm');
+      if (form){
+        form.addEventListener('submit', async function(e){
+          e.preventDefault();
+          // ... validasi & fetch POST milikmu ...
+          try{
+            const fd = new FormData(form);
+            const res = await fetch(form.action, {
+              method: 'POST',
+              headers: { 'RequestVerificationToken': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '' },
+              body: fd
+            });
+            if (!res.ok) throw new Error(await res.text());
+
+            // reset field (kode kamu sebelumnya) ...
+
+            // refresh tabel detail
+            if (window.jQuery && jQuery.fn && jQuery.fn.DataTable && jQuery.fn.DataTable.isDataTable('#tblItems')) {
+              jQuery('#tblItems').DataTable().ajax.reload(null, false);
+            } else {
+              // fallback: do nothing here
+            }
+
+            // -> muat ulang ringkasan
+            loadSummary();
+
+          } catch(err){
+            console.error(err);
+            alert('Gagal menyimpan detail PO. ' + (err?.message ?? ''));
+          }
+        });
+      }
+
+      // ===== Inisialisasi DataTable detail (panggil loadSummary saat selesai draw) =====
+
+      // ====== DATA TABLE DETAIL (GetPODetails?id=@ViewBag.Id) ======
+        (function initItemsTable(){
+      const $ = window.jQuery;
+      if (!$ || !$.fn || !$.fn.DataTable) return;
+      if ($.fn.DataTable.isDataTable('#tblItems')) return;
+
+      const detailUrl = '@Url.Action("GetPODetails", "PurchaseOrder")' + '/' + '@ViewBag.Id';
+
+      $('#tblItems').DataTable({
+        ajax: { url: detailUrl, dataSrc: 'data' },
+        processing: true, paging: true,
+        columns: [
+          { data: null, render: (d,t,r,m)=> m.row + 1, className:'text-center' },
+          { data: 'aksi' },
+          { data: 'noRAB' },
+          { data: 'uraianPekerjaan' },
+          { data: 'uraianMaterial' },
+          { data: 'kuantitas', className:'text-right' },
+          { data: 'kuantitasTTB', className:'text-right' },
+          { data: 'selisih', className:'text-right' },
+          { data: 'satuan' },
+          { data: 'hargaSatuan', className:'text-right',
+            render: d => d==null?'-': new Intl.NumberFormat('id-ID').format(d) },
+          { data: 'diskon', className:'text-right',
+            render: d => (d==null?0:d) + '%' },
+          { data: 'hargaDiskon', className:'text-right',
+            render: d => d==null?'-': new Intl.NumberFormat('id-ID').format(d) },
+          { data: 'total', className:'text-right',
+            render: d => d==null?'-': new Intl.NumberFormat('id-ID').format(d) }
+        ],
+        drawCallback: function(){
+          const api = this.api();
+          const rc = document.getElementById('rowCount');
+          if (rc) rc.textContent = api.rows({page:'current'}).data().length;
+          // refresh ringkasan setiap draw
+          loadSummary();
+        }
+      });
+    })();
+
+    })();
+</script>
+
+<script>
+         function openPinModal(itemId, newStatus) {
+        const url = `@Url.Action("GetPinModal", "purchaseOrder")?itemId=${itemId}&newStatus=${newStatus}`;
+        fetch(url)
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('modal-container').innerHTML = html;
+                initPinModalHandlers();
+            });
+    }
+</script>

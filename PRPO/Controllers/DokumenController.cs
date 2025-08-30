@@ -3,9 +3,11 @@ using PRPO.Infrastructure.Data;
 using PRPO.Core.Entities;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 
 namespace PRPO.Controllers
 {
+    [Authorize]
     public class DokumenController : Controller
     {
         private readonly AppDbContext _context;

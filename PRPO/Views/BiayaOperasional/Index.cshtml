@@ -1,6 +1,6 @@
 ﻿@{
     Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewData["Title"] = "Manajemen Upah";
+    ViewData["Title"] = "Biaya Operasional";
 }
 
 
@@ -230,9 +230,6 @@
 
     <script src="@Url.Content("~/js/badge-helper.js")"></script>
     <script>
-        /* ----------------------------------------------------------
-           1.  Inisialisasi Flatpickr + default range
-        ---------------------------------------------------------- */
         $(function () {
             const now   = new Date();
             const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
@@ -247,10 +244,6 @@
                 defaultDate: end
             });
         });
-
-        /* ----------------------------------------------------------
-           2.  Build URL berdasarkan filter
-        ---------------------------------------------------------- */
               function buildUrl() {
             const base   = '@Url.Action("GetDataalldatabopBiayaOperasional", "BiayaOperasional")';
             const start  = $('#start-date').val()
@@ -260,7 +253,7 @@
                            ? flatpickr.parseDate($('#end-date').val(), "d M Y").toISOString().slice(0,10)
                            : '';
 
-            const kategori = $('#filterKategori').val();  // GUID string atau ""
+            const kategori = $('#filterKategori').val(); 
             const status   = $('#filterStatus').val();
 
             const params = new URLSearchParams();
@@ -272,24 +265,13 @@
             return `${base}?${params.toString()}`;
         }
 
-        /* ----------------------------------------------------------
-           3.  Inisialisasi DataTable
-        ---------------------------------------------------------- */
         let table;
         $(function () {
             table = $('#example').DataTable({
                 responsive: true,
                 scrollX: true,
                 prompt: true,
-               buttons: [
-            {
-                extend: 'excelHtml5',
-                title: 'Data Pengajuan Biaya Operasional',
-                exportOptions: {
-                    columns: ':visible:not(:eq(1))' // exclude kolom Aksi
-                }
-            }
-        ],
+
                 ajax: {
                     url: buildUrl(),
                     dataSrc: 'data'
@@ -335,7 +317,7 @@
                     { data: 'noRAB' },
                     { data: 'kategori' },
                     { data: 'tahap' },
-                    { data: 'totalBiaya', render: $.fn.dataTable.render.number(',', '.', 2, 'Rp ') },
+                    { data: 'totalBiaya' },
                     { data: 'dibuatOleh' },
                     { data: 'dibuatTanggal' },
                     { data: 'dieditOleh' },
@@ -368,10 +350,9 @@
             }
         ],
                  columnDefs: [
-                     { targets: 2, width: "130px" },
+                      { targets: 2, width: "130px" },
                      { targets: 7, width: "150px" },
                     {
-                           // kolom Status lebih lebar
 
                         targets: [0, 1],
                         columnControl:
@@ -391,19 +372,12 @@
                 ],
         ordering: {
             indicators: false
-            },
-                pageLength: 10,
-                language: { emptyTable: "Belum ada data BOP" },
-                ordering: { indicators: false }
+            }
             });
 
-            /* ----------------------------------------------------------
-               4.  Refresh hanya via tombol
-            ---------------------------------------------------------- */
             $('#btnRefresh').on('click', () => {
                 table.ajax.url(buildUrl()).load();
             });
-                   // Tombol luar untuk export
         $('#btnExportExcel').on('click', function () {
             table.button('.buttons-excel').trigger();
         });
@@ -434,16 +408,16 @@
         }
 
         function view(id) {
-            window.location.href = `/biayaOperasional/View/${id}`;
+            window.location.href = `@Url.Action("View", "biayaOperasional")/${id}`;
         }
 
         function download(id) {
-            window.location.href = `/biayaOperasional/DownloadDocument/${id}`;
+            window.location.href = `@Url.Action("DownloadDocument", "biayaOperasional")/${id}`;
         }
     </script>
     <script>
           function refreshTable() {
-                table.ajax.reload(null, false); // false agar tetap di halaman saat ini
+                table.ajax.reload(null, false);
             }
 
 
@@ -473,19 +447,14 @@
         const modal = document.getElementById('uploadModal');
         const backdrop = document.getElementById('modalBackdrop');
 
-        // Fungsi buka modal
         function openModal() {
             modal.classList.remove('hidden');
             backdrop.classList.remove('hidden');
         }
 
-        // Fungsi tutup modal
         function closeModal() {
             modal.classList.add('hidden');
-            backdrop.classList.add('hidden');
-
-            // Reset file dropzone setelah modal ditutup
-           
+            backdrop.classList.add('hidden');           
         }
 
         openModalBtn.addEventListener('click', openModal);
@@ -510,7 +479,6 @@
             closeModalrab();
         }
 
-        // Other JavaScript functions remain the same
         function formatCurrency(amount) {
             return new Intl.NumberFormat('id-ID').format(amount);
         }
@@ -557,7 +525,6 @@
                         tableBody.appendChild(row);
                     });
 
-                    // Initialize search functionality
                     document.getElementById('rabSearch').addEventListener('input', function(e) {
                         const searchTerm = e.target.value.toLowerCase();
                         const rows = tableBody.querySelectorAll('tr');
@@ -580,7 +547,6 @@
         });
     </script>
     <script>
-              // Handle Kategori Modal
         document.getElementById('openKategoriModal').addEventListener('click', function () {
             document.getElementById('kategoriModal').classList.remove('hidden');
         });
@@ -602,7 +568,6 @@
             }
             errorDiv.classList.add('hidden');
 
-            // Tampilkan spinner + disable tombol
             saveButton.innerHTML = `<svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
@@ -646,7 +611,6 @@
                 showToast('Terjadi kesalahan saat menyimpan data.', 'error');
             })
             .finally(() => {
-                // Kembalikan tombol ke tampilan awal
                 saveButton.innerHTML = originalButtonHTML;
                 saveButton.disabled = false;
             });

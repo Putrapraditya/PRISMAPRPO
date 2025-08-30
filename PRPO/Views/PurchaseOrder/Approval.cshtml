@@ -1,0 +1,260 @@
+﻿
+<h2 class="text-2xl font-bold"> Purchase Order</h2>
+<p class="text-gray-500">Data Pengajuan Purchase Order</p>
+<hr />
+
+<div class="p-3 rounded-lg border border-blue-100 shadow-sm w-auto max-w-md">
+    <div class="flex items-center gap-2 mb-3">
+        <span class="text-sm whitespace-nowrap">Periode:</span>
+        <div class="flex items-center gap-1 flex-1">
+            <input id="start-date" type="text" placeholder="Start" readonly
+                   class="border border-gray-300 rounded text-sm p-1 w-28">
+            <span class="text-sm">s/d</span>
+            <input id="end-date" type="text" placeholder="End" readonly
+                   class="border border-gray-300 rounded text-sm p-1 w-28">
+        </div>
+    </div>
+
+    <div class="flex items-center gap-2 mb-3">
+        <span class="text-sm whitespace-nowrap w-14">Kategori</span>
+        <select id="filterKategori" class="border border-gray-300 rounded text-sm p-1 flex-1">
+            <option value="">Semua</option>
+        </select>
+    </div>
+
+    <div class="flex items-center gap-2 mb-3">
+        <span class="text-sm whitespace-nowrap w-14">Status</span>
+        <select id="filterStatus" class="border border-gray-300 rounded text-sm p-1 flex-1">
+            <option value="">Semua</option>
+            <option value="NEW">New</option>
+            <option value="SMBT">Submitted</option>
+            <option value="VFER">Need Verified</option>
+            <option value="VERIF">Verified</option>
+            <option value="DECL">Decline</option>
+            <option value="COMPL">Completed</option>
+        </select>
+    </div>
+
+    <div class="grid grid-cols-3 gap-2">
+        <button id="btn-refresh" type="button"
+                class="flex items-center justify-center px-2 py-1 text-sm border border-blue-600 rounded group hover:bg-blue-700">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round"
+                 class="mr-1 text-blue-600 group-hover:text-white">
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                <path d="M8 16H3v5"></path>
+            </svg>
+            <span class="group-hover:text-white">Refresh</span>
+        </button>
+
+        <button type="button"
+                class="flex items-center justify-center px-2 py-1 text-sm border border-green-600 rounded group hover:bg-green-700">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round"
+                 class="mr-1 text-green-600 group-hover:text-white">
+                <path d="M12 3v12" />
+                <path d="m17 8-5-5-5 5" />
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            </svg>
+            <span class="group-hover:text-white">Export</span>
+        </button>
+    </div>
+</div>
+
+<div class="overflow-x-auto">
+    <table id="example" class="table table-striped table-bordered" style="width:100%">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Aksi</th>
+                <th>Status</th>
+                <th>No PO</th>
+                <th>No RAB</th>
+                <th>Kategori</th>
+                <th>Tahap</th>
+                <th>Tipe</th>
+                <th>Vendor</th>
+                <th>Nilai Tagiohan</th>
+                <th>Time Send</th>
+                <th>User Input</th>
+                <th>Time Input</th>
+                <th>user Edit</th>
+                <th>Time Edit</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    $(function () {
+           const now   = new Date();
+           const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+           const end   = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+
+           flatpickr("#start-date", {
+               dateFormat: "d M Y",
+               defaultDate: start
+           });
+           flatpickr("#end-date", {
+               dateFormat: "d M Y",
+               defaultDate: end
+           });
+       });
+</script>
+<script>
+
+
+    // =============================
+    // 2) Helper tanggal & builder URL (query params)
+    // =============================
+    function toYmdLocal(dt) {
+      if (!(dt instanceof Date) || isNaN(dt.getTime())) return '';
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseFlatpickrDMY(val) {
+      if (!val) return '';
+      if (window.flatpickr && flatpickr.parseDate) {
+        const dt = flatpickr.parseDate(val, "d M Y"); // << format dengan spasi
+        return toYmdLocal(dt);
+      }
+      return '';
+    }
+
+    function buildUrl() {
+      const base = '@Url.Action("GetPOListapproval", "PurchaseOrder")';
+
+      const start  = parseFlatpickrDMY($('#start-date').val());
+      const end    = parseFlatpickrDMY($('#end-date').val());
+      const kategori = $('#filterKategori').val() || '';
+      const status   = $('#filterStatus').val()   || '';
+
+      const qs = new URLSearchParams();
+      if (start)   qs.set('start', start);
+      if (end)     qs.set('end', end);
+      if (kategori)qs.set('kategori', kategori);
+      if (status)  qs.set('status', status);
+
+      const query = qs.toString();
+      return query ? `${base}?${query}` : base;
+    }
+
+    // =============================
+    // 3) DataTable (server filtering penuh)
+    // =============================
+    let poTable;
+    $(function () {
+      const nfID = new Intl.NumberFormat('id-ID');
+
+      poTable = $('#example').DataTable({
+        responsive: true,
+        scrollX: true,
+        buttons: [
+          {
+            extend: 'excelHtml5',
+            title: 'Data Purchase Order',
+            exportOptions: { columns: ':visible:not(:eq(1))' } // exclude kolom Aksi
+          }
+        ],
+        ajax: {
+          url: buildUrl(),        // <-- pakai tanggal default dari flatpickr
+          dataSrc: 'data',
+          error: function(xhr){
+            console.error('GetPOList error:', xhr.status, xhr.responseText);
+            alert('Gagal memuat data Purchase Order.');
+          }
+        },
+        columns: [
+          { data: null, render: (d,t,r,m)=> m.row + 1 },
+             { data: null, orderable:false, searchable:false, render: function (row) {
+        const id = row.id;
+        const viewBtn =  `
+        <a href="@Url.Action("approvaldetail", "PurchaseOrder")/${id}">
+          <button type="button" title="View Detail"
+                  class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg"
+                  >
+            <i data-lucide="eye"></i>
+          </button>
+          </a>`;
+
+        // Detail / Download / Resend: nanti (sesuai instruksi)
+        return `<div class="flex space-x-2">${viewBtn}</div>`;
+    } },
+          { data: 'status', render: d => window.BadgeHelper ? window.BadgeHelper.renderBadge(d) : (d ?? '-') },
+          { data: 'noPO' },
+          { data: 'noRAB' },
+          { data: 'kategori' },
+          { data: 'tahap' },
+          { data: 'tipe' },
+          { data: 'vendor' },
+          { data: 'nilaiTagihan', className:'text-right', render: d => d==null?'-': nfID.format(d) },
+          { data: 'timeSend',  render: d => d ? new Date(d).toLocaleString('id-ID') : '-' },
+          { data: 'userInput' },
+          { data: 'timeInput', render: d => d ? new Date(d).toLocaleString('id-ID') : '-' },
+          { data: 'userEdit' },
+          { data: 'timeEdit',  render: d => d ? new Date(d).toLocaleString('id-ID') : '-' }
+        ],
+           columnControl: [
+            {
+                target: 0,
+                content: ['orderStatus']
+            },
+            {
+                target: 1,
+                content: ['searchText']
+            }
+        ],
+                 columnDefs: [
+                     { targets: 2, width: "130px" },
+                     { targets: 7, width: "150px" },
+                    {
+                           // kolom Status lebih lebar
+
+                        targets: [0, 1],
+                        columnControl:
+                        [
+                        {
+                            target: 0,
+                            content: false
+                        },
+                        {
+                            target: 1,
+                            content: false
+                        }
+                        ]
+
+
+                    }
+                ],
+        ordering: {
+            indicators: false
+            }
+      });
+
+      // Tombol Refresh → hit API dengan filter terbaru
+      $('#btn-refresh').on('click', () => {
+        poTable.ajax.url(buildUrl()).load(() => {
+          if (window.lucide && lucide.createIcons) lucide.createIcons();
+        });
+      });
+
+                $('#example').on('draw.dt', function () {
+            lucide.createIcons();
+        });
+
+      // Export Excel via tombol luar
+      $('#btnExportExcel').on('click', function () {
+        poTable.button('.buttons-excel').trigger();
+      });
+    });
+</script>
+

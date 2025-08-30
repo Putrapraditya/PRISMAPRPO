@@ -121,24 +121,53 @@ app.UseMiniProfiler();
 // Middleware pengecekan claim KodeProyek & NamaProyek
 app.Use(async (context, next) =>
 {
-    var path = context.Request.Path.Value;
+    // 1) Hormati [AllowAnonymous]
+    var endpoint = context.GetEndpoint();
+    var isAnonymousEndpoint = endpoint?.Metadata?
+        .GetMetadata<Microsoft.AspNetCore.Authorization.IAllowAnonymous>() != null;
 
-    bool isAllowedPath =
-        path?.StartsWith("/Login", StringComparison.OrdinalIgnoreCase) == true ||
-        path?.StartsWith("/Auth/Login", StringComparison.OrdinalIgnoreCase) == true ||
-        path?.StartsWith("/MsProyek", StringComparison.OrdinalIgnoreCase) == true;
-
-    if (!isAllowedPath)
+    // Bypass untuk endpoint anonymous (mis. Preview & PreviewPdf)
+    if (isAnonymousEndpoint)
     {
-        var user = context.User;
-        var hasKodeProyek = user.Claims.Any(c => c.Type == "KodeProyek");
-        var hasNamaProyek = user.Claims.Any(c => c.Type == "NamaProyek");
+        await next();
+        return;
+    }
 
-        if (!hasKodeProyek || !hasNamaProyek)
-        {
-            var pathBase = context.Request.PathBase.HasValue ? context.Request.PathBase.Value : "";
-            context.Response.Redirect($"{pathBase}/MsProyek"); return;
-        }
+    // (Opsional) Bypass untuk asset/static/health
+    var path = context.Request.Path;
+    if (path.StartsWithSegments("/css") ||
+        path.StartsWithSegments("/js") ||
+        path.StartsWithSegments("/lib") ||
+        path.StartsWithSegments("/images") ||
+        path.StartsWithSegments("/favicon.ico"))
+    {
+        await next();
+        return;
+    }
+
+    // 2) Kalau belum login → biarkan pipeline auth yang handle (redirect ke login via cookie scheme)
+    var isAuthenticated = context.User?.Identity?.IsAuthenticated == true;
+    if (!isAuthenticated)
+    {
+        await next();
+        return;
+    }
+
+    // 3) Sudah login → baru enforce klaim proyek
+    var hasKodeProyek = context.User.Claims.Any(c => c.Type == "KodeProyek");
+    var hasNamaProyek = context.User.Claims.Any(c => c.Type == "NamaProyek");
+
+    // Kecualikan path-path yang memang tidak perlu klaim proyek (mis. halaman pilih proyek, login, dll.)
+    bool isAllowedPath =
+        path.StartsWithSegments("/Login", StringComparison.OrdinalIgnoreCase) ||
+        path.StartsWithSegments("/Auth/Login", StringComparison.OrdinalIgnoreCase) ||
+        path.StartsWithSegments("/MsProyek", StringComparison.OrdinalIgnoreCase);
+
+    if (!isAllowedPath && (!hasKodeProyek || !hasNamaProyek))
+    {
+        var basePath = context.Request.PathBase.HasValue ? context.Request.PathBase.Value : "";
+        context.Response.Redirect($"{basePath}/MsProyek");
+        return;
     }
 
     await next();

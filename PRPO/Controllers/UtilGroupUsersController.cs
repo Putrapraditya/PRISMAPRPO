@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PRPO.Core.Entities;
 using PRPO.Infrastructure.Data;
@@ -8,6 +9,8 @@ using System.Threading.Tasks;
 
 namespace PRPO.Controllers
 {
+    [Authorize]
+
     public class UtilGroupUserController : Controller
     {
         private readonly AppDbContext _context;

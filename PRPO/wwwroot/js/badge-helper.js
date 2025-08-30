@@ -1,18 +1,28 @@
-﻿// Definisikan hanya sekali dengan IIFE
-(function (window) {
+﻿(function (window) {
     'use strict';
 
     const BadgeHelper = {
-       
-
+        // Mapping status DB ke kategori warna
         statusToCategory: {
-            'Approve': 'success',
-            'Verified': 'success',
-            'New': 'primary',
-            'Decline': 'danger',
-            'Submited': 'warning',
-            'Need Verified': 'warning',
-            'Deleted': 'secondary'
+            'APPR': 'success',     // Approve
+            'VERIF': 'success',     // Verified
+            'NEW': 'primary',     // New
+            'SMBT': 'warning',     // Submited
+            'VFER': 'warning',     // Need Verified
+            'DECL': 'secondary',    // Deleted
+            'NAPD': 'warning' 
+        },
+
+        // Mapping status DB ke display text
+        statusToDisplayText: {
+            'APPR': 'Approve',
+            'VERIF': 'Verified',
+            'NEW': 'New',
+            'SMBT': 'Submited',
+            'VFER': 'Need Verified',
+            'DECL': 'Decline',
+            'NAPD': 'Need Approve Director' 
+
         },
 
         // Mapping category ke CSS class
@@ -33,7 +43,7 @@
 
         renderBadge: function (value) {
             const badgeClass = this.getBadgeClass(value);
-            const displayText = value || '';
+            const displayText = this.statusToDisplayText[value] || value || '';
             return `<div class="flex space-x-2"><span class="${badgeClass} inline-block whitespace-normal break-words text-center
                   text-sm font-semibold px-3 py-1 rounded-xl">${displayText}</span></div>`;
         }

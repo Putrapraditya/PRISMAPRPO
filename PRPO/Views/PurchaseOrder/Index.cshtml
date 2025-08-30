@@ -1,4 +1,9 @@
-﻿
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Purchase Order";
+}
+
+
 <h2 class="text-2xl font-bold"> Purchase Order</h2>
 <p class="text-gray-500">Data Pengajuan Purchase Order</p>
 <hr />
@@ -27,10 +32,11 @@
         <select id="filterStatus" class="border border-gray-300 rounded text-sm p-1 flex-1">
             <option value="">Semua</option>
             <option value="NEW">New</option>
-            <option value="SMBT">Submmited</option>
-            <option value="DEL">Deleted</option>
-            <option value="APPR">Approve</option>
+            <option value="SMBT">Submitted</option>
+            <option value="VFER">Need Verified</option>
+            <option value="VERIF">Verified</option>
             <option value="DECL">Decline</option>
+            <option value="COMPL">Completed</option>
         </select>
     </div>
 
@@ -62,10 +68,8 @@
             <span class="group-hover:text-white">Export</span>
         </button>
 
-        <!-- ADD (buka modal) -->
         <button id="openModalBtn" type="button"
                 class="flex items-center justify-center px-2 py-1 text-sm border border-yellow-600 rounded group hover:bg-yellow-700">
-            <!-- lucide: plus -->
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round"
@@ -103,7 +107,7 @@
         </tbody>
     </table>
 </div>
-<!-- ======================= MODAL: Tambah Purchase Order ======================= -->
+<!-- Tambah Purchase Order  -->
 <div id="poAddModal"
      class="fixed inset-0 z-[60] hidden"
      role="dialog" aria-modal="true" aria-labelledby="poAddTitle">
@@ -135,7 +139,7 @@
                             <h4 class="mb-3 text-sm font-semibold text-gray-700">Informasi Umum PO</h4>
 
                             <div class="grid grid-cols-12 gap-3">
-                                <!-- Nama Proyek (readonly, tidak dikirim) -->
+                                <!-- Nama Proyek -->
                                 <div class="col-span-12">
                                     <label class="block text-xs font-medium text-gray-700">Nama Proyek</label>
                                     <input type="text" id="NamaProyek"
@@ -144,7 +148,7 @@
                                            readonly />
                                 </div>
 
-                                <!-- Nomor PO (opsional, tidak dikirim) -->
+                                <!-- Nomor PO  -->
                                 <div class="col-span-6">
                                     <label class="block text-xs font-medium text-gray-700">Nomor PO</label>
                                     <input type="text" id="NomorPO"
@@ -152,7 +156,7 @@
                                            placeholder="Auto Generate" disabled />
                                 </div>
 
-                                <!-- No RAB (WAJIB, DIKIRIM) -->
+                                <!-- No RAB  -->
                                 <div class="col-span-6">
                                     <label class="block text-xs font-medium text-gray-700">No RAB <span class="text-red-500">*</span></label>
                                     <div class="mt-1 flex items-stretch rounded-md shadow-sm">
@@ -175,7 +179,7 @@
                                     </div>
                                 </div>
 
-                                <!-- ====== INFO SAJA (TIDAK DIKIRIM) ====== -->
+                                <!-- INFO SAJA -->
                                 <div class="col-span-6">
                                     <label class="block text-xs font-medium text-gray-700">Tipe</label>
                                     <p id="InfoTipe" class="mt-1 rounded border border-gray-200 bg-gray-50 p-2 text-sm"></p>
@@ -203,19 +207,18 @@
                                         -
                                     </div>
                                 </div>
-                                <!-- ====== END INFO SAJA ====== -->
+                                <!-- END INFO SAJA-->
                             </div>
                         </div>
                     </section>
 
-                    <!-- KANAN: Vendor & Pajak -->
+                    <!--  Vendor & Pajak -->
                     <section class="col-span-12 lg:col-span-5 space-y-3">
                         <div class="rounded-lg border p-3 lg:min-h-[420px]">
                             <h4 class="mb-3 text-sm font-semibold text-gray-700">Vendor & Pajak</h4>
 
                             <!-- Vendor & No WA satu baris -->
                             <div class="grid grid-cols-12 gap-3">
-                                <!-- Vendor (WAJIB, DIKIRIM) -->
                                 <div class="col-span-6">
                                     <label class="block text-xs font-medium text-gray-700">Vendor <span class="text-red-500">*</span></label>
 
@@ -238,7 +241,6 @@
                                 </div>
                                 </div>
 
-                                <!-- No WA (tidak dikirim) -->
                                 <div class="col-span-6">
                                     <label class="block text-xs font-medium text-gray-700">No WA Vendor</label>
                                     <input type="text" id="NoWaVendor"
@@ -247,9 +249,7 @@
                                 </div>
                             </div>
 
-                            <!-- PPN & Ongkir -->
                             <div class="mt-3 grid grid-cols-12 gap-3">
-                                <!-- PPN (DIKIRIM) -->
                                 <div class="col-span-6">
                                     <label class="block text-xs font-medium text-gray-700">PPN</label>
                                     <select id="PPN" name="PPN"
@@ -260,7 +260,7 @@
                                     </select>
                                 </div>
 
-                                <!-- Ongkos Kirim (DIKIRIM) -->
+                           
                                 <div class="col-span-6">
                                     <label class="block text-xs font-medium text-gray-700">Ongkos Kirim</label>
                                     <input type="number" step="0.01" id="OngkosKirim" name="Ongkir"
@@ -288,9 +288,9 @@
     </div>
 </div>
 
-<!-- ===================== END MODAL ===================== -->
+<!--END MODAL-->
 @await Html.PartialAsync("_ModalNoRab")
-<!-- ======================= MODAL: Pilih Vendor ======================= -->
+<!--  Pilih Vendor -->
 <div id="vendorModal"
      class="fixed inset-0 z-[70] hidden"
      role="dialog" aria-modal="true" aria-labelledby="vendorTitle">
@@ -312,7 +312,7 @@
 
             <!-- Body -->
             <div class="p-4">
-                <!-- (Opsional) Pencarian cepat -->
+                <!--  Pencarian cepat -->
                 <div class="mb-3">
                     <input type="text" id="vendorSearch" placeholder="Cari vendor..."
                            class="w-full rounded border border-gray-300 p-2 text-sm"
@@ -347,15 +347,22 @@
     </div>
 </div>
 <script>
-       flatpickr("#start-date", {
-        dateFormat: "d-M-Y"
-    });
-    flatpickr("#end-date", {
-        dateFormat: "d-M-Y"
-    });
+    $(function () {
+           const now   = new Date();
+           const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+           const end   = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+
+           flatpickr("#start-date", {
+               dateFormat: "d M Y",
+               defaultDate: start
+           });
+           flatpickr("#end-date", {
+               dateFormat: "d M Y",
+               defaultDate: end
+           });
+       });
 </script>
 <script>
-    // ===== Toggle Modal =====
     (function () {
       const modal = document.getElementById('poAddModal');
       const openBtn = document.getElementById('openModalBtn'); // tombol Add di halaman
@@ -371,13 +378,11 @@
       cancelBtn?.addEventListener('click', hide);
       backdrop?.addEventListener('click', hide);
 
-      // ESC to close
       document.addEventListener('keydown', (e) => {
         if (!modal.classList.contains('hidden') && e.key === 'Escape') hide();
       });
     })();
 
-    // ===== Submit via AJAX (kirim hanya field bernama) =====
 
       function handleRabSelection(rab) {
             document.getElementById('no_rab_id').value = rab.id;
@@ -390,7 +395,6 @@
             closeModalrab();
         }
 
-        // Other JavaScript functions remain the same
         function formatCurrency(amount) {
             return new Intl.NumberFormat('id-ID').format(amount);
         }
@@ -433,7 +437,6 @@
                         tableBody.appendChild(row);
                     });
 
-                    // Initialize search functionality
                     document.getElementById('rabSearch').addEventListener('input', function(e) {
                         const searchTerm = e.target.value.toLowerCase();
                         const rows = tableBody.querySelectorAll('tr');
@@ -451,11 +454,9 @@
 </script>
 
 <script>
-    // ====== URL dari Razor (pastikan action & controller sesuai) ======
     const vendorUrl = '@Url.Action("GetdataVendor", "PurchaseOrder")';
 
-    // ====== Cache & elemen ======
-    let vendorCache = null; // akan diisi array vendor dari server
+    let vendorCache = null; 
 
     const vendorModal = document.getElementById('vendorModal');
     const vendorBackdrop = document.getElementById('vendorBackdrop');
@@ -467,7 +468,6 @@
     const vendorIdInput = document.getElementById('VendorId');
     const noWaInput = document.getElementById('NoWaVendor');
 
-    // ====== Loader data dari server (sekali lalu cache) ======
     async function ensureVendorsLoaded() {
       if (Array.isArray(vendorCache)) return vendorCache;
       try {
@@ -478,7 +478,6 @@
       } catch (err) {
         console.error('Gagal memuat vendor:', err);
         vendorCache = [];
-        // (opsional) tampilkan pesan ke user di area form-messages
         const msg = document.querySelector('.form-messages');
         if (msg) msg.innerHTML = `<div class="rounded border border-red-200 bg-red-50 p-2 text-sm text-red-700">
           Gagal memuat daftar vendor. Coba lagi atau hubungi admin.</div>`;
@@ -486,7 +485,6 @@
       return vendorCache;
     }
 
-    // ====== Modal controls ======
     async function openVendorModal() {
       const data = await ensureVendorsLoaded();
       renderVendorTable(data);
@@ -494,7 +492,6 @@
     }
     function closeVendorModal() { vendorModal.classList.add('hidden'); }
 
-    // Tutup modal
     vendorCloseBtn.addEventListener('click', closeVendorModal);
     vendorCancelBtn.addEventListener('click', closeVendorModal);
     vendorBackdrop.addEventListener('click', closeVendorModal);
@@ -502,7 +499,6 @@
       if (!vendorModal.classList.contains('hidden') && e.key === 'Escape') closeVendorModal();
     });
 
-    // ====== Normalisasi properti (jaga-jaga beda nama field) ======
     function norm(v) {
       return {
         id: v.id ?? v.Id ?? v.vendorId ?? v.VendorId ?? '',
@@ -513,7 +509,6 @@
       };
     }
 
-    // ====== Rendering tabel ======
     function renderVendorTable(data) {
       vendorTbody.innerHTML = '';
       data.forEach(raw => {
@@ -531,7 +526,6 @@
       });
     }
 
-    // Pencarian cepat
     function filterVendorTable(q) {
       const query = (q || '').toLowerCase();
       const data = (vendorCache ?? []).map(norm).filter(v =>
@@ -543,7 +537,6 @@
       renderVendorTable(data);
     }
 
-    // ====== Pilih vendor -> set ke input ======
     function selectVendor(v) {
       vendorInput.value = v.nameVendor || '';
       vendorIdInput.value = v.id || '';
@@ -551,7 +544,6 @@
       closeVendorModal();
     }
 
-    // Utility aman untuk inject teks
     function escapeHtml(str) {
       return String(str ?? '')
         .replaceAll('&', '&amp;')
@@ -561,9 +553,195 @@
         .replaceAll("'", '&#039;');
     }
 
-    // Expose ke global (dipakai tombol "Pilih" di input vendor)
     window.openVendorModal = openVendorModal;
 
-    // (Opsional) preload data saat halaman siap
-    // ensureVendorsLoaded();
+</script>
+
+<script>
+
+    function toYmdLocal(dt) {
+      if (!(dt instanceof Date) || isNaN(dt.getTime())) return '';
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseFlatpickrDMY(val) {
+      if (!val) return '';
+      if (window.flatpickr && flatpickr.parseDate) {
+        const dt = flatpickr.parseDate(val, "d M Y");
+        return toYmdLocal(dt);
+      }
+      return '';
+    }
+
+    function buildUrl() {
+      const base = '@Url.Action("GetPOList", "PurchaseOrder")';
+
+      const start  = parseFlatpickrDMY($('#start-date').val());
+      const end    = parseFlatpickrDMY($('#end-date').val());
+      const kategori = $('#filterKategori').val() || '';
+      const status   = $('#filterStatus').val()   || '';
+
+      const qs = new URLSearchParams();
+      if (start)   qs.set('start', start);
+      if (end)     qs.set('end', end);
+      if (kategori)qs.set('kategori', kategori);
+      if (status)  qs.set('status', status);
+
+      const query = qs.toString();
+      return query ? `${base}?${query}` : base;
+    }
+    let poTable;
+    $(function () {
+      const nfID = new Intl.NumberFormat('id-ID');
+
+      poTable = $('#example').DataTable({
+        responsive: true,
+        scrollX: true,
+        buttons: [
+          {
+            extend: 'excelHtml5',
+            title: 'Data Purchase Order',
+            exportOptions: { columns: ':visible:not(:eq(1))' } 
+          }
+        ],
+        ajax: {
+          url: buildUrl(),      
+          dataSrc: 'data',
+          error: function(xhr){
+            console.error('GetPOList error:', xhr.status, xhr.responseText);
+            alert('Gagal memuat data Purchase Order.');
+          }
+        },
+        columns: [
+          { data: null, render: (d,t,r,m)=> m.row + 1 },
+             { data: null, orderable:false, searchable:false, render: function (row) {
+        const id = row.id;
+        const isNew = String(row.status || '').toUpperCase() === 'NEW';
+
+        const editBtn  = isNew ? `
+          <a href="@Url.Action("AddDetail", "PurchaseOrder")/${id}" title="Edit (Add Detail)"
+             class="p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50 rounded-lg">
+            <i data-lucide="square-pen"></i>
+          </a>` : '';
+
+        const sendBtn  = isNew ? `
+          <button type="button" title="Send (SMBT)"
+                  class="p-2 text-green-600 hover:text-green-800 hover:bg-green-50 rounded-lg"
+                  onclick="confirmSend('${id}')">
+            <i data-lucide="send"></i>
+          </button>` : '';
+
+        const delBtn   = isNew ? `
+          <button type="button" title="Delete (DEL)"
+                  class="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg"
+                  onclick="confirmDelete('${id}')">
+            <i data-lucide="trash-2"></i>
+          </button>` : '';
+
+            const detailBtn = !isNew ? `
+      <a href="@Url.Action("detail", "PurchaseOrder")/${id}" title="Detail"
+         class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg">
+        <i data-lucide="eye"></i>
+      </a>` : '';
+
+    return `<div class="flex space-x-2">${editBtn}${sendBtn}${delBtn}${detailBtn}</div>`;
+    } },
+          { data: 'status', render: d => window.BadgeHelper ? window.BadgeHelper.renderBadge(d) : (d ?? '-') },
+          { data: 'noPO' },
+          { data: 'noRAB' },
+          { data: 'kategori' },
+          { data: 'tahap' },
+          { data: 'tipe' },
+          { data: 'vendor' },
+          { data: 'nilaiTagihan', className:'text-right', render: d => d==null?'-': nfID.format(d) },
+          { data: 'timeSend',  render: d => d ? new Date(d).toLocaleString('id-ID') : '-' },
+          { data: 'userInput' },
+          { data: 'timeInput', render: d => d ? new Date(d).toLocaleString('id-ID') : '-' },
+          { data: 'userEdit' },
+          { data: 'timeEdit',  render: d => d ? new Date(d).toLocaleString('id-ID') : '-' }
+        ],
+           columnControl: [
+            {
+                target: 0,
+                content: ['orderStatus']
+            },
+            {
+                target: 1,
+                content: ['searchText']
+            }
+        ],
+                 columnDefs: [
+                    {
+                          
+
+                        targets: [0, 1],
+                        columnControl:
+                        [
+                        {
+                            target: 0,
+                            content: false
+                        },
+                        {
+                            target: 1,
+                            content: false
+                        }
+                        ]
+
+
+                    }
+                ],
+        ordering: {
+            indicators: false
+            }
+      });
+
+
+      $('#btn-refresh').on('click', () => {
+        poTable.ajax.url(buildUrl()).load(() => {
+          if (window.lucide && lucide.createIcons) lucide.createIcons();
+        });
+      });
+
+                $('#example').on('draw.dt', function () {
+            lucide.createIcons();
+        });
+
+
+      $('#btnExportExcel').on('click', function () {
+        poTable.button('.buttons-excel').trigger();
+      });
+    });
+</script>
+<script>
+    function refreshTable(){
+    poTable.ajax.url(buildUrl()).load(() => {
+             if (window.lucide && lucide.createIcons) lucide.createIcons();
+           });
+    }
+
+    function confirmSend(id) {
+      AppHelpers.confirmAction({
+        url: '@Url.Action("Send", "PurchaseOrder")' + '/' + id, 
+        title: 'Kirim PO?',
+        text: "Status PO akan diubah menjadi 'SMBT'.",
+        confirmButtonText: 'Ya, Kirim!',
+        onSuccess: function () {
+          refreshTable();
+        }
+      });
+    }
+
+    function confirmDelete(id) {
+      AppHelpers.confirmAction({
+        url: '@Url.Action("Delete", "PurchaseOrder")' + '/' + id,
+        text: "Status PO akan diubah menjadi 'DEL'.",
+        confirmButtonText: 'Ya, Hapus!',
+        onSuccess: function () {
+          refreshTable();
+        }
+      });
+    }
 </script>

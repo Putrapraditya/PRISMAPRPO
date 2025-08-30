@@ -1,0 +1,686 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Tambah Data BOP";
+}
+@section head {
+    <style>
+        .file-preview {
+            transition: all 0.3s ease;
+        }
+
+            .file-preview:hover {
+                transform: scale(1.03);
+            }
+
+        .file-remove {
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .file-preview:hover .file-remove {
+            opacity: 1;
+        }
+
+        .preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1rem;
+        }
+
+        .upload-complete {
+            border-left: 4px solid #10B981;
+        }
+
+        .upload-error {
+            border-left: 4px solid #EF4444;
+        }
+
+        .progress-container {
+            height: 6px;
+        }
+
+        .total-progress-bar {
+            height: 6px;
+            transition: width 0.3s ease;
+        }
+
+        .memory-badge {
+            position: absolute;
+            top: -0.5rem;
+            right: -0.5rem;
+            background-color: #3B82F6;
+            color: white;
+            border-radius: 9999px;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+    </style>
+}
+
+
+<div class="container mx-auto">
+    <h2 class="text-2xl font-bold mb-4">Tambah Data Pengajuan BOP</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div class="bg-white p-4 rounded-lg shadow">
+            <h3 class="text-lg font-semibold mb-4">Informasi Umum BOP</h3>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Nama Proyek</label>
+                    <p class="mt-1 text-sm text-gray-900">@ViewBag.NamaProyek</p>
+                    <input type="hidden" id="id_proyek" name="Proyekid" value="@ViewBag.kodeProyek">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Nomor BOP</label>
+                    <p class="mt-1 text-sm text-gray-900">@ViewBag.NoBOP</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">* No RAB</label>
+                    <div class="mt-1 flex rounded-md shadow-sm">
+                        <input type="text" id="no_rab"
+                               class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md"
+                               value="@ViewBag.NoRAB" disabled>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">* BOP Kategori</label>
+                    <div class="mt-1 flex rounded-md shadow-sm">
+                        <input type="text" id="no_rab"
+                               class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md"
+                               value="@ViewBag.bopkategori" disabled>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Tipe</label>
+                    <p class="mt-1 text-sm text-gray-900">: <span id="tipe">@ViewBag.Tipe</span></p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Tahap</label>
+                    <p class="mt-1 text-sm text-gray-900">: <span id="tahap">@ViewBag.Tahap</span></p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Kategori</label>
+                    <p class="mt-1 text-sm text-gray-900">: <span id="kategori">@ViewBag.Kategori</span></p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Tipe Unit</label>
+                    <p class="mt-1 text-sm text-gray-900">: <span id="tipe_unit">@ViewBag.TipeUnit</span></p>
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-sm font-medium text-gray-700">Uraian Pekerjaan</label>
+                    <p class="mt-1 text-sm text-gray-900">: <span id="uraian_pekerjaan">@ViewBag.UraianPekerjaan</span></p>
+                </div>
+                <div class="col-span-2 grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">* Nama Pengaju (SM)</label>
+                        <input type="text" name="nama_pengaju" id="nama_pengaju"
+                               class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md bg-yellow-200"
+                               value="@ViewBag.AccountName" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">* No Rek Pengaju (SM)</label>
+                        <input type="text" name="no_rek_pengaju" id="no_rek_pengaju"
+                               class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md bg-yellow-200"
+                               value="@ViewBag.AccountNumber" readonly>
+                    </div>
+                </div>
+                <div class="col-span-2 flex justify-end">
+                    <button type="button"
+                            id="btn-upload-edit"
+                            data-session="@ViewBag.SessionId"
+                            data-modal-target="upload-modal"
+                            data-modal-toggle="upload-modal"
+                            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        <svg class="-ml-1 mr-2 h-5 w-5"
+                             xmlns="http://www.w3.org/2000/svg"
+                             viewBox="0 0 20 20"
+                             fill="currentColor">
+                            <path fill-rule="evenodd"
+                                  d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z"
+                                  clip-rule="evenodd" />
+                        </svg>
+                        <span id="btn-text">Upload Bukti Bayar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white p-4 rounded-lg shadow">
+            <h3 class="font-medium text-gray-700 mb-3">Informasi Detail BOP</h3>
+            <div class="grid grid-cols-3 gap-4 mb-4">
+                <div>
+                    <label class="block font-medium text-gray-700 mb-1">Uraian Material</label>
+                    <div class="flex">
+                        <input type="text" name="no_rab" id="uraianMaterial" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" value="">
+                        <input type="hidden" id="selectedMaterialKode" name="Uraian_material">
+                        <button type="button" id="btnOpenModal" onclick="openModal()" class="-ml-px relative inline-flex items-center space-x-2 px-4 py-2 border border-gray-300 text-sm font-medium rounded-r-md text-gray-700 bg-gray-50 hover:bg-gray-100 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-medium text-gray-700 mb-1">Item (Material Umum)</label>
+                    <div class="flex">
+                        <input type="text" name="Item_umum" id="item" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" value="" disabled>
+                    </div>
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-4 mb-4">
+                <div>
+                    <label class="block font-medium text-gray-700 mb-1">Kuantitas</label>
+                    <input type="number" id="kuantitas" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="Jumlah" readOnly>
+                </div>
+                <div>
+                    <label class="block font-medium text-gray-700 mb-1">Satuan</label>
+                    <input type="text" id="satuan" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="Satuan" readonly>
+                </div>
+                <div>
+                    <label class="block font-medium text-gray-700 mb-1">Harga Satuan (Rp)</label>
+                    <input type="text" id="hargaSatuan" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="Masukkan harga" readOnly>
+                    <input type="hidden" id="hargaSatuanRaw" name="harga_satuan">
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-4 mb-4">
+                <div>
+                    <label class="block font-medium text-gray-700 mb-1">Diskon</label>
+
+                    <div class="flex">
+
+                        <input type="number" id="diskon" placeholder="0" max="100" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full xs:text-xs border-gray-300 rounded-l-md" value="">
+                        <span class="-ml-px relative inline-flex items-center space-x-2 px-4 py-2 border border-gray-300 text-sm font-medium rounded-r-md text-gray-700 bg-gray-50">
+                            %
+                        </span>
+                    </div>
+
+                </div>
+                <div>
+                    <label class="block font-medium text-gray-700 mb-1">PPN</label>
+                    <select id="ppn" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md">
+                        <option value="0">0 %</option>
+                        <option value="10">10 %</option>
+                        <option value="11">11 %</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-medium text-gray-700 mb-1">Total Biaya (Rp)</label>
+                    <input type="text" id="totalBiaya" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md bg-yellow-100" placeholder="0" readonly>
+                    <input type="hidden" id="totalBiayaRaw" name="total_biaya">
+                    <input type="hidden" id="bopid" name="bop_id" value="@ViewBag.bopid">
+                </div>
+            </div>
+            <div class="flex justify-end">
+                <button type="button" onclick="insertToTable()" class="bg-blue-500 text-white px-4 py-2 rounded flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    Insert Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Section -->
+    <div class="bg-white p-4 rounded-lg shadow">
+        <table id="detailTable" class="display w-full border">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Aksi</th>
+                    <th>No RAB</th>
+                    <th>Tahap</th>
+                    <th>uraian pekerjaan</th>
+                    <th>Uraian Material</th>
+                    <th>Item</th>
+                    <th>Kuantitas</th>
+                    <th>Satuan</th>
+                    <th>Harga satuan</th>
+                    <th>Diskon</th>
+                    <th>Harga Diskon</th>
+                    <th>PPN</th>
+                    <th>Harga PPN</th>
+                    <th>Total Biaya</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="flex justify-end space-x-4 mt-4">
+        <a asp-action="Index">
+        <button class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+            </svg>
+            Close
+        </button>
+        </a>
+    </div>
+</div>
+
+
+@await Html.PartialAsync("_ModalMaterial")
+
+
+@await Html.PartialAsync("_ModalFileUpload")
+
+
+
+@section scripts {
+    <script src="https://unpkg.com/filepond/dist/filepond.js"></script>
+
+    <!-- pastikan ada Anti-Forgery token di form/layout -->
+    <form asp-antiforgery="true"></form>
+
+    <script>
+        let table;
+
+        $(document).ready(function () {
+            table = $('#detailTable').DataTable({
+                scrollX: true,
+                ajax: {
+                    url: '@Url.Action("GetDataDetailBopDetail", "BiayaOperasional", new { id = ViewBag.bopid })',
+                    dataSrc: 'data' // perhatikan: controller harus return { data = ... }
+                },
+                columns: [
+                    { data: null, render: (data, type, row, meta) => meta.row + 1 },
+                    { data: null, defaultContent: '' },
+                    { data: 'noRAB' },
+                    { data: 'tahap' },
+                    { data: 'uraianPekerjaan' },
+                    { data: 'uraianMaterial' },
+                    { data: 'item', title: 'Item' },
+                    { data: 'kuantitas' },
+                    { data: 'satuan' },
+                    { data: 'hargaSatuan', render: $.fn.dataTable.render.number('.', ',', 0, 'Rp ') },
+                    { data: 'diskon', title: 'Diskon (%)' },
+                    { data: 'hargaDiskon', render: $.fn.dataTable.render.number('.', ',', 0, 'Rp ') },
+                    { data: 'ppn', title: 'PPN (%)' },
+                    { data: 'hargaPPN', render: $.fn.dataTable.render.number('.', ',', 2, 'Rp ') },
+                    { data: 'totalBiaya', render: $.fn.dataTable.render.number('.', ',', 2, 'Rp ') },
+
+                    // === Kolom Aksi (Force Delete) ===
+                    {
+                        data: null,
+                        title: 'Aksi',
+                        orderable: false,
+                        searchable: false,
+                        className: 'text-center',
+                        render: (data, type, row) => {
+                            const id = row.Id || row.id; // antisipasi casing properti
+                            return `
+                                <button type="button"
+                                        class="btn-force-delete px-2 py-1 rounded bg-red-600 text-white hover:bg-red-700"
+                                        data-id="${id}">
+                                    Force Delete
+                                </button>`;
+                        }
+                    }
+                ],
+
+                // (opsional) kalau masih mau sembunyikan kolom 0 & 1
+                columnDefs: [
+                    {
+                        targets: [0, 1],
+                        visible: true // atur sesuai kebutuhan
+                    }
+                ],
+
+                ordering: { indicators: false }
+            });
+
+            // Handler klik Force Delete
+            $('#detailTable').on('click', '.btn-force-delete', function () {
+                const id = $(this).data('id');
+                if (!id) return;
+
+                if (!confirm('Yakin ingin menghapus permanen item ini? Tindakan tidak bisa dibatalkan.')) {
+                    return;
+                }
+
+                const token = $('input[name="__RequestVerificationToken"]').val() || '';
+
+                $.ajax({
+                    url: '@Url.Action("ForceDeleteDetail", "BiayaOperasional")/' + id, // route di controller (lihat bagian 2)
+                    type: 'DELETE',
+                    headers: { 'RequestVerificationToken': token },
+                    success: function (res) {
+                        if (res?.success) {
+                            alert(res.message || 'Berhasil dihapus.');
+                            table.ajax.reload(null, false);
+                        } else {
+                            alert(res?.message || 'Gagal menghapus.');
+                        }
+                    },
+                    error: function (xhr) {
+                        const msg = xhr?.responseJSON?.message || xhr?.responseText || 'Terjadi kesalahan saat menghapus.';
+                        alert(msg);
+                    }
+                });
+            });
+
+            // fungsi global refresh bila dibutuhkan
+            window.refreshTable = function () {
+                table.ajax.reload(null, false);
+            };
+        });
+    </script>
+
+    <!-- Uraian Material -->
+
+    <script>
+
+              function handleMaterialSelection(material) {
+            document.getElementById('uraianMaterial').value = material.namaBarang;
+            document.getElementById('selectedMaterialKode').value = material.rabId;
+
+            // Validasi untuk material UMUM
+        const isUmum = material.namaBarang.trim().toUpperCase() === 'UMUM';
+
+                    if (isUmum) {
+                document.getElementById('kuantitas').value = '';
+                document.getElementById('hargaSatuan').value = '';
+                document.getElementById('hargaSatuanRaw').value = '';
+
+                // Enable input untuk material UMUM
+                document.getElementById('item').disabled = false;
+
+                document.getElementById('kuantitas').readOnly = false;
+                document.getElementById('hargaSatuan').readOnly = false;
+                document.getElementById('satuan').readOnly = false;
+
+                // Set max attribute untuk kuantitas
+                document.getElementById('kuantitas').setAttribute('max', material.volume || 999999);
+                document.getElementById('hargaSatuan').setAttribute('max', material.hargaSatuan || 999999);
+            } else {
+                // Set nilai normal untuk material selain UMUM
+                document.getElementById('hargaSatuan').value = formatCurrency(material.hargaSatuan);
+                document.getElementById('kuantitas').value = material.kuantitas;
+                document.getElementById('hargaSatuanRaw').value = material.hargaSatuan;
+
+                document.getElementById('item').disabled = true;
+                document.getElementById('kuantitas').readOnly= true;
+                document.getElementById('hargaSatuan').readOnly  = true;
+                document.getElementById('satuan').readOnly  = true;
+
+                // Hapus max attribute untuk material selain UMUM
+                document.getElementById('kuantitas').removeAttribute('max');
+                document.getElementById('hargaSatuan').removeAttribute('max');
+            }
+
+            document.getElementById('satuan').value = material.satuanDisplay;
+                        hitungTotal();
+
+            closeModal();
+        }
+
+        // Tambahkan event listener untuk validasi kuantitas saat input berubah
+        document.addEventListener('DOMContentLoaded', function() {
+            const kuantitasInput = document.getElementById('kuantitas');
+            const hargaSatuanInput = document.getElementById('hargaSatuan');
+
+            if (kuantitasInput) {
+                kuantitasInput.addEventListener('input', function(e) {
+                    const max = parseFloat(e.target.getAttribute('max'));
+                    const value = parseFloat(e.target.value);
+
+                    if (max && value > max) {
+                        e.target.value = max;
+                        alert('Kuantitas tidak boleh melebihi volume maksimum: ' + max);
+                    }
+                });
+            }
+
+            if (hargaSatuanInput) {
+                hargaSatuanInput.addEventListener('input', function(e) {
+                    const rawValue = e.target.value.replace(/[^0-9]/g, '');
+                    const maxHarga = parseFloat(document.getElementById('hargaSatuanRaw').value);
+
+                    if (maxHarga && parseFloat(rawValue) > maxHarga) {
+                        e.target.value = formatCurrency(maxHarga);
+                        alert('Harga satuan tidak boleh melebihi harga maksimum: ' + formatCurrency(maxHarga));
+                    }
+                });
+            }
+        });
+
+        // Fungsi lainnya tetap sama
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('id-ID').format(amount);
+        }
+
+        function truncateText(text, maxLength) {
+            return text.length > maxLength ? text.substring(0, maxLength) + '...' : text;
+        }
+
+        function openModal() {
+            document.getElementById('materialModal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            fetchMaterials();
+        }
+
+        function closeModal() {
+            document.getElementById('materialModal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function fetchMaterials() {
+            const noRabId = '@ViewBag.NoRABid';
+
+            if (!noRabId) {
+                const tableBody = document.getElementById('materialTableBody');
+                if (tableBody) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="px-4 py-3 text-center text-sm text-gray-500">
+                                Silakan pilih No RAB terlebih dahulu.
+                            </td>
+                        </tr>`;
+                }
+            } else {
+                const baseurl = '@Url.Action("GetMaterialBOPListRABBA", "BiayaOperasional")';
+                const url = baseurl + '/' + noRabId;
+                fetch(url)
+                    .then(response => response.json())
+                    .then(data => {
+                        const tableBody = document.getElementById('materialTableBody');
+                        tableBody.innerHTML = '';
+
+                        data.data.forEach(material => {
+                            const row = document.createElement('tr');
+                            row.className = 'hover:bg-blue-50 cursor-pointer';
+                            row.innerHTML = `
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.kode}</td>
+                                <td class="px-4 py-3 text-sm text-gray-900" title="${material.namaBarang}">
+                                    ${truncateText(material.namaBarang, 20)}
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.groupDisplay}</td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.satuanDisplay}</td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${material.kuantitas}</td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${formatCurrency(material.hargaSatuan)}</td>
+                            `;
+
+                            row.addEventListener('click', () => handleMaterialSelection(material));
+                            tableBody.appendChild(row);
+                        });
+
+                        // Initialize search functionality
+                        document.getElementById('materialSearch').addEventListener('input', function(e) {
+                            const searchTerm = e.target.value.toLowerCase();
+                            const rows = tableBody.querySelectorAll('tr');
+
+                            rows.forEach(row => {
+                                const text = row.textContent.toLowerCase();
+                                row.style.display = text.includes(searchTerm) ? '' : 'none';
+                            });
+                        });
+                    })
+                    .catch(error => {
+                        console.error('Error fetching materials:', error);
+                    });
+            }
+        }
+    </script>
+
+    <script>
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID').format(angka);
+        }
+
+        function hitungTotal() {
+            const qty = parseFloat(document.getElementById('kuantitas').value) || 0;
+            const harga = parseFloat(document.getElementById('hargaSatuanRaw').value) || 0;
+            const disc = parseFloat(document.getElementById('diskon').value) || 0;
+            const ppn = parseFloat(document.getElementById('ppn').value) || 0;
+
+            const subtotal = qty * harga;
+            const potongan = subtotal * (disc / 100);
+            const setelahDiskon = subtotal - potongan;
+            const nilaiPPN = setelahDiskon * (ppn / 100);
+            const total = setelahDiskon + nilaiPPN;
+
+            document.getElementById('totalBiaya').value = formatRupiah(total);
+            document.getElementById('totalBiayaRaw').value = total;
+        }
+
+        function formatHargaSatuan() {
+            const input = document.getElementById('hargaSatuan');
+            const raw = document.getElementById('hargaSatuanRaw');
+            const value = input.value.replace(/\D/g, '');
+
+            input.value = formatRupiah(value);
+            raw.value = value;
+            hitungTotal();
+        }
+
+        // Pasang event listeners
+        document.getElementById('hargaSatuan').addEventListener('input', formatHargaSatuan);
+        document.getElementById('kuantitas').addEventListener('input', hitungTotal);
+        document.getElementById('diskon').addEventListener('input', hitungTotal);
+        document.getElementById('ppn').addEventListener('input', hitungTotal);
+    </script>
+
+
+    <!-- File Uploader -->
+
+    <script type="module">
+        import { UploadManager } from '@Url.Content("~/js/uploadManager.js")';
+        const baseurl = '@Url.Content("~")';
+        const sessionId = '@ViewBag.SessionId';
+        const uploadUrl = '@Url.Action("UploadFiles", "Upload")';
+        const syncFileUrl = '@Url.Action("SyncFiles", "Upload")'; 
+        const cekSessionIdUrl = '@Url.Action("CheckSessionId", "Upload")';
+
+        const uploadManager = new UploadManager(
+            document.getElementById('preview-container'),
+            document.getElementById('message'),
+            document.getElementById('progress-container'),
+            5,
+            uploadUrl,
+            syncFileUrl,
+            cekSessionIdUrl,
+            baseurl,
+            sessionId
+        );
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const btn = document.getElementById('btn-upload-edit');
+            const btnText = document.getElementById('btn-text');
+
+            // Load file yang sudah ada (dari DB / session)
+            await uploadManager.loadExisting();
+            btnText.textContent = uploadManager.allFiles.length
+                ? 'Edit Bukti Bayar'
+                : 'Upload Bukti Bayar';
+                
+        });
+
+        // Event ketika file dipilih
+        document.getElementById('dropzone-file').addEventListener('change', e => {
+            uploadManager.addFiles(e.target.files);
+        });
+
+        // Event ketika tombol simpan ditekan
+        document.getElementById('save-btn').addEventListener('click', async () => {
+            await uploadManager.edit();
+        });
+
+            function closeModal() {
+            document.getElementById('upload-modal').classList.add('hidden');
+        }
+    </script>
+
+
+    <script>
+           async function insertToTable() {
+               const payload = {
+            BOPId: document.getElementById('bopid').value, // Line 1
+            Uraian_Material: document.getElementById('selectedMaterialKode').value, // Line 2
+            Item: document.getElementById('item').value || null, // Line 3
+            Kuantitas: parseInt(document.getElementById('kuantitas').value) || 0, // Line 4
+            Satuan: document.getElementById('satuan').value, // Line 5
+            HargaSatuan: parseFloat(document.getElementById('hargaSatuanRaw').value) || 0, // Line 6
+            Diskon: parseInt(document.getElementById('diskon').value) || 0, // Line 7
+            PPN: parseInt(document.getElementById('ppn').value) || 0, // Line 8
+            Total: parseFloat(document.getElementById('totalBiayaRaw').value) || 0 // Line 9
+        };
+
+
+                        console.log(payload);
+
+                  try {
+                const url = '@Url.Action("Createdatabopdtl", "BiayaOperasional")';
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                let result;
+                try {
+                    result = await response.json();
+                } catch (jsonError) {
+                    console.error('Gagal parse JSON:', jsonError);
+                    showToast('Respons server tidak valid.', 'error');
+                    return;
+                }
+
+                // Gunakan 'type' dari hasil, fallback ke 'info' jika tidak ada
+                const type = result.type || result.Type || 'info'; // perhatikan huruf kecil/ besar
+                const message = result.message || 'Respons tidak diketahui';
+
+                // Tampilkan toast meskipun status 200 OK (karena Anda gunakan OK untuk info)
+                showToast(message, type);
+
+                // Jika sukses beneran (misal: type === 'success'), refresh dan reset
+                if (type === 'success') {
+                    refreshTable();
+                    resetForm();
+                }
+
+            } catch (err) {
+                console.error('Error jaringan atau lainnya:', err);
+                showToast('Gagal terhubung ke server. Cek koneksi atau coba lagi.', 'error');
+            }
+        }
+
+
+        function resetForm() {
+          document.getElementById('uraianMaterial').value = '';
+          document.getElementById('selectedMaterialKode').value = '';
+          document.getElementById('item').value = '';
+          document.getElementById('kuantitas').value = '';
+          document.getElementById('satuan').value = '';
+          document.getElementById('hargaSatuan').value = '';
+          document.getElementById('hargaSatuanRaw').value = '';
+          document.getElementById('diskon').value = '0';
+          document.getElementById('ppn').value = '0';
+          document.getElementById('totalBiaya').value = '0';
+          document.getElementById('totalBiayaRaw').value = '';
+        }
+    </script>
+}

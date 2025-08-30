@@ -6,9 +6,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PRPO.Helpers;
 using PRPO.Middlewares;
+using Microsoft.AspNetCore.Authorization;
 
 namespace PRPO.Controllers
 {
+    [Authorize]
+
     public class MsSewaController : Controller
     {
         private readonly AppDbContext _context;

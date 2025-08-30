@@ -10,6 +10,8 @@ using PRPO.Helpers;
 using PRPO.Middlewares;
 using PRPO.Core.Interfaces;
 using System.Security.Claims;
+using System.Globalization;
+using PRPO.Services;
 
 
 namespace PRPO.Controllers
@@ -22,15 +24,17 @@ namespace PRPO.Controllers
         private readonly DocumentNumberHelper _documentNumberHelper;
         private readonly ErrorHandlerMiddleware _errorHandler;
         private readonly IInfrastrukturRepository _repository;
+        private readonly IEmployeeService _employeeService;
 
 
-        public MSInfrastrukturController(AppDbContext context, IConfiguration configuration, DocumentNumberHelper documentNumberHelper, ErrorHandlerMiddleware errorHandler, IInfrastrukturRepository repository)
+        public MSInfrastrukturController(AppDbContext context, IConfiguration configuration, DocumentNumberHelper documentNumberHelper, ErrorHandlerMiddleware errorHandler, IInfrastrukturRepository repository, IEmployeeService employeeService)
         {
             _context = context;
             _configuration = configuration;
             _documentNumberHelper = documentNumberHelper;
             _errorHandler = errorHandler;
             _repository = repository;
+            _employeeService = employeeService;
 
         }
 
@@ -78,37 +82,76 @@ namespace PRPO.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CreateBarang(MSInfrastruktur barang, IFormFile GambarFile)
+        public async Task<IActionResult> CreateBarang(MSInfrastruktur barang, IFormFile GambarFile, int? stok)
         {
+            // field yang diisi otomatis
             ModelState.Remove("KodeCoa");
             ModelState.Remove("GambarFile");
+
+            // validasi stok ketika jenis = STK
+            if (string.Equals(barang.Jenis, "STK", StringComparison.OrdinalIgnoreCase))
+            {
+                if (stok is null || stok < 0)
+                {
+                    ModelState.AddModelError("stok", "Stok awal wajib diisi dan tidak boleh negatif untuk jenis STK.");
+                }
+            }
 
             if (!ModelState.IsValid)
             {
                 var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList();
                 NotificationHelper.SetNotification(TempData, "error", "Validasi Gagal", string.Join("|", errors));
+                // reload dropdowns
                 ViewBag.Groups = await _repository.GetGroupsAsync();
                 ViewBag.Units = await _repository.GetUnitsAsync();
                 ViewBag.Tipe = await _repository.GetTipeAsync();
                 ViewBag.Merk = await _repository.GetMerkAsync();
                 return View(barang);
             }
+
             try
             {
                 var wwwRootPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
                 var user = User.Identity?.Name ?? "System";
 
+                // pastikan Id ada agar bisa dipakai sebagai foreign key MsInfraId
+                if (barang.Id == Guid.Empty)
+                    barang.Id = Guid.NewGuid();
+
+                // simpan barang
                 await _repository.CreateBarangAsync(barang, GambarFile, wwwRootPath, user);
+
+                // kalau jenis STK, catat saldo awal ke MSInfrastruktursaldo
+                if (string.Equals(barang.Jenis, "STK", StringComparison.OrdinalIgnoreCase))
+                {
+                    var saldo = new MSInfrastruktursaldo
+                    {
+                        Id = Guid.NewGuid(),
+                        MsInfraId = barang.Id,
+                        NoDokumen = null,              // tidak ada dokumen saat create master
+                        Act = "ADD",
+                        SaldoAwal = 0,
+                        JmlTerima = 0,
+                        JmlPakai = 0,
+                        SaldoAkhir = (stok ?? 0),
+                        UserPenerima = null,
+                        UserPemakai = null,
+                        WaktuPerubahan = DateTime.Now
+                    };
+
+                    _context.MSInfrastruktursaldos.Add(saldo);
+                    await _context.SaveChangesAsync();
+                }
+
                 NotificationHelper.SetNotification(TempData, "success", "Berhasil!", "Data berhasil disimpan.");
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)
             {
-                var errorMessageeditbarang = $"Terjadi Kesalahan Saat Menyimpan Data" + ex.Message;
+                var errorMessageeditbarang = $"Terjadi Kesalahan Saat Menyimpan Data: {ex.Message}";
                 await _errorHandler.LogErrorManually(errorMessageeditbarang, HttpContext, ex);
                 NotificationHelper.SetNotification(TempData, "error", "Gagal Menyimpan Data", errorMessageeditbarang);
                 return RedirectToAction(nameof(Index));
-
             }
         }
 
@@ -190,8 +233,142 @@ namespace PRPO.Controllers
         }
 
 
+        [HttpGet]
+        public async Task<IActionResult> DetailBarang(Guid id)
+        {
+            var item = await _context.MSInfrastrukturs
+                .AsNoTracking()
+                .Where(x => x.Id == id)
+                .Select(x => new DetailBarangVM
+                {
+                    MsInfraId = x.Id,
+                    NamaBarang = x.NamaBarang,
+                    SatuanDisplay = _context.LookupDetails
+                        .Where(l => l.KodeLookup == x.SatuanId && l.Kode == "ISTUAN")
+                        .Select(l => l.DisplayLookup)
+                        .FirstOrDefault()
+                })
+                .FirstOrDefaultAsync();
 
+            if (item == null) return NotFound();
 
+            // default periode: bulan berjalan
+            var today = DateTime.Today;
+            item.PeriodFrom = new DateTime(today.Year, today.Month, 1);
+            item.PeriodTo = item.PeriodFrom.AddMonths(1).AddDays(-1);
+
+            return View(item);
+        }
+
+        // AJAX: data tabel
+        [HttpGet]
+        public async Task<IActionResult> GetInfraSaldoHistory(Guid id, DateTime start, DateTime end, string jenis = "ALL")
+        {
+            var q = _context.MSInfrastruktursaldos
+                .AsNoTracking()
+                .Where(s => s.MsInfraId == id &&
+                            s.WaktuPerubahan >= start.Date &&
+                            s.WaktuPerubahan < end.Date.AddDays(1));
+
+            if (!string.IsNullOrWhiteSpace(jenis) && !string.Equals(jenis, "ALL", StringComparison.OrdinalIgnoreCase))
+            {
+                q = q.Where(s => s.Act == jenis);
+            }
+
+            // 1) Ambil raw rows (angka & kode user)
+            var rows = await q
+                .OrderByDescending(s => s.WaktuPerubahan).ThenByDescending(s => s.Id)
+                .Select(s => new
+                {
+                    TanggalStok = s.WaktuPerubahan,
+                    Act = s.Act,
+                    NoDokumen = s.NoDokumen,
+                    StokSebelum = s.SaldoAwal ?? 0,
+                    JmlTerima = s.JmlTerima ?? 0,
+                    JmlPakai = s.JmlPakai ?? 0,
+                    StokSaatIni = s.SaldoAkhir ?? ((s.SaldoAwal ?? 0) + (s.JmlTerima ?? 0) - (s.JmlPakai ?? 0)),
+                    KodePenerima = s.UserPenerima,
+                    KodePemakai = s.UserPemakai,
+                    WaktuPerubahan = s.WaktuPerubahan
+                })
+                .ToListAsync();
+
+            // 2) Kumpulkan kode user unik → panggil service untuk dapat nama
+            var employeeCodes = rows
+                .SelectMany(r => new[] { r.KodePenerima, r.KodePemakai })
+                .Where(c => !string.IsNullOrWhiteSpace(c))
+                .Distinct()
+                .ToList();
+
+            var nameMap = await _employeeService.GetEmployeeNamesByCodesAsync(employeeCodes);
+            // diasumsikan mengembalikan Dictionary<string, string> { kode -> nama }
+
+            // 3) Bentuk payload final: format tanggal & map nama user
+            var data = rows.Select(r => new
+            {
+                TanggalStok = r.TanggalStok?.ToString("dd MMM yyyy", CultureInfo.InvariantCulture),
+                Act = r.Act,
+                NoDokumen = r.NoDokumen,
+                StokSebelum = r.StokSebelum,
+                JmlTerima = r.JmlTerima,
+                JmlPakai = r.JmlPakai,
+                StokSaatIni = r.StokSaatIni,
+                Penerima = (!string.IsNullOrWhiteSpace(r.KodePenerima) && nameMap.TryGetValue(r.KodePenerima, out var penerima))
+                                    ? penerima : r.KodePenerima,
+                Pemakai = (!string.IsNullOrWhiteSpace(r.KodePemakai) && nameMap.TryGetValue(r.KodePemakai, out var pemakai))
+                                    ? pemakai : r.KodePemakai,
+                WaktuPerubahan = r.WaktuPerubahan?.ToString("dd MMM yyyy HH:mm", CultureInfo.InvariantCulture)
+            });
+
+            return Json(new { data });
+        }
+
+        // EXPORT: CSV
+        [HttpGet]
+        public async Task<IActionResult> ExportInfraSaldoHistory(Guid id, DateTime start, DateTime end, string jenis = "ALL")
+        {
+            var item = await _context.MSInfrastrukturs.AsNoTracking()
+                .Where(i => i.Id == id)
+                .Select(i => i.NamaBarang)
+                .FirstOrDefaultAsync();
+            if (item == null) return NotFound();
+
+            var data = await _context.MSInfrastruktursaldos.AsNoTracking()
+                .Where(s => s.MsInfraId == id &&
+                            s.WaktuPerubahan >= start.Date &&
+                            s.WaktuPerubahan < end.Date.AddDays(1) &&
+                            (jenis == "ALL" || s.Act == jenis))
+                .OrderBy(s => s.WaktuPerubahan).ThenBy(s => s.Id)
+                .ToListAsync();
+
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("Tanggal Stok,Jenis,No Dokumen,Stok Sebelum,Jml Terima,Jml Pakai,Stok Saat Ini,Penerima,Pemakai,Waktu Perubahan");
+            foreach (var s in data)
+            {
+                var stokAwal = s.SaldoAwal ?? 0;
+                var terima = s.JmlTerima ?? 0;
+                var pakai = s.JmlPakai ?? 0;
+                var stokAkhir = s.SaldoAkhir ?? (stokAwal + terima - pakai);
+                var line = string.Join(",",
+                    (s.WaktuPerubahan ?? DateTime.MinValue).ToString("dd MMM yyyy", CultureInfo.InvariantCulture),
+                    s.Act,
+                    Csv(s.NoDokumen),
+                    stokAwal, terima, pakai, stokAkhir,
+                    Csv(s.UserPenerima), Csv(s.UserPemakai),
+                    (s.WaktuPerubahan ?? DateTime.MinValue).ToString("dd MMM yyyy HH:mm", CultureInfo.InvariantCulture)
+                );
+                sb.AppendLine(line);
+            }
+
+            var bytes = System.Text.Encoding.UTF8.GetBytes(sb.ToString());
+            var fname = $"History_{item}_{DateTime.Now:yyyyMMddHHmm}.csv";
+            return File(bytes, "text/csv", fname);
+        }
+
+        private static string Csv(string? s)
+            => string.IsNullOrEmpty(s) ? "" : $"\"{s.Replace("\"", "\"\"")}\"";
+
+        
         #endregion
 
         #region Group

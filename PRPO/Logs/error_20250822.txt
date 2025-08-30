@@ -1,0 +1,16 @@
+Time: 2025-08-22 13:23:38
+Path: /MSInfrastruktur/CreateBarang
+Manual Log: Notification set: Berhasil! - Data berhasil disimpan.
+--------------------------------------------------
+Time: 2025-08-22 14:41:33
+Path: /MSInfrastruktur/CreateBarang
+Manual Log: Notification set: Berhasil! - Data berhasil disimpan.
+--------------------------------------------------
+Time: 2025-08-22 14:49:17
+Path: /MSInfrastruktur/CreateBarang
+Manual Log: Notification set: Berhasil! - Data berhasil disimpan.
+--------------------------------------------------
+Time: 2025-08-22 21:36:57
+Path: /purchaseOrder/Create
+Manual Log: Notification set: Gagal! - Periksa kembali input Anda.
+--------------------------------------------------

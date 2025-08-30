@@ -1,6 +1,6 @@
 ﻿@{
     Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewData["Title"] = "Manajemen Upah";
+    ViewData["Title"] = "Rangan Anggaran Biaya";
 }
 <h2 class="text-2xl font-bold">Rancangan Anggaran Biaya</h2>
 <p class="text-gray-500">Data Rancangan Anggaran Biaya</p>
@@ -248,14 +248,10 @@
     </script>
     </script>
     <script>
-        // Fungsi format Rupiah
-                  let table;
-
+        let table;
 
         $(document).ready(function () {
-            // Set default: 1 bulan lalu sampai +1 hari
-        
-
+            // Fungsi format tanggal (YYYY-MM-DD)
             function formatDate(date) {
                 const d = new Date(date);
                 const year = d.getFullYear();
@@ -264,194 +260,162 @@
                 return `${year}-${month}-${day}`;
             }
 
-                table = $('#example').DataTable({
-
-                            buttons: [
-            {
-              extend: 'excelHtml5',
-              title: 'Data Rancangan Anggaran Biaya',
-              exportOptions: { columns: ':visible:not(:first-child)' }
-            }
-          ],
-                    processing: true,
-                    scrollX: true,
-                                    responsive: true,
-                       ajax: {
-                        url: "@Url.Action("GetRabData", "Rancangan-Anggaran-Biaya")",
-                        type: 'GET',
-                        data: function (d) {
-                            d.startDate = $('#start-date').val();
-                            d.endDate = $('#end-date').val();
-                            d.status = $('#filter-status').val();
-                        },
-                        dataSrc: 'data'
+            table = $('#example').DataTable({
+                processing: true,
+                scrollX: true,
+                responsive: true,
+                ajax: {
+                    url: "@Url.Action("GetRabData", "Rancangan-Anggaran-Biaya")",
+                    type: 'GET',
+                    data: function (d) {
+                        d.startDate = $('#start-date').val();
+                        d.endDate = $('#end-date').val();
+                        d.status = $('#filter-status').val();
                     },
-        columns: [
-                                    {
-          className: "dt-nowrap text-center",
+                    dataSrc: 'data'
+                },
+                columns: [
+                    {
+                        className: "dt-nowrap text-center",
+                        data: null,
+                        render: function (data, type, row) {
+                            const detailUrl = '@Url.Action("DetailRAB", "Rancangan-Anggaran-Biaya")';
+                            let html = `<div class="flex items-center gap-1 whitespace-nowrap">`;
 
-                  data: null,
-                  render: function (data, type, row) {
-                    const detailUrl = '@Url.Action("DetailRAB", "Rancangan-Anggaran-Biaya")';
-            let html = `<div class="flex items-center gap-1 whitespace-nowrap">`;
-
-                    if (row.canSend) {
-                      html += `
-                        <button class="p-2 text-green-500 hover:text-green-800 hover:bg-green-50 rounded-lg transition-all duration-200"
-                                onclick="confirmSend('${data.id}')">
-                            <i data-lucide="send"></i>
-                        </button>`;
-                    }
-                       
-
-                    if (row.canEdit) {
-                      html += `
-                        <button class="p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50 rounded-lg transition-all duration-200">
-                            <i data-lucide="square-pen"></i>
-                        </button>`;
-                    }
-
-                    if (row.canView) {
-                      html += `
-                        <a href="${detailUrl}/${data.id}">
-                            <button type="button" class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
-                                <i data-lucide="eye"></i>
-                            </button>
-                        </a>`;
-                    }
-                                         if (row.candelete) {
-                              html += `
-                                <button class="p-2 text-red-500 hover:text-red-800 hover:bg-red-50 rounded-lg transition-all duration-200"
-                                        onclick="confirmdelete('${data.id}')">
-                                            <i data-lucide="trash-2"></i>
-                                </button>`;
+                            if (row.canSend) {
+                                html += `
+                                    <button class="p-2 text-green-500 hover:text-green-800 hover:bg-green-50 rounded-lg transition-all duration-200"
+                                            onclick="confirmSend('${data.id}')">
+                                        <i data-lucide="send"></i>
+                                    </button>`;
+                            }
+                            if (row.canEdit) {
+                                html += `
+                                    <button class="p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50 rounded-lg transition-all duration-200">
+                                        <i data-lucide="square-pen"></i>
+                                    </button>`;
+                            }
+                            if (row.canView) {
+                                html += `
+                                    <a href="${detailUrl}/${data.id}">
+                                        <button type="button" class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
+                                            <i data-lucide="eye"></i>
+                                        </button>
+                                    </a>`;
+                            }
+                            if (row.candelete) {
+                                html += `
+                                    <button class="p-2 text-red-500 hover:text-red-800 hover:bg-red-50 rounded-lg transition-all duration-200"
+                                            onclick="confirmdelete('${data.id}')">
+                                        <i data-lucide="trash-2"></i>
+                                    </button>`;
                             }
 
-                    html += `</div>`;
-                    return html;
-                  }
-                },
-            { data: 'noRAB' },
-            { data: 'status', render: data => window.BadgeHelper.renderBadge(data) },
-            { data: 'tipe' },
-            { data: 'kategori' },
-            { data: 'tahap' },
-            { data: 'tipeUnit' },
-            { data: 'total_Unit' },
-            {
-                 data: 'totalBiayaActual',
-              render: (data, type, row) => `${formatRupiah(data)}`,
-             },
+                            html += `</div>`;
+                            return html;
+                        }
+                    },
+                    { data: 'noRAB' },
+                    { data: 'status', render: data => window.BadgeHelper.renderBadge(data) },
+                    { data: 'tipe' },
+                    { data: 'kategori' },
+                    { data: 'tahap' },
+                    { data: 'tipeUnit' },
+                    { data: 'total_Unit' },
                     {
-            data: 'hargaTerpakai',
-            render: (data, type, row) => `<span style="color: red;">${formatRupiah(data)}</span>`,
-            escape: false // <-- Ini yang penting!
-        },
-        {
-            data: 'hargaSelisih',
-            render: (data, type, row) => `<span style="color: green;">${formatRupiah(data)}</span>`,
-            escape: false // <-- Biarkan HTML dirender
-        },
-        
-    // --- KOLom TAMBAHAN SESUAI HTML ---
-    // 11. User Input (DibuatOleh)
-            { data: 'dibuatOleh' },
-            // 12. Time Input (DibuatTanggal)
-            { data: 'dibuatTanggal', render: data => formatDateTime(data) },
-            // 13. User Edit (DieditOleh)
-            { data: 'dieditOleh' },
-            // 14. Time Edit (DieditTanggal)
-            { data: 'dieditTanggal', render: data => formatDateTime(data) },
-            // 15. User Approve (NamaApproval)
-            { data: 'namaApproval' },
-            // 16. Time Approve (WaktuApproval)
-            { data: 'waktuApproval', render: data => formatDateTime(data) },
-            // 17. User Revision (NamaRevision)
-            { data: 'namaRevision' },
-            // 18. Time Revision (WaktuRevision)
-            { data: 'waktuRevision', render: data => formatDateTime(data) },
-            // 19. Keterangan Revision (KeteranganRevision)
-            { data: 'keteranganRevision' },
-            // 20. User Decline (NamaReject)
-            { data: 'namaReject' },
-            // 21. Time Decline (WaktuReject)
-            { data: 'waktuReject', render: data => formatDateTime(data) },
-            // 22. Keterangan Decline (KeteranganReject)
-            { data: 'keteranganReject' },
-            // 23. User Approve Director (NamaApprovalDirector)
-            { data: 'namaApprovalDirector' },
-            // 24. Time Approve Director (WaktuApprovalDirector)
-            { data: 'waktuApprovalDirector', render: data => formatDateTime(data) },
-            // 25. User Revision Director (NamaRevisionDirector)
-            { data: 'namaRevisionDirector' },
-            // 26. Time Revision Director (WaktuRevisionDirector)
-            { data: 'waktuRevisionDirector', render: data => formatDateTime(data) },
-            // 27. Keterangan Revision Director (KeteranganRevisionDirector)
-            { data: 'keteranganRevisionDirector' },
-            // 28. User Decline Director (NamaRejectDirector)
-            { data: 'namaRejectDirector' },
-            // 29. Time Decline Director (WaktuRejectDirector)
-            { data: 'waktuRejectDirector', render: data => formatDateTime(data) },
-            // 30. Keterangan Decline Director (KeteranganRejectDirector)
-            { data: 'keteranganRejectDirector' }
-        ],
-
-               columnControl: [
-                    {
-                        target: 0,
-                        content: ['orderStatus']
+                        data: 'totalBiayaActual',
+                        render: (data) => `${formatRupiah(data)}`
                     },
                     {
-                        target: 1,
-                        content: ['searchText']
+                        data: 'hargaTerpakai',
+                        render: (data) => `<span style="color: red;">${formatRupiah(data)}</span>`,
+                        escape: false
+                    },
+                    {
+                        data: 'hargaSelisih',
+                        render: (data) => `<span style="color: green;">${formatRupiah(data)}</span>`,
+                        escape: false
+                    },
+                    { data: 'dibuatOleh' },
+                    { data: 'dibuatTanggal', render: data => formatDateTime(data) },
+                    { data: 'dieditOleh' },
+                    { data: 'dieditTanggal', render: data => formatDateTime(data) },
+                    { data: 'namaApproval' },
+                    { data: 'waktuApproval', render: data => formatDateTime(data) },
+                    { data: 'namaRevision' },
+                    { data: 'waktuRevision', render: data => formatDateTime(data) },
+                    { data: 'keteranganRevision' },
+                    { data: 'namaReject' },
+                    { data: 'waktuReject', render: data => formatDateTime(data) },
+                    { data: 'keteranganReject' },
+                    { data: 'namaApprovalDirector' },
+                    { data: 'waktuApprovalDirector', render: data => formatDateTime(data) },
+                    { data: 'namaRevisionDirector' },
+                    { data: 'waktuRevisionDirector', render: data => formatDateTime(data) },
+                    { data: 'keteranganRevisionDirector' },
+                    { data: 'namaRejectDirector' },
+                    { data: 'waktuRejectDirector', render: data => formatDateTime(data) },
+                    { data: 'keteranganRejectDirector' }
+                ],
+                columnControl: [
+            {
+                target: 0,
+                content: ['orderStatus']
+            },
+            {
+                target: 1,
+                content: ['searchText']
+            }
+        ],
+                 columnDefs: [
+                    {
+
+
+                        targets: [0],
+                        columnControl:
+                        [
+                        {
+                            target: 0,
+                            content: false
+                        },
+                        {
+                            target: 1,
+                            content: false
+                        }
+                        ]
+
+
                     }
                 ],
-                         columnDefs: [
-                            {
-                                targets: [0],
-                                columnControl:
-                                [
-                                {
-                                    target: 0,
-                                    content: false
-                                },
-                                {
-                                    target: 1,
-                                    content: false
-                                }
-                                ]
+        ordering: {
+            indicators: false
+            },
+                footerCallback: function (row, data, start, end, display) {
+                    var api = this.api();
 
+                    var totalBiaya = api.column(8, { search: 'applied' }).data()
+                        .reduce((sum, val) => sum + parseFloat(val || 0), 0);
 
-                            }
-                        ],
-        ordering: false,
-        footerCallback: function(row, data, start, end, display) {
-    var api = this.api();
+                    var totalBiayaActual = api.column(9, { search: 'applied' }).data()
+                        .reduce((sum, val) => sum + parseFloat(val || 0), 0);
 
-    var totalBiaya = api.column(8, { search: 'applied' }).data()
-        .reduce((sum, val) => sum + parseFloat(val || 0), 0);
+                    var selisih = Math.abs(totalBiaya - totalBiayaActual);
 
-    var totalBiayaActual = api.column(9, { search: 'applied' }).data()
-        .reduce((sum, val) => sum + parseFloat(val || 0), 0);
-
-    var selisih = Math.abs(totalBiaya - totalBiayaActual);
-
-            $('#summaryTotalBiaya').text(formatRupiah(totalBiaya));
-            $('#summaryTotalBiayaActual').text(formatRupiah(totalBiayaActual));
-            $('#summarySelisih').text(formatRupiah(selisih));
-}
-        });
+                    $('#summaryTotalBiaya').text(formatRupiah(totalBiaya));
+                    $('#summaryTotalBiayaActual').text(formatRupiah(totalBiayaActual));
+                    $('#summarySelisih').text(formatRupiah(selisih));
+                }
+            });
 
             // Reload table saat tombol Apply diklik
             $('#apply-filter').on('click', function () {
                 table.ajax.reload();
             });
-        });
 
-
-        // klik tombol luar -> trigger export excel bawaan DataTables
-        $('#btnExportExcel').on('click', function () {
-          table.button('.buttons-excel').trigger();
+            // Trigger export excel bawaan DataTables
+            $('#btnExportExcel').on('click', function () {
+                table.button('.buttons-excel').trigger();
+            });
         });
     </script>
     <script>

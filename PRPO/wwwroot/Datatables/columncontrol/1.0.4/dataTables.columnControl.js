@@ -1203,7 +1203,7 @@ var SearchInput = /** @class */ (function () {
         var originalIdx = idx;
         dom.input.setAttribute('type', 'text');
         dom.container.append(dom.title, dom.inputs);
-        dom.inputs.append(dom.typeIcon, dom.select, dom.searchIcon, dom.clear, dom.input);
+        dom.inputs.append(dom.searchIcon, dom.clear, dom.input);
         // Listeners
         var inputInput = function () {
             _this.runSearch();

@@ -1,0 +1,225 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Kartu Hutang";
+}
+
+<div class="mb-4">
+    <h2 class="text-2xl font-bold">@ViewData["Title"]</h2>
+    <p class="text-gray-500">Data @ViewData["Title"]</p>
+</div>
+
+<div class="p-3 rounded-lg border border-blue-100 shadow-sm w-full max-w-xl mb-4">
+    <!-- Periode (Flatpickr) -->
+    <div class="flex items-center gap-2 mb-3">
+        <span class="text-sm whitespace-nowrap">Periode:</span>
+        <div class="flex items-center gap-1 flex-1">
+            <input id="start-date" type="text" placeholder="Start" readonly
+                   class="border border-gray-300 rounded text-sm p-1 w-28">
+            <span class="text-sm">s/d</span>
+            <input id="end-date" type="text" placeholder="End" readonly
+                   class="border border-gray-300 rounded text-sm p-1 w-28">
+        </div>
+    </div>
+
+    <!-- Kategori -->
+    <div class="flex items-center gap-2 mb-3">
+        <span class="text-sm whitespace-nowrap w-16">Kategori</span>
+        <select id="filterKategori" class="border border-gray-300 rounded text-sm p-1 flex-1">
+            <option value="">Semua</option>
+        </select>
+    </div>
+
+    <!-- Status -->
+    <div class="flex items-center gap-2 mb-3">
+        <span class="text-sm whitespace-nowrap w-16">Status</span>
+        <select id="filterStatus" class="border border-gray-300 rounded text-sm p-1 flex-1">
+            <option value="">Semua</option>
+            <option value="NEW">New</option>
+            <option value="SMBT">Submitted</option>
+            <option value="DEL">Deleted</option>
+            <option value="APPR" selected>Approved</option>
+            <option value="DECL">Decline</option>
+        </select>
+    </div>
+
+    <!-- Tombol Aksi -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <button id="btn-refresh" type="button"
+                class="flex items-center justify-center px-2 py-1 text-sm border border-blue-600 rounded group hover:bg-blue-700">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round"
+                 class="mr-1 text-blue-600 group-hover:text-white">
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                <path d="M8 16H3v5"></path>
+            </svg>
+            <span class="group-hover:text-white">Refresh</span>
+        </button>
+
+        <button id="btn-export-filter" type="button"
+                class="flex items-center justify-center px-2 py-1 text-sm border border-green-600 rounded group hover:bg-green-700">
+            <!-- optional: export berdasarkan filter; butuh endpoint POST ExportCsv -->
+            <span class="text-green-600 group-hover:text-white">Export (Filter)</span>
+        </button>
+    </div>
+</div>
+
+<div class="overflow-x-auto">
+    <table id="example" class="display stripe hover w-full">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Aksi</th>
+                <th>Status</th>
+                <th>Nama Vendor</th>
+                <th>Total PO</th>
+                <th>Total Hutang (Rp)</th>
+                <th>Sisa Hutang (Rp)</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<!-- ====== FORMS TERSEMBUNYI (untuk POST tanpa querystring) ====== -->
+<form id="form-goto-detail" method="post" action="@Url.Action("VendorDetail","KartuHutang")" class="hidden">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="vendorId" id="detail-vendorId" />
+</form>
+
+<form id="form-export-vendor" method="post" action="@Url.Action("ExportExcel","KartuHutang")" class="hidden">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="vendorId" id="export-vendorId" />
+</form>
+
+<form id="form-export-filter" method="post" action="@Url.Action("ExportCsv","KartuHutang")" class="hidden">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="start" id="export-start" />
+    <input type="hidden" name="end" id="export-end" />
+    <input type="hidden" name="kategori" id="export-kategori" />
+    <input type="hidden" name="status" id="export-status" />
+</form>
+
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // ====== Tanggal default (1st of month - today) ======
+            const now = new Date();
+            const startDefault = new Date(now.getFullYear(), now.getMonth(), 1);
+            const endDefault = now;
+
+            const fpStart = flatpickr("#start-date", {
+                dateFormat: "Y-m-d", defaultDate: startDefault, allowInput: false
+            });
+            const fpEnd = flatpickr("#end-date", {
+                dateFormat: "Y-m-d", defaultDate: endDefault, allowInput: false
+            });
+
+            // ====== Load Kategori via endpoint ======
+            fetch('@Url.Action("GetKategori", "KartuHutang")')
+                .then(r => r.ok ? r.json() : [])
+                .then(list => {
+                    const sel = document.getElementById('filterKategori');
+                    for (let i = sel.options.length - 1; i >= 1; i--) sel.remove(i);
+                    (list || []).forEach(x => {
+                        const opt = document.createElement('option');
+                        opt.value = x.value || x.text || '';
+                        opt.textContent = x.text || '(Tanpa Kategori)';
+                        sel.appendChild(opt);
+                    });
+                })
+                .catch(()=>{});
+
+            // ====== Helper Rupiah ======
+            function formatRp(n){
+                const x = typeof n==='number' ? n : parseFloat(n||0);
+                if (isNaN(x)) return '-';
+                return x.toLocaleString('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0});
+            }
+
+            // ====== DataTable ======
+            const table = $('#example').DataTable({
+                processing: true,
+                serverSide: false,
+                searching: false,
+                ordering: false,
+                paging: true,
+                ajax: {
+                    url: '@Url.Action("GetData", "KartuHutang")',
+                    data: function (d) {
+                        d.start = document.getElementById('start-date').value || null;
+                        d.end = document.getElementById('end-date').value || null;
+                        d.kategori = document.getElementById('filterKategori').value || null;
+                        d.status = document.getElementById('filterStatus').value || "APPR";
+                    },
+                    dataSrc: 'data'
+                },
+                columns: [
+                    {
+                        data: null, className: "text-center",
+                        render: function (data, type, row, meta) { return meta.row + 1; },
+                        width: "50px"
+                    },
+                    {
+                        data: null, orderable:false, searchable:false,
+                        render: function (row) {
+                            return `
+                              <div class="flex gap-2">
+                                <button class="px-2 py-1 border rounded text-xs hover:bg-slate-50"
+                                        data-vendor="${row.vendorId || ''}"
+                                        onclick="gotoDetail(this)">Detail</button>
+                                <button class="px-2 py-1 border rounded text-xs hover:bg-green-50"
+                                        data-vendor="${row.vendorId || ''}"
+                                        onclick="exportVendor(this)">Export</button>
+                              </div>`;
+                        }
+                    },
+                    { data: 'status', className: "text-center" },
+                    { data: 'vendorName' },
+                    { data: 'totalPO', className: "text-right" },
+                    {
+                        data: 'totalHutang', className: "text-right",
+                        render: function (val) { return formatRp(val); }
+                    },
+                    {
+                        data: 'sisaHutang', className: "text-right",
+                        render: function (val) { return formatRp(val); }
+                    }
+                ]
+            });
+
+            // ====== Event: Refresh / filter berubah ======
+            document.getElementById('btn-refresh').addEventListener('click', function () {
+                table.ajax.reload(null, false);
+            });
+            document.getElementById('filterKategori').addEventListener('change', () => table.ajax.reload(null, false));
+            document.getElementById('filterStatus').addEventListener('change', () => table.ajax.reload(null, false));
+
+            // ====== Export by Filter (POST form, tanpa querystring) ======
+            document.getElementById('btn-export-filter').addEventListener('click', function(){
+                document.getElementById('export-start').value = document.getElementById('start-date').value || "";
+                document.getElementById('export-end').value = document.getElementById('end-date').value || "";
+                document.getElementById('export-kategori').value = document.getElementById('filterKategori').value || "";
+                document.getElementById('export-status').value = document.getElementById('filterStatus').value || "APPR";
+                document.getElementById('form-export-filter').submit();
+            });
+        });
+
+        // ====== Handler tombol aksi per baris (POST body, no querystring) ======
+        function gotoDetail(btn){
+            const vendorId = btn.getAttribute('data-vendor');
+            if(!vendorId){ alert('VendorId tidak tersedia'); return; }
+            document.getElementById('detail-vendorId').value = vendorId;
+            document.getElementById('form-goto-detail').submit();
+        }
+        function exportVendor(btn){
+            const vendorId = btn.getAttribute('data-vendor');
+            if(!vendorId){ alert('VendorId tidak tersedia'); return; }
+            document.getElementById('export-vendorId').value = vendorId;
+            document.getElementById('form-export-vendor').submit();
+        }
+    </script>
+

@@ -131,7 +131,41 @@
                     { data: 'tipeDisplay' },
                     { data: 'kuantitas' },
                     { data: 'satuanDisplay' },
-                ]
+
+                ],
+                           columnControl: [
+            {
+                target: 0,
+                content: ['orderStatus']
+            },
+            {
+                target: 1,
+                content: ['searchText']
+            }
+        ],
+                 columnDefs: [
+                    {
+                           // kolom Status lebih lebar
+
+                        targets: [0, 1],
+                        columnControl:
+                        [
+                        {
+                            target: 0,
+                            content: false
+                        },
+                        {
+                            target: 1,
+                            content: false
+                        }
+                        ]
+
+
+                    }
+                ],
+        ordering: {
+            indicators: false
+            },
             });
         });
 

@@ -4,10 +4,13 @@ using PRPO.Infrastructure.Data;
 using PRPO.Core.Entities;
 using PRPO.Helpers;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 
 
 namespace PRPO.Controllers
 {
+    [Authorize]
+
     [Route("MSVendor")]
 
     public class MSVendorController : Controller

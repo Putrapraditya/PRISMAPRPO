@@ -1,6 +1,6 @@
 ﻿@{
     Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewData["Title"] = "Manajemen Upah";
+    ViewData["Title"] = "Detail BOP";
 }
 
 
@@ -90,11 +90,11 @@
 
     <!-- Table Section -->
     <div class="bg-white p-4 rounded-lg shadow">
-        <table id="detailTable" class="display w-full border">
+        <table id="detailTable" class=" table table-striped table-bordered">
             <thead>
                 <tr>
                     <th>No</th>
-                    <th></th>
+                    <th>No RAB</th>
                     <th>Tahap</th>
                     <th>uraian pekerjaan</th>
                     <th>Uraian Material</th>
@@ -139,6 +139,8 @@
                 // --- Inisialisasi DataTable saat DOM siap ---
                 $(document).ready(function () {
                     table = $('#detailTable').DataTable({
+                        scrollX: true,
+                        Response: true,
                        ajax: {
                 url: '@Url.Action("getdatadetailBOP", "BiayaOperasional", new { id = ViewBag.bopId })',
         // ganti dengan url endpoint Anda

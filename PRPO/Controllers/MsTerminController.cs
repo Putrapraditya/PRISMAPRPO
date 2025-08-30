@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PRPO.Core.Entities;
 using PRPO.Infrastructure.Data;
@@ -6,6 +7,8 @@ using System.Reflection.PortableExecutable;
 
 namespace PRPO.Controllers
 {
+    [Authorize]
+
     public class MsTerminController : Controller
     {
         private readonly AppDbContext _context;

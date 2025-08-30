@@ -1,6 +1,6 @@
 ﻿@{
     Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewData["Title"] = "Manajemen Upah";
+    ViewData["Title"] = "Aprpoval 2 BOP";
 }
 
 
@@ -133,7 +133,7 @@
                              <i data-lucide="eye"></i>
                          </button>
                      </a>
-                      <a href="#">
+                      <a href="@Url.Action("GenerateBopPDF", "BiayaOperasional")/${data}">
                          <button type="button" class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
                              <i data-lucide="download"></i>
                          </button>
@@ -201,15 +201,13 @@
                 ],
         ordering: {
             indicators: false
-            },
-                pageLength: 10,
-                language: {
-                    emptyTable: "Belum ada data BOP"
-                }
+            }
             });
         });
 
-      
+        $('#btnRefresh').on('click', () => {
+                 table.ajax.url(buildUrl()).load();
+             });
            $('#example').on('draw.dt', function () {
             lucide.createIcons();
         });

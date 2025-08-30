@@ -18,9 +18,8 @@ namespace PRPO.Core.Entities
         [Required(ErrorMessage = "RAB wajib dipilih.")]
         public Guid No_RAB { get; set; }
 
-        [Required(ErrorMessage = "Nama proyek wajib diisi.")]
         [StringLength(255)]
-        public string Nama_proyek { get; set; } = string.Empty;
+        public string? Nama_proyek { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Kategori BA wajib dipilih.")]
         public Guid Keterangan_BA { get; set; }
@@ -40,7 +39,7 @@ namespace PRPO.Core.Entities
         public string Kronologi { get; set; } = string.Empty;
 
         [StringLength(5)]
-        public string Status { get; set; }
+        public string? Status { get; set; }
 
         public bool IsActive { get; set; }
 
@@ -72,13 +71,13 @@ namespace PRPO.Core.Entities
 
         // Navigasi ke entitas Rab
         [ForeignKey(nameof(No_RAB))]
-        public virtual Rab Rab { get; set; } 
+        public virtual Rab? Rab { get; set; } 
 
         [ForeignKey(nameof(Nama_proyek))]
-        public virtual MsProyek Proyek { get; set; } 
+        public virtual MsProyek? Proyek { get; set; } 
         
         [ForeignKey(nameof(Keterangan_BA))]
-        public virtual LookupDetail KeteranganBA { get; set; }
+        public virtual LookupDetail? KeteranganBA { get; set; }
 
 
         }

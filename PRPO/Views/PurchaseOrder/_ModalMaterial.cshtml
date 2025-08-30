@@ -1,0 +1,41 @@
+﻿<!-- Modal -->
+<div id="materialPickerModal"
+     class="fixed inset-0 z-[1000] hidden items-center justify-center">
+    <!-- backdrop -->
+    <div class="absolute inset-0 bg-black/40" data-close></div>
+
+    <!-- panel -->
+    <div class="relative bg-white rounded-xl shadow-xl w-[95vw] max-w-6xl p-5
+              focus:outline-none"
+         role="dialog" aria-modal="true" aria-labelledby="materialPickerTitle"
+         tabindex="-1">
+        <div class="flex items-center justify-between mb-4">
+            <h3 id="materialPickerTitle" class="text-lg font-semibold">Pilih Material dari RAB</h3>
+            <button class="p-2 rounded-md hover:bg-gray-100" data-close aria-label="Tutup">
+                ✕
+            </button>
+        </div>
+
+        <div class="overflow-auto">
+            <table id="materialPickerTable" class="min-w-full w-full text-sm display" style="width:100%">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-3 py-2 text-left font-semibold">Kode</th>
+                        <th class="px-3 py-2 text-left font-semibold">Nama Barang</th>
+                        <th class="px-3 py-2 text-left font-semibold">Group</th>
+                        <th class="px-3 py-2 text-left font-semibold">Satuan</th>
+                        <th class="px-3 py-2 text-left font-semibold">Tipe</th>
+                        <th class="px-3 py-2 text-left font-semibold">Merk</th>
+                        <th class="px-3 py-2 text-left font-semibold">Kuantitas</th>
+                        <th class="px-3 py-2 text-left font-semibold">Harga Satuan</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="mt-4 flex justify-end">
+            <button class="px-4 py-2 rounded-md border" data-close>Tutup</button>
+        </div>
+    </div>
+</div>

@@ -1,6 +1,6 @@
 ﻿@{
     Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewData["Title"] = "Manajemen Upah";
+    ViewData["Title"] = "Tambah Data BOP";
 }
 @section head {
     <style>
@@ -271,12 +271,10 @@
     <script src="https://unpkg.com/filepond/dist/filepond.js"></script>
 
     <script>
-                // --- Variabel Global ---
-                let tempData = []; // Menyimpan data sementara
-                let table;         // Menyimpan instance DataTable
+                let tempData = []; 
+                let table;         
                 const url = '@Url.Action("getdatadetailBOP", "BiayaOperasional")';
                 
-                // --- Inisialisasi DataTable saat DOM siap ---
                 $(document).ready(function () {
                     table = $('#detailTable').DataTable({
                         scrollX: true,
@@ -285,8 +283,20 @@
                 dataSrc: 'data'
         },
         columns: [
-            { data: null, render: (data, type, row, meta) => meta.row + 1 },       // No
-            { data: null, defaultContent: '' },                                    // kolom kosong
+            { data: null, render: (data, type, row, meta) => meta.row + 1 },    
+             {
+                    data: null,
+                    render: (data, type, row) => {
+                                const id = row.id;
+
+                        return `
+                            <button type="button" title="Delete (DEL)"
+                  class="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg"
+                  onclick="confirmDelete('${id}')">
+            <i data-lucide="trash-2"></i>
+          </button>`;
+                    }
+                },
             { data: 'noRAB' },
             { data: 'tahap' },
             { data: 'uraianPekerjaan'},
@@ -350,8 +360,21 @@
             table.ajax.reload(null, false);
         };                });
 
-           
 
+              $('#detailTable').on('draw.dt', function () {
+            lucide.createIcons();
+        });
+           
+            function confirmDelete(id) {
+          AppHelpers.confirmAction({
+            url: '@Url.Action("Delete", "BiayaOperasional")' + '/' + id,
+            text: "Status Detail BOP akan diubah menjadi 'DEL'.",
+            confirmButtonText: 'Ya, Hapus!',
+            onSuccess: function () {
+              refreshTable();
+            }
+          });
+        }
              
     </script>
     <!-- Uraian Material -->

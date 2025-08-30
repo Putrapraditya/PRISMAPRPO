@@ -1,0 +1,145 @@
+﻿@model PRPO.Core.Entities.TrStockOpnameHdr
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Detail Stock Opname";
+}
+
+<main class="mx-auto p-4 md:p-6">
+    <div class="mb-4">
+        <h1 class="text-2xl font-semibold">Detail Stock Opname</h1>
+        <p class="text-sm text-slate-500">Lihat informasi lengkap</p>
+    </div>
+
+    <!-- Header info -->
+    <section class="mb-4 rounded-2xl border bg-white p-4 shadow-sm">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+                <div class="text-xs text-slate-500">Nomor SO</div>
+                <div class="font-medium">@Model.NoSO</div>
+            </div>
+            <div>
+                <div class="text-xs text-slate-500">Tanggal SO</div>
+                <div class="font-medium">@Model.TglSO.ToString("dd/MM/yyyy")</div>
+            </div>
+            <div>
+                <div class="text-xs text-slate-500">Proyek</div>
+                <div class="font-medium">@ViewBag.NamaProyek</div>
+            </div>
+            <div>
+                <div class="text-xs text-slate-500">Gudang</div>
+                <div class="font-medium">@ViewBag.NamaGudang</div>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.SOBA))
+        {
+            <div class="mt-3">
+                <a href="@Url.Content("~/" + Model.SOBA)" target="_blank"
+                   class="inline-flex items-center rounded-xl border border-emerald-600 bg-white px-3 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-50">
+                    Preview BA
+                </a>
+            </div>
+        }
+    </section>
+
+    <!-- Detail table -->
+    <section class="overflow-x-auto rounded-2xl border bg-white shadow-sm">
+        <table id="detail-so-table" class="min-w-[1000px] w-full border-separate border-spacing-0 display">
+            <thead>
+                <tr class="bg-slate-100 text-left text-xs font-semibold text-slate-600">
+                    <th class="px-3 py-2">No</th>
+                    <th class="px-3 py-2">Kode</th>
+                    <th class="px-3 py-2">Material</th>
+                    <th class="px-3 py-2">Stock Sistem</th>
+                    <th class="px-3 py-2">Stock Actual</th>
+                    <th class="px-3 py-2">Selisih</th>
+                    <th class="px-3 py-2">Keterangan</th>
+                    <th class="px-3 py-2">Bukti Fisik</th>
+                </tr>
+            </thead>
+            <tbody class="text-sm">
+                @foreach (var d in Model.Details)
+                {
+                    <tr>
+                        <td class="px-3 py-2"></td> <!-- nomor otomatis oleh DataTables -->
+                        <td class="px-3 py-2">@d.MaterialId</td>
+                        <td class="px-3 py-2">@(d.Header?.NoSO)</td>
+                        <td class="px-3 py-2 text-right">@d.StockSystem</td>
+                        <td class="px-3 py-2 text-right">@d.StockActual</td>
+                        <td class="px-3 py-2 text-right">@d.Selisih</td>
+                        <td class="px-3 py-2">@d.Keterangan</td>
+                        <td class="px-3 py-2">
+                            @if (!string.IsNullOrEmpty(d.BuktiFisik))
+                            {
+                                <a href="@Url.Content("~/" + d.BuktiFisik)" target="_blank"
+                                   class="text-sky-600 underline">Preview</a>
+                            }
+                            else
+                            {
+                                <span class="text-slate-400">-</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+
+    <div class="mt-6 flex justify-end">
+        <a href="@Url.Action("Index","StokOpname")"
+           class="rounded-xl bg-slate-600 px-4 py-2 text-white hover:bg-slate-700">Kembali</a>
+    </div>
+</main>
+<script>
+    $(function () {
+      const dt = $('#detail-so-table').DataTable({
+        scrollX: true, 
+         columnControl: [
+            {
+                target: 0,
+                content: ['orderStatus']
+            },
+            {
+                target: 1,
+                content: ['searchText']
+            }
+        ],
+                 columnDefs: [
+                    {
+
+
+                        targets: [0, 1],
+                        columnControl:
+                        [
+                        {
+                            target: 0,
+                            content: false
+                        },
+                        {
+                            target: 1,
+                            content: false
+                        }
+                        ]
+
+
+                    }
+                ],
+        ordering: {
+            indicators: false
+            },
+        drawCallback: function () {
+          if (window.lucide && lucide.createIcons) lucide.createIcons();
+        }
+      });
+
+      // Auto numbering pada kolom "No"
+      dt.on('order.dt search.dt draw.dt', function () {
+        let i = 1;
+        dt.cells(null, 0, { search: 'applied', order: 'applied' })
+          .every(function () {
+            this.data(i++);
+          });
+      }).draw();
+    });
+</script>
+

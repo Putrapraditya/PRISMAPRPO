@@ -23,6 +23,7 @@ namespace PRPO.Infrastructure.Data
         public DbSet<MsUpah> MsUpahs { get; set; }
         public DbSet<MsSewa> MsSewas { get; set; }
         public DbSet<MSInfrastruktur> MSInfrastrukturs { get; set; }
+        public DbSet<MSInfrastruktursaldo> MSInfrastruktursaldos { get; set; }
         public DbSet<MsTerminHdr> MsTerminHdrs { get; set; }
         public DbSet<MsTerminDtl> MsTerminDtls { get; set; }
 
@@ -43,6 +44,25 @@ namespace PRPO.Infrastructure.Data
 
         public DbSet<TrPOHdr> TrPOHdrs { get; set; }
         public DbSet<TrPODtl> TrPODtls { get; set; }
+
+
+        public DbSet<TrTTBHdr> TrTTBHdrs{ get; set; }
+        public DbSet<TrTTBDtl> TrTTBDtls { get; set; }
+
+
+
+        public DbSet<TrPOPayment> TrPOPayments { get; set; }
+
+
+        public DbSet<MsJadwalHdr> MsJadwalHdrs { get; set; }
+        public DbSet<MsJadwalDtl> MsJadwalDtls { get; set; }
+
+
+        public DbSet<TrStockOpnameHdr> TrStockOpnameHdrs { get; set; }
+        public DbSet<TrStockOpnameDtl> TrStockOpnameDtls { get; set; }
+
+        public DbSet<TrPemakaianBarangHdr> TrPemakaianBarangHdrs { get; set; }
+        public DbSet<TrPemakaianBarangDtl> TrPemakaianBarangDtls { get; set; }
 
         //utility
         public DbSet<UtilGroupMenu> UtilGroupMenus { get; set; }
@@ -69,6 +89,16 @@ namespace PRPO.Infrastructure.Data
         .HasOne(m => m.MenuControl)
         .WithOne(mc => mc.Menu)
         .HasForeignKey<UtilMenuControl>(mc => mc.KodeMenu);
+
+            modelBuilder.Entity<MsJadwalHdr>()
+          .HasIndex(h => h.NomorJadwal)
+          .IsUnique();
+
+            modelBuilder.Entity<MsJadwalDtl>()
+                .HasOne(d => d.JadwalHdr)
+                .WithMany(h => h.Details)
+                .HasForeignKey(d => d.JadwalHdrId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             base.OnModelCreating(modelBuilder);
         }

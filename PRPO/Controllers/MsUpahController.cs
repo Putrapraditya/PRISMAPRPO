@@ -7,9 +7,12 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using PRPO.Helpers;
 using Azure.Core;
 using PRPO.Middlewares;
+using Microsoft.AspNetCore.Authorization;
 
 namespace PRPO.Controllers
 {
+    [Authorize]
+
     public class MsUpahController : Controller
     {
         private readonly AppDbContext _context;

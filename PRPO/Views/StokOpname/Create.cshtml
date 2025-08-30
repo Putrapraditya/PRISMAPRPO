@@ -1,0 +1,284 @@
+﻿@using Microsoft.AspNetCore.Antiforgery
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Stok Opname";
+
+    var tokens = Antiforgery.GetAndStoreTokens(Context);
+    var csrf = tokens.RequestToken ?? "";
+}
+
+    <main class="mx-auto p-4 md:p-6">
+        <div class="mb-4">
+            <h1 class="text-2xl font-semibold">Tambah Data SO</h1>
+            <p class="text-sm text-slate-500">Tambah Detail Stock Opname</p>
+        </div>
+
+        <!-- Header/Info -->
+        <section class="mb-4 rounded-2xl border bg-white p-4 shadow-sm">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="space-y-1">
+                    <div class="text-xs font-medium text-slate-500">Nama Proyek</div>
+                    <div class="font-medium">@ViewBag.NamaProyek</div>
+                </div>
+                <div class="space-y-1">
+                    <div class="text-xs font-medium text-slate-500">Nomor SO</div>
+                    <div class="font-medium">Auto Generate</div>
+                </div>
+                <div class="space-y-1">
+                    <div class="text-xs font-medium text-slate-500">Gudang</div>
+                    <div class="font-medium">@ViewBag.NamaGudang</div>
+                </div>
+                <div class="space-y-1">
+                    <div class="text-xs font-medium text-slate-500">Tanggal SO</div>
+                    <div class="font-medium">Auto Generate (Today)</div>
+                </div>
+            </div>
+
+            <div class="mt-4 flex items-center gap-3">
+                <span class="text-sm text-slate-600">Upload BA (jika ada selisih):</span>
+                <label class="inline-flex cursor-pointer items-center rounded-xl border border-sky-600 bg-white px-3 py-2 text-sm font-medium text-sky-700 hover:bg-sky-50">
+                    <input id="baFile" name="baFile" type="file" class="hidden" accept=".jpg,.jpeg,.png,.pdf" />
+                    <svg xmlns="http://www.w3.org/2000/svg" class="mr-2 h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a4 4 0 00-4 4v5a2 2 0 11-4 0V7a8 8 0 1116 0v5a6 6 0 01-6 6H7a1 1 0 110-2h7a4 4 0 004-4V7a4 4 0 00-4-4z" /></svg>
+                    Upload BA
+                </label>
+                <span id="baFileName" class="text-xs text-slate-500"></span>
+            </div>
+        </section>
+
+        <!-- Table -->
+        <section class="overflow-x-auto rounded-2xl border bg-white shadow-sm">
+            <table id="table" class="min-w-[1100px] w-full border-separate border-spacing-0">
+                <thead>
+                    <tr class="bg-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
+                        <th class="sticky-col z-10 border-b px-3 py-3">No</th>
+                        <th class="border-b px-3 py-3">Kode Material</th>
+                        <th class="border-b px-3 py-3">Material</th>
+                        <th class="border-b px-3 py-3">Grup</th>
+                        <th class="border-b px-3 py-3">Tipe</th>
+                        <th class="border-b px-3 py-3">Satuan</th>
+                        <th class="border-b px-3 py-3 text-right">Stock Sistem</th>
+                        <th class="border-b px-3 py-3">Stock Actual</th>
+                        <th class="border-b px-3 py-3 text-right">Selisih</th>
+                        <th class="border-b px-3 py-3">Keterangan Selisih</th>
+                        <th class="border-b px-3 py-3">Bukti Fisik</th>
+                    </tr>
+                </thead>
+                <tbody class="text-sm"></tbody>
+            </table>
+        </section>
+
+        <!-- Actions -->
+        <div class="mt-6 flex justify-end gap-3">
+            <button id="btnSave" class="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-white shadow-sm hover:bg-sky-700 focus:outline-none">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H7a2 2 0 00-2 2v14l7-3 7 3V5a2 2 0 00-2-2z" /></svg>
+                Save
+            </button>
+            <button id="btnClose" class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-white shadow-sm hover:bg-rose-700 focus:outline-none">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18L18 6M6 6l12 12" /></svg>
+                Close
+            </button>
+        </div>
+    </main>
+    <script>
+        (function () {
+          const CSRF   = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+          const urlList= '@Url.Action("GetdatamsinfraList", "StokOpname")';
+          const urlSave= '@Url.Action("Save", "StokOpname")';
+          const nfID   = new Intl.NumberFormat('id-ID');
+
+          const baInput = document.getElementById('baFile');
+          const baName  = document.getElementById('baFileName');
+          if (baInput) {
+            baInput.addEventListener('change', function () {
+              baName && (baName.textContent = this.files?.length ? this.files[0].name : '');
+            });
+          }
+
+          const dt = $('#table').DataTable({
+            ajax: {
+              url: urlList,
+              dataSrc: function (json) {
+                if (Array.isArray(json)) return json;
+                if (json && Array.isArray(json.data)) return json.data;
+                console.error('Response tidak sesuai ekspektasi:', json);
+                return [];
+              },
+              error: function (xhr) {
+                console.error('AJAX error:', xhr.status, xhr.responseText);
+                alert('Gagal memuat data.');
+              }
+            },
+            processing: true,
+            paging: true,
+            pageLength: 10,
+            ordering: true,
+            order: [[2, 'asc']],
+            columns: [
+              { data: null, className: 'sticky-col px-3 py-3', render: (d,t,r,m)=> m.row + 1 },
+              { data: 'kode',         className: 'px-3 py-3' },
+              { data: 'namaBarang',   className: 'px-3 py-3' },
+              { data: 'groupDisplay', className: 'px-3 py-3', defaultContent: '-' },
+              { data: 'tipeDisplay',  className: 'px-3 py-3', defaultContent: '-' },
+              { data: 'satuanDisplay',className: 'px-3 py-3', defaultContent: '-' },
+              {
+                data: 'stok',
+                className: 'px-3 py-3 text-right',
+                render: d => nfID.format(d ?? 0)
+              },
+              {
+                data: null,
+                className: 'px-3 py-3',
+                render: (data,type,row) => {
+                  const stokSys = row.stok ?? 0;
+                  return `
+                    <input type="number" step="0.001" min="0"
+                      class="input-actual w-32 rounded border border-slate-200 px-2 py-1 text-right"
+                      data-stok-sistem="${stokSys}" placeholder="0" />
+                  `;
+                }
+              },
+              {
+                data: null,
+                className: 'px-3 py-3 text-right',
+                render: () => `<span class="cell-selisih">0</span>`
+              },
+              {
+                data: null,
+                className: 'px-3 py-3',
+                render: () => `<input type="text" class="input-ket w-64 rounded border border-slate-200 px-2 py-1" placeholder="Keterangan..." />`
+              },
+              {
+                data: null,
+                className: 'px-3 py-3',
+                render: () => `
+                  <input type="file" class="input-file block w-56 text-sm" accept=".jpg,.jpeg,.png,.pdf" />
+                  <small class="text-[11px] text-slate-500">Wajib jika selisih ≠ 0</small>
+                `
+              },
+            ],
+            createdRow: function (row, data) {
+              row.dataset.kode = data.kode || '';
+            },
+            drawCallback: function () {
+              $('#table .input-actual').off('input').on('input', function () {
+                const $row = $(this).closest('tr');
+                const stokSistem = parseFloat(this.dataset.stokSistem || '0');
+                const actual     = parseFloat(this.value || '0');
+                const selisih    = (actual - stokSistem);
+
+                $row.find('.cell-selisih').text(
+                  Number.isFinite(selisih) ? nfID.format(selisih) : '0'
+                );
+
+                if (Number.isFinite(selisih) && selisih !== 0) {
+                  $row.addClass('diff-required');
+                } else {
+                  $row.removeClass('diff-required');
+                }
+              });
+            }
+          });
+
+          // SAVE
+          document.getElementById('btnSave')?.addEventListener('click', function () {
+            const formData = new FormData();
+            if (CSRF) formData.append('__RequestVerificationToken', CSRF);
+
+            if (baInput?.files?.length > 0) {
+              formData.append('baFile', baInput.files[0]);
+            }
+
+            const prevLen  = dt.page.len();
+            const prevPage = dt.page();
+
+            dt.one('draw', function () {
+              const items = [];
+              let missingProofCount = 0;
+
+              dt.rows().every(function () {
+                const rowNode = this.node();
+                if (!rowNode) return; 
+
+                const data = this.data() || {};
+                const kode = data.kode || '';
+                const stokSistem = Number(data.stok ?? 0);
+
+                const inputActual = rowNode.querySelector('.input-actual');
+                const inputKet    = rowNode.querySelector('.input-ket');
+                const inputFile   = rowNode.querySelector('.input-file');
+
+                const actual  = Number(inputActual?.value || 0);
+                const selisih = actual - stokSistem;
+                const ket     = (inputKet?.value || '').trim();
+
+                if (selisih !== 0) {
+                  if (!(inputFile && inputFile.files && inputFile.files.length > 0)) {
+                    missingProofCount++;
+                    inputFile?.classList.add('file-missing');
+                  } else {
+                    inputFile?.classList.remove('file-missing');
+                  }
+                } else {
+                  inputFile?.classList.remove('file-missing');
+                }
+
+                items.push({
+                  kode,
+                  stockSistem: stokSistem,
+                  stockActual: actual,
+                  selisih,
+                  keterangan: ket
+                });
+
+                if (inputFile && inputFile.files && inputFile.files.length > 0) {
+                  formData.append(`files_${kode}`, inputFile.files[0]);
+                }
+              });
+
+              if (items.length === 0) {
+            showToast('Tidak ada item untuk disimpan.','error');
+                restorePaging();
+                return;
+              }
+
+              if (missingProofCount > 0) {
+                const ok = confirm(`Ada ${missingProofCount} baris selisih tanpa bukti fisik. Lanjutkan?`);
+                if (!ok) {
+                  restorePaging();
+                  return;
+                }
+              }
+
+              formData.append('items', JSON.stringify(items));
+
+              fetch(urlSave, {
+                method: 'POST',
+                headers: CSRF ? { 'RequestVerificationToken': CSRF } : {},
+                body: formData
+              })
+              .then(r => r.json())
+              .catch(err => {
+                console.error(err);
+            showToast('Terjadi kesalahan saat menyimpan.','error');
+              })
+              .finally(() => {
+                restorePaging();
+              });
+
+              function restorePaging() {
+                dt.page.len(prevLen).draw(false);
+                dt.one('draw', function () { dt.page(prevPage).draw(false); });
+              }
+            });
+
+            dt.page.len(-1).draw();
+          });
+
+          // CLOSE
+          document.getElementById('btnClose')?.addEventListener('click', function () {
+            history.back();
+          });
+        })();
+    </script>

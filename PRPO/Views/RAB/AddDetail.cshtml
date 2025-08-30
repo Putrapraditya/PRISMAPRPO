@@ -1,6 +1,6 @@
 ﻿@{
     Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewData["Title"] = "Manajemen Upah";
+    ViewData["Title"] = "Tambah Detail RAB";
 }
 @model PRPO.Core.Entities.RabDetail
 
@@ -271,15 +271,12 @@
         });
     </script>
     <script>
-                /* ---- AUTO-SET TIPE MATERIAL BERDASARKAN JENIS ---- */
         document.getElementById("jenis").addEventListener("change", function () {
             const jenis = this.value;
             const tipeMaterial = document.getElementById("tipe-material");
 
-            // Reset dulu nilainya
             tipeMaterial.value = "";
 
-            // Sesuaikan tipe material berdasarkan jenis
             switch (jenis) {
                 case "PO":
                     tipeMaterial.value = "Bahan";
@@ -292,14 +289,12 @@
                     break;
             }
 
-            // Trigger event 'change' agar logika disable/enable & reset field berjalan
             const event = new Event("change", { bubbles: true });
             tipeMaterial.dispatchEvent(event);
         });
 
         lucide.createIcons();
 
-        // Modal functions for Pekerjaan
         function openPekerjaanModal() {
             document.getElementById('pekerjaan-modal').classList.remove('hidden');
         }
@@ -314,7 +309,6 @@
 
             const tipeMaterial = document.getElementById("tipe-material").value;
 
-            // Hanya isi jika tipe material adalah "Upah" atau "Ops"
             if (tipeMaterial === "Upah" ) {
                 fetch(`@Url.Action("GetPekerjaanById", "Rancangan-Anggaran-Biaya")?id=${id}`)
                     .then(res => res.json())
@@ -350,7 +344,7 @@
                 });
             }, 120);
 
-            searchInput.removeEventListener('keyup', doFilter); // prevent multiple bind saat open modal berkali-kali
+            searchInput.removeEventListener('keyup', doFilter); 
             searchInput.addEventListener('keyup', doFilter);
 
             if (clearBtn) {
@@ -362,7 +356,6 @@
             }
         }
 
-        // === Modifikasi openMaterialModal agar set data-text di setiap row ===
         function openMaterialModal() {
             const jenis = document.getElementById("jenis").value;
             const modalTitle = document.getElementById("modal-title");
@@ -391,7 +384,6 @@
                 return;
             }
 
-            // Header
             const trHead = document.createElement("tr");
             cols.forEach(c => {
                 const th = document.createElement("th");
@@ -401,7 +393,6 @@
             });
             thead.appendChild(trHead);
 
-            // Body
             data.forEach(item => {
                 const tr = document.createElement("tr");
                 tr.className = "cursor-pointer hover:bg-blue-50";
@@ -416,7 +407,6 @@
                         <td class="px-4 py-3 whitespace-nowrap text-sm">${item.tipeId}</td>
                         <td class="px-4 py-3 whitespace-nowrap text-sm">${item.merkId}</td>
                     `;
-                    // gabungkan teks untuk keperluan search
                     tr.setAttribute('data-text', [
                         item.kodeBarang, item.namaBarang, item.groupId, item.satuanId, item.tipeId, item.merkId
                     ].filter(Boolean).join(' ').trim());

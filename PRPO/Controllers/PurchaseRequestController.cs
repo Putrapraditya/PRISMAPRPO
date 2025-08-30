@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +17,8 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace PRPO.Controllers
 {
+    [Authorize]
+
     [Route("purchaseRequest")]
     public class PurchaseRequestController : Controller
     {

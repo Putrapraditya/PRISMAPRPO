@@ -1,0 +1,282 @@
+﻿@{
+    ViewData["Title"] = "Tambah Detail PB";
+}
+
+
+
+
+
+
+
+<main class="mx-auto p-4 md:p-6">
+    <div class="mb-4 flex items-center justify-between">
+        <div>
+            <h1 class="text-xl md:text-2xl font-semibold text-gray-900">Tambah Data Pengajuan PO</h1>
+            <p class="text-sm text-gray-500">Tambah Detail Purchase Order</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- INFO UMUM -->
+        <section class="lg:col-span-1 bg-white border rounded-xl shadow-sm">
+            <header class="px-4 py-3 border-b flex items-center gap-2">
+                <i data-lucide="info" class="w-5 h-5 text-blue-600"></i>
+                <h2 class="font-semibold">Informasi Umum PO</h2>
+            </header>
+            <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Nama Proyek</label>
+                    <div class="w-full px-3 py-2">@User.FindFirst("NamaProyek")?.Value</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Nomor PB</label>
+                    <div class="w-full px-3 py-2">@ViewBag.NoPB</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Nama Mandor Pemnerima</label>
+                    <input id="noRab" type="text" class="w-full rounded-lg border-gray-300" value="-" disabled />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">tanggal Pemakaian Barang</label>
+                    <div class="w-full  px-3 py-2">@ViewBag.TanggalPemakaian</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">No RAB</label>
+                    <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.norab</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Katerangan</label>
+                    <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.keterangan</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Tipe Pemakaian Barang</label>
+                    <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.TipePemakaian</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Tahap</label>
+                    <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.Tahap</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Kategori</label>
+                    <div class="w-full rounded-lg border border-gray-300 px-3 py-2">@ViewBag.Kategori</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Blok</label>
+                    <input id="waVendor" type="text" class="w-full rounded-lg border-gray-300" value="@ViewBag.Blok" disabled />
+                </div>
+            </div>
+        </section>
+
+        <!-- FORM DETAIL + RINGKASAN -->
+        <div class="lg:col-span-2">
+            <section class="bg-white border rounded-xl shadow-sm">
+                <header class="px-4 py-3 border-b flex items-center gap-2">
+                    <i data-lucide="list-plus" class="w-5 h-5 text-blue-600"></i>
+                    <h2 class="font-semibold">Informasi Detail PO</h2>
+                </header>
+
+                <!-- PENTING: asp-route-d gunakan ViewBag.Id -->
+                <div class="px-4 py-3">
+                    <!-- Hidden yang dipost -->
+                    <input type="hidden" id="Uraian_Material" name="Uraian_Material" />
+                    <input type="hidden" id="TotalLineRaw" name="TotalLineRaw" value="0" />
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        @{
+                            Guid? buktiId = ViewBag.BuktiSerahTerima as Guid?;
+                            Guid? selfieId = ViewBag.SelfieIdCard as Guid?;
+                            Guid? materialId = ViewBag.FotoMaterial as Guid?;
+                            Guid? lainnyaId = ViewBag.FotoLainnya as Guid?;
+
+                            string btn = "w-full rounded-lg border border-gray-300 bg-blue-50 px-3 py-2 text-left";
+                            string btnD = "w-full rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-left opacity-60 cursor-not-allowed";
+                        }
+                        <!-- Bukti Serah Terima -->
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Bukti Serah Terima</label>
+                            @if (buktiId.HasValue)
+                            {
+                                <a href="#modal-bukti" class="@btn">Preview Bukti</a>
+                                <div id="modal-bukti" class="modal" aria-modal="true" role="dialog">
+                                    <a href="#" class="modal-backdrop" aria-label="Tutup"></a>
+                                    <div class="modal-card">
+                                        <a href="#" class="modal-close hover:bg-gray-100">Tutup ✕</a>
+                                        <img class="modal-img" src="@Url.Action("PreviewImage", new { id = buktiId.Value })" alt="Bukti Serah Terima" />
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <button type="button" class="@btnD" disabled>Tidak ada file</button>
+                            }
+                        </div>
+
+                        <!-- Selfie ID Card -->
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Selfie ID Card</label>
+                            @if (selfieId.HasValue)
+                            {
+                                <a href="#modal-selfie" class="@btn">Preview Selfie</a>
+                                <div id="modal-selfie" class="modal" aria-modal="true" role="dialog">
+                                    <a href="#" class="modal-backdrop" aria-label="Tutup"></a>
+                                    <div class="modal-card">
+                                        <a href="#" class="modal-close hover:bg-gray-100">Tutup ✕</a>
+                                        <img class="modal-img" src="@Url.Action("PreviewImage", new { id = selfieId.Value })" alt="Selfie ID Card" />
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <button type="button" class="@btnD" disabled>Tidak ada file</button>
+                            }
+                        </div>
+
+                        <!-- Foto Material -->
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Foto Material</label>
+                            @if (materialId.HasValue)
+                            {
+                                <a href="#modal-material" class="@btn">Preview Material</a>
+                                <div id="modal-material" class="modal" aria-modal="true" role="dialog">
+                                    <a href="#" class="modal-backdrop" aria-label="Tutup"></a>
+                                    <div class="modal-card">
+                                        <a href="#" class="modal-close hover:bg-gray-100">Tutup ✕</a>
+                                        <img class="modal-img" src="@Url.Action("PreviewImage", new { id = materialId.Value })" alt="Foto Material" />
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <button type="button" class="@btnD" disabled>Tidak ada file</button>
+                            }
+                        </div>
+
+                        <!-- Foto Lainnya -->
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Foto Lainnya</label>
+                            @if (lainnyaId.HasValue)
+                            {
+                                <a href="#modal-lainnya" class="@btn">Preview Lainnya</a>
+                                <div id="modal-lainnya" class="modal" aria-modal="true" role="dialog">
+                                    <a href="#" class="modal-backdrop" aria-label="Tutup"></a>
+                                    <div class="modal-card">
+                                        <a href="#" class="modal-close hover:bg-gray-100">Tutup ✕</a>
+                                        <img class="modal-img" src="@Url.Action("PreviewImage", new { id = lainnyaId.Value })" alt="Foto Lainnya" />
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <button type="button" class="@btnD" disabled>Tidak ada file</button>
+                            }
+                        </div>
+
+                    </div>
+            </section>
+        </div>
+
+        <!-- TABEL DETAIL -->
+        <section class="lg:col-span-3 bg-white border rounded-xl shadow-sm">
+            <div class="p-4 overflow-x-auto">
+                <table id="tblItems" class="min-w-full w-full text-sm">
+                    <thead class="text-xs uppercase bg-gray-50 text-gray-600">
+                        <tr>
+                            <th class="px-3 py-2 text-center">No</th>
+                            <th class="px-3 py-2">Aksi</th>
+                            <th class="px-3 py-2">Grup</th>
+                            <th class="px-3 py-2">Material</th>
+                            <th class="px-3 py-2">Tipe</th>
+                            <th class="px-3 py-2 text-right">Kuantitas</th>
+                            <th class="px-3 py-2 text-right">Satuan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody" class="divide-y"></tbody>
+                </table>
+                <div class="mt-3 text-sm text-gray-500">Showing <span id="rowCount">0</span> entries</div>
+            </div>
+        </section>
+           <div class="flex justify-end space-x-2 mt-4">
+            <button onclick="openPinModal('@ViewBag.Id', 'APPR')"
+                    class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 flex items-center gap-2">
+                <i data-lucide="check"></i>
+                Verified
+            </button>
+            <button onclick="openPinModal('@ViewBag.Id', 'NEW')"
+                    class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 flex items-center gap-2">
+                <i data-lucide="pencil"></i>
+                Revise
+            </button>
+            <button onclick="openPinModal('@ViewBag.Id', 'DECL')"
+                    class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 flex items-center gap-2">
+                <i data-lucide="x"></i>
+                Decline
+            </button>
+        </div>
+    </div>
+</main>
+
+<div id="modal-container"></div>
+
+
+<script>
+    (function(){
+      const PO_ID  = '@ViewBag.Id';
+      const RAB_ID = '@ViewBag.Rabid';
+
+      const $ = window.jQuery;
+      const hasDT = !!($ && $.fn && $.fn.DataTable);
+
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+
+
+
+</script>
+
+<script>
+    (function(){
+      const nfID = new Intl.NumberFormat('id-ID');
+      const PO_ID = '@ViewBag.Id';
+
+
+        (function initItemsTable(){
+      const $ = window.jQuery;
+      if (!$ || !$.fn || !$.fn.DataTable) return;
+      if ($.fn.DataTable.isDataTable('#tblItems')) return;
+
+      const detailUrl = '@Url.Action("getdetail", "PemakaianBarang")' + '/' + '@ViewBag.Id';
+
+      $('#tblItems').DataTable({
+        ajax: { url: detailUrl, dataSrc: 'data' },
+        processing: true, paging: true,
+        columns: [
+          { data: null, render: (d,t,r,m)=> m.row + 1, className:'text-center' },
+          { data: 'aksi' },
+          { data: 'grup' },
+          { data: 'uraianMaterial' },
+          { data: 'tipe' },
+          { data: 'kuantitas', className:'text-right' },
+          { data: 'satuan' },
+        ],
+        drawCallback: function(){
+          const api = this.api();
+          const rc = document.getElementById('rowCount');
+          if (rc) rc.textContent = api.rows({page:'current'}).data().length;
+        }
+      });
+    })();
+
+    })();
+</script>
+<script>
+         function openPinModal(itemId, newStatus) {
+        const url = `@Url.Action("GetPinModalpb", "purchaseOrder")?itemId=${itemId}&newStatus=${newStatus}`;
+        fetch(url)
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('modal-container').innerHTML = html;
+                initPinModalHandlers();
+            });
+    }
+</script>

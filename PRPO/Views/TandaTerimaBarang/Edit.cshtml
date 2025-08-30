@@ -1,0 +1,463 @@
+﻿@using System
+@{
+    ViewData["Title"] = "Edit TTB";
+}
+
+<div class="mb-3">
+    <h1 class="text-xl font-semibold"> @ViewData["Title"]</h1>
+    <p class="text-sm text-gray-500">Gudang : Royal Arjuna Bintaro Park</p>
+</div>
+
+<div class="mb-2 text-red-600 text-sm">
+    @Html.ValidationSummary(excludePropertyErrors: true)
+</div>
+
+<!-- Card / container -->
+<div class="rounded-xl border border-gray-200 bg-white shadow-sm">
+    <div class="rounded-t-xl border-b bg-gray-50 px-4 py-3 font-medium">
+        Informasi Umum TTB
+    </div>
+
+    <!-- ROW 2: 4 grid -->
+    <div class="grid grid-cols-1 gap-4 p-4 md:grid-cols-4">
+        <!-- GRID 1 -->
+        <div class="space-y-3">
+            <div>
+                <label class="block text-sm font-medium">Nama Proyek</label>
+                <div class="mt-1 rounded-lg border p-2.5 bg-gray-50">@User.FindFirst("NamaProyek")?.Value</div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium">Nomor TTB</label>
+                <input type="text" class="mt-1 w-full rounded-lg border-gray-300" value="@ViewBag.NoTTB" disabled>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium">Tanggal TTB</label>
+                <input type="date" class="mt-1 w-full rounded-lg border-gray-300" value="@(ViewBag.TanggalTTB != null ? ((DateTime)ViewBag.TanggalTTB).ToString("yyyy-MM-dd") : "")" disabled />
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium">Keterangan</label>
+                <textarea rows="4" class="mt-1 w-full rounded-lg border-gray-300" disabled>@ViewBag.Keterangan</textarea>
+            </div>
+        </div>
+
+        <!-- GRID 2 -->
+        <div class="space-y-3">
+            <div>
+                <label class="block text-sm font-medium">No PO</label>
+                <div class="mt-1 flex">
+                    <input id="noPo" type="text" class="w-full rounded-l-lg border-gray-300" value="@ViewBag.NoPO" disabled>
+                    <button type="button" onclick="openPoModal()" class="rounded-r-lg border border-l-0 px-3 text-sm hover:bg-gray-50">
+                        <i data-lucide="search"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+                <span class="text-sm text-gray-600">Tipe</span>
+                <span class="col-span-2 text-sm" id="tipe">@ViewBag.Tipe</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <span class="text-sm text-gray-600">Kategori</span>
+                <span class="col-span-2 text-sm" id="kategori">@ViewBag.Kategori</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <span class="text-sm text-gray-600">Uraian Pekerjaan</span>
+                <span class="col-span-2 text-sm" id="uraian">@ViewBag.UraianPekerjaan</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <span class="text-sm text-gray-600">Tahap</span>
+                <span class="col-span-2 text-sm" id="tahap">@ViewBag.Tahap</span>
+            </div>
+        </div>
+
+        <!-- GRID 3 (readonly angka) -->
+        <div class="space-y-3">
+            <div>
+                <label class="block text-sm font-medium">Jumlah Material Order</label>
+                <input type="number" class="mt-1 w-full rounded-lg border-gray-300 bg-amber-50" value="@ViewBag.JumlahMaterialOrder" disabled />
+            </div>
+            <div>
+                <label class="block text-sm font-medium">Total Harga Material Order (Rp)</label>
+                <input type="text" class="mt-1 w-full rounded-lg border-gray-300 bg-amber-50" value="@(string.Format(new System.Globalization.CultureInfo("id-ID"), "Rp {0:N0}", ViewBag.TotalHargaMaterialOrder ?? 0m))" disabled />
+            </div>
+            <div>
+                <label class="block text-sm font-medium">Jumlah Material Diterima</label>
+                <input type="number" class="mt-1 w-full rounded-lg border-gray-300 bg-amber-50" value="@ViewBag.JumlahMaterialDiterima" disabled />
+            </div>
+            <div>
+                <label class="block text-sm font-medium">Total Harga Material Diterima (Rp)</label>
+                <input type="text" class="mt-1 w-full rounded-lg border-gray-300 bg-amber-50" value="@(string.Format(new System.Globalization.CultureInfo("id-ID"), "Rp {0:N0}", ViewBag.TotalHargaMaterialDiterima ?? 0m))" disabled />
+            </div>
+        </div>
+
+        <!-- GRID 4 (PREVIEW FILE DENGAN MODAL) -->
+        <div class="space-y-3">
+
+            <!-- Surat Jalan -->
+            <div>
+                <label class="block text-sm font-medium">Surat Jalan</label>
+                @if (!string.IsNullOrEmpty(ViewBag.ImageSuratJalan))
+                {
+                    <div class="mt-2 flex items-start gap-3">
+                        <img src="@Url.Content(ViewBag.ImageSuratJalan)" alt="Surat Jalan"
+                             class="h-20 w-28 rounded-lg border object-cover cursor-zoom-in"
+                             data-title="Surat Jalan"
+                             data-src="@Url.Content(ViewBag.ImageSuratJalan)"
+                             onclick="openImageModal(this.dataset.title, this.dataset.src)" />
+                        <button type="button"
+                                class="rounded-lg border px-3 py-2 text-sm hover:bg-gray-50"
+                                data-title="Surat Jalan"
+                                data-src="@Url.Content(ViewBag.ImageSuratJalan)"
+                                onclick="openImageModal(this.dataset.title, this.dataset.src)">
+                            Preview
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-gray-400 text-sm mt-2">(Belum ada file)</p>
+                }
+            </div>
+
+            <!-- Foto Material -->
+            <div>
+                <label class="block text-sm font-medium">Foto Material</label>
+                @if (!string.IsNullOrEmpty(ViewBag.ImageFotoMaterial))
+                {
+                    <div class="mt-2 flex items-start gap-3">
+                        <img src="@Url.Content(ViewBag.ImageFotoMaterial)" alt="Foto Material"
+                             class="h-20 w-28 rounded-lg border object-cover cursor-zoom-in"
+                             data-title="Foto Material"
+                             data-src="@Url.Content(ViewBag.ImageFotoMaterial)"
+                             onclick="openImageModal(this.dataset.title, this.dataset.src)" />
+                        <button type="button"
+                                class="rounded-lg border px-3 py-2 text-sm hover:bg-gray-50"
+                                data-title="Foto Material"
+                                data-src="@Url.Content(ViewBag.ImageFotoMaterial)"
+                                onclick="openImageModal(this.dataset.title, this.dataset.src)">
+                            Preview
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-gray-400 text-sm mt-2">(Belum ada file)</p>
+                }
+            </div>
+
+            <!-- Penempatan Material -->
+            <div>
+                <label class="block text-sm font-medium">Penempatan Material</label>
+                @if (!string.IsNullOrEmpty(ViewBag.ImagePenempatan))
+                {
+                    <div class="mt-2 flex items-start gap-3">
+                        <img src="@Url.Content(ViewBag.ImagePenempatan)" alt="Penempatan Material"
+                             class="h-20 w-28 rounded-lg border object-cover cursor-zoom-in"
+                             data-title="Penempatan Material"
+                             data-src="@Url.Content(ViewBag.ImagePenempatan)"
+                             onclick="openImageModal(this.dataset.title, this.dataset.src)" />
+                        <button type="button"
+                                class="rounded-lg border px-3 py-2 text-sm hover:bg-gray-50"
+                                data-title="Penempatan Material"
+                                data-src="@Url.Content(ViewBag.ImagePenempatan)"
+                                onclick="openImageModal(this.dataset.title, this.dataset.src)">
+                            Preview
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-gray-400 text-sm mt-2">(Belum ada file)</p>
+                }
+            </div>
+
+            <!-- Foto Lainnya -->
+            <div>
+                <label class="block text-sm font-medium">Foto Lainnya</label>
+                @if (!string.IsNullOrEmpty(ViewBag.ImageFotoLainnya))
+                {
+                    <div class="mt-2 flex items-start gap-3">
+                        <img src="@Url.Content(ViewBag.ImageFotoLainnya)" alt="Foto Lainnya"
+                             class="h-20 w-28 rounded-lg border object-cover cursor-zoom-in"
+                             data-title="Foto Lainnya"
+                             data-src="@Url.Content(ViewBag.ImageFotoLainnya)"
+                             onclick="openImageModal(this.dataset.title, this.dataset.src)" />
+                        <button type="button"
+                                class="rounded-lg border px-3 py-2 text-sm hover:bg-gray-50"
+                                data-title="Foto Lainnya"
+                                data-src="@Url.Content(ViewBag.ImageFotoLainnya)"
+                                onclick="openImageModal(this.dataset.title, this.dataset.src)">
+                            Preview
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-gray-400 text-sm mt-2">(Belum ada file)</p>
+                }
+            </div>
+
+        </div>
+    </div>
+
+    <div class="p-4">
+        <h2 class="text-lg font-semibold mb-2">Detail Material</h2>
+        <div class="overflow-x-auto rounded-lg border border-gray-200">
+            <table id="tblItems" class="min-w-full w-full text-sm">
+                <thead class="text-xs uppercase bg-gray-50 text-gray-600">
+                    <tr>
+                        <th class="px-3 py-2 text-center">No</th>
+                        <th class="px-3 py-2">Aksi</th>
+                        <th class="px-3 py-2">Kode Material</th>
+                        <th class="px-3 py-2">Uraian Material</th>
+                        <th class="px-3 py-2">Satuan</th>
+                        <th class="px-3 py-2 text-right">Jumlah Terima</th>
+                        <th class="px-3 py-2 text-right">Jumlah Order</th>
+                        <th class="px-3 py-2 text-right">Sisa Order</th>
+                        <th class="px-3 py-2">Keterangan Material</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-2 border-t px-4 py-3">
+        <button id="btnSave" type="button"
+                class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed">
+            <svg class="hidden h-4 w-4 animate-spin" id="btnSaveSpinner" viewBox="0 0 24 24" fill="none">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+            </svg>
+            <span>Simpan</span>
+        </button>
+        <a asp-action="Index" asp-controller="TandaTerimaBarang"
+           class="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-white hover:bg-rose-700">
+            Close
+        </a>
+    </div>
+</div>
+
+<!-- ====== Modal Preview Gambar (sekali saja di halaman) ====== -->
+<div id="imgPreviewModal"
+     class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-black/60">
+    <div class="relative max-h-[90vh] w-full max-w-4xl rounded-2xl bg-white shadow-xl">
+        <!-- Header -->
+        <div class="flex items-center justify-between border-b px-4 py-3">
+            <h3 id="imgPreviewTitle" class="text-base font-semibold">Preview</h3>
+            <button type="button" class="rounded-lg p-2 hover:bg-gray-100" onclick="closeImageModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                    <path d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <!-- Body -->
+        <div class="p-4">
+            <img id="imgPreviewEl"
+                 src=""
+                 alt="preview"
+                 class="mx-auto max-h-[70vh] w-auto rounded-lg border object-contain" />
+        </div>
+        <!-- Footer -->
+        <div class="flex justify-end gap-2 border-t px-4 py-3">
+            <a id="imgDownloadLink" href="#" download
+               class="rounded-lg border px-4 py-2 text-sm hover:bg-gray-50">
+                Download
+            </a>
+            <button type="button"
+                    class="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
+                    onclick="closeImageModal()">
+                Tutup
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+          'use strict';
+
+          // ======= KONFIGURASI URL & KONTEKS HALAMAN =======
+          const detailUrl = '@Url.Action("GetPODetails", "TandaTerimaBarang")'
+                          + '/' + '@ViewBag.NoPOid'
+                          + '?noTTB=' + '@ViewBag.id'; // kirim noTTB agar prefill detail
+          const saveUrl   = '@Url.Action("SaveDetails", "TandaTerimaBarang")';
+          const noTTB     = '@ViewBag.id';
+          const $ = window.jQuery;
+
+          // ======= FALLBACK TOAST =======
+          function toast(msg, type) {
+            if (typeof window.showToast === 'function') {
+              window.showToast(msg, type);
+            } else {
+              alert((type ? '[' + (type.toUpperCase()) + '] ' : '') + msg);
+            }
+          }
+
+          // ======= CEK DATATABLES READY =======
+          if (!$.fn || !$.fn.DataTable) return;
+          if ($.fn.DataTable.isDataTable('#tblItems')) return;
+
+          // ======= INISIALISASI DATATABLE =======
+          const dt = $('#tblItems').DataTable({
+            ajax: { url: detailUrl, dataSrc: 'data' },
+            processing: true,
+            paging: true,
+            columns: [
+              { data: null, render: (d, t, r, m) => m.row + 1, className: 'text-center' },
+              { data: 'aksi', defaultContent: '' },
+              { data: 'kodeMaterial' },
+              { data: 'uraianMaterial' },
+              { data: 'satuan' },
+              {
+                data: null,
+                className: 'text-right',
+                render: (d) => {
+                  const max = d.sisa ?? 0;
+                  const exJ = d.existingJumlah ?? 0;
+
+                  const isDone = max <= 0;
+                  const disabledAttr = isDone ? 'disabled aria-disabled="true" tabindex="-1"' : '';
+                  const classes = `qty mt-1 w-28 rounded-lg border-gray-300 text-right ${isDone ? 'bg-gray-100 cursor-not-allowed opacity-70' : ''}`;
+                  const placeholder = isDone ? '0 (selesai)' : (exJ > 0 ? exJ : '0');
+                  const value = exJ > 0 ? exJ : '';
+
+                  return `
+                    <input type="number"
+                           class="${classes}"
+                           min="0" step="1"
+                           ${disabledAttr}
+                           data-podtlid="${d.poDtlId}"
+                           data-max="${max}"
+                           value="${value}"
+                           placeholder="${placeholder}" />
+                  `;
+                }
+              },
+              { data: 'kuantitasOrder', className: 'text-right' },
+              { data: 'sisa', className: 'text-right' },
+              {
+                data: null,
+                render: (d) => {
+                  const exK = d.existingKeterangan ?? '';
+                  const ph = exK ? exK.replace(/"/g, '&quot;') : '(opsional)';
+                  const val = exK ? exK.replace(/"/g, '&quot;') : '';
+                  return `
+                    <input type="text"
+                           class="ket mt-1 w-full rounded-lg border-gray-300"
+                           data-podtlid="${d.poDtlId}"
+                           maxlength="200"
+                           value="${val}"
+                           placeholder="${ph}" />
+                  `;
+                }
+              }
+            ]
+          });
+
+          // ======= ANTI-FORGERY TOKEN =======
+          function getAntiForgeryToken() {
+            return document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+          }
+
+          // ======= SIMPAN =======
+          const btnSave  = document.getElementById('btnSave');
+          const spinSave = document.getElementById('btnSaveSpinner');
+
+          async function doSave() {
+            if (btnSave && spinSave) { btnSave.disabled = true; spinSave.classList.remove('hidden'); }
+
+            try {
+              if (!noTTB) { toast('NoTTB kosong', 'info'); return; }
+
+              const $allQty = dt.$('input.qty', { page: 'all' });
+              const items = [];
+              let firstError = null;
+
+              $allQty.each(function () {
+                const qtyEl = this;
+                if (qtyEl.disabled) return;
+
+                const podtlId = qtyEl.getAttribute('data-podtlid');
+                const max = parseInt(qtyEl.getAttribute('data-max') || '0', 10);
+                const qty = parseInt(qtyEl.value || '0', 10);
+
+                const ketEl = dt.$(`input.ket[data-podtlid="${podtlId}"]`, { page: 'all' })[0];
+                const ket = ketEl && ketEl.value ? ketEl.value.trim() : null;
+
+                if (!isNaN(qty) && qty > 0) {
+                  if (qty > max) {
+                    firstError = firstError || `Jumlah diterima ${qty} > sisa ${max}.`;
+                    qtyEl.classList.add('border', 'border-rose-500');
+                  } else {
+                    qtyEl.classList.remove('border', 'border-rose-500');
+                    items.push({ poDtlId: podtlId, jumlahDiterima: qty, keterangan: ket });
+                  }
+                }
+              });
+
+              if (firstError) { toast(firstError, 'error'); return; }
+              if (!items.length) { toast('Isi minimal satu Jumlah Terima', 'info'); return; }
+
+              const token = getAntiForgeryToken();
+              const resp = await fetch(saveUrl, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  ...(token ? { 'RequestVerificationToken': token } : {})
+                },
+                body: JSON.stringify({ noTTB, items })
+              });
+
+              if (!resp.ok) throw new Error(await resp.text() || resp.status);
+              const json = await resp.json();
+              if (!json?.ok) throw new Error(json?.message || 'Gagal simpan');
+
+              toast('Detail berhasil disimpan.', 'success');
+              dt.ajax.reload(null, false);
+            } catch (err) {
+              console.error(err);
+              toast('Error: ' + (err?.message || err), 'error');
+            } finally {
+              if (btnSave && spinSave) { btnSave.disabled = false; spinSave.classList.add('hidden'); }
+            }
+          }
+
+          btnSave?.addEventListener('click', doSave);
+
+          // ======= MODAL PREVIEW GAMBAR =======
+          const modal    = document.getElementById('imgPreviewModal');
+          const imgEl    = document.getElementById('imgPreviewEl');
+          const titleEl  = document.getElementById('imgPreviewTitle');
+          const dlLink   = document.getElementById('imgDownloadLink');
+
+          window.openImageModal = function (title, src) {
+            if (!src) return;
+            titleEl.textContent = title || 'Preview';
+            imgEl.src = src;
+            dlLink.href = src;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.addEventListener('keydown', onEscClose);
+          };
+
+          window.closeImageModal = function () {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            imgEl.src = '';
+            document.removeEventListener('keydown', onEscClose);
+          };
+
+          function onEscClose(e) { if (e.key === 'Escape') closeImageModal(); }
+          modal.addEventListener('click', function (e) {
+            if (e.target === modal) closeImageModal();
+          });
+
+        })();
+    </script>
+}

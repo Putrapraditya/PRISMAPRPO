@@ -1,0 +1,78 @@
+﻿@model PRPO.Controllers.PayFormVM
+
+<div class="fixed inset-0 bg-black/50 z-40" onclick="closeModal()"></div>
+<div class="fixed inset-0 z-50 flex items-start justify-center p-4">
+    <div class="w-full max-w-2xl bg-white rounded-2xl shadow-lg overflow-hidden">
+        <div class="p-4 border-b flex items-center justify-between">
+            <h3 class="text-lg font-semibold">Pembayaran PO</h3>
+            <button type="button" class="px-3 py-1 text-sm bg-red-600 text-white rounded" onclick="closeModal()">Tutup</button>
+        </div>
+
+        <form id="form-paid"
+              action="@Url.Action("SubmitPayment","KartuHutang")"
+              method="post"
+              enctype="multipart/form-data">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="VendorId" value="@Model.VendorId" />
+            <input type="hidden" name="PoId" value="@Model.PoId" />
+
+            <div class="p-4 grid grid-cols-2 gap-4 text-sm">
+                <div>
+                    <div class="text-slate-500">Vendor</div>
+                    <div class="font-medium">@Model.VendorName</div>
+                </div>
+                <div>
+                    <div class="text-slate-500">Tanggal PO</div>
+                    <div class="font-medium">@Model.TanggalPO?.ToString("dd MMM yyyy", new System.Globalization.CultureInfo("id-ID"))</div>
+                </div>
+                <div>
+                    <div class="text-slate-500">Tanggal Tempo</div>
+                    <div class="font-medium">@Model.TanggalTempo?.ToString("dd MMM yyyy", new System.Globalization.CultureInfo("id-ID"))</div>
+                </div>
+                <div>
+                    <div class="text-slate-500">Total Hutang</div>
+                    <div class="font-medium">@Model.Hutang.ToString("N0", new System.Globalization.CultureInfo("id-ID"))</div>
+                </div>
+            </div>
+
+            <div class="px-4 pb-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div>
+                    <label class="block mb-1">Tanggal Bayar</label>
+                    <input type="date" name="TanggalBayar" class="w-full border rounded p-2"
+                           value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                </div>
+                <div>
+                    <label class="block mb-1">Jumlah Bayar (Rp)</label>
+                    <input type="number" name="TotalBayar" step="0.01" min="0" class="w-full border rounded p-2" required />
+                </div>
+                <div>
+                    <label class="block mb-1">Metode</label>
+                    <select name="Metode" class="w-full border rounded p-2">
+                        <option>Transfer</option>
+                        <option>Cash</option>
+                        <option>Giro</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block mb-1">Status</label>
+                    <select name="StatusBayar" class="w-full border rounded p-2">
+                        <option>Paid</option>
+                        <option>Partial</option>
+                        <option>Pending</option>
+                    </select>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block mb-1">Upload Bukti (opsional)</label>
+                    <input type="file" name="bukti" class="w-full border rounded p-2" />
+                </div>
+            </div>
+
+            <div class="p-4 border-t flex items-center justify-end gap-2">
+                <button type="button" class="px-3 py-2 border rounded" onclick="closeModal()">Batal</button>
+                <button type="submit" class="px-3 py-2 bg-blue-600 text-white rounded">Simpan Pembayaran</button>
+            </div>
+        </form>
+    </div>
+</div>

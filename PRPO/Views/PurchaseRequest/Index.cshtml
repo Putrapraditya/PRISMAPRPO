@@ -1,6 +1,6 @@
 ﻿@{
     Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewData["Title"] = "Manajemen Upah";
+    ViewData["Title"] = "Purchase Request";
 }
 
 <h2 class="text-2xl font-bold">Pengajuan Purchase Request</h2>
@@ -341,11 +341,7 @@
             closeRabModal();
         }
     });
-        $('#example').on('draw.dt', function () {
-               lucide.createIcons();
-           });
-
-     
+   
 
         function confirmSend(id) {
             AppHelpers.confirmAction({
@@ -453,13 +449,49 @@
         // gunakan nilai dari server (TimeInput), jangan new Date()
         { data: 'timeInput' }
       ],
-      ordering: { indicators: false },
+            columnControl: [
+                {
+                    target: 0,
+                    content: ['orderStatus']
+                },
+                {
+                    target: 1,
+                    content: ['searchText']
+                }
+            ],
+                     columnDefs: [
+                        {
+                               // kolom Status lebih lebar
+
+                            targets: [0, 1],
+                            columnControl:
+                            [
+                            {
+                                target: 0,
+                                content: false
+                            },
+                            {
+                                target: 1,
+                                content: false
+                            }
+                            ]
+
+
+                        }
+                    ],
+            ordering: {
+                indicators: false
+                },
       responsive: true,
       processing: true,
       serverSide: false
     });
+             $('#example').on('draw.dt', function () {
+                   lucide.createIcons();
+               });
 
-    // tombol refresh -> reload dengan filter saat ini
+
+        // tombol refresh -> reload dengan filter saat ini
     $('#btn-refresh').on('click', function () {
       table.ajax.reload();
     });

@@ -1,0 +1,8 @@
+Time: 2025-08-21 18:27:07
+Path: /TandaTerimaBarang/Create
+Manual Log: Notification set: Validasi Gagal - The value '' is invalid.
+--------------------------------------------------
+Time: 2025-08-21 18:27:19
+Path: /TandaTerimaBarang/Create
+Manual Log: Notification set: Sukses - TTB TTB202508007 berhasil dibuat.
+--------------------------------------------------

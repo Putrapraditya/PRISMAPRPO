@@ -135,7 +135,7 @@ namespace PRPO.Infrastructure.Repositories
             existing.MerkId = model.MerkId;
             existing.SatuanId = model.SatuanId;
             existing.HargaSatuan = model.HargaSatuan;
-
+            existing.Jenis = model.Jenis;
             int groupNumber = ExtractNumber(model.GroupId);
             int pekerjaanNumber = ExtractNumber(model.KodeBarang);
             existing.KodeCoa = $"{groupNumber}.{pekerjaanNumber}";
@@ -182,6 +182,7 @@ namespace PRPO.Infrastructure.Repositories
             return await _context.MSInfrastrukturs
                 .Select(x => new
                 {
+                    Id = x.Id,
                     kode = x.KodeBarang,
                     kodeCoa = x.KodeCoa,
                     NamaBarang = x.NamaBarang,
@@ -202,8 +203,17 @@ namespace PRPO.Infrastructure.Repositories
                         .Select(l => l.DisplayLookup)
                         .FirstOrDefault(),
                     HargaSatuan = x.HargaSatuan,
-                    isActive = x.IsActive
-                }).ToListAsync();
+                    isActive = x.IsActive,
+
+                    // === kolom baru: stok (saldo akhir terakhir) ===
+                    Stok = _context.MSInfrastruktursaldos
+                        .Where(s => s.MsInfraId == x.Id)
+                        .OrderByDescending(s => s.WaktuPerubahan)
+                        .ThenByDescending(s => s.Id)
+                        .Select(s => s.SaldoAkhir)
+                        .FirstOrDefault() ?? 0
+                })
+                .ToListAsync();
         }
 
         private int ExtractNumber(string input)
@@ -220,6 +230,7 @@ namespace PRPO.Infrastructure.Repositories
         }
         #endregion
 
+     
 
     }
 }

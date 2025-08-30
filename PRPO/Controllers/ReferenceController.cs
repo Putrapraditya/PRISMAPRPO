@@ -2,9 +2,12 @@
 using Microsoft.EntityFrameworkCore;
 using PRPO.Infrastructure.Data;
 using PRPO.Core.Entities;
+using Microsoft.AspNetCore.Authorization;
 
 namespace PRPO.Controllers
 {
+    [Authorize]
+
     public class ReferenceController : Controller
     {
         private readonly AppDbContext _context;

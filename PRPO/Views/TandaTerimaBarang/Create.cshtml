@@ -1,0 +1,258 @@
+﻿@model PRPO.Core.ViewModel.TTBCreateVM
+
+
+<form asp-action="Create" asp-controller="TandaTerimaBarang" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+
+    <div class="mb-3">
+        <h1 class="text-xl font-semibold">Tambah Data Tanda Terima Barang</h1>
+        <p class="text-sm text-gray-500">Gudang : Royal Arjuna Bintaro Park</p>
+    </div>
+
+    <div class="mb-2 text-red-600 text-sm">
+        @Html.ValidationSummary(excludePropertyErrors: true)
+    </div>
+
+    <!-- Card / container -->
+    <div class="rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div class="rounded-t-xl border-b bg-gray-50 px-4 py-3 font-medium">
+            Informasi Umum TTB
+        </div>
+
+        <!-- ROW 2: 4 grid -->
+        <div class="grid grid-cols-1 gap-4 p-4 md:grid-cols-4">
+            <!-- GRID 1 -->
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-sm font-medium">Nama Proyek</label>
+                    <div class="mt-1 rounded-lg border p-2.5 bg-gray-50">@User.FindFirst("NamaProyek")?.Value</div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium">Nomor TTB</label>
+                    <input type="text" class="mt-1 w-full rounded-lg border-gray-300" placeholder="Auto Generate" disabled>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium">Tanggal TTB</label>
+                    <input asp-for="TanggalTTB" type="date" class="mt-1 w-full rounded-lg border-gray-300" />
+                    <span asp-validation-for="TanggalTTB" class="text-xs text-red-600"></span>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium">Keterangan</label>
+                    <textarea asp-for="Keterangan" rows="4" class="mt-1 w-full rounded-lg border-gray-300"></textarea>
+                    <span asp-validation-for="Keterangan" class="text-xs text-red-600"></span>
+                </div>
+            </div>
+
+            <!-- GRID 2 -->
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-sm font-medium">No PO</label>
+                    <div class="mt-1 flex">
+                        <input id="noPo" type="text" class="w-full rounded-l-lg border-gray-300" placeholder="Pilih No PO…" disabled>
+                        <!-- penting: gunakan asp-for agar nama tepat 'NoPO' -->
+                        <input id="noPoHidden" type="hidden" asp-for="NoPO" />
+                        <button type="button" onclick="openPoModal()" class="rounded-r-lg border border-l-0 px-3 text-sm hover:bg-gray-50">
+                            <i data-lucide="search"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="NoPO" class="text-xs text-red-600"></span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <span class="text-sm text-gray-600">Tipe</span>
+                    <span class="col-span-2 text-sm" id="tipe">-</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <span class="text-sm text-gray-600">Kategori</span>
+                    <span class="col-span-2 text-sm" id="kategori">-</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <span class="text-sm text-gray-600">Uraian Pekerjaan</span>
+                    <span class="col-span-2 text-sm" id="uraian">-</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <span class="text-sm text-gray-600">Tahap</span>
+                    <span class="col-span-2 text-sm" id="tahap">-</span>
+                </div>
+            </div>
+
+            <!-- GRID 3 (tetap disabled jika hanya tampilan) -->
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-sm font-medium">Jumlah Material Order</label>
+                    <input type="number" class="mt-1 w-full rounded-lg border-gray-300 bg-amber-50" disabled />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium">Total Harga Material Order (Rp)</label>
+                    <input type="text" class="mt-1 w-full rounded-lg border-gray-300 bg-amber-50" disabled />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium">Jumlah Material Diterima</label>
+                    <input type="number" class="mt-1 w-full rounded-lg border-gray-300 bg-amber-50" disabled />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium">Total Harga Material Diterima (Rp)</label>
+                    <input type="text" class="mt-1 w-full rounded-lg border-gray-300 bg-amber-50" disabled />
+                </div>
+            </div>
+
+            <!-- GRID 4 (file) -->
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-sm font-medium">Surat Jalan</label>
+                    <input asp-for="SuratJalan" type="file"
+                           class="mt-1 block w-full rounded-lg border border-gray-300 text-sm
+                                  file:mr-4 file:rounded-lg file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-white hover:file:bg-blue-700" />
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium">Foto Material</label>
+                    <!-- Jika ViewModel Anda single file, hapus 'multiple' -->
+                    <input asp-for="FotoMaterial" type="file"
+                           class="mt-1 block w-full rounded-lg border border-gray-300 text-sm
+                                  file:mr-4 file:rounded-lg file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-white hover:file:bg-blue-700" />
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium">Penempatan Material</label>
+                    <input asp-for="PenempatanMaterial" type="file"
+                           class="mt-1 block w-full rounded-lg border border-gray-300 text-sm
+                                  file:mr-4 file:rounded-lg file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-white hover:file:bg-blue-700" />
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium">Foto Lainnya</label>
+                    <!-- Jika ViewModel Anda single file, hapus 'multiple' -->
+                    <input asp-for="FotoLainnya" type="file"
+                           class="mt-1 block w-full rounded-lg border border-gray-300 text-sm
+                                  file:mr-4 file:rounded-lg file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-white hover:file:bg-blue-700" />
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 border-t px-4 py-3">
+            <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">
+                Save
+            </button>
+            <a asp-action="Index" asp-controller="TandaTerimaBarang"
+               class="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-white hover:bg-rose-700">
+                Close
+            </a>
+        </div>
+    </div>
+</form><!-- MODAL PILIH NO PO -->
+<div id="poModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
+    <div class="w-full max-w-5xl rounded-xl bg-white shadow-xl">
+        <div class="flex items-center justify-between border-b px-4 py-3">
+            <h3 class="text-lg font-semibold">Pilih No PO</h3>
+            <button onclick="closePoModal()" class="rounded-lg px-2 py-1 hover:bg-gray-100">✕</button>
+        </div>
+
+        <div class="p-4">
+            <div class="overflow-x-auto rounded-lg border">
+                <table id="poTable" class="min-w-full divide-y divide-gray-200 text-sm">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-3 py-2 text-left font-medium">No PO</th>
+                            <th class="px-3 py-2 text-left font-medium">RAB No</th>
+                            <th class="px-3 py-2 text-left font-medium">Tipe</th>
+                            <th class="px-3 py-2 text-left font-medium">Kategori</th>
+                            <th class="px-3 py-2 text-left font-medium">Uraian Pekerjaan</th>
+                            <th class="px-3 py-2 text-left font-medium">Tahap</th>
+                            <th class="px-3 py-2"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="poTableBody" class="divide-y divide-gray-100">
+                        <!-- akan diisi via fetch -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-4 flex justify-end">
+                <button onclick="closePoModal()" class="rounded-lg border px-4 py-2 hover:bg-gray-50">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+    const poModal = document.getElementById('poModal');
+    const poTableBody = document.getElementById('poTableBody');
+
+    function openPoModal() {
+      poModal.classList.remove('hidden');
+      poModal.classList.add('flex');
+      loadPurchaseOrders();
+    }
+
+    function closePoModal() {
+      poModal.classList.add('hidden');
+      poModal.classList.remove('flex');
+    }
+
+    function loadPurchaseOrders() {
+      fetch('@Url.Action("GetListPurchaseOrder", "TandaTerimaBarang")')
+        .then(r => r.json())
+        .then(r => {
+          poTableBody.innerHTML = '';
+          (r.data || []).forEach(po => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td class="px-3 py-2">${escapeHtml(po.noPO ?? '-')}</td>
+              <td class="px-3 py-2">${escapeHtml(po.rabNo ?? '-')}</td>
+              <td class="px-3 py-2">${escapeHtml(po.tipe ?? '-')}</td>
+              <td class="px-3 py-2">${escapeHtml(po.kategori ?? '-')}</td>
+              <td class="px-3 py-2">${escapeHtml(po.uraianPekerjaan ?? '-')}</td>
+              <td class="px-3 py-2">${escapeHtml(po.tahap ?? '-')}</td>
+              <td class="px-3 py-2 text-right">
+                <button type="button"
+                        class="btn-pilih rounded-lg bg-blue-600 px-3 py-1.5 text-white hover:bg-blue-700">
+                  Pilih
+                </button>
+              </td>`;
+
+            const btn = tr.querySelector('.btn-pilih');
+            // simpan data ke dataset agar aman dari kutip
+            btn.dataset.id = po.id ?? '';
+            btn.dataset.no = po.noPO ?? '';
+            btn.dataset.tipe = po.tipe ?? '';
+            btn.dataset.kategori = po.kategori ?? '';
+            btn.dataset.uraian = po.uraianPekerjaan ?? '';
+            btn.dataset.tahap = po.tahap ?? '';
+
+            btn.addEventListener('click', (e) => {
+              const d = e.currentTarget.dataset;
+              selectPO(d.id, d.no, d.tipe, d.kategori, d.uraian, d.tahap);
+            });
+
+            poTableBody.appendChild(tr);
+          });
+        })
+        .catch(err => console.error('Gagal load PO:', err));
+    }
+
+    // util kecil untuk menghindari HTML injection saat menampilkan teks
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function selectPO(id, no, tipe, kategori, uraian, tahap) {
+      document.getElementById('noPoHidden').value = id; // kirim id ke server
+      document.getElementById('noPo').value = no;       // tampilkan nomor PO
+      document.getElementById('tipe').textContent = tipe || '-';
+      document.getElementById('kategori').textContent = kategori || '-';
+      document.getElementById('uraian').textContent = uraian || '-';
+      document.getElementById('tahap').textContent = tahap || '-';
+      closePoModal();
+    }
+</script>

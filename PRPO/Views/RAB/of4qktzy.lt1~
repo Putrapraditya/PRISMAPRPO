@@ -1,0 +1,522 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Tambah Detail RAB";
+}
+@model PRPO.Core.Entities.RabDetail
+
+
+<!-- Header -->
+<div class="bg-blue-600 px-6 py-4">
+    <h1 class="text-2xl font-bold text-white flex items-center gap-2">
+        <i data-lucide="file-text"></i>
+        Form Detail RAB
+    </h1>
+</div>
+
+<!-- Informasi Tipe RAB -->
+<div class="border-b border-gray-200 px-6 py-4">
+    <h2 class="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
+        <i data-lucide="info"></i>
+        Informasi Tipe RAB
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <div>
+            <label class="block text-sm font-medium text-gray-500">Tipe</label>
+            <p class="mt-1 text-sm text-gray-900">@ViewBag.Tipe</p>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-500">Kategori</label>
+            <p class="mt-1 text-sm text-gray-900">@ViewBag.Kategori</p>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-500">Tahap</label>
+            <p class="mt-1 text-sm text-gray-900">@ViewBag.Tahap</p>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-500">Tipe Unit</label>
+            <p class="mt-1 text-sm text-gray-900">@ViewBag.TipeUnit</p>
+        </div>
+
+    </div>
+</div>
+<!-- Informasi Detail Tipe RAB -->
+<form action="@Url.Action("CreateRAB", "Rancangan-Anggaran-Biaya")" method="post">
+    @Html.AntiForgeryToken()
+    <!-- Informasi Jenis RAB -->
+    <div class="border-b border-gray-200 px-6 py-4">
+        <h2 class="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
+            <i data-lucide="list"></i>
+            Informasi Jenis RAB
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label for="jenis" class="block text-sm font-medium text-gray-700">Jenis</label>
+                <select id="jenis" name="Jenis" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                    <option value="" selected disabled>===== Pilih Jenis =====</option>
+                    <option value="PO">PO</option>
+                    <option value="SPK">SPK</option>
+                    <option value="BOP">BOP</option>
+                </select>
+            </div>
+            <div>
+                <label for="catatan" class="block text-sm font-medium text-gray-700">Catatan</label>
+                <textarea id="catatan" name="catatan" rows="2" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"></textarea>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="px-6 py-4">
+        <h2 class="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
+            <i data-lucide="file-search"></i>
+            Informasi Detail Tipe RAB
+        </h2>
+        <div class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label for="tipe-material" class="block text-sm font-medium text-gray-700">Tipe Material</label>
+                    <select onfocus="this.blur()"
+                            onclick="return false"
+                            style="pointer-events: none;" id="tipe-material" name="tipe_material" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                        <option value="" selected disabled>===== Pilih Tipe Material =====</option>
+                        <option value="Bahan">Bahan</option>
+                        <option value="Upah">Upah</option>
+                        <option value="Ops">Ops</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="uraian-pekerjaan" class="block text-sm font-medium text-gray-700">Uraian Pekerjaan</label>
+                    <div class="mt-1 flex rounded-md shadow-sm">
+                        <input type="text" id="uraian-pekerjaan" class="flex-1 min-w-0 block w-full px-3 py-2 rounded-none rounded-l-md border-gray-300 focus:ring-blue-500 focus:border-blue-500 sm:text-sm" readonly>
+                        <button type="button" onclick="openPekerjaanModal()" class="inline-flex items-center px-3 rounded-r-md border border-l-0 border-gray-300 bg-gray-50 text-gray-500 hover:bg-gray-100">
+                            <i data-lucide="search"></i>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label for="uraian-material" class="block text-sm font-medium text-gray-700">Uraian Material</label>
+                    <div class="mt-1 flex rounded-md shadow-sm">
+                        <input type="text" id="uraian-material" class="flex-1 min-w-0 block w-full px-3 py-2 rounded-none rounded-l-md border-gray-300 focus:ring-blue-500 focus:border-blue-500 sm:text-sm" readonly>
+                        <button type="button"
+                                id="btn-open-material-modal"
+                                onclick="openMaterialModal()"
+                                class="inline-flex items-center px-3 rounded-r-md border border-l-0 border-gray-300 bg-gray-50 text-gray-500 hover:bg-gray-100">
+                            <i data-lucide="search"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <input type="hidden" id="pekerjaan-id" name="Uraian_pekerjaan">
+            <input type="hidden" id="material-id" name="Uraian_material">
+            <input type="hidden" id="tipe-rab" name="Rabhdrid" value="@ViewBag.IdRAB">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label for="volume" class="block text-sm font-medium text-gray-700">Volume</label>
+                    <input type="number" id="volume" name="volume" value="" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                </div> 
+                <div>
+                    <label for="satuan" class="block text-sm font-medium text-gray-700">Satuan</label>
+                    <input type="text" id="satuan" name="satuan" value="" readonly class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                </div>
+                <div>
+                    <label for="harga-satuan" class="block text-sm font-medium text-gray-700">Harga Satuan (Rp)</label>
+                    <input type="number" id="harga-satuan" name="Harga_Satuan" value="" readonly class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                </div>
+                <div>
+                    <label for="total-biaya-display" class="block text-sm font-medium text-gray-700">Total Biaya (Rp)</label>
+                    <input type="text" id="total-biaya-display" name="Total_Biaya_Display" value="0" readonly class="mt-1 block w-full px-3 py-2 border border-gray-300 bg-gray-100 rounded-md shadow-sm sm:text-sm">
+                    <input type="hidden" id="total-biaya" name="Total_Biaya" value="0">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Status</label>
+                <div class="mt-1">
+                    <label class="inline-flex items-center">
+                        <input type="radio" name="status" value="true" checked class="h-4 w-4 text-blue-600 focus:ring-blue-500">
+                        <span class="ml-2 text-sm text-gray-700">Aktif</span>
+                    </label>
+                    <label class="inline-flex items-center ml-6">
+                        <input type="radio" name="status" value="false" class="h-4 w-4 text-blue-600 focus:ring-blue-500">
+                        <span class="ml-2 text-sm text-gray-700">Non Aktif</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Actions -->
+    <div class="bg-gray-50 px-6 py-4 flex justify-end space-x-3">
+        <button class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center gap-2">
+            batal
+        </button>
+        <button class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center gap-2">
+            <i data-lucide="save"></i> Simpan
+        </button>
+    </div>
+    </div>
+</form>
+<!-- Pekerjaan Modal -->
+<div id="pekerjaan-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+            <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+        </div>
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
+            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                <div class="sm:flex sm:items-start">
+                    <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900 flex items-center gap-2">
+                            <i data-lucide="list"></i>
+                            Daftar Pekerjaan
+                        </h3>
+                        <div class="mt-4 overflow-x-auto">
+                            <div class="mb-3">
+                                <input type="text" id="searchInput" placeholder="Cari pekerjaan..."
+                                       class="px-3 py-2 border border-gray-300 rounded-md w-full sm:w-1/3 text-sm focus:ring-blue-500 focus:border-blue-500" />
+                            </div>
+
+                            <table class="min-w-full divide-y divide-gray-200" id="pekerjaanTable">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kode Pekerjaan</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Pekerjaan</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Group</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Satuan</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    @foreach (var pekerjaan in ViewBag.pekerjaanList)
+                                    {
+                                        <tr class="cursor-pointer hover:bg-blue-50"
+                                            onclick="selectPekerjaan('@pekerjaan.NamaPekerjaan', '@pekerjaan.Id')">
+                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">@pekerjaan.KodePekerjaan</td>
+                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">@pekerjaan.NamaPekerjaan</td>
+                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">@pekerjaan.GroupId</td>
+                                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">@pekerjaan.SatuanId</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                <button type="button" onclick="closePekerjaanModal()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Material Modal -->
+<div id="material-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+            <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+        </div>
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
+            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                <div class="sm:flex sm:items-start">
+                    <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900 flex items-center gap-2">
+                            <i data-lucide="package"></i>
+                            <span id="modal-title">Daftar Material</span>
+                        </h3>
+                        <div class="mt-4 overflow-x-auto">
+                            <div class="mb-3 flex items-center gap-2">
+                                <input id="modal-search"
+                                       type="text"
+                                       placeholder="Cari kode / nama / group / satuan..."
+                                       class="px-3 py-2 border border-gray-300 rounded-md w-full text-sm focus:ring-blue-500 focus:border-blue-500" />
+                                <button type="button"
+                                        id="modal-clear"
+                                        class="px-3 py-2 border rounded-md text-sm hover:bg-gray-50">
+                                    Clear
+                                </button>
+                            </div>
+
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead id="modal-thead" class="bg-gray-50"></thead>
+                                <tbody id="modal-tbody" class="bg-white divide-y divide-gray-200"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                <button type="button" onclick="closeMaterialModal()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        document.getElementById('searchInput').addEventListener('keyup', function () {
+            const filter = this.value.toLowerCase();
+            const rows = document.querySelectorAll('#pekerjaanTable tbody tr');
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(filter) ? '' : 'none';
+            });
+        });
+    </script>
+    <script>
+                /* ---- AUTO-SET TIPE MATERIAL BERDASARKAN JENIS ---- */
+        document.getElementById("jenis").addEventListener("change", function () {
+            const jenis = this.value;
+            const tipeMaterial = document.getElementById("tipe-material");
+
+            // Reset dulu nilainya
+            tipeMaterial.value = "";
+
+            // Sesuaikan tipe material berdasarkan jenis
+            switch (jenis) {
+                case "PO":
+                    tipeMaterial.value = "Bahan";
+                    break;
+                case "SPK":
+                    tipeMaterial.value = "Upah";
+                    break;
+                case "BOP":
+                    tipeMaterial.value = "Ops";
+                    break;
+            }
+
+            // Trigger event 'change' agar logika disable/enable & reset field berjalan
+            const event = new Event("change", { bubbles: true });
+            tipeMaterial.dispatchEvent(event);
+        });
+
+        lucide.createIcons();
+
+        // Modal functions for Pekerjaan
+        function openPekerjaanModal() {
+            document.getElementById('pekerjaan-modal').classList.remove('hidden');
+        }
+
+        function closePekerjaanModal() {
+            document.getElementById('pekerjaan-modal').classList.add('hidden');
+        }
+
+              function selectPekerjaan(pekerjaan, id) {
+            document.getElementById('uraian-pekerjaan').value = pekerjaan;
+            document.getElementById('pekerjaan-id').value = id;
+
+            const tipeMaterial = document.getElementById("tipe-material").value;
+
+            // Hanya isi jika tipe material adalah "Upah" atau "Ops"
+            if (tipeMaterial === "Upah" ) {
+                fetch(`@Url.Action("GetPekerjaanById", "Rancangan-Anggaran-Biaya")?id=${id}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        document.getElementById("satuan").value = data.satuan || "";
+                        document.getElementById("harga-satuan").value = data.hargaSatuan || "";
+                    });
+            }
+
+            closePekerjaanModal();
+        }
+
+        function debounce(fn, delay = 150) {
+            let t;
+            return (...args) => {
+                clearTimeout(t);
+                t = setTimeout(() => fn.apply(this, args), delay);
+            };
+        }
+
+        function attachModalSearchHandlers() {
+            const searchInput = document.getElementById('modal-search');
+            const clearBtn = document.getElementById('modal-clear');
+
+            if (!searchInput) return;
+
+            const doFilter = debounce(() => {
+                const q = (searchInput.value || '').toLowerCase().trim();
+                const rows = document.querySelectorAll('#modal-tbody tr');
+                rows.forEach(row => {
+                    const text = (row.getAttribute('data-text') || '').toLowerCase();
+                    row.style.display = text.includes(q) ? '' : 'none';
+                });
+            }, 120);
+
+            searchInput.removeEventListener('keyup', doFilter); // prevent multiple bind saat open modal berkali-kali
+            searchInput.addEventListener('keyup', doFilter);
+
+            if (clearBtn) {
+                clearBtn.onclick = () => {
+                    searchInput.value = '';
+                    doFilter();
+                    searchInput.focus();
+                };
+            }
+        }
+
+        // === Modifikasi openMaterialModal agar set data-text di setiap row ===
+        function openMaterialModal() {
+            const jenis = document.getElementById("jenis").value;
+            const modalTitle = document.getElementById("modal-title");
+            const thead = document.getElementById("modal-thead");
+            const tbody = document.getElementById("modal-tbody");
+
+            thead.innerHTML = "";
+            tbody.innerHTML = "";
+
+            let data = [];
+            let cols = [];
+
+            if (jenis === "PO") {
+                modalTitle.textContent = "Daftar Material";
+                cols = ["Kode Barang", "Nama Barang", "Group", "Satuan", "Tipe", "Merk"];
+                data = @Html.Raw(Json.Serialize(ViewBag.materialList));
+            } else if (jenis === "SPK") {
+                modalTitle.textContent = "Daftar Pekerjaan";
+                cols = ["Kode Pekerjaan", "Nama Pekerjaan", "Group", "Satuan"];
+                data = @Html.Raw(Json.Serialize(ViewBag.pekerjaanList));
+            } else if (jenis === "BOP") {
+                modalTitle.textContent = "Daftar Sewa";
+                cols = ["Kode Item", "Nama Item", "Group", "Satuan"];
+                data = @Html.Raw(Json.Serialize(ViewBag.sewalist));
+            } else {
+                return;
+            }
+
+            // Header
+            const trHead = document.createElement("tr");
+            cols.forEach(c => {
+                const th = document.createElement("th");
+                th.className = "px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider";
+                th.textContent = c;
+                trHead.appendChild(th);
+            });
+            thead.appendChild(trHead);
+
+            // Body
+            data.forEach(item => {
+                const tr = document.createElement("tr");
+                tr.className = "cursor-pointer hover:bg-blue-50";
+                tr.onclick = () => selectMaterialDynamic(item, jenis);
+
+                if (jenis === "PO") {
+                    tr.innerHTML = `
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.kodeBarang}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.namaBarang}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.groupId}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.satuanId}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.tipeId}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.merkId}</td>
+                    `;
+                    // gabungkan teks untuk keperluan search
+                    tr.setAttribute('data-text', [
+                        item.kodeBarang, item.namaBarang, item.groupId, item.satuanId, item.tipeId, item.merkId
+                    ].filter(Boolean).join(' ').trim());
+                } else if (jenis === "SPK") {
+                    tr.innerHTML = `
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.kodePekerjaan}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.namaPekerjaan}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.groupId}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.satuanId}</td>
+                    `;
+                    tr.setAttribute('data-text', [
+                        item.kodePekerjaan, item.namaPekerjaan, item.groupId, item.satuanId
+                    ].filter(Boolean).join(' ').trim());
+                } else if (jenis === "BOP") {
+                    tr.innerHTML = `
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.kodeItem}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.namaItem}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.groupId}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">${item.satuanId}</td>
+                    `;
+                    tr.setAttribute('data-text', [
+                        item.kodeItem, item.namaItem, item.groupId, item.satuanId
+                    ].filter(Boolean).join(' ').trim());
+                }
+
+                tbody.appendChild(tr);
+            });
+
+            // buka modal + pasang handler search
+            document.getElementById('material-modal').classList.remove('hidden');
+            attachModalSearchHandlers();
+
+            // fokuskan ke search saat modal dibuka
+            const searchInput = document.getElementById('modal-search');
+            if (searchInput) searchInput.focus();
+        }
+
+        function closeMaterialModal() {
+            document.getElementById('material-modal').classList.add('hidden');
+        }
+                function selectMaterialDynamic(item, jenis) {
+            // Set nilai ke input
+            if (jenis === "PO") {
+                document.getElementById('uraian-material').value = item.namaBarang;
+                document.getElementById('material-id').value = item.id;
+            } else if (jenis === "SPK") {
+                document.getElementById('uraian-material').value = item.namaPekerjaan;
+                document.getElementById('material-id').value = item.id;
+            } else if (jenis === "BOP") {
+                document.getElementById('uraian-material').value = item.namaItem;
+                document.getElementById('material-id').value = item.id;
+            }
+
+            let endpoint = "";
+            if (jenis === "PO") endpoint = "GetMaterialById";
+            else if (jenis === "SPK") endpoint = "GetPekerjaanById";
+            else if (jenis === "BOP") endpoint = "GetSewaById";
+
+            fetch(`@Url.Action("", "Rancangan-Anggaran-Biaya")/${endpoint}?id=${item.id}`)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById("satuan").value = data.satuan || "";
+                    document.getElementById("harga-satuan").value = data.hargaSatuan || "";
+                    calculateTotal();
+                });
+
+            closeMaterialModal();
+        }
+
+        document.getElementById('volume').addEventListener('input', calculateTotal);
+        document.getElementById('harga-satuan').addEventListener('input', calculateTotal);
+
+        function calculateTotal() {
+            const volume = parseFloat(document.getElementById('volume').value) || 0;
+            const hargaSatuan = parseFloat(document.getElementById('harga-satuan').value) || 0;
+            const total = volume * hargaSatuan;
+            document.getElementById('total-biaya-display').value = total.toLocaleString('id-ID');
+            document.getElementById('total-biaya').value = total;
+        }
+
+                document.getElementById("tipe-material").addEventListener("change", function () {
+            const selectedTipe = this.value;
+            const uraianMaterialInput = document.getElementById("uraian-material");
+            const btnOpenMaterialModal = document.getElementById("btn-open-material-modal");
+
+            // Disable/enable input dan tombol sesuai tipe material
+            if (selectedTipe === "Upah") {
+                uraianMaterialInput.disabled = true;
+                uraianMaterialInput.value = "";
+                btnOpenMaterialModal.disabled = true;
+                btnOpenMaterialModal.classList.add("opacity-50", "cursor-not-allowed");
+            } else {
+                uraianMaterialInput.disabled = false;
+                btnOpenMaterialModal.disabled = false;
+                btnOpenMaterialModal.classList.remove("opacity-50", "cursor-not-allowed");
+            }
+
+            // Reset satuan & harga satuan
+            document.getElementById("satuan").value = "";
+            document.getElementById("harga-satuan").value = "";
+        });
+    </script>
+}
