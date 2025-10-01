@@ -1,0 +1,197 @@
+﻿@model List<PRPO.Controllers.MsJadwalController.SpkDailyDetailVM>
+@{
+    var items = Model ?? new List<PRPO.Controllers.MsJadwalController.SpkDailyDetailVM>();
+    var readOnly = (ViewBag.ReadOnly as bool?) == true;
+}
+
+<div class="p-4">
+    <h3 class="text-lg font-semibold mb-3">Detail Item Jadwal</h3>
+
+    @if (!items.Any())
+    {
+        <div class="text-sm text-slate-500">Tidak ada laporan pada tanggal ini.</div>
+    }
+    else
+    {
+        @foreach (var m in items)
+        {
+            var formId = $"dailyForm_{m.SpkHdrId:N}_{m.ReportDate:yyyyMMdd}";
+            var fileId = $"fileSanggah_{m.SpkHdrId:N}_{m.ReportDate:yyyyMMdd}";
+            var fileNameId = $"{fileId}_name";
+            var noteId = $"note_{m.SpkHdrId:N}_{m.ReportDate:yyyyMMdd}";
+            var yesId = $"radioYes_{m.SpkHdrId:N}_{m.ReportDate:yyyyMMdd}";
+            var noId = $"radioNo_{m.SpkHdrId:N}_{m.ReportDate:yyyyMMdd}";
+            var errId = $"err_{m.SpkHdrId:N}_{m.ReportDate:yyyyMMdd}";
+
+            <div class="rounded-2xl border mb-4 overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-0">
+                    <!-- KIRI -->
+                    <section class="p-4 border-r">
+                        <div class="grid grid-cols-2 gap-x-6 gap-y-4">
+                            <div>
+                                <div class="text-xs text-slate-500">* Item Pekerjaan</div>
+                                <div class="font-medium break-words">@m.NamaItemPekerjaan</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-slate-500">* Nomor SPK</div>
+                                <div class="font-medium">@m.NomorSpk</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-slate-500">* Tanggal Laporan</div>
+                                <div>@m.ReportDate.ToString("dd MMM yyyy")</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-slate-500">* Dokumentasi Laporan</div>
+                                <button type="button"
+                                        class="inline-flex items-center gap-2 mt-1 px-3 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+                                        onclick="openAttachmentModal('@m.SpkHdrId','@m.ReportDate.ToString("yyyy-MM-dd")')">
+                                    👁️ Lihat Dokumentasi
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- KANAN -->
+                    <section class="p-4">
+                        @if (readOnly)
+                        {
+                            <!-- READ-ONLY PREVIEW: di-hydrate oleh GetDailyReview -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 js-ro"
+                                 data-spk="@m.SpkHdrId"
+                                 data-date="@m.ReportDate.ToString("yyyy-MM-dd")">
+                                <!-- Status Review -->
+                                <div>
+                                    <div class="text-xs text-slate-500 mb-1">Status Review</div>
+                                    <div class="flex items-center gap-6">
+                                        <label class="inline-flex items-center gap-2">
+                                            <input type="radio" class="h-4 w-4 js-ro-yes" disabled />
+                                            <span>Ya</span>
+                                        </label>
+                                        <label class="inline-flex items-center gap-2">
+                                            <input type="radio" class="h-4 w-4 js-ro-no" disabled />
+                                            <span>Tidak</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Catatan -->
+                                <div class="md:col-span-2">
+                                    <label class="text-xs text-slate-500">Catatan</label>
+                                    <textarea class="mt-1 w-full rounded-lg border-slate-300 focus:ring-0 js-ro-note"
+                                              rows="4" readonly placeholder="-"></textarea>
+                                </div>
+
+                                <!-- Dokumentasi Sanggahan -->
+                                <div class="md:col-span-3">
+                                    <div class="text-xs text-slate-500 mb-1">Dokumentasi Sanggahan</div>
+                                    <button type="button"
+                                            class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-rose-600 text-white hover:bg-rose-700 js-ro-sgbtn">
+                                        👁️ Lihat Sanggahan
+                                    </button>
+                                    <div class="text-[11px] text-slate-500 mt-1 js-ro-sginfo">Memuat...</div>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <!-- FORM EDITABLE -->
+                            <form id="@formId" method="post" asp-action="VerifyDaily" asp-controller="MsJadwal" enctype="multipart/form-data">
+                                @Html.AntiForgeryToken()
+                                <!-- kunci -->
+                                <input type="hidden" name="JadwalHdrId" value="@m.JadwalHdrId" />
+                                <input type="hidden" name="JadwalDtlId" value="@m.JadwalDtlId" />
+                                <input type="hidden" name="SpkHdrId" value="@m.SpkHdrId" />
+                                <input type="hidden" name="ReportDate" value="@m.ReportDate.ToString("yyyy-MM-dd")" />
+
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <!-- Radio -->
+                                    <div>
+                                        <div class="text-xs text-slate-500 mb-1">* Laporan Sesuai?</div>
+                                        <div class="flex items-center gap-6">
+                                            <label class="inline-flex items-center gap-2">
+                                                <input id="@yesId" type="radio" name="IsMatch" value="true" class="h-4 w-4" checked />
+                                                <span>Ya</span>
+                                            </label>
+                                            <label class="inline-flex items-center gap-2">
+                                                <input id="@noId" type="radio" name="IsMatch" value="false" class="h-4 w-4" />
+                                                <span>Tidak</span>
+                                            </label>
+                                        </div>
+                                        <p class="text-[11px] text-slate-500 mt-1">Jika memilih <b>Tidak</b>, wajib mengisi catatan & unggah sanggahan.</p>
+                                    </div>
+
+                                    <!-- Catatan -->
+                                    <div class="md:col-span-2">
+                                        <label for="@noteId" class="text-xs text-slate-500">Catatan (wajib bila Tidak)</label>
+                                        <textarea id="@noteId" name="Note"
+                                                  class="mt-1 w-full rounded-lg border-slate-300 focus:border-slate-400 focus:ring-0"
+                                                  rows="4" placeholder="Tulis alasan / koreksi"></textarea>
+                                    </div>
+
+                                    <!-- Upload sanggahan -->
+                                    <div class="md:col-span-3">
+                                        <div class="text-xs text-slate-500">Dokumentasi Sanggahan (wajib bila Tidak)</div>
+                                        <input id="@fileId" name="SanggahanFile" type="file" class="hidden" accept="image/*" />
+                                        <button type="button"
+                                                class="inline-flex items-center gap-2 mt-1 px-3 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+                                                onclick="document.getElementById('@fileId').click()">
+                                            ⬆️ Upload Sanggahan
+                                        </button>
+                                        <div class="text-[11px] text-slate-500 mt-1" id="@fileNameId"></div>
+                                    </div>
+                                </div>
+
+                                <!-- FOOTER -->
+                                <div class="px-0 pt-3 flex justify-end gap-2">
+                                    <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">
+                                        💾 <span>Save</span>
+                                    </button>
+                                    <button type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-600 text-white hover:bg-rose-700"
+                                            onclick="closeDailyModal()">
+                                        ✖ <span>Close</span>
+                                    </button>
+                                </div>
+
+                                <div id="@errId" class="pt-2 hidden">
+                                    <div class="text-rose-600 text-sm"></div>
+                                </div>
+                            </form>
+
+                            <script>
+                                (function(){
+                                  const no    = document.getElementById("@noId");
+                                  const note  = document.getElementById("@noteId");
+                                  const file  = document.getElementById("@fileId");
+                                  const fileNameLbl = document.getElementById("@fileNameId");
+                                  const errBx = document.getElementById("@errId");
+                                  const form  = document.getElementById("@formId");
+
+                                  file.addEventListener('change', () => {
+                                    fileNameLbl.textContent = file.files.length ? file.files[0].name : "";
+                                  });
+
+                                  form.addEventListener('submit', (e) => {
+                                    if (no.checked) {
+                                      const hasNote = (note.value || '').trim().length > 0;
+                                      const hasFile = file.files && file.files.length > 0;
+                                      if (!hasNote || !hasFile) {
+                                        e.preventDefault();
+                                        const messages = [];
+                                        if (!hasNote) messages.push("Catatan wajib diisi saat memilih 'Tidak'.");
+                                        if (!hasFile) messages.push("Dokumentasi sanggahan wajib diunggah saat memilih 'Tidak'.");
+                                        const div = errBx.querySelector('div');
+                                        div.textContent = messages.join(' ');
+                                        errBx.classList.remove('hidden');
+                                        div.scrollIntoView({behavior:'smooth', block:'nearest'});
+                                      }
+                                    }
+                                  });
+                                })();
+                            </script>
+                        }
+                    </section>
+                </div>
+            </div>
+        }
+    }
+</div>

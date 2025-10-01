@@ -1,5 +1,4 @@
-﻿// Controllers/ErrorController.cs
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using PRPO.Models;
@@ -19,37 +18,37 @@ namespace PRPO.Controllers
                 : "Unknown";
 
             var exceptionHandlerPathFeature = HttpContext.Features.Get<IExceptionHandlerPathFeature>();
-
             var originalPath = HttpContext.Request.Query["path"].ToString();
 
-            var model = new ErrorViewModel
+            var model = new PRPO.Models.ErrorViewModel
             {
                 StatusCode = statusCode,
                 StatusDescription = statusDescription,
                 ErrorMessage = GetErrorMessage(statusCode),
                 Exception = exceptionHandlerPathFeature?.Error,
-                RequestPath = originalPath // <-- Ambil dari query string
+                RequestPath = string.IsNullOrWhiteSpace(originalPath) ? HttpContext.Request.Path : originalPath
             };
 
-            return View(model);
+            return View("Error", model); // Views/Error/Error.cshtml
         }
 
         [Route("/Error")]
         public IActionResult Error()
         {
             var exceptionHandlerPathFeature = HttpContext.Features.Get<IExceptionHandlerPathFeature>();
+            var originalPath = HttpContext.Request.Query["path"].ToString();
 
-            var model = new ErrorViewModel
+            var model = new PRPO.Models.ErrorViewModel
             {
                 StatusCode = 500,
                 StatusDescription = "Internal Server Error",
                 ErrorMessage = "An unexpected error occurred while processing your request.",
-                RequestPath = HttpContext.Request.Path,
+                RequestPath = string.IsNullOrWhiteSpace(originalPath) ? HttpContext.Request.Path : originalPath,
                 Exception = exceptionHandlerPathFeature?.Error,
                 RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
             };
 
-            return View(model);
+            return View("Error", model); // Views/Error/Error.cshtml
         }
 
         private string GetErrorMessage(int statusCode)

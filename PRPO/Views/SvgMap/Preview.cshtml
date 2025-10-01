@@ -1,0 +1,382 @@
+﻿@model SvgMapHdr
+@{
+    ViewData["Title"] = "Preview: " + Model.Name;
+}
+
+<style>
+    /* highlight SVG */
+    svg [data-sector-id].has-data {
+        outline: 2px solid #22c55e;
+        outline-offset: 2px;
+    }
+
+    svg [data-sector-id].hovered {
+        filter: brightness(1.1);
+        cursor: pointer;
+    }
+</style>
+
+<div class="mb-4 flex items-center justify-between">
+    <div>
+        <h1 class="text-2xl font-semibold">@Model.Name</h1>
+        <p class="text-sm text-gray-500">@Model.OriginalFileName</p>
+    </div>
+    <a class="text-sm underline" href="@Url.Action("Index")">Kembali</a>
+</div>
+
+<!-- SVG host -->
+<div id="svgHost" class="border rounded-xl overflow-hidden"></div>
+
+<!-- Modal (Flowbite/Tailwind classes) -->
+<div id="sectorModal"
+     tabindex="-1"
+     class="hidden fixed inset-0 z-50 items-center justify-center bg-black/50 p-4">
+    <div class="relative w-full max-w-3xl">
+        <div class="relative bg-white rounded-lg shadow dark:bg-gray-800">
+            <!-- header -->
+            <div class="flex items-center justify-between p-4 border-b rounded-t dark:border-gray-700">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Data Sektor / Unit</h3>
+                <button type="button" id="btnX"
+                        class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 inline-flex items-center justify-center dark:hover:bg-gray-700 dark:hover:text-white"
+                        aria-label="Close">
+                    ✕
+                </button>
+            </div>
+
+            <!-- body -->
+            <div class="p-4 space-y-4">
+                <form id="sectorForm" class="space-y-4">
+                    <input type="hidden" id="f-elementId" />
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="f-status" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Status Unit *</label>
+                            <select id="f-status" required
+                                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
+                                <option value="" selected disabled>Pilih Status Unit</option>
+                                <option value="available">Available</option>
+                                <option value="reserved">Reserved</option>
+                                <option value="sold">Sold</option>
+                                <option value="blocked">Blocked</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="f-number" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Nomor Unit *</label>
+                            <input id="f-number" required type="text" placeholder="Masukkan nomor unit"
+                                   class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" />
+                        </div>
+
+                        <div>
+                            <label for="f-phase" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Tahap *</label>
+                            <select id="f-phase" required
+                                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
+                                <option value="" selected disabled>Pilih Tahap</option>
+                                <option value="tahap-1">Tahap 1</option>
+                                <option value="tahap-2">Tahap 2</option>
+                                <option value="tahap-3">Tahap 3</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="f-block" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Blok *</label>
+                            <select id="f-block" required
+                                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
+                                <option value="" selected disabled>Pilih Blok</option>
+                                <option value="A">Blok A</option>
+                                <option value="B">Blok B</option>
+                                <option value="C">Blok C</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Kategori *</span>
+                        <div class="flex items-center gap-6">
+                            <label class="inline-flex items-center gap-2">
+                                <input type="radio" name="f-category" value="standar"
+                                       class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500">
+                                <span class="text-sm text-gray-900 dark:text-white">Standar</span>
+                            </label>
+                            <label class="inline-flex items-center gap-2">
+                                <input type="radio" name="f-category" value="non-standar"
+                                       class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500">
+                                <span class="text-sm text-gray-900 dark:text-white">Tidak Standar</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="f-buildingArea" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Luas Bangunan ㎡ *</label>
+                            <input id="f-buildingArea" required type="number" step="0.1" min="0"
+                                   class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                        </div>
+                        <div>
+                            <label for="f-landArea" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Luas Tanah ㎡ *</label>
+                            <input id="f-landArea" required type="number" step="0.1" min="0"
+                                   class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="f-basePrice" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Harga Dasar *</label>
+                            <input id="f-basePrice" required type="text" placeholder="Rp. "
+                                   class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                        </div>
+                        <div>
+                            <label for="f-strategicPrice" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Harga Strategis</label>
+                            <input id="f-strategicPrice" disabled type="text" placeholder="Rp. "
+                                   class="bg-gray-100 border border-gray-200 text-gray-900 text-sm rounded-lg block w-full p-2.5 dark:bg-gray-700/60 dark:border-gray-600 dark:text-white" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Kedekatan</span>
+                        <div class="flex flex-wrap items-center gap-6">
+                            <label class="inline-flex items-center gap-2">
+                                <input id="f-nearBoth" type="checkbox"
+                                       class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500">
+                                <span class="text-sm text-gray-900 dark:text-white">Dekat Keduanya</span>
+                            </label>
+                            <label class="inline-flex items-center gap-2">
+                                <input id="f-nearMainRoad" type="checkbox" value="near_main_road"
+                                       class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500">
+                                <span class="text-sm text-gray-900 dark:text-white">Dekat Jalan Utama</span>
+                            </label>
+                            <label class="inline-flex items-center gap-2">
+                                <input id="f-nearFacilities" type="checkbox" value="near_facilities"
+                                       class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500">
+                                <span class="text-sm text-gray-900 dark:text-white">Dekat Fasilitas Umum</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Apakah Unit Siap? *</span>
+                        <div class="flex items-center gap-6">
+                            <label class="inline-flex items-center gap-2">
+                                <input type="radio" name="f-ready" value="true"
+                                       class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500">
+                                <span class="text-sm text-gray-900 dark:text-white">Sudah</span>
+                            </label>
+                            <label class="inline-flex items-center gap-2">
+                                <input type="radio" name="f-ready" value="false"
+                                       class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500">
+                                <span class="text-sm text-gray-900 dark:text-white">Belum</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="f-transferFee" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Biaya Balik Nama *</label>
+                            <input id="f-transferFee" required type="text" placeholder="Rp. "
+                                   class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                        </div>
+                        <div>
+                            <label for="f-notarisPrice" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Biaya BPHTP Notaris *</label>
+                            <input id="f-notarisPrice" required type="text" placeholder="Rp. "
+                                   class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- footer -->
+            <div class="flex items-center justify-end gap-2 p-4 border-t dark:border-gray-700">
+                <button type="button" id="btnDelete"
+                        class="text-white bg-red-600 hover:bg-red-700 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-red-500 dark:hover:bg-red-600">
+                    Delete
+                </button>
+                <button type="button" id="btnCancel"
+                        class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700">
+                    Cancel
+                </button>
+                <button type="submit" form="sectorForm"
+                        class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5">
+                    Save
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function(){
+          // ===== base =====
+          const mapId = '@Model.Id';
+          const apiBase = `/api/maps/${mapId}/sectors`;
+          const host = document.getElementById('svgHost');
+          const modal = document.getElementById('sectorModal');
+          const form = document.getElementById('sectorForm');
+
+          // helpers
+          const el  = id => document.getElementById(id);
+          const val = id => (el(id)?.value ?? '').trim();
+          const set = (id, v) => { const n = el(id); if (n) n.value = v ?? ''; };
+          const setChecked = (query, flag) => { const n = document.querySelector(query); if (n) n.checked = !!flag; };
+          const showDelete = on => el('btnDelete').classList.toggle('hidden', !on);
+          function toggleModal(show){
+            if (show){ modal.classList.remove('hidden'); modal.classList.add('flex'); }
+           else { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+          }
+
+          // money
+          const nfID = new Intl.NumberFormat('id-ID');
+          const parseRp = s => Number(String(s||'').replace(/[^\d]/g,'')) || 0;
+          const fmtRp   = n => 'Rp. ' + nfID.format(Number(n||0));
+
+          // price logic
+          function recalcStrategic(){
+            const base = parseRp(val('f-basePrice'));
+            let adj = 0;
+            const nearMain = el('f-nearMainRoad').checked;
+            const nearFac  = el('f-nearFacilities').checked;
+            if (nearMain && nearFac) adj += 10_000_000;
+            else { if (nearMain) adj += 5_000_000; if (nearFac) adj += 5_000_000; }
+            set('f-strategicPrice', fmtRp(base + adj));
+          }
+
+          // masks & check sync
+          ['f-basePrice','f-transferFee','f-notarisPrice'].forEach(id=>{
+            const n = el(id); if(!n) return;
+            n.addEventListener('input', ()=>{ const raw = parseRp(n.value); n.value = fmtRp(raw); if (id==='f-basePrice') recalcStrategic(); });
+          });
+          ['f-nearBoth','f-nearMainRoad','f-nearFacilities'].forEach(id=>{
+            const n = el(id); if(!n) return;
+            n.addEventListener('change', ()=>{
+              if (id==='f-nearBoth'){ const on = n.checked; el('f-nearMainRoad').checked=on; el('f-nearFacilities').checked=on; }
+              else { el('f-nearBoth').checked = el('f-nearMainRoad').checked && el('f-nearFacilities').checked; }
+              recalcStrategic();
+            });
+          });
+
+          // load svg
+          fetch(`/maps/${mapId}/inline`, { cache:'no-store' })
+            .then(r => r.text())
+            .then(svgText => {
+              host.innerHTML = svgText;
+              const svg = host.querySelector('svg'); if (!svg) return;
+
+              svg.querySelectorAll('g[id], path[id], rect[id], circle[id], polygon[id], [data-sector]').forEach(ele=>{
+                const eid = ele.id || ele.getAttribute('data-sector'); if(!eid) return;
+                ele.setAttribute('data-sector-id', eid);
+                ele.setAttribute('tabindex','0'); ele.setAttribute('role','button');
+              });
+
+              svg.addEventListener('mouseover', e=>{ const t=e.target.closest('[data-sector-id]'); if(t) t.classList.add('hovered'); });
+              svg.addEventListener('mouseout',  e=>{ const t=e.target.closest('[data-sector-id]'); if(t) t.classList.remove('hovered'); });
+
+              svg.addEventListener('click', e=>{ const n=e.target.closest('[data-sector-id]'); if(!n) return; openModal(n.getAttribute('data-sector-id')); });
+              svg.addEventListener('keydown', e=>{ if (e.key==='Enter'){ const n=e.target.closest('[data-sector-id]'); if(!n) return; openModal(n.getAttribute('data-sector-id')); } });
+
+              refreshHighlights();
+            });
+
+          async function fetchJsonOrNull(url){
+            let res; try{ res=await fetch(url,{cache:'no-store'}); }catch{ return null; }
+            if (res.status===204 || res.status===404) return null;
+            if (!res.ok) return null;
+            const text = await res.text(); if (!text) return null;
+            try{ return JSON.parse(text); }catch{ return null; }
+          }
+
+          async function openModal(elementId){
+            const existing = await fetchJsonOrNull(`${apiBase}/${encodeURIComponent(elementId)}`);
+
+            form.reset();
+            el('f-elementId').value = elementId;
+            showDelete(!!existing);
+
+            if (existing && existing.extraJson){
+              try {
+                const x = JSON.parse(existing.extraJson);
+                set('f-status', x.status ?? '');
+                set('f-number', x.number ?? '');
+                set('f-phase',  x.phase ?? '');
+                set('f-block',  x.block ?? '');
+                const cat = x.category ?? 'standar';
+                const catNode = document.querySelector(`input[name="f-category"][value="${cat}"]`); if (catNode) catNode.checked = true;
+                set('f-buildingArea', x.building_area ?? '');
+                set('f-landArea',     x.land_area ?? '');
+                set('f-basePrice', fmtRp(x.base_price ?? 0));
+                setChecked('#f-nearBoth', !!x.near_both);
+                setChecked('#f-nearMainRoad', !!x.near_main_road);
+                setChecked('#f-nearFacilities', !!x.near_facilities);
+                set('f-strategicPrice', fmtRp(x.strategic_price ?? 0));
+                const readyVal = x.is_unit_ready ? 'true' : 'false';
+                const readyNode = document.querySelector(`input[name="f-ready"][value="${readyVal}"]`); if (readyNode) readyNode.checked = true;
+                set('f-transferFee', fmtRp(x.ownership_transfer_fee ?? 0));
+                set('f-notarisPrice', fmtRp(x.notaris_price ?? 0));
+              } catch {}
+            }
+            recalcStrategic();
+            toggleModal(true);
+          }
+          window._openModal = openModal; // debug
+
+          // save
+          form.addEventListener('submit', async (e)=>{
+            e.preventDefault();
+            const elementId = el('f-elementId').value;
+            const extra = {
+              status: val('f-status'),
+              number: val('f-number'),
+              phase:  val('f-phase'),
+              block:  val('f-block'),
+              category: (document.querySelector('input[name="f-category"]:checked')?.value ?? null),
+              building_area: Number(val('f-buildingArea')) || 0,
+              land_area:     Number(val('f-landArea')) || 0,
+              base_price: parseRp(val('f-basePrice')),
+              near_both: el('f-nearBoth').checked,
+              near_main_road: el('f-nearMainRoad').checked,
+              near_facilities: el('f-nearFacilities').checked,
+              strategic_price: parseRp(val('f-strategicPrice')),
+              is_unit_ready: (document.querySelector('input[name="f-ready"]:checked')?.value === 'true'),
+              ownership_transfer_fee: parseRp(val('f-transferFee')),
+              notaris_price:          parseRp(val('f-notarisPrice'))
+            };
+            const payload = {
+              elementId,
+              title: `${extra.number || elementId} · ${extra.status || ''}`.trim(),
+              description: `Blok ${extra.block ?? ''}, ${extra.phase ?? ''}`.trim(),
+              colorHex: null,
+              valueNumber: extra.strategic_price,
+              extraJson: JSON.stringify(extra)
+            };
+
+            let res = await fetch(apiBase, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+            if (res.status === 409){
+              res = await fetch(`${apiBase}/${encodeURIComponent(elementId)}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+            }
+            if (res.ok){ toggleModal(false); await refreshHighlights(); } else { alert('Gagal menyimpan data sektor.'); }
+          });
+
+          // cancel / close / delete
+          el('btnCancel').addEventListener('click', ()=> toggleModal(false));
+          el('btnX').addEventListener('click', ()=> toggleModal(false));
+          el('btnDelete').addEventListener('click', async ()=>{
+            const id = el('f-elementId').value;
+            if (!id || !confirm('Hapus data sektor ini?')) return;
+            const res = await fetch(`${apiBase}/${encodeURIComponent(id)}`, { method:'DELETE' });
+            if (res.ok){ toggleModal(false); await refreshHighlights(); } else alert('Gagal delete');
+          });
+
+          // highlights
+          async function refreshHighlights(){
+            let rows=[]; try{ const r=await fetch(apiBase,{cache:'no-store'}); rows = r.ok ? await r.json() : []; }catch{}
+            const svg = host.querySelector('svg'); if (!svg) return;
+            svg.querySelectorAll('[data-sector-id]').forEach(ele => { ele.classList.remove('has-data'); });
+            rows.forEach(row=>{
+              const ele = svg.querySelector(`[data-sector-id="${(window.CSS&&CSS.escape)?CSS.escape(row.elementId):String(row.elementId).replace(/["\\]/g,'\\$&')}"]`);
+              if (!ele) return;
+              ele.classList.add('has-data');
+              if (row.colorHex) ele.style.fill = row.colorHex;
+            });
+          }
+        })();
+    </script>
+}

@@ -10,9 +10,10 @@ using PRPO.Service;
 using PRPO.Services;
 using QuestPDF.Infrastructure;
 using System.Data;
-
+using PRPO.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<ErrorHandlerMiddleware>();
 QuestPDF.Settings.License = LicenseType.Community;
@@ -54,14 +55,15 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
     options.Cookie.Name = "LogViewer.Session";
 });
+builder.Services.AddSignalR();
+builder.Services.AddHostedService<NotificationOutboxProcessor>();
 
 
 // Authorization
 builder.Services.AddAuthorization(AuthorizationPolicies.AddPolicies);
 builder.Services.AddScoped<PrismaDbContext>();
 
-// Services lainnya
-builder.Services.AddSingleton<PRPO.Services.MenuCacheTokenService>();
+builder.Services.AddSingleton<MenuCacheTokenService>();
 builder.Services.AddScoped<DocumentNumberHelper>();
 builder.Services.AddScoped<PdfGeneratorService>();
 builder.Services.AddScoped<IEmployeeService, EmployeeService>();
@@ -71,16 +73,21 @@ builder.Services.AddHttpContextAccessor();
 // repository
 builder.Services.AddScoped<IInfrastrukturRepository, InfrastrukturRepository>();
 builder.Services.AddScoped<IPermissionService, PermissionService>();
-builder.Services.AddScoped<PRPO.Services.IBopPdfService, PRPO.Services.BopPdfService>();
+builder.Services.AddScoped<IBopPdfService,BopPdfService>();
+
+builder.Services.AddScoped<ICaptchaService, CaptchaService>();
+builder.Services.AddScoped<IResetPinService, ResetPinService>();
+builder.Services.AddScoped<IOneTimeTokenService, OneTimeTokenService>();
+builder.Services.AddScoped<ICreateNewPinService, CreateNewPinService>();
+builder.Services.AddHttpClient();
 
 builder.Services.AddMiniProfiler(options =>
 {
-    options.RouteBasePath = "/profiler"; // path akses MiniProfiler
+    options.RouteBasePath = "/profiler"; 
     options.ColorScheme = StackExchange.Profiling.ColorScheme.Auto;
     options.TrackConnectionOpenClose = true;
 }).AddEntityFramework();
 
-//  Bangun aplikasi
 var app = builder.Build();
 
 // Inisialisasi direktori uploads
@@ -92,7 +99,6 @@ uploadsPath = Path.Combine(app.Environment.WebRootPath, "uploads", "proyek", "de
 if (!Directory.Exists(uploadsPath))
     Directory.CreateDirectory(uploadsPath);
 
-//  Middleware pipeline
 
 if (!app.Environment.IsDevelopment())
 {
@@ -100,10 +106,8 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-// Gunakan error handler middleware kustom
 app.UseMiddleware<ErrorHandlerMiddleware>();
 
-// Middleware status code pages
 
 
 app.UseHttpsRedirection();
@@ -117,24 +121,24 @@ app.UseAuthorization();
 
 app.UseSession();
 app.UseMiniProfiler();
+app.MapHub<NotificationHub>("/hubs/notifications");
 
 // Middleware pengecekan claim KodeProyek & NamaProyek
 app.Use(async (context, next) =>
 {
-    // 1) Hormati [AllowAnonymous]
     var endpoint = context.GetEndpoint();
     var isAnonymousEndpoint = endpoint?.Metadata?
         .GetMetadata<Microsoft.AspNetCore.Authorization.IAllowAnonymous>() != null;
 
-    // Bypass untuk endpoint anonymous (mis. Preview & PreviewPdf)
     if (isAnonymousEndpoint)
     {
         await next();
         return;
     }
 
-    // (Opsional) Bypass untuk asset/static/health
     var path = context.Request.Path;
+
+    // BYPASS: static assets, favicon, dll
     if (path.StartsWithSegments("/css") ||
         path.StartsWithSegments("/js") ||
         path.StartsWithSegments("/lib") ||
@@ -145,7 +149,14 @@ app.Use(async (context, next) =>
         return;
     }
 
-    // 2) Kalau belum login → biarkan pipeline auth yang handle (redirect ke login via cookie scheme)
+    // BYPASS: SignalR hub (sangat penting agar koneksi SignalR tidak terblokir)
+    if (path.StartsWithSegments("/hubs/notifications"))
+    {
+        await next();
+        return;
+    }
+
+    // Jika belum login, biarkan auth yang handle
     var isAuthenticated = context.User?.Identity?.IsAuthenticated == true;
     if (!isAuthenticated)
     {
@@ -153,11 +164,9 @@ app.Use(async (context, next) =>
         return;
     }
 
-    // 3) Sudah login → baru enforce klaim proyek
     var hasKodeProyek = context.User.Claims.Any(c => c.Type == "KodeProyek");
     var hasNamaProyek = context.User.Claims.Any(c => c.Type == "NamaProyek");
 
-    // Kecualikan path-path yang memang tidak perlu klaim proyek (mis. halaman pilih proyek, login, dll.)
     bool isAllowedPath =
         path.StartsWithSegments("/Login", StringComparison.OrdinalIgnoreCase) ||
         path.StartsWithSegments("/Auth/Login", StringComparison.OrdinalIgnoreCase) ||

@@ -294,6 +294,13 @@
                                         onclick="edit('${data.id}')">
                                     <i data-lucide="square-pen"></i>
                                 </button>`;
+                                if (row.canDelete)
+                                html += `
+                                <button type="button" title="Delete (DEL)"
+                  class="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg"
+                  onclick="confirmDelete('${data.id}')">
+            <i data-lucide="trash-2"></i>
+          </button>`;
                             if (row.canview)
                                 html += `
                                 <a href="@Url.Action("DetailBOP", "BiayaOperasional")/${data.id}">
@@ -372,7 +379,38 @@
                 ],
         ordering: {
             indicators: false
-            }
+            },
+                  buttons: [
+          {
+            extend: 'excelHtml5',
+            title: 'Data_BOP',
+            exportOptions: {
+              columns: ':visible',
+              format: {
+                header: function (data, columnIdx, node) {
+                  // 1) Kalau DataTables mengirim DOM node, ambil span judulnya
+                  if (node && node.querySelector) {
+                    const titleEl = node.querySelector('.dt-column-title');
+                    if (titleEl) {
+                      return titleEl.textContent.trim();
+                    }
+                    // fallback: ambil seluruh textContent lalu bersihkan
+                    return (node.textContent || '')
+                      .replace(/Sort status/gi, '')
+                      .trim();
+                  }
+
+                  // 2) Fallback kalau hanya dapat string HTML:
+                  return (data || '')
+                    .replace(/<[^>]*>/g, '')      // strip semua tag HTML
+                    .replace(/Sort status/gi, '') // buang teks indikator sort
+                    .trim();
+                }
+              }
+            },
+            className: 'd-none'
+          }
+        ]
             });
 
             $('#btnRefresh').on('click', () => {
@@ -414,6 +452,18 @@
         function download(id) {
             window.location.href = `@Url.Action("DownloadDocument", "biayaOperasional")/${id}`;
         }
+
+
+              function confirmDelete(id) {
+          AppHelpers.confirmAction({
+            url: '@Url.Action("Deleteheader", "BiayaOperasional")' + '/' + id,
+            text: "Status BOP akan diubah menjadi 'DELETE'.",
+            confirmButtonText: 'Ya, Hapus!',
+            onSuccess: function () {
+              refreshTable();
+            }
+          });
+        }
     </script>
     <script>
           function refreshTable() {
@@ -421,11 +471,11 @@
             }
 
 
-        function confirmSend(id) {
+                function confirmSend(id) {
             AppHelpers.confirmAction({
                 url: `@Url.Action("SendSummitData", "BiayaOperasional")/${id}`,
                 title: 'Kirim Data?',
-                text: "Status BOP akan diubah menjadi 'Submmited'.",
+                text: "Status BOP akan diubah menjadi 'Submitted'.",
                 confirmButtonText: 'Ya, Kirim!',
                 onSuccess: function() {
                     refreshTable();

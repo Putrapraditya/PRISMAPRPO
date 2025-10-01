@@ -1,0 +1,215 @@
+Time: 2025-09-22 14:09:26
+Path: /MSInfrastruktur/CreateBarang
+Manual Log: Notification set: Berhasil! - Data berhasil disimpan.
+--------------------------------------------------
+Time: 2025-09-22 14:10:47
+Path: /MSInfrastruktur/CreateBarang
+Manual Log: Notification set: Berhasil! - Data berhasil disimpan.
+--------------------------------------------------
+Time: 2025-09-22 16:53:11
+Path: /Rancangan-Anggaran-Biaya
+Status Code: 200 (OK)
+Error Code: 1008
+Error Type: SqlException
+Message: A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible. Verify that the instance name is correct and that SQL Server is configured to allow remote connections. (provider: TCP Provider, error: 0 - The wait operation timed out.)
+Error Message: SQL Error: A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible. Verify that the instance name is correct and that SQL Server is configured to allow remote connections. (provider: TCP Provider, error: 0 - The wait operation timed out.)
+Stack Trace:    at Microsoft.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionFactory.TryGetConnection(DbConnection owningConnection, TaskCompletionSource`1 retry, DbConnectionOptions userOptions, DbConnectionInternal oldConnection, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry, SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.Open(SqlConnectionOverrides overrides)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternal(Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReader(RelationalCommandParameterObject parameterObject)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.InitializeReader(Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.<>c.<MoveNext>b__21_0(DbContext _, Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementation[TState,TResult](Func`3 operation, Func`3 verifySucceeded, TState state)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.Execute[TState,TResult](TState state, Func`3 operation, Func`3 verifySucceeded)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.MoveNext()
+   at System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   at System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   at AspNetCoreGeneratedDocument.Views_Shared__Layout.<ExecuteAsync>b__22_1() in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Views\Shared\_Layout.cshtml:line 136
+   at Microsoft.AspNetCore.Razor.Runtime.TagHelpers.TagHelperExecutionContext.SetOutputContentAsync()
+   at AspNetCoreGeneratedDocument.Views_Shared__Layout.ExecuteAsync()
+   at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderPageCoreAsync(IRazorPage page, ViewContext context)
+   at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderPageAsync(IRazorPage page, ViewContext context, Boolean invokeViewStarts)
+   at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderLayoutAsync(ViewContext context, ViewBufferTextWriter bodyWriter)
+   at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderAsync(ViewContext context)
+   at Microsoft.AspNetCore.Mvc.ViewFeatures.ViewExecutor.ExecuteAsync(ViewContext viewContext, String contentType, Nullable`1 statusCode)
+   at Microsoft.AspNetCore.Mvc.ViewFeatures.ViewExecutor.ExecuteAsync(ViewContext viewContext, String contentType, Nullable`1 statusCode)
+   at Microsoft.AspNetCore.Mvc.ViewFeatures.ViewExecutor.ExecuteAsync(ActionContext actionContext, IView view, ViewDataDictionary viewData, ITempDataDictionary tempData, String contentType, Nullable`1 statusCode)
+   at Microsoft.AspNetCore.Mvc.ViewFeatures.ViewResultExecutor.ExecuteAsync(ActionContext context, ViewResult result)
+   at Microsoft.AspNetCore.Mvc.ViewResult.ExecuteResultAsync(ActionContext context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeResultAsync>g__Logged|22_0(ResourceInvoker invoker, IActionResult result)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResultFilterAsync>g__Awaited|30_0[TFilter,TFilterAsync](ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResultExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.ResultNext[TFilter,TFilterAsync](State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.InvokeResultFilters()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.InvokeFilterPipelineAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Program.<>c.<<<Main>$>b__0_5>d.MoveNext() in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Program.cs:line 182
+--- End of stack trace from previous location ---
+   at StackExchange.Profiling.MiniProfilerMiddleware.Invoke(HttpContext context) in C:\projects\dotnet\src\MiniProfiler.AspNetCore\MiniProfilerMiddleware.cs:line 94
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 41
+--------------------------------------------------
+Time: 2025-09-22 22:29:25
+Path: /SPK/DailyReportDetail
+Status Code: 200 (OK)
+Error Code: 1002
+Error Type: InvalidOperationException
+Message: The view '_SpkDailyReportDetail' was not found. The following locations were searched:
+/Views/SPK/_SpkDailyReportDetail.cshtml
+/Views/Shared/_SpkDailyReportDetail.cshtml
+Error Message: Invalid operation: The view '_SpkDailyReportDetail' was not found. The following locations were searched:
+/Views/SPK/_SpkDailyReportDetail.cshtml
+/Views/Shared/_SpkDailyReportDetail.cshtml
+Stack Trace:    at Microsoft.AspNetCore.Mvc.ViewEngines.ViewEngineResult.EnsureSuccessful(IEnumerable`1 originalLocations)
+   at Microsoft.AspNetCore.Mvc.ViewFeatures.PartialViewResultExecutor.ExecuteAsync(ActionContext context, PartialViewResult result)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeResultAsync>g__Logged|22_0(ResourceInvoker invoker, IActionResult result)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResultFilterAsync>g__Awaited|30_0[TFilter,TFilterAsync](ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResultExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.ResultNext[TFilter,TFilterAsync](State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.InvokeResultFilters()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Program.<>c.<<<Main>$>b__0_5>d.MoveNext() in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Program.cs:line 182
+--- End of stack trace from previous location ---
+   at StackExchange.Profiling.MiniProfilerMiddleware.Invoke(HttpContext context) in C:\projects\dotnet\src\MiniProfiler.AspNetCore\MiniProfilerMiddleware.cs:line 94
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 41
+--------------------------------------------------
+Time: 2025-09-22 23:00:52
+Path: /msjadwal/VerifyDaily
+Manual Log: Notification set: Berhasil! - Data berhasil disimpan.
+--------------------------------------------------
+Time: 2025-09-22 23:00:53
+Path: /msjadwal/calendar/00000000-0000-0000-0000-000000000000
+Status Code: 404 (NotFound)
+Error Code: 1002
+Error Type: InvalidOperationException
+Message: StatusCode cannot be set because the response has already started.
+Error Message: Invalid operation: StatusCode cannot be set because the response has already started.
+Stack Trace:    at Microsoft.AspNetCore.Server.IIS.Core.IISHttpContext.ThrowResponseAlreadyStartedException(String name)
+   at Microsoft.AspNetCore.Server.IIS.Core.IISHttpContext.Microsoft.AspNetCore.Http.Features.IHttpResponseFeature.set_StatusCode(Int32 value)
+   at Microsoft.AspNetCore.Http.DefaultHttpResponse.Redirect(String location, Boolean permanent)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 52
+--------------------------------------------------
+Time: 2025-09-22 23:04:39
+Path: /msjadwal/VerifyDaily
+Manual Log: Notification set: Berhasil! - Data berhasil disimpan.
+--------------------------------------------------
+Time: 2025-09-22 23:04:39
+Path: /msjadwal/calendar/00000000-0000-0000-0000-000000000000
+Status Code: 404 (NotFound)
+Error Code: 1002
+Error Type: InvalidOperationException
+Message: StatusCode cannot be set because the response has already started.
+Error Message: Invalid operation: StatusCode cannot be set because the response has already started.
+Stack Trace:    at Microsoft.AspNetCore.Server.IIS.Core.IISHttpContext.ThrowResponseAlreadyStartedException(String name)
+   at Microsoft.AspNetCore.Server.IIS.Core.IISHttpContext.set_StatusCode(Int32 value)
+   at Microsoft.AspNetCore.Http.DefaultHttpResponse.Redirect(String location, Boolean permanent)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 52
+--------------------------------------------------
+Time: 2025-09-22 23:07:37
+Path: /msjadwal/VerifyDaily
+Manual Log: Notification set: Berhasil! - Data berhasil disimpan.
+--------------------------------------------------
+Time: 2025-09-22 23:07:37
+Path: /msjadwal/calendar/00000000-0000-0000-0000-000000000000
+Status Code: 404 (NotFound)
+Error Code: 1002
+Error Type: InvalidOperationException
+Message: StatusCode cannot be set because the response has already started.
+Error Message: Invalid operation: StatusCode cannot be set because the response has already started.
+Stack Trace:    at Microsoft.AspNetCore.Server.IIS.Core.IISHttpContext.ThrowResponseAlreadyStartedException(String name)
+   at Microsoft.AspNetCore.Server.IIS.Core.IISHttpContext.set_StatusCode(Int32 value)
+   at Microsoft.AspNetCore.Http.DefaultHttpResponse.Redirect(String location, Boolean permanent)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 52
+--------------------------------------------------
+Time: 2025-09-22 23:08:11
+Path: /msjadwal/VerifyDaily
+Manual Log: Notification set: Berhasil! - Data berhasil disimpan.
+--------------------------------------------------
+Time: 2025-09-22 23:08:11
+Path: /msjadwal/calendar/00000000-0000-0000-0000-000000000000
+Status Code: 404 (NotFound)
+Error Code: 1002
+Error Type: InvalidOperationException
+Message: StatusCode cannot be set because the response has already started.
+Error Message: Invalid operation: StatusCode cannot be set because the response has already started.
+Stack Trace:    at Microsoft.AspNetCore.Server.IIS.Core.IISHttpContext.ThrowResponseAlreadyStartedException(String name)
+   at Microsoft.AspNetCore.Server.IIS.Core.IISHttpContext.Microsoft.AspNetCore.Http.Features.IHttpResponseFeature.set_StatusCode(Int32 value)
+   at Microsoft.AspNetCore.Http.DefaultHttpResponse.Redirect(String location, Boolean permanent)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 52
+--------------------------------------------------
+Time: 2025-09-22 23:08:42
+Path: /msjadwal/calendar/ABB1F71F-4445-439D-93F3-40F1A1F31D53
+Status Code: 404 (NotFound)
+Error Code: 1002
+Error Type: InvalidOperationException
+Message: StatusCode cannot be set because the response has already started.
+Error Message: Invalid operation: StatusCode cannot be set because the response has already started.
+Stack Trace:    at Microsoft.AspNetCore.Server.IIS.Core.IISHttpContext.ThrowResponseAlreadyStartedException(String name)
+   at Microsoft.AspNetCore.Server.IIS.Core.IISHttpContext.Microsoft.AspNetCore.Http.Features.IHttpResponseFeature.set_StatusCode(Int32 value)
+   at Microsoft.AspNetCore.Http.DefaultHttpResponse.Redirect(String location, Boolean permanent)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 52
+--------------------------------------------------
+Time: 2025-09-22 23:11:02
+Path: /msjadwal/VerifyDaily
+Manual Log: Notification set: Berhasil! - Data berhasil disimpan.
+--------------------------------------------------
+Time: 2025-09-22 23:24:53
+Path: /msjadwal
+Status Code: 200 (OK)
+Error Code: 9999
+Error Type: AmbiguousMatchException
+Message: The request matched multiple endpoints. Matches: 
+
+PRPO.Controllers.MsJadwalController.GetDailyReview (PRPO)
+PRPO.Controllers.MsJadwalController.Index (PRPO)
+Error Message: Internal server error
+Stack Trace:    at Microsoft.AspNetCore.Routing.Matching.DefaultEndpointSelector.ReportAmbiguity(Span`1 candidateState)
+   at Microsoft.AspNetCore.Routing.Matching.DefaultEndpointSelector.ProcessFinalCandidates(HttpContext httpContext, Span`1 candidateState)
+   at Microsoft.AspNetCore.Routing.Matching.DefaultEndpointSelector.Select(HttpContext httpContext, Span`1 candidateState)
+   at Microsoft.AspNetCore.Routing.Matching.DfaMatcher.MatchAsync(HttpContext httpContext)
+   at Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.StaticFiles.StaticFileMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 41
+--------------------------------------------------
+Time: 2025-09-22 23:25:01
+Path: /msjadwal
+Status Code: 200 (OK)
+Error Code: 9999
+Error Type: AmbiguousMatchException
+Message: The request matched multiple endpoints. Matches: 
+
+PRPO.Controllers.MsJadwalController.GetDailyReview (PRPO)
+PRPO.Controllers.MsJadwalController.Index (PRPO)
+Error Message: Internal server error
+Stack Trace:    at Microsoft.AspNetCore.Routing.Matching.DefaultEndpointSelector.ReportAmbiguity(Span`1 candidateState)
+   at Microsoft.AspNetCore.Routing.Matching.DefaultEndpointSelector.ProcessFinalCandidates(HttpContext httpContext, Span`1 candidateState)
+   at Microsoft.AspNetCore.Routing.Matching.DefaultEndpointSelector.Select(HttpContext httpContext, Span`1 candidateState)
+   at Microsoft.AspNetCore.Routing.Matching.DfaMatcher.MatchAsync(HttpContext httpContext)
+   at Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.StaticFiles.StaticFileMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 41
+--------------------------------------------------

@@ -64,6 +64,15 @@ namespace PRPO.Infrastructure.Data
         public DbSet<TrPemakaianBarangHdr> TrPemakaianBarangHdrs { get; set; }
         public DbSet<TrPemakaianBarangDtl> TrPemakaianBarangDtls { get; set; }
 
+        public DbSet<SpkHdr> SpkHdrs { get; set; }
+        public DbSet<TrSpkDtl> TrSpkDtls { get; set; }
+        public DbSet<SpkDailyReport> SpkDailyReports { get; set; }
+
+        public DbSet<SpkDailyReview> SpkDailyReviews { get; set; }
+
+        public DbSet<TrxSendMessage> TrxSendMessages { get; set; }
+
+
         //utility
         public DbSet<UtilGroupMenu> UtilGroupMenus { get; set; }
         public DbSet<UtilMenu> UtilMenus { get; set; }
@@ -72,12 +81,53 @@ namespace PRPO.Infrastructure.Data
         public DbSet<UtilButton> UtilButtons { get; set; }
         public DbSet<UtilGroupButtonPermission> UtilGroupButtonPermissions { get; set; }
 
+        public DbSet<NotificationOutbox> NotificationOutboxes => Set<NotificationOutbox>();
+        public DbSet<Notification> Notifications => Set<Notification>();
+
+
+
+
+
+
+        //InteractiveMap
+        public DbSet<SvgMapHdr> SvgMaps => Set<SvgMapHdr>();
+        public DbSet<SvgSectorData> SvgSectorDatas => Set<SvgSectorData>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
 
+            modelBuilder.Entity<NotificationOutbox>(b =>
+            {
+                b.ToTable("NotificationOutbox");
+                b.HasKey(x => x.Id);
+                b.Property(x => x.Type).HasMaxLength(100).IsRequired();
+                b.HasIndex(x => new { x.Status, x.CreatedAtUtc });
 
-           
+                // ⬇️ Pastikan EF tahu ini rowversion (store-generated, computed)
+                b.Property(x => x.RowVersion)
+                 .IsRowVersion()
+                 .IsConcurrencyToken()
+                 .ValueGeneratedOnAddOrUpdate();
+            });
+
+            modelBuilder.Entity<Notification>(b =>
+            {
+                b.ToTable("Notifications");
+                b.HasKey(x => x.Id);
+                b.Property(x => x.Title).HasMaxLength(200).IsRequired();
+                b.Property(x => x.Url).HasMaxLength(500);
+                b.Property(x => x.Severity).HasDefaultValue((byte)0);
+                b.Property(x => x.CreatedAtUtc).HasDefaultValueSql("SYSUTCDATETIME()");
+                b.HasIndex(x => new { x.UserId, x.IsRead, x.CreatedAtUtc });
+
+                // ⬇️ Sama di sini
+                b.Property(x => x.RowVersion)
+                 .IsRowVersion()
+                 .IsConcurrencyToken()
+                 .ValueGeneratedOnAddOrUpdate();
+            });
+
+
 
             modelBuilder.Entity<UtilGroupMenu>()
                 .HasKey(UGM => new { UGM.KodeGroup, UGM.KodeMenu });
@@ -99,6 +149,33 @@ namespace PRPO.Infrastructure.Data
                 .WithMany(h => h.Details)
                 .HasForeignKey(d => d.JadwalHdrId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+
+            //InteractiveMap
+
+            modelBuilder.Entity<SvgMapHdr>(e =>
+            {
+                e.ToTable("SvgMapHdr");          // <- penting
+                e.HasKey(x => x.Id);
+                e.Property(x => x.Name).HasMaxLength(200).IsRequired();
+                e.Property(x => x.StoredFileName).HasMaxLength(260).IsRequired();
+                e.Property(x => x.OriginalFileName).HasMaxLength(260).IsRequired();
+                e.Property(x => x.UploadPath).HasMaxLength(260).IsRequired();
+            });
+
+            modelBuilder.Entity<SvgSectorData>(e =>
+            {
+                e.ToTable("SvgSectorData");      // <- penting
+                e.HasKey(x => x.Id);
+                e.Property(x => x.ElementId).HasMaxLength(200).IsRequired();
+                e.HasIndex(x => new { x.MapId, x.ElementId }).IsUnique();
+
+                e.HasOne(x => x.Map)
+                 .WithMany(m => m.Sectors)
+                 .HasForeignKey(x => x.MapId)
+                 .OnDelete(DeleteBehavior.Cascade);
+            });
+
 
             base.OnModelCreating(modelBuilder);
         }

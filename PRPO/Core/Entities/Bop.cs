@@ -31,6 +31,9 @@ namespace PRPO.Core.Entities
 
         public string? SessionId { get; set; }
 
+        public string? NoBpay { get; set; }
+        public string? BpayNotransaksi { get; set; }
+
         [StringLength(5)]
         public string? Status { get; set; }
 

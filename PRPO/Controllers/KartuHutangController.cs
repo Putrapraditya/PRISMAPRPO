@@ -3,16 +3,14 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using Microsoft.AspNetCore.Mvc;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using ClosedXML.Excel;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using PRPO.Core.Entities;   
 using PRPO.Infrastructure.Data;
+using PRPO.Core.Entities;
 using Microsoft.AspNetCore.Authorization;
+using System.Data;
+
 
 
 namespace PRPO.Controllers
@@ -21,8 +19,11 @@ namespace PRPO.Controllers
     [Route("[controller]")]
     public class KartuHutangController : Controller
     {
+
         private readonly AppDbContext _db; 
         public KartuHutangController(AppDbContext db) => _db = db;
+
+        private string GetKodeProyek() => User.Claims.FirstOrDefault(c => c.Type == "KodeProyek")?.Value;
 
         [HttpGet("")]
         public IActionResult Index() => View();
@@ -39,7 +40,7 @@ namespace PRPO.Controllers
                 .AsNoTracking()
                 .Include(h => h.Vendors)
                 .Include(h => h.Details)
-                .Where(h => h.Status == targetStatus);
+                .Where(h => h.Status == targetStatus && h.KodeProyek == GetKodeProyek());
 
             if (start.HasValue)
                 q = q.Where(h => (h.DibuatTanggal ?? DateTime.MinValue).Date >= start.Value.Date);

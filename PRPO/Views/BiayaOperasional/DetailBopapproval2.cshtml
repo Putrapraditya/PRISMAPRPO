@@ -155,6 +155,7 @@
             // --- Inisialisasi DataTable saat DOM siap ---
             $(document).ready(function () {
                 table = $('#detailTable').DataTable({
+                    scrollX: true,
                    ajax: {
             url: '@Url.Action("getdatadetailBOP", "BiayaOperasional", new { id = ViewBag.bopId })',
     // ganti dengan url endpoint Anda

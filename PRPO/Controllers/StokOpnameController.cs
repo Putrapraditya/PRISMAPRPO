@@ -66,16 +66,16 @@ namespace PRPO.Controllers
         {
             // Parsing aman dengan format dd-MM-yyyy
             DateTime? start = null, end = null;
-            var fmt = "dd-MM-yyyy";
-            var culture = System.Globalization.CultureInfo.InvariantCulture;
+            var parseFmt = "dd-MM-yyyy";
+            var parseCulture = System.Globalization.CultureInfo.InvariantCulture;
 
             if (!string.IsNullOrWhiteSpace(startDate) &&
-                DateTime.TryParseExact(startDate, fmt, culture, System.Globalization.DateTimeStyles.None, out var s))
+                DateTime.TryParseExact(startDate, parseFmt, parseCulture, System.Globalization.DateTimeStyles.None, out var s))
             {
                 start = s.Date;
             }
             if (!string.IsNullOrWhiteSpace(endDate) &&
-                DateTime.TryParseExact(endDate, fmt, culture, System.Globalization.DateTimeStyles.None, out var e))
+                DateTime.TryParseExact(endDate, parseFmt, parseCulture, System.Globalization.DateTimeStyles.None, out var e))
             {
                 // inklusif sampai akhir hari
                 end = e.Date.AddDays(1);
@@ -84,7 +84,7 @@ namespace PRPO.Controllers
             var query = _context.TrStockOpnameHdrs
                 .Where(x => x.KodeProyek == GetKodeProyek());
 
-            // Terapkan filter
+            // Terapkan filter tanggal
             if (start.HasValue && end.HasValue)
             {
                 query = query.Where(x => x.TglSO >= start.Value && x.TglSO < end.Value);
@@ -98,43 +98,88 @@ namespace PRPO.Controllers
                 query = query.Where(x => x.TglSO < end.Value);
             }
 
-            var data = await query
+            // 1) Ambil data mentah dulu (kode user & datetime mentah)
+            var raw = await query
                 .AsNoTracking()
                 .OrderByDescending(x => x.DibuatTanggal)
                 .Select(x => new
                 {
-                    id = x.Id,
-                    status = x.Status,
-                    noSO = x.NoSO,
-                    tglSO = x.TglSO.ToString("dd-MM-yyyy"),
-                    userInput = x.DibuatOleh,
-                    timeInput = x.DibuatTanggal.HasValue
-                                ? x.DibuatTanggal.Value.ToString("dd-MM-yyyy HH:mm")
-                                : string.Empty,
-                    userSubmit = x.DieditOleh,
-                    timeSubmit = x.DieditTanggal.HasValue
-                                 ? x.DieditTanggal.Value.ToString("dd-MM-yyyy HH:mm")
-                                 : string.Empty,
-                    userApprove = x.NamaApproval,
-                    timeApprove = x.WaktuApproval.HasValue
-                                  ? x.WaktuApproval.Value.ToString("dd-MM-yyyy HH:mm")
-                                  : string.Empty,
-                    userRevise = x.NamaRevision,
-                    timeRevise = x.WaktuRevision.HasValue
-                                 ? x.WaktuRevision.Value.ToString("dd-MM-yyyy HH:mm")
-                                 : string.Empty,
-                    keteranganRevise = x.KeteranganRevision,
-                    userDecline = x.NamaReject,
-                    timeDecline = x.WaktuReject.HasValue
-                                  ? x.WaktuReject.Value.ToString("dd-MM-yyyy HH:mm")
-                                  : string.Empty,
-                    keteranganDecline = x.KeteranganReject,
+                    x.Id,
+                    x.Status,
+                    x.NoSO,
+                    x.TglSO,
 
-                    // pakai lower-case agar match JS
-                    canEdit = x.Status == "NEW",
-                    canDetail = x.Status != "NEW"
+                    x.DibuatOleh,
+                    x.DibuatTanggal,
+
+                    x.DieditOleh,
+                    x.DieditTanggal,
+
+                    x.NamaApproval,
+                    x.WaktuApproval,
+
+                    x.NamaRevision,
+                    x.WaktuRevision,
+                    x.KeteranganRevision,
+
+                    x.NamaReject,
+                    x.WaktuReject,
+                    x.KeteranganReject
                 })
                 .ToListAsync();
+
+            // 2) Kumpulkan semua kode karyawan unik yang muncul di field user*
+            var employeeCodes = raw
+                .SelectMany(r => new[] { r.DibuatOleh, r.DieditOleh, r.NamaApproval, r.NamaRevision, r.NamaReject })
+                .Where(code => !string.IsNullOrWhiteSpace(code))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            // 3) Ambil peta kode->nama dari service (sekali panggil)
+            var employees = await _employeeService.GetEmployeeNamesByCodesAsync(employeeCodes);
+            // diasumsikan 'employees' adalah IDictionary<string, string>
+            // jika bertipe lain (List<(Code,Name)>), map dulu ke Dictionary.
+
+            // 4) Helper untuk resolve nama dari kode
+            static string ResolveName(string? code, IDictionary<string, string> map)
+                => string.IsNullOrWhiteSpace(code)
+                   ? string.Empty
+                   : (map.TryGetValue(code, out var name) && !string.IsNullOrWhiteSpace(name) ? name : code);
+
+            // 5) Format tanggal & jam: 10-Sep-2025 18:56 (dd-MMM-yyyy HH:mm) dan tglSO: dd-MMM-yyyy
+            var culture = new System.Globalization.CultureInfo("id-ID");
+            const string DateTimeFmt = "dd-MMM-yyyy HH:mm";
+            const string DateFmt = "dd-MMM-yyyy";
+
+            var data = raw.Select(x => new
+            {
+                id = x.Id,
+                status = x.Status,
+                noSO = x.NoSO,
+                tglSO = x.TglSO.ToString(DateFmt, culture),
+
+                userInput = ResolveName(x.DibuatOleh, employees),
+                timeInput = x.DibuatTanggal.HasValue ? x.DibuatTanggal.Value.ToString(DateTimeFmt, culture) : string.Empty,
+
+                userSubmit = ResolveName(x.DieditOleh, employees),
+                timeSubmit = x.DieditTanggal.HasValue ? x.DieditTanggal.Value.ToString(DateTimeFmt, culture) : string.Empty,
+
+                userApprove = ResolveName(x.NamaApproval, employees),
+                timeApprove = x.WaktuApproval.HasValue ? x.WaktuApproval.Value.ToString(DateTimeFmt, culture) : string.Empty,
+
+                userRevise = ResolveName(x.NamaRevision, employees),
+                timeRevise = x.WaktuRevision.HasValue ? x.WaktuRevision.Value.ToString(DateTimeFmt, culture) : string.Empty,
+                keteranganRevise = x.KeteranganRevision,
+
+                userDecline = ResolveName(x.NamaReject, employees),
+                timeDecline = x.WaktuReject.HasValue ? x.WaktuReject.Value.ToString(DateTimeFmt, culture) : string.Empty,
+                keteranganDecline = x.KeteranganReject,
+
+                // pakai lower-case agar match JS
+                canEdit = x.Status == "NEW",
+                canDetail = x.Status != "NEW"
+            })
+            .ToList();
 
             return Json(new { data });
         }
@@ -256,6 +301,27 @@ namespace PRPO.Controllers
                 if (items == null || !items.Any())
                     return Json(new { success = false, message = "Data item kosong." });
 
+                // ==== VALIDASI HEADER BA & PER-ROW ====
+                var adaSelisih = items.Any(i => (int)i.Selisih != 0);
+
+                // Ambil BA file dari form (opsional jika tidak ada selisih)
+                var baFile = Request.Form.Files["baFile"];
+
+                if (adaSelisih && (baFile == null || baFile.Length == 0))
+                {
+                    return Json(new { success = false, message = "Upload BA wajib jika terdapat selisih pada salah satu item." });
+                }
+
+                // Periksa per-row: jika selisih ≠ 0 maka keterangan & bukti fisik wajib
+                // (Di sini hanya validasi keterangan; validasi file per-row dilakukan saat iterasi penyimpanan di bawah)
+                var rowDenganSelisihTanpaKet = items
+                    .Where(i => (int)i.Selisih != 0)
+                    .Any(i => string.IsNullOrWhiteSpace(i.Keterangan));
+                if (rowDenganSelisihTanpaKet)
+                {
+                    return Json(new { success = false, message = "Keterangan selisih wajib diisi pada baris yang memiliki selisih." });
+                }
+
                 var strategy = _context.Database.CreateExecutionStrategy();
                 Guid hdrId = Guid.Empty;
 
@@ -270,7 +336,6 @@ namespace PRPO.Controllers
                     );
 
                     string? pathBA = null;
-                    var baFile = Request.Form.Files["baFile"];
                     if (baFile != null && baFile.Length > 0)
                     {
                         pathBA = await SaveFileAsync(baFile, "HDR");
@@ -282,7 +347,7 @@ namespace PRPO.Controllers
                         NoSO = noSO,
                         TglSO = DateTime.Now.Date,
                         KodeProyek = kodeProyek,
-                        SOBA = pathBA ?? string.Empty,
+                        SOBA = pathBA ?? string.Empty, // kosong jika tidak ada selisih
                         Status = "NEW",
                         DibuatOleh = dibuatOleh,
                         DibuatTanggal = DateTime.Now
@@ -301,10 +366,7 @@ namespace PRPO.Controllers
 
                     var missing = kodeList.Where(k => !materialMap.ContainsKey(k)).ToList();
                     if (missing.Count > 0)
-                    {
-                        throw new InvalidOperationException(
-                            "Material berikut tidak ditemukan: " + string.Join(", ", missing));
-                    }
+                        throw new InvalidOperationException("Material berikut tidak ditemukan: " + string.Join(", ", missing));
 
                     var dtlList = new List<TrStockOpnameDtl>();
                     foreach (var it in items)
@@ -312,16 +374,25 @@ namespace PRPO.Controllers
                         var buktiFile = Request.Form.Files[$"files_{it.Kode}"];
                         string? buktiPath = null;
 
-                        if ((int)it.Selisih != 0)
+                        var sel = (int)it.Selisih;
+
+                        if (sel != 0)
                         {
+                            // Bukti fisik WAJIB
                             if (buktiFile == null || buktiFile.Length == 0)
-                                throw new InvalidOperationException($"Bukti fisik wajib untuk material {it.Kode}");
+                                throw new InvalidOperationException($"Bukti fisik wajib untuk material {it.Kode} yang memiliki selisih.");
+
+                            // Keterangan sudah divalidasi di atas, biarkan guard kedua tetap ada
+                            if (string.IsNullOrWhiteSpace(it.Keterangan))
+                                throw new InvalidOperationException($"Keterangan selisih wajib untuk material {it.Kode} yang memiliki selisih.");
 
                             buktiPath = await SaveFileAsync(buktiFile, "DTL");
                         }
-                        else if (buktiFile != null && buktiFile.Length > 0)
+                        else
                         {
-                            buktiPath = await SaveFileAsync(buktiFile, "DTL");
+                            // Tidak ada selisih → bukti opsional
+                            if (buktiFile != null && buktiFile.Length > 0)
+                                buktiPath = await SaveFileAsync(buktiFile, "DTL");
                         }
 
                         var materialId = materialMap[it.Kode];
@@ -333,8 +404,8 @@ namespace PRPO.Controllers
                             MaterialId = materialId,
                             StockSystem = (int)it.StockSistem,
                             StockActual = (int)it.StockActual,
-                            Selisih = (int)it.Selisih,
-                            Keterangan = it.Keterangan,
+                            Selisih = sel,
+                            Keterangan = it.Keterangan, // boleh kosong kalau selisih = 0
                             BuktiFisik = buktiPath
                         });
                     }
@@ -346,7 +417,6 @@ namespace PRPO.Controllers
                 });
 
                 NotificationHelper.SetNotification(TempData, "success", "Berhasil!", "Status berhasil Disimpan.");
-
                 return RedirectToAction(nameof(Index));
             }
             catch (InvalidOperationException ex)
@@ -359,6 +429,7 @@ namespace PRPO.Controllers
                 return Json(new { success = false, message = "Error saat menyimpan data." });
             }
         }
+
 
         /// <summary>
         /// Simpan file ke storage dan balikan relative path (contoh implementasi).
@@ -572,12 +643,53 @@ namespace PRPO.Controllers
             }
         }
 
-        [HttpGet("Detail/{id}")]
+        public class StockOpnameDetailVM
+        {
+            // Header
+            public Guid Id { get; set; }
+            public string? NoSO { get; set; }
+            public DateTime? TglSO { get; set; }
+            public string? SOBA { get; set; } 
+            public string? NamaProyek { get; set; }
+            public string? NamaGudang { get; set; }
+
+            public List<Row> Rows { get; set; } = new();
+
+            public class Row
+            {
+                public Guid? MaterialId { get; set; }
+
+                // 5 kolom dari MsInfrastruktur
+                public string? Kode { get; set; }          // x.KodeBarang
+                public string? NamaBarang { get; set; }    // x.NamaBarang
+                public string? GroupDisplay { get; set; }  // Lookup IPRDGR
+                public string? TipeDisplay { get; set; }   // Lookup TPRDTI
+                public string? SatuanDisplay { get; set; } // Lookup ISTUAN
+
+                // Detail SO
+                public int StockSystem { get; set; }
+                public int StockActual { get; set; }
+                public int Selisih { get; set; }
+                public string? Keterangan { get; set; }
+                public string? BuktiFisik { get; set; } // path file bukti fisik
+            }
+        }
+
+        [HttpGet("Detail/{id:guid}")]
         public async Task<IActionResult> Detail(Guid id)
         {
+            // Ambil header minimal
             var hdr = await _context.TrStockOpnameHdrs
-                .Include(h => h.Details) // kalau entity ada navigation
-                .FirstOrDefaultAsync(h => h.Id == id);
+                .AsNoTracking()
+                .Where(h => h.Id == id)
+                .Select(h => new
+                {
+                    h.Id,
+                    h.NoSO,
+                    h.TglSO,
+                    h.SOBA
+                })
+                .FirstOrDefaultAsync();
 
             if (hdr == null)
             {
@@ -585,10 +697,62 @@ namespace PRPO.Controllers
                 return RedirectToAction("Index");
             }
 
-            // kirim data ke view
-            ViewBag.NamaProyek = GetNamaProyek();
-            ViewBag.NamaGudang = GetNamaGudang();
-            return View(hdr);
+            // Proyek & Gudang dari helper Anda
+            var namaProyek = GetNamaProyek();
+            var namaGudang = GetNamaGudang();
+
+            // Ambil detail + JOIN ke MsInfrastruktur via MaterialId + 3 Lookup
+            var rows = await (
+                from d in _context.TrStockOpnameDtls.AsNoTracking()
+                where d.SohdrId == id
+                join x in _context.MSInfrastrukturs.AsNoTracking()
+                    on d.MaterialId equals x.Id into jx
+                from x in jx.DefaultIfEmpty()
+
+                let groupDisplay = _context.LookupDetails
+                    .Where(l => l.KodeLookup == (x != null ? x.GroupId : null) && l.Kode == "IPRDGR")
+                    .Select(l => l.DisplayLookup)
+                    .FirstOrDefault()
+
+                let tipeDisplay = _context.LookupDetails
+                    .Where(l => l.KodeLookup == (x != null ? x.TipeId : null) && l.Kode == "TPRDTI")
+                    .Select(l => l.DisplayLookup)
+                    .FirstOrDefault()
+
+                let satuanDisplay = _context.LookupDetails
+                    .Where(l => l.KodeLookup == (x != null ? x.SatuanId : null) && l.Kode == "ISTUAN")
+                    .Select(l => l.DisplayLookup)
+                    .FirstOrDefault()
+
+                select new StockOpnameDetailVM.Row
+                {
+                    MaterialId = d.MaterialId,
+                    Kode = x != null ? x.KodeBarang : null,
+                    NamaBarang = x != null ? x.NamaBarang : null,
+                    GroupDisplay = groupDisplay,
+                    TipeDisplay = tipeDisplay,
+                    SatuanDisplay = satuanDisplay,
+
+                    StockSystem = d.StockSystem,
+                    StockActual = d.StockActual,
+                    Selisih = d.Selisih,
+                    Keterangan = d.Keterangan,
+                    BuktiFisik = d.BuktiFisik
+                }
+            ).ToListAsync();
+
+            var vm = new StockOpnameDetailVM
+            {
+                Id = hdr.Id,
+                NoSO = hdr.NoSO,
+                TglSO = hdr.TglSO,
+                SOBA = hdr.SOBA,
+                NamaProyek = namaProyek,
+                NamaGudang = namaGudang,
+                Rows = rows
+            };
+
+            return View(vm);
         }
 
 
@@ -602,9 +766,18 @@ namespace PRPO.Controllers
         [HttpGet("DetailApproval/{id}")]
         public async Task<IActionResult> DetailAppr(Guid id)
         {
+            // Ambil header minimal
             var hdr = await _context.TrStockOpnameHdrs
-                .Include(h => h.Details) // kalau entity ada navigation
-                .FirstOrDefaultAsync(h => h.Id == id);
+                .AsNoTracking()
+                .Where(h => h.Id == id)
+                .Select(h => new
+                {
+                    h.Id,
+                    h.NoSO,
+                    h.TglSO,
+                    h.SOBA
+                })
+                .FirstOrDefaultAsync();
 
             if (hdr == null)
             {
@@ -612,86 +785,172 @@ namespace PRPO.Controllers
                 return RedirectToAction("Index");
             }
 
-            ViewBag.Id = id;
-            ViewBag.NamaProyek = GetNamaProyek();
-            ViewBag.NamaGudang = GetNamaGudang();
-            return View(hdr);
+            // Proyek & Gudang dari helper Anda
+            var namaProyek = GetNamaProyek();
+            var namaGudang = GetNamaGudang();
+            
+
+            // Ambil detail + JOIN ke MsInfrastruktur via MaterialId + 3 Lookup
+            var rows = await (
+                from d in _context.TrStockOpnameDtls.AsNoTracking()
+                where d.SohdrId == id
+                join x in _context.MSInfrastrukturs.AsNoTracking()
+                    on d.MaterialId equals x.Id into jx
+                from x in jx.DefaultIfEmpty()
+
+                let groupDisplay = _context.LookupDetails
+                    .Where(l => l.KodeLookup == (x != null ? x.GroupId : null) && l.Kode == "IPRDGR")
+                    .Select(l => l.DisplayLookup)
+                    .FirstOrDefault()
+
+                let tipeDisplay = _context.LookupDetails
+                    .Where(l => l.KodeLookup == (x != null ? x.TipeId : null) && l.Kode == "TPRDTI")
+                    .Select(l => l.DisplayLookup)
+                    .FirstOrDefault()
+
+                let satuanDisplay = _context.LookupDetails
+                    .Where(l => l.KodeLookup == (x != null ? x.SatuanId : null) && l.Kode == "ISTUAN")
+                    .Select(l => l.DisplayLookup)
+                    .FirstOrDefault()
+
+                select new StockOpnameDetailVM.Row
+                {
+                    MaterialId = d.MaterialId,
+                    Kode = x != null ? x.KodeBarang : null,
+                    NamaBarang = x != null ? x.NamaBarang : null,
+                    GroupDisplay = groupDisplay,
+                    TipeDisplay = tipeDisplay,
+                    SatuanDisplay = satuanDisplay,
+
+                    StockSystem = d.StockSystem,
+                    StockActual = d.StockActual,
+                    Selisih = d.Selisih,
+                    Keterangan = d.Keterangan,
+                    BuktiFisik = d.BuktiFisik
+                }
+            ).ToListAsync();
+
+            var vm = new StockOpnameDetailVM
+            {
+                Id = hdr.Id,
+                NoSO = hdr.NoSO,
+                TglSO = hdr.TglSO,
+                SOBA = hdr.SOBA,
+                NamaProyek = namaProyek,
+                NamaGudang = namaGudang,
+                Rows = rows
+            };
+            return View(vm);
         }
 
         [HttpGet("getStokOpnameListapproval")]
         public async Task<JsonResult> GetStokOpnameListapproval([FromQuery] string? startDate, [FromQuery] string? endDate)
         {
-            // Parsing aman dengan format dd-MM-yyyy
+            // Parsing aman dengan format dd-MM-yyyy (input filter)
             DateTime? start = null, end = null;
-            var fmt = "dd-MM-yyyy";
-            var culture = System.Globalization.CultureInfo.InvariantCulture;
+            const string dateParseFmt = "dd-MM-yyyy";
+            var cultureParse = CultureInfo.InvariantCulture;
 
             if (!string.IsNullOrWhiteSpace(startDate) &&
-                DateTime.TryParseExact(startDate, fmt, culture, System.Globalization.DateTimeStyles.None, out var s))
-            {
+                DateTime.TryParseExact(startDate, dateParseFmt, cultureParse, DateTimeStyles.None, out var s))
                 start = s.Date;
-            }
+
             if (!string.IsNullOrWhiteSpace(endDate) &&
-                DateTime.TryParseExact(endDate, fmt, culture, System.Globalization.DateTimeStyles.None, out var e))
-            {
-                // inklusif sampai akhir hari
-                end = e.Date.AddDays(1);
-            }
+                DateTime.TryParseExact(endDate, dateParseFmt, cultureParse, DateTimeStyles.None, out var e))
+                end = e.Date.AddDays(1); // inklusif sampai akhir hari
 
             var query = _context.TrStockOpnameHdrs
                 .Where(x => x.Status == "SMBT" && x.KodeProyek == GetKodeProyek());
 
-            // Terapkan filter
+            // Terapkan filter tanggal
             if (start.HasValue && end.HasValue)
-            {
                 query = query.Where(x => x.TglSO >= start.Value && x.TglSO < end.Value);
-            }
             else if (start.HasValue)
-            {
                 query = query.Where(x => x.TglSO >= start.Value);
-            }
             else if (end.HasValue)
-            {
                 query = query.Where(x => x.TglSO < end.Value);
-            }
 
-            var data = await query
+            // Ambil data mentah untuk disusun ulang (supaya bisa resolve nama karyawan)
+            var raw = await query
                 .AsNoTracking()
-                .OrderByDescending(x => x.DibuatTanggal)
+                .OrderByDescending(x => x.DibuatTanggal ?? x.TglSO)
                 .Select(x => new
                 {
-                    id = x.Id,
-                    status = x.Status,
-                    noSO = x.NoSO,
-                    tglSO = x.TglSO.ToString("dd-MM-yyyy"),
-                    userInput = x.DibuatOleh,
-                    timeInput = x.DibuatTanggal.HasValue
-                                ? x.DibuatTanggal.Value.ToString("dd-MM-yyyy HH:mm")
-                                : string.Empty,
-                    userSubmit = x.DieditOleh,
-                    timeSubmit = x.DieditTanggal.HasValue
-                                 ? x.DieditTanggal.Value.ToString("dd-MM-yyyy HH:mm")
-                                 : string.Empty,
-                    userApprove = x.NamaApproval,
-                    timeApprove = x.WaktuApproval.HasValue
-                                  ? x.WaktuApproval.Value.ToString("dd-MM-yyyy HH:mm")
-                                  : string.Empty,
-                    userRevise = x.NamaRevision,
-                    timeRevise = x.WaktuRevision.HasValue
-                                 ? x.WaktuRevision.Value.ToString("dd-MM-yyyy HH:mm")
-                                 : string.Empty,
-                    keteranganRevise = x.KeteranganRevision,
-                    userDecline = x.NamaReject,
-                    timeDecline = x.WaktuReject.HasValue
-                                  ? x.WaktuReject.Value.ToString("dd-MM-yyyy HH:mm")
-                                  : string.Empty,
-                    keteranganDecline = x.KeteranganReject,
-
-                    // pakai lower-case agar match JS
-                    canEdit = x.Status == "NEW",
-                    canDetail = x.Status != "NEW"
+                    x.Id,
+                    x.Status,
+                    x.NoSO,
+                    x.TglSO,
+                    x.DibuatOleh,
+                    x.DibuatTanggal,
+                    x.DieditOleh,
+                    x.DieditTanggal,
+                    x.NamaApproval,
+                    x.WaktuApproval,
+                    x.NamaRevision,
+                    x.WaktuRevision,
+                    x.KeteranganRevision,
+                    x.NamaReject,
+                    x.WaktuReject,
+                    x.KeteranganReject
                 })
                 .ToListAsync();
+
+            // Kumpulkan semua kode karyawan unik
+            var employeeCodes = raw
+                .SelectMany(r => new[] { r.DibuatOleh, r.DieditOleh, r.NamaApproval, r.NamaRevision, r.NamaReject })
+                .Where(code => !string.IsNullOrWhiteSpace(code))
+                .Select(code => code!.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            // Resolve nama karyawan sekali panggil
+            var employees = await _employeeService.GetEmployeeNamesByCodesAsync(employeeCodes);
+
+            // Formatter tanggal sesuai contoh: 10-Sep-2025 18:56
+            const string dateFmt = "dd-MMM-yyyy";           // untuk TglSO (tanggal-only)
+            const string dateTimeFmt = "dd-MMM-yyyy HH:mm"; // untuk field datetime
+            var fmtCulture = CultureInfo.InvariantCulture;
+
+            string F(DateTime? dt) => dt.HasValue ? dt.Value.ToString(dateTimeFmt, fmtCulture) : string.Empty;
+            string Name(string? code)
+            {
+                if (string.IsNullOrWhiteSpace(code)) return string.Empty;
+                return employees != null
+                    && employees.TryGetValue(code.Trim(), out var fullName)
+                    && !string.IsNullOrWhiteSpace(fullName)
+                        ? fullName
+                        : code.Trim(); // fallback ke kode jika nama tidak ditemukan
+            }
+
+            var data = raw.Select(x => new
+            {
+                id = x.Id,
+                status = x.Status,
+                noSO = x.NoSO,
+                // jika ingin ikut jam juga, ganti ke: x.TglSO.ToString(dateTimeFmt, fmtCulture)
+                tglSO = x.TglSO.ToString(dateFmt, fmtCulture),
+
+                userInput = Name(x.DibuatOleh),
+                timeInput = F(x.DibuatTanggal),
+
+                userSubmit = Name(x.DieditOleh),
+                timeSubmit = F(x.DieditTanggal),
+
+                userApprove = Name(x.NamaApproval),
+                timeApprove = F(x.WaktuApproval),
+
+                userRevise = Name(x.NamaRevision),
+                timeRevise = F(x.WaktuRevision),
+                keteranganRevise = x.KeteranganRevision,
+
+                userDecline = Name(x.NamaReject),
+                timeDecline = F(x.WaktuReject),
+                keteranganDecline = x.KeteranganReject,
+
+                // pakai lower-case agar match JS
+                canEdit = x.Status == "NEW",
+                canDetail = x.Status != "NEW"
+            }).ToList();
 
             return Json(new { data });
         }

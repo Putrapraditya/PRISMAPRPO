@@ -149,7 +149,7 @@
             <button onclick="openPinModal('@ViewBag.Id', 'APPR')"
                     class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 flex items-center gap-2">
                 <i data-lucide="check"></i>
-                Verified
+                Approve
             </button>
             <button onclick="openPinModal('@ViewBag.Id', 'NEW')"
                     class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 flex items-center gap-2">
@@ -168,6 +168,7 @@
 
 @await Html.PartialAsync("_ModalMaterial")
 
+<script src="@Url.Content("~/js/pin-modal.js")"></script>
 
 <script>
     (function(){

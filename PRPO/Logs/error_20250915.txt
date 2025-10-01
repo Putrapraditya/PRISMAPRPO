@@ -1,0 +1,573 @@
+Time: 2025-09-15 10:02:43
+Path: /Rancangan-Anggaran-Biaya/GeneratePdf/690837f0-14e4-49e5-9ff3-8a2e8384d2c2
+Status Code: 200 (OK)
+Error Code: 9999
+Error Type: DocumentComposeException
+Message: Cannot load an image under the provided absolute path, file not found: C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\wwwroot\uploads/rab_ba/690837f0-14e4-49e5-9ff3-8a2e8384d2c2/c3e39c83-aa52-4f27-a5ea-3ecf522f669d_project-image-2024-09-29-20-43-24.jpg
+Error Message: Internal server error
+Stack Trace:    at QuestPDF.Infrastructure.StaticImageCache.AdjustPath(String filePath)
+   at QuestPDF.Infrastructure.StaticImageCache.LoadFromCache(String filePath)
+   at QuestPDF.Fluent.ImageExtensions.Image(IContainer parent, String filePath)
+   at PdfGeneratorService.<>c__DisplayClass0_1.<GenerateBeritaAcaraPdf>b__19(IContainer element) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Services\BADokumen.cs:line 236
+   at QuestPDF.Fluent.ElementExtensions.Element(IContainer parent, Action`1 handler, String handlerName, String parentName, String sourceFilePath, Int32 sourceLineNumber)
+   at PdfGeneratorService.<>c__DisplayClass0_1.<GenerateBeritaAcaraPdf>b__18(GridDescriptor grid) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Services\BADokumen.cs:line 225
+   at QuestPDF.Fluent.GridExtensions.Grid(IContainer element, Action`1 handler)
+   at PdfGeneratorService.<>c__DisplayClass0_1.<GenerateBeritaAcaraPdf>b__17(ColumnDescriptor stack) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Services\BADokumen.cs:line 222
+   at QuestPDF.Fluent.ColumnExtensions.Column(IContainer element, Action`1 handler)
+   at QuestPDF.Fluent.ColumnExtensions.Stack(IContainer element, Action`1 handler)
+   at PdfGeneratorService.<>c__DisplayClass0_0.<GenerateBeritaAcaraPdf>b__4(ColumnDescriptor column) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Services\BADokumen.cs:line 215
+   at QuestPDF.Fluent.ColumnExtensions.Column(IContainer element, Action`1 handler)
+   at PdfGeneratorService.<>c__DisplayClass0_0.<GenerateBeritaAcaraPdf>b__1(PageDescriptor page) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Services\BADokumen.cs:line 50
+   at QuestPDF.Fluent.PageExtensions.Page(IDocumentContainer document, Action`1 handler)
+   at PdfGeneratorService.<>c__DisplayClass0_0.<GenerateBeritaAcaraPdf>b__0(IDocumentContainer container) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Services\BADokumen.cs:line 14
+   at QuestPDF.Fluent.Document.Compose(IDocumentContainer container)
+   at QuestPDF.Drawing.DocumentGenerator.ConfigureContent(IDocument document, DocumentSettings settings, Boolean useOriginalImages)
+   at QuestPDF.Drawing.DocumentGenerator.RenderSingleDocument(IDocumentCanvas canvas, IDocument document, DocumentSettings settings)
+   at QuestPDF.Drawing.DocumentGenerator.RenderDocument(IDocumentCanvas canvas, IDocument document, DocumentSettings settings)
+   at QuestPDF.Drawing.DocumentGenerator.GeneratePdf(SkWriteStream stream, IDocument document)
+   at QuestPDF.Fluent.GenerateExtensions.GeneratePdf(IDocument document, Stream stream)
+   at QuestPDF.Fluent.GenerateExtensions.GeneratePdf(IDocument document)
+   at PdfGeneratorService.GenerateBeritaAcaraPdf(BeritaAcaraPdfViewModel model) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Services\BADokumen.cs:line 281
+   at PRPO.Controllers.RABController.GeneratePdf(Guid id) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\RABController.Rancangan.cs:line 1611
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfIActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Logged|12_1(ControllerActionInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Program.<>c.<<<Main>$>b__0_5>d.MoveNext() in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Program.cs:line 181
+--- End of stack trace from previous location ---
+   at StackExchange.Profiling.MiniProfilerMiddleware.Invoke(HttpContext context) in C:\projects\dotnet\src\MiniProfiler.AspNetCore\MiniProfilerMiddleware.cs:line 94
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------
+Time: 2025-09-15 10:21:19
+Path: /Rancangan-Anggaran-Biaya/GeneratePdf/690837f0-14e4-49e5-9ff3-8a2e8384d2c2
+Status Code: 200 (OK)
+Error Code: 9999
+Error Type: DocumentComposeException
+Message: Cannot load an image under the provided absolute path, file not found: C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\wwwroot\uploads/rab_ba/690837f0-14e4-49e5-9ff3-8a2e8384d2c2/c3e39c83-aa52-4f27-a5ea-3ecf522f669d_project-image-2024-09-29-20-43-24.jpg
+Error Message: Internal server error
+Stack Trace:    at QuestPDF.Infrastructure.StaticImageCache.AdjustPath(String filePath)
+   at QuestPDF.Infrastructure.StaticImageCache.LoadFromCache(String filePath)
+   at QuestPDF.Fluent.ImageExtensions.Image(IContainer parent, String filePath)
+   at PdfGeneratorService.<>c__DisplayClass0_1.<GenerateBeritaAcaraPdf>b__19(IContainer element) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Services\BADokumen.cs:line 236
+   at QuestPDF.Fluent.ElementExtensions.Element(IContainer parent, Action`1 handler, String handlerName, String parentName, String sourceFilePath, Int32 sourceLineNumber)
+   at PdfGeneratorService.<>c__DisplayClass0_1.<GenerateBeritaAcaraPdf>b__18(GridDescriptor grid) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Services\BADokumen.cs:line 225
+   at QuestPDF.Fluent.GridExtensions.Grid(IContainer element, Action`1 handler)
+   at PdfGeneratorService.<>c__DisplayClass0_1.<GenerateBeritaAcaraPdf>b__17(ColumnDescriptor stack) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Services\BADokumen.cs:line 222
+   at QuestPDF.Fluent.ColumnExtensions.Column(IContainer element, Action`1 handler)
+   at QuestPDF.Fluent.ColumnExtensions.Stack(IContainer element, Action`1 handler)
+   at PdfGeneratorService.<>c__DisplayClass0_0.<GenerateBeritaAcaraPdf>b__4(ColumnDescriptor column) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Services\BADokumen.cs:line 215
+   at QuestPDF.Fluent.ColumnExtensions.Column(IContainer element, Action`1 handler)
+   at PdfGeneratorService.<>c__DisplayClass0_0.<GenerateBeritaAcaraPdf>b__1(PageDescriptor page) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Services\BADokumen.cs:line 50
+   at QuestPDF.Fluent.PageExtensions.Page(IDocumentContainer document, Action`1 handler)
+   at PdfGeneratorService.<>c__DisplayClass0_0.<GenerateBeritaAcaraPdf>b__0(IDocumentContainer container) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Services\BADokumen.cs:line 14
+   at QuestPDF.Fluent.Document.Compose(IDocumentContainer container)
+   at QuestPDF.Drawing.DocumentGenerator.ConfigureContent(IDocument document, DocumentSettings settings, Boolean useOriginalImages)
+   at QuestPDF.Drawing.DocumentGenerator.RenderSingleDocument(IDocumentCanvas canvas, IDocument document, DocumentSettings settings)
+   at QuestPDF.Drawing.DocumentGenerator.RenderDocument(IDocumentCanvas canvas, IDocument document, DocumentSettings settings)
+   at QuestPDF.Drawing.DocumentGenerator.GeneratePdf(SkWriteStream stream, IDocument document)
+   at QuestPDF.Fluent.GenerateExtensions.GeneratePdf(IDocument document, Stream stream)
+   at QuestPDF.Fluent.GenerateExtensions.GeneratePdf(IDocument document)
+   at PdfGeneratorService.GenerateBeritaAcaraPdf(BeritaAcaraPdfViewModel model) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Services\BADokumen.cs:line 281
+   at PRPO.Controllers.RABController.GeneratePdf(Guid id) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\RABController.Rancangan.cs:line 1614
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfIActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Logged|12_1(ControllerActionInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Program.<>c.<<<Main>$>b__0_5>d.MoveNext() in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Program.cs:line 181
+--- End of stack trace from previous location ---
+   at StackExchange.Profiling.MiniProfilerMiddleware.Invoke(HttpContext context) in C:\projects\dotnet\src\MiniProfiler.AspNetCore\MiniProfilerMiddleware.cs:line 94
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------
+Time: 2025-09-15 11:46:47
+Path: /TandaTerimaBarang/TTB/Pdf/cce17f8f-4bba-49cf-a581-acc37223dc31
+Status Code: 200 (OK)
+Error Code: 9999
+Error Type: NullReferenceException
+Message: Object reference not set to an instance of an object.
+Error Message: Internal server error
+Stack Trace:    at PRPO.Controllers.TandaTerimaBarangController.Pdf(Guid id) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\TandaTerimaBarangController.cs:line 1177
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfIActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Logged|12_1(ControllerActionInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Program.<>c.<<<Main>$>b__0_5>d.MoveNext() in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Program.cs:line 181
+--- End of stack trace from previous location ---
+   at StackExchange.Profiling.MiniProfilerMiddleware.Invoke(HttpContext context) in C:\projects\dotnet\src\MiniProfiler.AspNetCore\MiniProfilerMiddleware.cs:line 94
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------
+Time: 2025-09-15 11:53:43
+Path: /TandaTerimaBarang/TTB/Pdf/cce17f8f-4bba-49cf-a581-acc37223dc31
+Status Code: 200 (OK)
+Error Code: 1002
+Error Type: InvalidOperationException
+Message: The EF.Property<T> method may only be used within Entity Framework LINQ queries.
+Error Message: Invalid operation: The EF.Property<T> method may only be used within Entity Framework LINQ queries.
+Stack Trace:    at Microsoft.EntityFrameworkCore.EF.Property[TProperty](Object instance, String propertyName)
+   at PRPO.Controllers.TandaTerimaBarangController.Pdf(Guid id) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\TandaTerimaBarangController.cs:line 1205
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfIActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Logged|12_1(ControllerActionInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Program.<>c.<<<Main>$>b__0_5>d.MoveNext() in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Program.cs:line 181
+--- End of stack trace from previous location ---
+   at StackExchange.Profiling.MiniProfilerMiddleware.Invoke(HttpContext context) in C:\projects\dotnet\src\MiniProfiler.AspNetCore\MiniProfilerMiddleware.cs:line 94
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------
+Time: 2025-09-15 14:23:14
+Path: /MSInfrastruktur/ExportInfraSaldoHistory
+Status Code: 200 (OK)
+Error Code: 1002
+Error Type: ObjectDisposedException
+Message: Cannot access a closed Stream.
+Error Message: Invalid operation: Cannot access a closed Stream.
+Stack Trace:    at System.IO.MemoryStream.Read(Byte[] buffer, Int32 offset, Int32 count)
+   at System.IO.MemoryStream.ReadAsync(Memory`1 buffer, CancellationToken cancellationToken)
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Http.StreamCopyOperationInternal.CopyToAsync(Stream source, Stream destination, Nullable`1 count, Int32 bufferSize, CancellationToken cancel)
+   at Microsoft.AspNetCore.Internal.FileResultHelper.WriteFileAsync(HttpContext context, Stream fileStream, RangeItemHeaderValue range, Int64 rangeLength)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.FileResultExecutorBase.WriteFileAsync(HttpContext context, Stream fileStream, RangeItemHeaderValue range, Int64 rangeLength)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.FileStreamResultExecutor.ExecuteAsync(ActionContext context, FileStreamResult result)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeResultAsync>g__Logged|22_0(ResourceInvoker invoker, IActionResult result)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResultFilterAsync>g__Awaited|30_0[TFilter,TFilterAsync](ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResultExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.ResultNext[TFilter,TFilterAsync](State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.InvokeResultFilters()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Program.<>c.<<<Main>$>b__0_5>d.MoveNext() in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Program.cs:line 181
+--- End of stack trace from previous location ---
+   at StackExchange.Profiling.MiniProfilerMiddleware.Invoke(HttpContext context) in C:\projects\dotnet\src\MiniProfiler.AspNetCore\MiniProfilerMiddleware.cs:line 94
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------
+Time: 2025-09-15 14:36:53
+Path: /MSInfrastruktur/ExportInfraSaldoHistory
+Status Code: 200 (OK)
+Error Code: 1002
+Error Type: ObjectDisposedException
+Message: Cannot access a closed Stream.
+Error Message: Invalid operation: Cannot access a closed Stream.
+Stack Trace:    at System.IO.MemoryStream.Read(Byte[] buffer, Int32 offset, Int32 count)
+   at System.IO.MemoryStream.ReadAsync(Memory`1 buffer, CancellationToken cancellationToken)
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Http.StreamCopyOperationInternal.CopyToAsync(Stream source, Stream destination, Nullable`1 count, Int32 bufferSize, CancellationToken cancel)
+   at Microsoft.AspNetCore.Internal.FileResultHelper.WriteFileAsync(HttpContext context, Stream fileStream, RangeItemHeaderValue range, Int64 rangeLength)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.FileResultExecutorBase.WriteFileAsync(HttpContext context, Stream fileStream, RangeItemHeaderValue range, Int64 rangeLength)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.FileStreamResultExecutor.ExecuteAsync(ActionContext context, FileStreamResult result)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeResultAsync>g__Logged|22_0(ResourceInvoker invoker, IActionResult result)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResultFilterAsync>g__Awaited|30_0[TFilter,TFilterAsync](ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResultExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.ResultNext[TFilter,TFilterAsync](State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.InvokeResultFilters()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Program.<>c.<<<Main>$>b__0_5>d.MoveNext() in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Program.cs:line 181
+--- End of stack trace from previous location ---
+   at StackExchange.Profiling.MiniProfilerMiddleware.Invoke(HttpContext context) in C:\projects\dotnet\src\MiniProfiler.AspNetCore\MiniProfilerMiddleware.cs:line 94
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------
+Time: 2025-09-15 17:38:27
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: error! - PIN salah
+--------------------------------------------------
+Time: 2025-09-15 17:38:29
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: error! - PIN salah
+--------------------------------------------------
+Time: 2025-09-15 17:38:29
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: Berhasil! - Status berhasil diubah.
+--------------------------------------------------
+Time: 2025-09-15 17:38:32
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: error! - PIN salah
+--------------------------------------------------
+Time: 2025-09-15 17:39:49
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: error! - PIN salah
+--------------------------------------------------
+Time: 2025-09-15 17:39:51
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: error! - PIN salah
+--------------------------------------------------
+Time: 2025-09-15 17:39:51
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: Berhasil! - Status berhasil diubah.
+--------------------------------------------------
+Time: 2025-09-15 17:40:23
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: error! - PIN salah
+--------------------------------------------------
+Time: 2025-09-15 17:40:27
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: error! - PIN salah
+--------------------------------------------------
+Time: 2025-09-15 17:40:28
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: Berhasil! - Status berhasil diubah.
+--------------------------------------------------
+Time: 2025-09-15 17:40:32
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: error! - PIN salah
+--------------------------------------------------
+Time: 2025-09-15 17:41:04
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: error! - PIN salah
+--------------------------------------------------
+Time: 2025-09-15 17:41:11
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: error! - PIN salah
+--------------------------------------------------
+Time: 2025-09-15 17:41:11
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: Berhasil! - Status berhasil diubah.
+--------------------------------------------------
+Time: 2025-09-15 17:42:32
+Path: /PemakaianBarang/ValidatePinpb
+Manual Log: Notification set: error! - PIN salah
+--------------------------------------------------
+Time: 2025-09-15 17:42:37
+Path: /PemakaianBarang/ValidatePinpb
+Manual Log: Notification set: error! - PIN salah
+--------------------------------------------------
+Time: 2025-09-15 17:42:37
+Path: /PemakaianBarang
+Status Code: 200 (OK)
+Error Code: 1008
+Error Type: SqlException
+Message: Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.
+Error Message: SQL Error: Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.
+Stack Trace:    at Microsoft.Data.SqlClient.SqlCommand.EndExecuteReaderAsync(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at PRPO.Controllers.PemakaianBarangController.IndexAsync() in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\PemakaianBarangController.cs:line 82
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfIActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Logged|12_1(ControllerActionInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Program.<>c.<<<Main>$>b__0_5>d.MoveNext() in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Program.cs:line 181
+--- End of stack trace from previous location ---
+   at StackExchange.Profiling.MiniProfilerMiddleware.Invoke(HttpContext context) in C:\projects\dotnet\src\MiniProfiler.AspNetCore\MiniProfilerMiddleware.cs:line 94
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------
+Time: 2025-09-15 17:43:00
+Path: /PemakaianBarang/ValidatePinpb
+Manual Log: Notification set: error! - PIN salah
+--------------------------------------------------
+Time: 2025-09-15 17:43:27
+Path: /PemakaianBarang/ValidatePinpb
+Manual Log: Notification set: Berhasil! - Status berhasil diubah.
+--------------------------------------------------
+Time: 2025-09-15 17:43:48
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: Berhasil! - Status berhasil diubah.
+--------------------------------------------------
+Time: 2025-09-15 17:45:10
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: Berhasil! - Status berhasil diubah.
+--------------------------------------------------
+Time: 2025-09-15 17:51:59
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: Berhasil! - Status berhasil diubah.
+--------------------------------------------------
+Time: 2025-09-15 17:52:35
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: Berhasil! - Status berhasil diubah.
+--------------------------------------------------
+Time: 2025-09-15 17:54:58
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: Berhasil! - Status berhasil diubah.
+--------------------------------------------------
+Time: 2025-09-15 17:56:01
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: Berhasil! - Status berhasil diubah.
+--------------------------------------------------
+Time: 2025-09-15 17:56:18
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: Berhasil! - Status berhasil diubah.
+--------------------------------------------------
+Time: 2025-09-15 17:58:12
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: Berhasil! - Status berhasil diubah.
+--------------------------------------------------
+Time: 2025-09-15 17:59:06
+Path: /purchaseOrder/ValidatePin
+Manual Log: Notification set: Berhasil! - Status berhasil diubah.
+--------------------------------------------------
+Time: 2025-09-15 22:32:44
+Path: /Auth/Login
+Manual Log: Terjadi kesalahan saat login.
+Error Type: SqlException
+Status Code: 200 (OK)
+Error Code: 1008
+Message: Connection Timeout Expired.  The timeout period elapsed while attempting to consume the pre-login handshake acknowledgement.  This could be because the pre-login handshake failed or the server was unable to respond back in time.  The duration spent while attempting to connect to this server was - [Pre-Login] initialization=9377; handshake=5635; 
+Detail Message: SQL Error: Connection Timeout Expired.  The timeout period elapsed while attempting to consume the pre-login handshake acknowledgement.  This could be because the pre-login handshake failed or the server was unable to respond back in time.  The duration spent while attempting to connect to this server was - [Pre-Login] initialization=9377; handshake=5635; 
+Stack Trace:    at Microsoft.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at Microsoft.Data.SqlClient.TdsParserStateObject.ThrowExceptionAndWarning(Boolean callerHasConnectionLock, Boolean asyncClose)
+   at Microsoft.Data.SqlClient.TdsParserStateObject.ReadSniError(TdsParserStateObject stateObj, UInt32 error)
+   at Microsoft.Data.SqlClient.TdsParserStateObject.ReadSniSyncOverAsync()
+   at Microsoft.Data.SqlClient.TdsParserStateObject.TryReadNetworkPacket()
+   at Microsoft.Data.SqlClient.TdsParser.ConsumePreLoginHandshake(SqlConnectionEncryptOption encrypt, Boolean trustServerCert, Boolean integratedSecurity, Boolean& marsCapable, Boolean& fedAuthRequired, Boolean tlsFirst, String serverCert)
+   at Microsoft.Data.SqlClient.TdsParser.Connect(ServerInfo serverInfo, SqlInternalConnectionTds connHandler, TimeoutTimer timeout, SqlConnectionString connectionOptions, Boolean withFailover)
+   at Microsoft.Data.SqlClient.SqlInternalConnectionTds.AttemptOneLogin(ServerInfo serverInfo, String newPassword, SecureString newSecurePassword, TimeoutTimer timeout, Boolean withFailover)
+   at Microsoft.Data.SqlClient.SqlInternalConnectionTds.LoginNoFailover(ServerInfo serverInfo, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance, SqlConnectionString connectionOptions, SqlCredential credential, TimeoutTimer timeout)
+   at Microsoft.Data.SqlClient.SqlInternalConnectionTds.OpenLoginEnlist(TimeoutTimer timeout, SqlConnectionString connectionOptions, SqlCredential credential, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance)
+   at Microsoft.Data.SqlClient.SqlInternalConnectionTds..ctor(DbConnectionPoolIdentity identity, SqlConnectionString connectionOptions, SqlCredential credential, Object providerInfo, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance, SqlConnectionString userConnectionOptions, SessionData reconnectSessionData, Boolean applyTransientFaultHandling, String accessToken, DbConnectionPool pool, Func`3 accessTokenCallback)
+   at Microsoft.Data.SqlClient.SqlConnectionFactory.CreateConnection(DbConnectionOptions options, DbConnectionPoolKey poolKey, Object poolGroupProviderInfo, DbConnectionPool pool, DbConnection owningConnection, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionFactory.CreatePooledConnection(DbConnectionPool pool, DbConnection owningObject, DbConnectionOptions options, DbConnectionPoolKey poolKey, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionPool.CreateObject(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at Microsoft.Data.ProviderBase.DbConnectionPool.UserCreateRequest(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at Microsoft.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionPool.WaitForPendingOpen()
+--- End of stack trace from previous location ---
+   at WISECON_WEB.PAYROLL.Controllers.AuthController.GetEmployeeByNIKAsync(String nik) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\AuthController.cs:line 40
+   at WISECON_WEB.PAYROLL.Controllers.AuthController.Login(String usernameOrEmailAddress, String password, String returnUrl, Boolean rememberMe) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\AuthController.cs:line 89
+--------------------------------------------------
+Time: 2025-09-15 22:32:45
+Path: /Auth/Login
+Manual Log: Terjadi kesalahan saat login.
+Error Type: SqlException
+Status Code: 200 (OK)
+Error Code: 1008
+Message: Connection Timeout Expired.  The timeout period elapsed while attempting to consume the pre-login handshake acknowledgement.  This could be because the pre-login handshake failed or the server was unable to respond back in time.  The duration spent while attempting to connect to this server was - [Pre-Login] initialization=9377; handshake=5635; 
+Detail Message: SQL Error: Connection Timeout Expired.  The timeout period elapsed while attempting to consume the pre-login handshake acknowledgement.  This could be because the pre-login handshake failed or the server was unable to respond back in time.  The duration spent while attempting to connect to this server was - [Pre-Login] initialization=9377; handshake=5635; 
+Stack Trace:    at Microsoft.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, TaskCompletionSource`1 retry, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionFactory.TryGetConnection(DbConnection owningConnection, TaskCompletionSource`1 retry, DbConnectionOptions userOptions, DbConnectionInternal oldConnection, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionClosed.TryOpenConnection(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry, SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.InternalOpenAsync(SqlConnectionOverrides overrides, CancellationToken cancellationToken)
+--- End of stack trace from previous location ---
+   at WISECON_WEB.PAYROLL.Controllers.AuthController.GetEmployeeByNIKAsync(String nik) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\AuthController.cs:line 40
+   at WISECON_WEB.PAYROLL.Controllers.AuthController.Login(String usernameOrEmailAddress, String password, String returnUrl, Boolean rememberMe) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\AuthController.cs:line 89
+--------------------------------------------------
+Time: 2025-09-15 22:34:14
+Path: /BiayaOperasional/ValidatePinApproval2
+Status Code: 200 (OK)
+Error Code: 1002
+Error Type: InvalidOperationException
+Message: The ConnectionString property has not been initialized.
+Error Message: Invalid operation: The ConnectionString property has not been initialized.
+Stack Trace:    at Microsoft.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry, SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.InternalOpenAsync(SqlConnectionOverrides overrides, CancellationToken cancellationToken)
+--- End of stack trace from previous location ---
+   at PRPO.Controllers.BiayaOperasionalController.ValidatePinApproval2(PinModalViewModel model) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\BiayaOperasionalController.cs:line 1649
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfIActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Logged|12_1(ControllerActionInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Program.<>c.<<<Main>$>b__0_5>d.MoveNext() in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Program.cs:line 181
+--- End of stack trace from previous location ---
+   at StackExchange.Profiling.MiniProfilerMiddleware.Invoke(HttpContext context) in C:\projects\dotnet\src\MiniProfiler.AspNetCore\MiniProfilerMiddleware.cs:line 94
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 40
+--------------------------------------------------
+Time: 2025-09-15 22:36:55
+Path: /Auth/Login
+Manual Log: Terjadi kesalahan saat login.
+Error Type: SqlException
+Status Code: 200 (OK)
+Error Code: 1008
+Message: Connection Timeout Expired.  The timeout period elapsed during the post-login phase.  The connection could have timed out while waiting for server to complete the login process and respond; Or it could have timed out while attempting to create multiple active connections.  The duration spent while attempting to connect to this server was - [Pre-Login] initialization=1922; handshake=7455; [Login] initialization=0; authentication=0; [Post-Login] complete=5013; 
+Detail Message: SQL Error: Connection Timeout Expired.  The timeout period elapsed during the post-login phase.  The connection could have timed out while waiting for server to complete the login process and respond; Or it could have timed out while attempting to create multiple active connections.  The duration spent while attempting to connect to this server was - [Pre-Login] initialization=1922; handshake=7455; [Login] initialization=0; authentication=0; [Post-Login] complete=5013; 
+Stack Trace:    at Microsoft.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at Microsoft.Data.SqlClient.TdsParserStateObject.ThrowExceptionAndWarning(Boolean callerHasConnectionLock, Boolean asyncClose)
+   at Microsoft.Data.SqlClient.TdsParserStateObject.ReadSniError(TdsParserStateObject stateObj, UInt32 error)
+   at Microsoft.Data.SqlClient.TdsParserStateObject.ReadSniSyncOverAsync()
+   at Microsoft.Data.SqlClient.TdsParserStateObject.TryReadNetworkPacket()
+   at Microsoft.Data.SqlClient.TdsParserStateObject.TryPrepareBuffer()
+   at Microsoft.Data.SqlClient.TdsParserStateObject.TryReadByte(Byte& value)
+   at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at Microsoft.Data.SqlClient.TdsParser.Run(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj)
+   at Microsoft.Data.SqlClient.SqlInternalConnectionTds.CompleteLogin(Boolean enlistOK)
+   at Microsoft.Data.SqlClient.SqlInternalConnectionTds.AttemptOneLogin(ServerInfo serverInfo, String newPassword, SecureString newSecurePassword, TimeoutTimer timeout, Boolean withFailover)
+   at Microsoft.Data.SqlClient.SqlInternalConnectionTds.LoginNoFailover(ServerInfo serverInfo, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance, SqlConnectionString connectionOptions, SqlCredential credential, TimeoutTimer timeout)
+   at Microsoft.Data.SqlClient.SqlInternalConnectionTds.OpenLoginEnlist(TimeoutTimer timeout, SqlConnectionString connectionOptions, SqlCredential credential, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance)
+   at Microsoft.Data.SqlClient.SqlInternalConnectionTds..ctor(DbConnectionPoolIdentity identity, SqlConnectionString connectionOptions, SqlCredential credential, Object providerInfo, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance, SqlConnectionString userConnectionOptions, SessionData reconnectSessionData, Boolean applyTransientFaultHandling, String accessToken, DbConnectionPool pool, Func`3 accessTokenCallback)
+   at Microsoft.Data.SqlClient.SqlConnectionFactory.CreateConnection(DbConnectionOptions options, DbConnectionPoolKey poolKey, Object poolGroupProviderInfo, DbConnectionPool pool, DbConnection owningConnection, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionFactory.CreatePooledConnection(DbConnectionPool pool, DbConnection owningObject, DbConnectionOptions options, DbConnectionPoolKey poolKey, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionPool.CreateObject(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at Microsoft.Data.ProviderBase.DbConnectionPool.UserCreateRequest(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at Microsoft.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionPool.WaitForPendingOpen()
+--- End of stack trace from previous location ---
+   at WISECON_WEB.PAYROLL.Controllers.AuthController.GetEmployeeByNIKAsync(String nik) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\AuthController.cs:line 40
+   at WISECON_WEB.PAYROLL.Controllers.AuthController.Login(String usernameOrEmailAddress, String password, String returnUrl, Boolean rememberMe) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\AuthController.cs:line 89
+--------------------------------------------------
+Time: 2025-09-15 22:36:57
+Path: /Auth/Login
+Manual Log: Terjadi kesalahan saat login.
+Error Type: SqlException
+Status Code: 200 (OK)
+Error Code: 1008
+Message: Connection Timeout Expired.  The timeout period elapsed during the post-login phase.  The connection could have timed out while waiting for server to complete the login process and respond; Or it could have timed out while attempting to create multiple active connections.  The duration spent while attempting to connect to this server was - [Pre-Login] initialization=1922; handshake=7455; [Login] initialization=0; authentication=0; [Post-Login] complete=5013; 
+Detail Message: SQL Error: Connection Timeout Expired.  The timeout period elapsed during the post-login phase.  The connection could have timed out while waiting for server to complete the login process and respond; Or it could have timed out while attempting to create multiple active connections.  The duration spent while attempting to connect to this server was - [Pre-Login] initialization=1922; handshake=7455; [Login] initialization=0; authentication=0; [Post-Login] complete=5013; 
+Stack Trace:    at Microsoft.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, TaskCompletionSource`1 retry, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionFactory.TryGetConnection(DbConnection owningConnection, TaskCompletionSource`1 retry, DbConnectionOptions userOptions, DbConnectionInternal oldConnection, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionClosed.TryOpenConnection(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry, SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.InternalOpenAsync(SqlConnectionOverrides overrides, CancellationToken cancellationToken)
+--- End of stack trace from previous location ---
+   at WISECON_WEB.PAYROLL.Controllers.AuthController.GetEmployeeByNIKAsync(String nik) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\AuthController.cs:line 40
+   at WISECON_WEB.PAYROLL.Controllers.AuthController.Login(String usernameOrEmailAddress, String password, String returnUrl, Boolean rememberMe) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\AuthController.cs:line 89
+--------------------------------------------------
+Time: 2025-09-15 22:37:20
+Path: /Auth/Login
+Manual Log: Terjadi kesalahan saat login.
+Error Type: SqlException
+Status Code: 200 (OK)
+Error Code: 1008
+Message: A connection was successfully established with the server, but then an error occurred during the pre-login handshake. (provider: SSL Provider, error: 0 - The wait operation timed out.)
+Detail Message: SQL Error: A connection was successfully established with the server, but then an error occurred during the pre-login handshake. (provider: SSL Provider, error: 0 - The wait operation timed out.)
+Stack Trace:    at Microsoft.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at Microsoft.Data.SqlClient.TdsParser.WaitForSSLHandShakeToComplete(UInt32& error, Int32& protocolVersion)
+   at Microsoft.Data.SqlClient.TdsParser.EnableSsl(UInt32 info, SqlConnectionEncryptOption encrypt, Boolean integratedSecurity, String serverCertificateFilename)
+   at Microsoft.Data.SqlClient.TdsParser.ConsumePreLoginHandshake(SqlConnectionEncryptOption encrypt, Boolean trustServerCert, Boolean integratedSecurity, Boolean& marsCapable, Boolean& fedAuthRequired, Boolean tlsFirst, String serverCert)
+   at Microsoft.Data.SqlClient.TdsParser.Connect(ServerInfo serverInfo, SqlInternalConnectionTds connHandler, TimeoutTimer timeout, SqlConnectionString connectionOptions, Boolean withFailover)
+   at Microsoft.Data.SqlClient.SqlInternalConnectionTds.AttemptOneLogin(ServerInfo serverInfo, String newPassword, SecureString newSecurePassword, TimeoutTimer timeout, Boolean withFailover)
+   at Microsoft.Data.SqlClient.SqlInternalConnectionTds.LoginNoFailover(ServerInfo serverInfo, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance, SqlConnectionString connectionOptions, SqlCredential credential, TimeoutTimer timeout)
+   at Microsoft.Data.SqlClient.SqlInternalConnectionTds.OpenLoginEnlist(TimeoutTimer timeout, SqlConnectionString connectionOptions, SqlCredential credential, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance)
+   at Microsoft.Data.SqlClient.SqlInternalConnectionTds..ctor(DbConnectionPoolIdentity identity, SqlConnectionString connectionOptions, SqlCredential credential, Object providerInfo, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance, SqlConnectionString userConnectionOptions, SessionData reconnectSessionData, Boolean applyTransientFaultHandling, String accessToken, DbConnectionPool pool, Func`3 accessTokenCallback)
+   at Microsoft.Data.SqlClient.SqlConnectionFactory.CreateConnection(DbConnectionOptions options, DbConnectionPoolKey poolKey, Object poolGroupProviderInfo, DbConnectionPool pool, DbConnection owningConnection, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionFactory.CreatePooledConnection(DbConnectionPool pool, DbConnection owningObject, DbConnectionOptions options, DbConnectionPoolKey poolKey, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionPool.CreateObject(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at Microsoft.Data.ProviderBase.DbConnectionPool.UserCreateRequest(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at Microsoft.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionPool.WaitForPendingOpen()
+--- End of stack trace from previous location ---
+   at WISECON_WEB.PAYROLL.Controllers.AuthController.GetEmployeeByNIKAsync(String nik) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\AuthController.cs:line 40
+   at WISECON_WEB.PAYROLL.Controllers.AuthController.Login(String usernameOrEmailAddress, String password, String returnUrl, Boolean rememberMe) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\AuthController.cs:line 89
+--------------------------------------------------
+Time: 2025-09-15 22:37:22
+Path: /Auth/Login
+Manual Log: Terjadi kesalahan saat login.
+Error Type: SqlException
+Status Code: 200 (OK)
+Error Code: 1008
+Message: A connection was successfully established with the server, but then an error occurred during the pre-login handshake. (provider: SSL Provider, error: 0 - The wait operation timed out.)
+Detail Message: SQL Error: A connection was successfully established with the server, but then an error occurred during the pre-login handshake. (provider: SSL Provider, error: 0 - The wait operation timed out.)
+Stack Trace:    at Microsoft.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, TaskCompletionSource`1 retry, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionFactory.TryGetConnection(DbConnection owningConnection, TaskCompletionSource`1 retry, DbConnectionOptions userOptions, DbConnectionInternal oldConnection, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionClosed.TryOpenConnection(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry, SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.InternalOpenAsync(SqlConnectionOverrides overrides, CancellationToken cancellationToken)
+--- End of stack trace from previous location ---
+   at WISECON_WEB.PAYROLL.Controllers.AuthController.GetEmployeeByNIKAsync(String nik) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\AuthController.cs:line 40
+   at WISECON_WEB.PAYROLL.Controllers.AuthController.Login(String usernameOrEmailAddress, String password, String returnUrl, Boolean rememberMe) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\AuthController.cs:line 89
+--------------------------------------------------
+Time: 2025-09-15 22:37:27
+Path: /Auth/Login
+Manual Log: Terjadi kesalahan saat login.
+Error Type: SqlException
+Status Code: 200 (OK)
+Error Code: 1008
+Message: A connection was successfully established with the server, but then an error occurred during the pre-login handshake. (provider: SSL Provider, error: 0 - The wait operation timed out.)
+Detail Message: SQL Error: A connection was successfully established with the server, but then an error occurred during the pre-login handshake. (provider: SSL Provider, error: 0 - The wait operation timed out.)
+Stack Trace:    at Microsoft.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, TaskCompletionSource`1 retry, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionFactory.TryGetConnection(DbConnection owningConnection, TaskCompletionSource`1 retry, DbConnectionOptions userOptions, DbConnectionInternal oldConnection, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionClosed.TryOpenConnection(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry, SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.InternalOpenAsync(SqlConnectionOverrides overrides, CancellationToken cancellationToken)
+--- End of stack trace from previous location ---
+   at WISECON_WEB.PAYROLL.Controllers.AuthController.GetEmployeeByNIKAsync(String nik) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\AuthController.cs:line 40
+   at WISECON_WEB.PAYROLL.Controllers.AuthController.Login(String usernameOrEmailAddress, String password, String returnUrl, Boolean rememberMe) in C:\Users\USER\Source\Repos\PRISMAPRPO\PRPO\Controllers\AuthController.cs:line 89
+--------------------------------------------------

@@ -9,80 +9,124 @@
     var csrf = tokens.RequestToken ?? "";
 }
 
-    <main class="mx-auto p-4 md:p-6">
-        <div class="mb-4">
-            <h1 class="text-2xl font-semibold">Tambah Data SO</h1>
-            <p class="text-sm text-slate-500">Tambah Detail Stock Opname</p>
+@section head {
+    <style>
+        /* Sticky kolom "No" */
+        .sticky-col {
+            position: sticky;
+            left: 0;
+            background: #fff;
+        }
+        /* Highlight baris yang punya selisih */
+        tr.diff-required td {
+            background-color: #fff7ed;
+        }
+        /* amber-50-ish */
+
+        /* Ring merah untuk input yang wajib tapi kosong */
+        .ring {
+            box-shadow: 0 0 0 2px rgba(244,63,94,.6);
+        }
+        /* rose-500 */
+        .ring-rose-400 { /* noop untuk konsistensi nama util */
+        }
+
+        /* Outline merah untuk file yang wajib tapi belum diisi */
+        .file-missing {
+            outline: 2px solid #f43f5e;
+            outline-offset: 2px;
+        }
+        /* rose-500 */
+    </style>
+}
+
+<meta name="csrf-token" content="@csrf" />
+
+<main class="mx-auto p-4 md:p-6">
+    <div class="mb-4">
+        <h1 class="text-2xl font-semibold">Tambah Data SO</h1>
+        <p class="text-sm text-slate-500">Tambah Detail Stock Opname</p>
+    </div>
+
+    <!-- Header/Info -->
+    <section class="mb-4 rounded-2xl border bg-white p-4 shadow-sm">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="space-y-1">
+                <div class="text-xs font-medium text-slate-500">Nama Proyek</div>
+                <div class="font-medium">@ViewBag.NamaProyek</div>
+            </div>
+            <div class="space-y-1">
+                <div class="text-xs font-medium text-slate-500">Nomor SO</div>
+                <div class="font-medium">Auto Generate</div>
+            </div>
+            <div class="space-y-1">
+                <div class="text-xs font-medium text-slate-500">Gudang</div>
+                <div class="font-medium">@ViewBag.NamaGudang</div>
+            </div>
+            <div class="space-y-1">
+                <div class="text-xs font-medium text-slate-500">Tanggal SO</div>
+                <div class="font-medium">Auto Generate (Today)</div>
+            </div>
         </div>
 
-        <!-- Header/Info -->
-        <section class="mb-4 rounded-2xl border bg-white p-4 shadow-sm">
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div class="space-y-1">
-                    <div class="text-xs font-medium text-slate-500">Nama Proyek</div>
-                    <div class="font-medium">@ViewBag.NamaProyek</div>
-                </div>
-                <div class="space-y-1">
-                    <div class="text-xs font-medium text-slate-500">Nomor SO</div>
-                    <div class="font-medium">Auto Generate</div>
-                </div>
-                <div class="space-y-1">
-                    <div class="text-xs font-medium text-slate-500">Gudang</div>
-                    <div class="font-medium">@ViewBag.NamaGudang</div>
-                </div>
-                <div class="space-y-1">
-                    <div class="text-xs font-medium text-slate-500">Tanggal SO</div>
-                    <div class="font-medium">Auto Generate (Today)</div>
-                </div>
-            </div>
-
-            <div class="mt-4 flex items-center gap-3">
-                <span class="text-sm text-slate-600">Upload BA (jika ada selisih):</span>
-                <label class="inline-flex cursor-pointer items-center rounded-xl border border-sky-600 bg-white px-3 py-2 text-sm font-medium text-sky-700 hover:bg-sky-50">
-                    <input id="baFile" name="baFile" type="file" class="hidden" accept=".jpg,.jpeg,.png,.pdf" />
-                    <svg xmlns="http://www.w3.org/2000/svg" class="mr-2 h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a4 4 0 00-4 4v5a2 2 0 11-4 0V7a8 8 0 1116 0v5a6 6 0 01-6 6H7a1 1 0 110-2h7a4 4 0 004-4V7a4 4 0 00-4-4z" /></svg>
-                    Upload BA
-                </label>
-                <span id="baFileName" class="text-xs text-slate-500"></span>
-            </div>
-        </section>
-
-        <!-- Table -->
-        <section class="overflow-x-auto rounded-2xl border bg-white shadow-sm">
-            <table id="table" class="min-w-[1100px] w-full border-separate border-spacing-0">
-                <thead>
-                    <tr class="bg-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
-                        <th class="sticky-col z-10 border-b px-3 py-3">No</th>
-                        <th class="border-b px-3 py-3">Kode Material</th>
-                        <th class="border-b px-3 py-3">Material</th>
-                        <th class="border-b px-3 py-3">Grup</th>
-                        <th class="border-b px-3 py-3">Tipe</th>
-                        <th class="border-b px-3 py-3">Satuan</th>
-                        <th class="border-b px-3 py-3 text-right">Stock Sistem</th>
-                        <th class="border-b px-3 py-3">Stock Actual</th>
-                        <th class="border-b px-3 py-3 text-right">Selisih</th>
-                        <th class="border-b px-3 py-3">Keterangan Selisih</th>
-                        <th class="border-b px-3 py-3">Bukti Fisik</th>
-                    </tr>
-                </thead>
-                <tbody class="text-sm"></tbody>
-            </table>
-        </section>
-
-        <!-- Actions -->
-        <div class="mt-6 flex justify-end gap-3">
-            <button id="btnSave" class="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-white shadow-sm hover:bg-sky-700 focus:outline-none">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H7a2 2 0 00-2 2v14l7-3 7 3V5a2 2 0 00-2-2z" /></svg>
-                Save
-            </button>
-            <button id="btnClose" class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-white shadow-sm hover:bg-rose-700 focus:outline-none">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18L18 6M6 6l12 12" /></svg>
-                Close
-            </button>
+        <div class="mt-4 flex items-center gap-3">
+            <span class="text-sm text-slate-600">Upload BA (wajib jika ada selisih):</span>
+            <label class="inline-flex cursor-pointer items-center rounded-xl border border-sky-600 bg-white px-3 py-2 text-sm font-medium text-sky-700 hover:bg-sky-50">
+                <input id="baFile" name="baFile" type="file" class="hidden" accept=".jpg,.jpeg,.png,.pdf" />
+                <svg xmlns="http://www.w3.org/2000/svg" class="mr-2 h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a4 4 0 00-4 4v5a2 2 0 11-4 0V7a8 8 0 1116 0v5a6 6 0 01-6 6H7a1 1 0 110-2h7a4 4 0 004-4V7a4 4 0 00-4-4z" /></svg>
+                Upload BA
+            </label>
+            <span id="baFileName" class="text-xs text-slate-500"></span>
         </div>
-    </main>
+    </section>
+
+    <!-- Table -->
+    <section class="overflow-x-auto rounded-2xl border bg-white shadow-sm">
+        <table id="table" class="min-w-[1100px] w-full border-separate border-spacing-0">
+            <thead>
+                <tr class="bg-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
+                    <th class="sticky-col z-10 border-b px-3 py-3">No</th>
+                    <th class="border-b px-3 py-3">Kode Material</th>
+                    <th class="border-b px-3 py-3">Material</th>
+                    <th class="border-b px-3 py-3">Grup</th>
+                    <th class="border-b px-3 py-3">Tipe</th>
+                    <th class="border-b px-3 py-3">Satuan</th>
+                    <th class="border-b px-3 py-3 text-right">Stock Sistem</th>
+                    <th class="border-b px-3 py-3">Stock Actual</th>
+                    <th class="border-b px-3 py-3 text-right">Selisih</th>
+                    <th class="border-b px-3 py-3">Keterangan Selisih</th>
+                    <th class="border-b px-3 py-3">Bukti Fisik</th>
+                </tr>
+            </thead>
+            <tbody class="text-sm"></tbody>
+        </table>
+    </section>
+
+    <!-- Actions -->
+    <div class="mt-6 flex justify-end gap-3">
+        <button id="btnSave" class="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-white shadow-sm hover:bg-sky-700 focus:outline-none">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H7a2 2 0 00-2 2v14l7-3 7 3V5a2 2 0 00-2-2z" /></svg>
+            Save
+        </button>
+        <button id="btnClose" class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-white shadow-sm hover:bg-rose-700 focus:outline-none">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18L18 6M6 6l12 12" /></svg>
+            Close
+        </button>
+    </div>
+</main>
+
+@section Scripts {
     <script>
         (function () {
+          // --- Helpers ---------------------------------------------------------------
+          function showToastSafe(message, type) {
+            if (typeof showToast === 'function') {
+              showToast(message, type); // gunakan toast app jika tersedia
+            } else {
+              alert(message);
+            }
+          }
+
           const CSRF   = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
           const urlList= '@Url.Action("GetdatamsinfraList", "StokOpname")';
           const urlSave= '@Url.Action("Save", "StokOpname")';
@@ -96,6 +140,7 @@
             });
           }
 
+          // --- DataTable -------------------------------------------------------------
           const dt = $('#table').DataTable({
             ajax: {
               url: urlList,
@@ -107,7 +152,7 @@
               },
               error: function (xhr) {
                 console.error('AJAX error:', xhr.status, xhr.responseText);
-                alert('Gagal memuat data.');
+                showToastSafe('Gagal memuat data.', 'error');
               }
             },
             processing: true,
@@ -162,6 +207,7 @@
               row.dataset.kode = data.kode || '';
             },
             drawCallback: function () {
+              // hitung selisih realtime
               $('#table .input-actual').off('input').on('input', function () {
                 const $row = $(this).closest('tr');
                 const stokSistem = parseFloat(this.dataset.stokSistem || '0');
@@ -181,10 +227,13 @@
             }
           });
 
-          // SAVE
+          // --- SAVE ------------------------------------------------------------------
           document.getElementById('btnSave')?.addEventListener('click', function () {
             const formData = new FormData();
-            if (CSRF) formData.append('__RequestVerificationToken', CSRF);
+            if (CSRF) {
+              // Antiforgery
+              formData.append('__RequestVerificationToken', CSRF);
+            }
 
             if (baInput?.files?.length > 0) {
               formData.append('baFile', baInput.files[0]);
@@ -195,14 +244,16 @@
 
             dt.one('draw', function () {
               const items = [];
+              let adaSelisih = false;
               let missingProofCount = 0;
+              let missingKetCount   = 0;
 
               dt.rows().every(function () {
-                const rowNode = this.node();
-                if (!rowNode) return; 
+        const rowNode = this.node();
+                        if (!rowNode) return;
 
-                const data = this.data() || {};
-                const kode = data.kode || '';
+                const data       = this.data() || {};
+                const kode       = data.kode || '';
                 const stokSistem = Number(data.stok ?? 0);
 
                 const inputActual = rowNode.querySelector('.input-actual');
@@ -213,15 +264,25 @@
                 const selisih = actual - stokSistem;
                 const ket     = (inputKet?.value || '').trim();
 
-                if (selisih !== 0) {
-                  if (!(inputFile && inputFile.files && inputFile.files.length > 0)) {
+                // reset indikator
+                inputFile?.classList.remove('file-missing');
+                inputKet?.classList.remove('ring', 'ring-rose-400');
+
+                if (Number.isFinite(selisih) && selisih !== 0) {
+                  adaSelisih = true;
+
+                  // file wajib
+                  const hasFile = !!(inputFile && inputFile.files && inputFile.files.length > 0);
+                  if (!hasFile) {
                     missingProofCount++;
                     inputFile?.classList.add('file-missing');
-                  } else {
-                    inputFile?.classList.remove('file-missing');
                   }
-                } else {
-                  inputFile?.classList.remove('file-missing');
+
+                  // keterangan wajib
+                  if (!ket) {
+                    missingKetCount++;
+                    inputKet?.classList.add('ring', 'ring-rose-400');
+                  }
                 }
 
                 items.push({
@@ -232,23 +293,30 @@
                   keterangan: ket
                 });
 
+                // kirim file per-row jika ada
                 if (inputFile && inputFile.files && inputFile.files.length > 0) {
                   formData.append(`files_${kode}`, inputFile.files[0]);
                 }
               });
 
-              if (items.length === 0) {
-            showToast('Tidak ada item untuk disimpan.','error');
-                restorePaging();
-                return;
+              // BA wajib jika ada minimal 1 selisih
+              if (adaSelisih && !(baInput && baInput.files && baInput.files.length > 0)) {
+                showToastSafe('Upload BA wajib karena ada item yang berselisih.', 'error');
+                return restorePaging();
               }
 
-              if (missingProofCount > 0) {
-                const ok = confirm(`Ada ${missingProofCount} baris selisih tanpa bukti fisik. Lanjutkan?`);
-                if (!ok) {
-                  restorePaging();
-                  return;
-                }
+              // blok simpan jika ada kekurangan wajib
+              if (missingProofCount > 0 || missingKetCount > 0) {
+                showToastSafe(
+                  `Lengkapi bukti & keterangan pada baris yang berselisih. (Bukti kurang: ${missingProofCount}, Keterangan kurang: ${missingKetCount})`,
+                  'error'
+                );
+                return restorePaging();
+              }
+
+              if (items.length === 0) {
+                showToastSafe('Tidak ada item untuk disimpan.', 'error');
+                return restorePaging();
               }
 
               formData.append('items', JSON.stringify(items));
@@ -258,10 +326,29 @@
                 headers: CSRF ? { 'RequestVerificationToken': CSRF } : {},
                 body: formData
               })
-              .then(r => r.json())
+              .then(async r => {
+                // Controller mengembalikan RedirectToAction saat sukses.
+                if (r.redirected) {
+                  window.location.href = r.url;
+                  return;
+                }
+
+                // Jika bukan redirect, coba baca JSON (untuk error JSON).
+                let j = null;
+                try { j = await r.json(); } catch { /* mungkin bukan JSON */ }
+
+                if (!r.ok || !j || j.success === false) {
+                  const msg = j?.message || 'Terjadi kesalahan saat menyimpan.';
+                  showToastSafe(msg, 'error');
+                  return;
+                }
+
+                // Jika JSON success (kalau kamu ubah controller jadi Json success), handle di sini
+                showToastSafe('Berhasil menyimpan data SO.', 'success');
+              })
               .catch(err => {
                 console.error(err);
-            showToast('Terjadi kesalahan saat menyimpan.','error');
+                showToastSafe('Terjadi kesalahan saat menyimpan.', 'error');
               })
               .finally(() => {
                 restorePaging();
@@ -273,12 +360,14 @@
               }
             });
 
+            // Baca semua baris agar rows().every() mencakup semuanya
             dt.page.len(-1).draw();
           });
 
-          // CLOSE
+          // --- CLOSE -----------------------------------------------------------------
           document.getElementById('btnClose')?.addEventListener('click', function () {
             history.back();
           });
         })();
     </script>
+}

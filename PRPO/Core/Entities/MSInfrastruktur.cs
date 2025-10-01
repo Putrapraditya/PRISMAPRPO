@@ -12,6 +12,7 @@ namespace PRPO.Core.Entities
         public string? KodeBarang { get; set; }
 
         public string? KodeCoa { get; set; }
+        public string? KodeProyek { get; set; }
 
 
         [Required(ErrorMessage = "Nama Barang wajib diisi.")]

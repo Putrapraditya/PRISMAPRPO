@@ -1,10 +1,10 @@
 ﻿@model PRPO.Core.Entities.MSInfrastruktur
 @{
     Layout = "_Layout";
-    ViewData["Title"] = "Edit Pekerjaan";
+    ViewData["Title"] = "Edit Barang";
 }
 
-<h2 class="text-2xl font-bold mb-6">Edit Pekerjaan</h2>
+<h2 class="text-2xl font-bold mb-6">Edit Barang</h2>
 
 <form asp-action="Editbarang" method="post" enctype="multipart/form-data" class="grid grid-cols-2 gap-6">
     <input type="hidden" asp-for="Id" />
@@ -33,14 +33,14 @@
     </div>
      <div>
         <label class="block text-sm font-medium text-gray-700">Tipe *</label>
-        <select asp-for="TipeId" asp-items="@(ViewBag.Groups as IEnumerable<SelectListItem>)"  class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+        <select asp-for="TipeId" asp-items="@(ViewBag.Tipe as IEnumerable<SelectListItem>)" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
             <option value="">-- Pilih Tipe --</option>
         </select>
         <span asp-validation-for="TipeId" class="text-red-500 text-xs"></span>
     </div>
      <div>
         <label class="block text-sm font-medium text-gray-700">Merk *</label>
-        <select asp-for="MerkId" asp-items="@(ViewBag.Groups as IEnumerable<SelectListItem>)"  class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+        <select asp-for="MerkId" asp-items="@(ViewBag.Merk as IEnumerable<SelectListItem>)" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
             <option value="">-- Pilih Merk --</option>
         </select>
         <span asp-validation-for="MerkId" class="text-red-500 text-xs"></span>

@@ -3,10 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using PRPO.Infrastructure.Data;
 using PRPO.Helpers;
 using Microsoft.Data.SqlClient;
-using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PRPO.Core.Entities;
-using static PRPO.Controllers.RABController;
 using Newtonsoft.Json;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Hosting;
@@ -22,6 +20,8 @@ using System.Text;
 using DocumentFormat.OpenXml.InkML;
 using DocumentFormat.OpenXml.Spreadsheet;
 using System.Globalization;
+using System.Text.Json;
+
 
 namespace PRPO.Controllers
 
@@ -80,9 +80,10 @@ namespace PRPO.Controllers
             .Include(h => h.BOPKategoriNavigation)
             .Where(h => h.KodeProyek == kodeproyek &&
                         h.DibuatTanggal >= actualStart &&
-                        h.DibuatTanggal < actualEnd);
+                        h.DibuatTanggal < actualEnd &&
+                h.Status != "DEL");
 
-        if (!string.IsNullOrWhiteSpace(kategori))
+            if (!string.IsNullOrWhiteSpace(kategori))
         {
             query = query.Where(h => h.BOPKategoriNavigation != null &&
                                      h.BOPKategoriNavigation.DisplayLookup.Contains(kategori));
@@ -137,6 +138,7 @@ namespace PRPO.Controllers
                 canedit = hdr.Status == "NEW",
                 canview = hdr.Status != "NEW",
                 canSend = hdr.Status == "NEW",
+                canDelete = hdr.Status == "NEW",
                 candownload = hdr.Status == "VERIF" || hdr.Status == "COMPL"
             })
             .OrderByDescending(h => h.DibuatTanggal)
@@ -210,6 +212,7 @@ namespace PRPO.Controllers
             d.canedit,
             d.canview,
             d.canSend,
+            d.canDelete,
             d.candownload
         }).ToList();
 
@@ -670,7 +673,7 @@ namespace PRPO.Controllers
         {
             var bop = await _context.BOPDtls.FirstOrDefaultAsync(x => x.Id == id);
             if (bop == null)
-                return NotFound(new { ok = false, message = "PO tidak ditemukan." });
+                return NotFound(new { ok = false, message = "BOP tidak ditemukan." });
 
 
             // Hapus permanen
@@ -685,6 +688,11 @@ namespace PRPO.Controllers
             });
         }
 
+        public class PurchasingUserDto
+        {
+            public string NIK { get; set; } = default!;
+            public string RoleID { get; set; } = default!;
+        }
 
         [HttpPut("SendSummitData/{id}")]
         [ValidateAntiForgeryToken]
@@ -703,15 +711,15 @@ namespace PRPO.Controllers
                         type = "error"
                     });
                 }
-                var bopdtl = await _context.BOPDtls.Where(x => x.BOPId == id).ToListAsync();
 
+                var bopdtl = await _context.BOPDtls.Where(x => x.BOPId == id).ToListAsync();
                 if (!bopdtl.Any())
                 {
                     return Ok(new
                     {
                         success = false,
                         message = "Silahkan input Data detail terlebih dahulu",
-                        type = "info"  // 👈 Ini akan muncul sebagai info (biru)
+                        type = "info"
                     });
                 }
 
@@ -721,13 +729,63 @@ namespace PRPO.Controllers
                     {
                         success = false,
                         message = "Mau Ngapain Mas !! Status hanya bisa dikirim dari NEW.",
-                        type = "warning"  // 👈 Warning (kuning)
+                        type = "warning"
                     });
                 }
 
+                // ----- Update status -----
                 bop.Status = "SMBT";
                 bop.Approval = 0;
                 await _context.SaveChangesAsync();
+
+
+                var noBop = (string?)
+                             (bop.GetType().GetProperty("NoBOP")?.GetValue(bop)
+                           ?? bop.GetType().GetProperty("NomorBOP")?.GetValue(bop)
+                           ?? bop.GetType().GetProperty("Nomor")?.GetValue(bop))
+                           ?? "-";
+
+
+
+                var sql = @"
+    SELECT e.NIK
+    FROM UM_DB.dbo.UM_Employee e
+    JOIN UM_DB.dbo.UM_User u ON e.NIK = u.UserID
+    WHERE u.RoleID LIKE 'PRPO_Purchasing'";
+
+                using (var connection = new SqlConnection(_configuration.GetConnectionString("DefaultConnection")))
+                using (var command = new SqlCommand(sql, connection))
+                {
+                    await connection.OpenAsync();
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                        {
+                            var nik = reader.GetString(0); // ambil kolom NIK
+                            var detailUrl = Url.Action("DetailApproval1BOP  ", "BiayaOperasional", new { id });
+
+                            var payload = new NotificationPayload(
+                                UserId: nik,
+                                Title: "Pengajuan BOP",
+                                Message: $"BOP dengan Nomor {noBop} Membutuhkan verifikasi.",
+                               Url: detailUrl,
+                                Severity: 1
+                            );
+
+                            _context.NotificationOutboxes.Add(new NotificationOutbox
+                            {
+                                Type = "BOP.Submitted",
+                                Payload = System.Text.Json.JsonSerializer.Serialize(payload),
+                                Status = 0
+                            });
+                        }
+                    }
+                }
+
+
+
+                await _context.SaveChangesAsync();
+                // ====== /Notif Outbox ======
 
                 return Ok(new
                 {
@@ -738,17 +796,46 @@ namespace PRPO.Controllers
             }
             catch (Exception ex)
             {
-
-                return Ok(new
-                {
-                    success = false,
-                    message = "Terjadi kesalahan internal server.",
-                    type = "error",
-                    error = ex.Message
-                });
+                throw;
+                //return Ok(new
+                //{
+                //    success = false,
+                //    message = "Terjadi kesalahan internal server.",
+                //    type = "error",
+                //    error = ex.Message
+                //});
             }
         }
 
+
+        [HttpPut("Deleteheader/{id:guid}")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SoftDelete(Guid id)
+        {
+            var bop = await _context.BOPHdrs.FirstOrDefaultAsync(x => x.Id == id);
+            if (bop == null) return NotFound(new { ok = false, message = "bop tidak ditemukan." });
+
+            var current = (bop.Status ?? "").ToUpperInvariant();
+
+            // idempoten: kalau sudah DEL, anggap sukses
+            if (current == "DEL")
+                return Ok(new { ok = true, already = true, message = "bop sudah dihapus (DEL) sebelumnya." });
+
+            // hanya NEW yang bisa dihapus
+            if (current != "NEW")
+                return Ok(new { ok = false, message = "Hanya bop berstatus NEW yang dapat dihapus." });
+
+            bop.Status = "DEL";
+            bop.DieditOleh = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            bop.DieditTanggal = DateTime.Now;
+            await _context.SaveChangesAsync();
+            return Ok(new
+            {
+                success = true,
+                message = "bop berhasil dihapus.",
+                type = "success"
+            });
+        }
         #endregion
 
         #region Approval Biaya Operasiona;
@@ -757,44 +844,154 @@ namespace PRPO.Controllers
         {
             return View();
         }
-
         [HttpGet("Getapproval1DataalldatabopBiayaOperasional")]
-        public async Task<JsonResult> GetapprovalData(DateTime? startDate, DateTime? endDate, string kategori, string status)
+        public async Task<JsonResult> GetapprovalData(
+     [FromQuery] DateTime? startDate = null,
+     [FromQuery] DateTime? endDate = null,
+     [FromQuery] string kategori = null,
+     [FromQuery] string status = null)
         {
             var kodeproyek = User.Claims.FirstOrDefault(c => c.Type == "KodeProyek")?.Value;
+
+            // Rentang lokal (tanpa UTC). endExclusive = end + 1 hari, jam 00:00 lokal
+            var today = DateTime.Now.Date;
+            var start = (startDate ?? today.AddMonths(-1)).Date;
+            var endExclusive = ((endDate ?? today).Date).AddDays(1);
+
             var query = _context.BOPHdrs
                 .Include(h => h.RAB)
                 .Include(h => h.BOPKategoriNavigation)
-                .Where(x => x.KodeProyek == kodeproyek && x.Status == "SMBT" && x.Approval == 0);
+                .Where(h => h.KodeProyek == kodeproyek
+                            && h.Status != "DEL"
+                            && h.DibuatTanggal >= start
+                            && h.DibuatTanggal < endExclusive);
 
-            // Apply filters
-            if (startDate.HasValue) query = query.Where(h => h.DibuatTanggal >= startDate.Value);
-            if (endDate.HasValue) query = query.Where(h => h.DibuatTanggal < endDate.Value.AddDays(1));
-            if (!string.IsNullOrEmpty(kategori)) query = query.Where(h => h.BOPKategoriNavigation.DisplayLookup.Contains(kategori));
-            if (!string.IsNullOrEmpty(status)) query = query.Where(h => h.Status == status);
+            if (!string.IsNullOrWhiteSpace(kategori))
+            {
+                query = query.Where(h => h.BOPKategoriNavigation != null
+                                      && h.BOPKategoriNavigation.DisplayLookup.Contains(kategori));
+            }
+
+            // Default Approval1: SMBT & Approval == 0
+            if (!string.IsNullOrWhiteSpace(status) && status != "0")
+                query = query.Where(h => h.Status == status);
+            else
+                query = query.Where(h => h.Status == "SMBT" && (h.Approval ?? 0) == 0);
+
+            // --- sisanya tetap seperti kode Anda ---
+            var bopTotals = await _context.BOPDtls
+                .Where(d => d.BOPId != null)
+                .GroupBy(d => d.BOPId!.Value)
+                .Select(g => new { BOPId = g.Key, TotalBiaya = g.Sum(x => x.Total ?? 0) })
+                .ToDictionaryAsync(x => x.BOPId, x => x.TotalBiaya);
 
             var data = await query
-   .Select(hdr => new
-   {
-       hdr.Id,
-       NoBOP = hdr.NoBOP,
-       Status = hdr.Status,
-       RabId = hdr.RABId,
-       NoRAB = hdr.RAB != null ? hdr.RAB.NoRAB : "-",
-       Tahap = hdr.RAB != null && hdr.RAB.Tahap != null ? hdr.RAB.Tahap.ToString() : "-",
-       Kategori = hdr.BOPKategoriNavigation != null ? hdr.BOPKategoriNavigation.DisplayLookup : "-",
-       TotalBiaya = _context.BOPDtls
-                    .Where(dtl => dtl.BOPId == hdr.Id)
-                    .Sum(dtl => (decimal?)dtl.Total) ?? 0,
-       DibuatOleh = hdr.DibuatOleh,
-       DibuatTanggal = hdr.DibuatTanggal,
-       DieditOleh = hdr.DieditOleh,
-       DieditTanggal = hdr.DieditTanggal
-   })
-     .ToListAsync();
+                .Select(hdr => new
+                {
+                    hdr.Id,
+                    hdr.NoBOP,
+                    StatusRaw = hdr.Status,
 
-            return new JsonResult(new { data });
+                    RabId = hdr.RABId,
+                    NoRAB = hdr.RAB != null ? hdr.RAB.NoRAB : "-",
+                    Tahap = hdr.RAB != null && hdr.RAB.Tahap != null ? hdr.RAB.Tahap.ToString() : "-",
+                    Kategori = hdr.BOPKategoriNavigation != null ? hdr.BOPKategoriNavigation.DisplayLookup : "-",
+
+                    hdr.DibuatOleh,
+                    hdr.DieditOleh,
+                    hdr.NamaApproval,
+                    hdr.NamaReject,
+                    hdr.NamaRevision,
+                    hdr.NamaApproval2,
+                    hdr.NamaReject2,
+                    hdr.NamaRevision2,
+
+                    hdr.DibuatTanggal,
+                    hdr.DieditTanggal,
+                    hdr.WaktuApproval,
+                    hdr.WaktuReject,
+                    hdr.WaktuRevision,
+                    hdr.WaktuApproval2,
+                    hdr.WaktuReject2,
+                    hdr.WaktuRevision2,
+
+                    hdr.KeteranganReject,
+                    hdr.KeteranganRevision,
+                    hdr.KeteranganReject2,
+                    hdr.KeteranganRevision2,
+
+                    canedit = hdr.Status == "NEW",
+                    canview = hdr.Status != "NEW",
+                    canSend = hdr.Status == "NEW",
+                    canDelete = hdr.Status == "NEW",
+                    candownload = hdr.Status == "VERIF" || hdr.Status == "COMPL"
+                })
+                .OrderByDescending(h => h.DibuatTanggal)
+                .ToListAsync();
+
+            var employeeCodes = data
+                .SelectMany(d => new[] {
+            d.DibuatOleh, d.DieditOleh, d.NamaApproval, d.NamaReject, d.NamaRevision,
+            d.NamaApproval2, d.NamaReject2, d.NamaRevision2
+                })
+                .Where(code => !string.IsNullOrWhiteSpace(code) && code != "-")
+                .Distinct()
+                .ToList();
+
+            var employeeNames = await _employeeService.GetEmployeeNamesByCodesAsync(employeeCodes);
+
+            static string NameOrCode(string code, IDictionary<string, string> map)
+                => string.IsNullOrWhiteSpace(code) || code == "-" ? "-" :
+                   (map.TryGetValue(code, out var nm) ? nm : code);
+
+            static string Fdto(DateTimeOffset? dto)
+                => dto.HasValue ? dto.Value.ToString("dd-MMM-yyyy HH:mm", new System.Globalization.CultureInfo("en-US")) : "-";
+
+            static string Fnum(decimal value)
+                => value.ToString("N0", new System.Globalization.CultureInfo("id-ID"));
+
+            decimal GetTotal(Guid id) => bopTotals.TryGetValue(id, out var total) ? total : 0m;
+
+            var result = data.Select(d => new
+            {
+                d.Id,
+                d.NoBOP,
+                Status = d.StatusRaw,
+                d.RabId,
+                d.NoRAB,
+                d.Tahap,
+                d.Kategori,
+                TotalBiaya = Fnum(GetTotal(d.Id)),
+                DibuatOleh = NameOrCode(d.DibuatOleh, employeeNames),
+                DibuatTanggal = Fdto(d.DibuatTanggal),
+                DieditOleh = NameOrCode(d.DieditOleh, employeeNames),
+                DieditTanggal = Fdto(d.DieditTanggal),
+                NamaApproval = NameOrCode(d.NamaApproval, employeeNames),
+                WaktuApproval = Fdto(d.WaktuApproval),
+                NamaReject = NameOrCode(d.NamaReject, employeeNames),
+                d.KeteranganReject,
+                WaktuReject = Fdto(d.WaktuReject),
+                NamaRevision = NameOrCode(d.NamaRevision, employeeNames),
+                d.KeteranganRevision,
+                WaktuRevision = Fdto(d.WaktuRevision),
+                NamaApproval2 = NameOrCode(d.NamaApproval2, employeeNames),
+                WaktuApproval2 = Fdto(d.WaktuApproval2),
+                NamaReject2 = NameOrCode(d.NamaReject2, employeeNames),
+                d.KeteranganReject2,
+                WaktuReject2 = Fdto(d.WaktuReject2),
+                NamaRevision2 = NameOrCode(d.NamaRevision2, employeeNames),
+                d.KeteranganRevision2,
+                WaktuRevision2 = Fdto(d.WaktuRevision2),
+                d.canedit,
+                d.canview,
+                d.canSend,
+                d.canDelete,
+                d.candownload
+            }).ToList();
+
+            return new JsonResult(new { data = result });
         }
+
         #endregion
 
         #region Approval 2 Biaya Operasiona;
@@ -805,42 +1002,162 @@ namespace PRPO.Controllers
         }
 
         [HttpGet("Getapproval2DataalldatabopBiayaOperasional")]
-        public async Task<JsonResult> Getapproval2Data(DateTime? startDate, DateTime? endDate, string kategori, string status)
+        public async Task<JsonResult> Getapproval2Data(
+     [FromQuery] DateTime? startDate = null,
+     [FromQuery] DateTime? endDate = null,
+     [FromQuery] string kategori = null,
+     [FromQuery] string status = null)
         {
             var kodeproyek = User.Claims.FirstOrDefault(c => c.Type == "KodeProyek")?.Value;
 
+            // Default rentang lokal (TANPA UTC)
+            var todayLocal = DateTime.Now.Date;
+            var start = (startDate ?? todayLocal.AddMonths(-1)).Date;     // 00:00 lokal
+            var endExclusive = ((endDate ?? todayLocal).Date).AddDays(1); // +1 hari, 00:00 lokal
+
+            // Base query: proyek, tanggal (lokal), exclude DEL
             var query = _context.BOPHdrs
                 .Include(h => h.RAB)
                 .Include(h => h.BOPKategoriNavigation)
-                .Where(x => x.KodeProyek == kodeproyek && x.Status == "VFER" && x.Approval2 == 0);
+                .Where(h => h.KodeProyek == kodeproyek
+                            && h.DibuatTanggal >= start
+                            && h.DibuatTanggal < endExclusive
+                            && h.Status != "DEL");
 
-            // Apply filters
-            if (startDate.HasValue) query = query.Where(h => h.DibuatTanggal >= startDate.Value);
-            if (endDate.HasValue) query = query.Where(h => h.DibuatTanggal < endDate.Value.AddDays(1));
-            if (!string.IsNullOrEmpty(kategori)) query = query.Where(h => h.BOPKategoriNavigation.DisplayLookup.Contains(kategori));
-            if (!string.IsNullOrEmpty(status)) query = query.Where(h => h.Status == status);
+            // Kategori (opsional)
+            if (!string.IsNullOrWhiteSpace(kategori))
+            {
+                query = query.Where(h => h.BOPKategoriNavigation != null &&
+                                         h.BOPKategoriNavigation.DisplayLookup.Contains(kategori));
+            }
+
+            // Status (opsional). Default: Approval2 list (VFER & Approval2 == 0)
+            if (!string.IsNullOrWhiteSpace(status) && status != "0")
+                query = query.Where(h => h.Status == status);
+            else
+                query = query.Where(h => h.Status == "VFER" && (h.Approval2 ?? 0) == 0);
+
+            // --- selebihnya kode kamu tetap (totals, mapping, dsb) ---
+            var bopTotals = await _context.BOPDtls
+                .Where(d => d.BOPId != null)
+                .GroupBy(d => d.BOPId!.Value)
+                .Select(g => new { BOPId = g.Key, TotalBiaya = g.Sum(x => x.Total ?? 0) })
+                .ToDictionaryAsync(x => x.BOPId, x => x.TotalBiaya);
 
             var data = await query
-   .Select(hdr => new
-   {
-       hdr.Id,
-       NoBOP = hdr.NoBOP,
-       Status = hdr.Status,
-       RabId = hdr.RABId,
-       NoRAB = hdr.RAB != null ? hdr.RAB.NoRAB : "-",
-       Tahap = hdr.RAB != null && hdr.RAB.Tahap != null ? hdr.RAB.Tahap.ToString() : "-",
-       Kategori = hdr.BOPKategoriNavigation != null ? hdr.BOPKategoriNavigation.DisplayLookup : "-",
-       TotalBiaya = _context.BOPDtls
-                    .Where(dtl => dtl.BOPId == hdr.Id)
-                    .Sum(dtl => (decimal?)dtl.Total) ?? 0,
-       DibuatOleh = hdr.DibuatOleh,
-       DibuatTanggal = hdr.DibuatTanggal,
-       DieditOleh = hdr.DieditOleh,
-       DieditTanggal = hdr.DieditTanggal
-   })
-     .ToListAsync();
+                .Select(hdr => new
+                {
+                    hdr.Id,
+                    hdr.NoBOP,
+                    StatusRaw = hdr.Status,
 
-            return new JsonResult(new { data });
+                    RabId = hdr.RABId,
+                    NoRAB = hdr.RAB != null ? hdr.RAB.NoRAB : "-",
+                    Tahap = hdr.RAB != null && hdr.RAB.Tahap != null ? hdr.RAB.Tahap.ToString() : "-",
+                    Kategori = hdr.BOPKategoriNavigation != null ? hdr.BOPKategoriNavigation.DisplayLookup : "-",
+
+                    hdr.DibuatOleh,
+                    hdr.DieditOleh,
+                    hdr.NamaApproval,
+                    hdr.NamaReject,
+                    hdr.NamaRevision,
+                    hdr.NamaApproval2,
+                    hdr.NamaReject2,
+                    hdr.NamaRevision2,
+
+                    hdr.DibuatTanggal,
+                    hdr.DieditTanggal,
+                    hdr.WaktuApproval,
+                    hdr.WaktuReject,
+                    hdr.WaktuRevision,
+                    hdr.WaktuApproval2,
+                    hdr.WaktuReject2,
+                    hdr.WaktuRevision2,
+
+                    hdr.KeteranganReject,
+                    hdr.KeteranganRevision,
+                    hdr.KeteranganReject2,
+                    hdr.KeteranganRevision2,
+
+                    canedit = hdr.Status == "NEW",
+                    canview = hdr.Status != "NEW",
+                    canSend = hdr.Status == "NEW",
+                    canDelete = hdr.Status == "NEW",
+                    candownload = hdr.Status == "VERIF" || hdr.Status == "COMPL"
+                })
+                .OrderByDescending(h => h.DibuatTanggal)
+                .ToListAsync();
+
+            // translate nama + format angka/tanggal
+            var employeeCodes = data.SelectMany(d => new[]
+                { d.DibuatOleh, d.DieditOleh, d.NamaApproval, d.NamaReject, d.NamaRevision,
+          d.NamaApproval2, d.NamaReject2, d.NamaRevision2 })
+                .Where(x => !string.IsNullOrWhiteSpace(x) && x != "-")
+                .Distinct()
+                .ToList();
+
+            var employeeNames = await _employeeService.GetEmployeeNamesByCodesAsync(employeeCodes);
+
+            static string NameOrCode(string code, IDictionary<string, string> map)
+                => string.IsNullOrWhiteSpace(code) || code == "-" ? "-" :
+                   (map.TryGetValue(code, out var nm) ? nm : code);
+
+            static string Fdto(DateTime? dt)
+                => dt.HasValue ? dt.Value.ToString("dd-MMM-yyyy HH:mm", new System.Globalization.CultureInfo("en-US")) : "-";
+
+            static string FdtoOff(DateTimeOffset? dto)
+                => dto.HasValue ? dto.Value.ToLocalTime().ToString("dd-MMM-yyyy HH:mm", new System.Globalization.CultureInfo("en-US")) : "-";
+
+            static string Fnum(decimal value)
+                => value.ToString("N0", new System.Globalization.CultureInfo("id-ID"));
+
+            decimal GetTotal(Guid id)
+                => bopTotals.TryGetValue(id, out var total) ? total : 0m;
+
+            var result = data.Select(d => new
+            {
+                d.Id,
+                NoBOP = d.NoBOP,
+                Status = d.StatusRaw,
+
+                d.RabId,
+                d.NoRAB,
+                d.Tahap,
+                d.Kategori,
+
+                TotalBiaya = Fnum(GetTotal(d.Id)),
+
+                DibuatOleh = NameOrCode(d.DibuatOleh, employeeNames),
+                DibuatTanggal = Fdto(d.DibuatTanggal),   // jika kolom DateTime
+                DieditOleh = NameOrCode(d.DieditOleh, employeeNames),
+                DieditTanggal = Fdto(d.DieditTanggal),   // sesuaikan jika DateTimeOffset
+
+                NamaApproval = NameOrCode(d.NamaApproval, employeeNames),
+                WaktuApproval = Fdto(d.WaktuApproval),
+                NamaReject = NameOrCode(d.NamaReject, employeeNames),
+                d.KeteranganReject,
+                WaktuReject = Fdto(d.WaktuReject),
+                NamaRevision = NameOrCode(d.NamaRevision, employeeNames),
+                d.KeteranganRevision,
+                WaktuRevision = Fdto(d.WaktuRevision),
+
+                NamaApproval2 = NameOrCode(d.NamaApproval2, employeeNames),
+                WaktuApproval2 = Fdto(d.WaktuApproval2),
+                NamaReject2 = NameOrCode(d.NamaReject2, employeeNames),
+                d.KeteranganReject2,
+                WaktuReject2 = Fdto(d.WaktuReject2),
+                NamaRevision2 = NameOrCode(d.NamaRevision2, employeeNames),
+                d.KeteranganRevision2,
+                WaktuRevision2 = Fdto(d.WaktuRevision2),
+
+                d.canedit,
+                d.canview,
+                d.canSend,
+                d.canDelete,
+                d.candownload
+            }).ToList();
+
+            return new JsonResult(new { data = result });
         }
         #endregion
 
@@ -871,9 +1188,11 @@ namespace PRPO.Controllers
                       x.Satuan,
                       HargaSatuan = x.HargaSatuan ?? 0,
                       Diskon = x.Diskon ?? 0,
-                      HargaDiskon = (x.HargaSatuan ?? 0) * (1 - (decimal)(x.Diskon ?? 0) / 100),
+                      // HargaDiskon = (x.HargaSatuan ?? 0) * (1 - (decimal)(x.Diskon ?? 0) / 100),
+                      HargaDiskon = (x.Kuantitas * x.HargaSatuan) * (x.Diskon ?? 0) / 100,
                       PPN = x.PPN ?? 0,
-                      HargaPPN = ((x.HargaSatuan ?? 0) * (1 - (decimal)(x.Diskon ?? 0) / 100)) * (decimal)(x.PPN ?? 0) / 100,
+                      // HargaPPN = ((x.HargaSatuan ?? 0) * (1 - (decimal)(x.Diskon ?? 0) / 100)) * (decimal)(x.PPN ?? 0) / 100,
+                      HargaPPN = (x.Kuantitas * x.HargaSatuan) * (x.PPN ?? 0) / 100,
                       TotalBiaya = x.Total ?? 0
                   })
                   .ToListAsync();
@@ -907,8 +1226,12 @@ namespace PRPO.Controllers
                                    .ToListAsync();
 
             // 2. Fetch semua BOPDtls sekali saja untuk performance
-            var allBopDtls = await _context.BOPDtls.ToListAsync();
-
+            var allBopDtls = await (
+                from d in _context.BOPDtls
+                join h in _context.BOPHdrs on d.BOPId equals h.Id
+                where (h.Status ?? "") != "DEL"
+                select d
+            ).ToListAsync();
             // 3. Fetch LookupDetails yang dibutuhkan
             var lookupDetails = await _context.LookupDetails
                 .Where(l => l.Kode == "SPRDGR" || l.Kode == "SSTUAN")
@@ -1043,32 +1366,26 @@ namespace PRPO.Controllers
             var username = User.FindFirstValue(ClaimTypes.Name);
 
             if (string.IsNullOrEmpty(userId))
-            {
                 return Json(new { success = false, message = "User tidak dikenali." });
-            }
 
             bool isValidPin = await _employeeService.ValidatePinAsync(userId, model.PIN);
             if (!isValidPin)
-            {
                 return Json(new { success = false, message = "PIN salah." });
-            }
 
-            var bop = await _context.BOPHdrs.FirstOrDefaultAsync(r => r.Id == Guid.Parse(model.ItemId));
+            if (!Guid.TryParse(model.ItemId, out var bopId))
+                return Json(new { success = false, message = "ID tidak valid." });
 
+            var bop = await _context.BOPHdrs.FirstOrDefaultAsync(r => r.Id == bopId);
             if (bop == null)
-            {
                 return Json(new { success = false, message = "Data tidak ditemukan." });
-            }
 
             if (bop.Status != "SMBT")
-            {
                 return Json(new { success = false, message = "Status tidak bisa diubah." });
-            }
-            if ((model.NewStatus == "NEW" || model.NewStatus == "DECL") && string.IsNullOrEmpty(model.Keterangan))
-            {
-                return PartialView("_ApprovalReasonModal", model);
-            }
 
+            if ((model.NewStatus == "NEW" || model.NewStatus == "DECL") && string.IsNullOrEmpty(model.Keterangan))
+                return PartialView("_ApprovalReasonModal", model);
+
+            // ---- Update status ----
             switch (model.NewStatus)
             {
                 case "VFER":
@@ -1092,14 +1409,117 @@ namespace PRPO.Controllers
                     bop.KeteranganReject = model.Keterangan;
                     bop.Status = model.NewStatus;
                     break;
+                default:
+                    return Json(new { success = false, message = "Status aksi tidak dikenal." });
             }
 
             await _context.SaveChangesAsync();
 
-            NotificationHelper.SetNotification(TempData, "success", "Berhasil!", "Status berhasil diubah.");
-            return Json(new { success = true, redirectUrl = Url.Action("ApprovalBOP") });
-        }
+            // ---- Enqueue notifikasi (non-blok) ----
+            try
+            {
+                // Nomor BOP (fallback beberapa properti umum)
+                string noBop =
+                    (bop.GetType().GetProperty("NoBOP")?.GetValue(bop) as string) ??
+                    (bop.GetType().GetProperty("NomorBOP")?.GetValue(bop) as string) ??
+                    (bop.GetType().GetProperty("Nomor")?.GetValue(bop) as string) ??
+                    "-";
 
+                // URL tujuan detail (respect PathBase)
+                var detailUrl = Url.Action("DetailBOP", "BiayaOperasional", new { id = bop.Id });
+
+                // Siapa pembuat dokumen?
+                string? createdByUserId =
+                    (bop.GetType().GetProperty("DibuatOleh")?.GetValue(bop) as string) ??
+                    (bop.GetType().GetProperty("CreatedByUserId")?.GetValue(bop) as string) ??
+                    (bop.GetType().GetProperty("CreatedBy")?.GetValue(bop) as string);
+
+                // Pesan utama untuk pembuat dokumen
+                string msgForCreator = model.NewStatus switch
+                {
+                    "VFER" => $"BOP dengan Nomor {noBop} Telah di Verifikasi",
+                    "NEW" => $"BOP dengan Nomor {noBop} Telah di Revisi",
+                    "DECL" => $"BOP dengan Nomor {noBop} Telah di Decline",
+                    _ => $"BOP {noBop} diperbarui."
+                };
+                byte severityForCreator = model.NewStatus == "DECL" ? (byte)3
+                                         : model.NewStatus == "NEW" ? (byte)2
+                                         : (byte)1;
+
+                // 1) Kirim ke pembuat dokumen (jika diketahui)
+                if (!string.IsNullOrWhiteSpace(createdByUserId))
+                {
+                    var payloadCreator = new NotificationPayload(
+                        UserId: createdByUserId,
+                        Title: "Perubahan Status BOP",
+                        Message: msgForCreator,
+                        Url: detailUrl,
+                        Severity: severityForCreator
+                    );
+
+                    _context.NotificationOutboxes.Add(new NotificationOutbox
+                    {
+                        Type = "BOP.StatusChanged",
+                        Payload = System.Text.Json.JsonSerializer.Serialize(payloadCreator),
+                        Status = 0
+                    });
+                }
+
+                // 2) Tambahan: jika APPROVE (VFER), kirim juga ke semua PRPO_Estimator
+                if (model.NewStatus == "VFER")
+                {
+                    var sql = @"
+SELECT e.NIK
+FROM UM_DB.dbo.UM_Employee e
+JOIN UM_DB.dbo.UM_User u ON e.NIK = u.UserID
+WHERE u.RoleID LIKE 'PRPO_Estimator'";
+
+                    using (var connection = new SqlConnection(_configuration.GetConnectionString("DefaultConnection")))
+                    using (var command = new SqlCommand(sql, connection))
+                    {
+                        await connection.OpenAsync();
+                        using (var reader = await command.ExecuteReaderAsync())
+                        {
+                            while (await reader.ReadAsync())
+                            {
+                                var nik = reader.GetString(0);
+                                // (opsional) hindari duplikat jika creator juga estimator
+                                if (!string.IsNullOrWhiteSpace(createdByUserId) &&
+                                    string.Equals(nik, createdByUserId, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    continue;
+                                }
+                                var detailapprUrl = Url.Action("DetailApprovalBOP", "BiayaOperasional", new { id = bop.Id });
+
+                                var payloadEst = new NotificationPayload(
+                                    UserId: nik,
+                                    Title: "BOP Terverifikasi",
+                                    Message: $"BOP dengan Nomor {noBop} Telah di Verifikasi",
+                                    Url: detailapprUrl,
+                                    Severity: 1 // success/info
+                                );
+
+                                _context.NotificationOutboxes.Add(new NotificationOutbox
+                                {
+                                    Type = "BOP.Approved.NotifyEstimator",
+                                    Payload = System.Text.Json.JsonSerializer.Serialize(payloadEst),
+                                    Status = 0
+                                });
+                            }
+                        }
+                    }
+                }
+
+                await _context.SaveChangesAsync();
+            }
+            catch
+            {
+                // swallow: jangan blokir alur utama kalau enqueue notif gagal
+                // (kalau perlu, log error dengan ILogger)
+            }
+
+            return Json(new { success = true, message = "Status berhasil diubah.", redirectUrl = Url.Action("Approval", "BiayaOperasional") });
+        }
 
 
 
@@ -1134,38 +1554,32 @@ namespace PRPO.Controllers
 
         [HttpPost("ValidatePinApproval2")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ValidatePinApproval2(PinModalViewModel model)
+        public async Task<IActionResult> ValidatePinApproval2([FromForm] PinModalViewModel model)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var username = User.FindFirstValue(ClaimTypes.Name);
 
             if (string.IsNullOrEmpty(userId))
-            {
                 return Json(new { success = false, message = "User tidak dikenali." });
-            }
 
             bool isValidPin = await _employeeService.ValidatePinAsync(userId, model.PIN);
             if (!isValidPin)
-            {
                 return Json(new { success = false, message = "PIN salah." });
-            }
 
-            var bop = await _context.BOPHdrs.FirstOrDefaultAsync(r => r.Id == Guid.Parse(model.ItemId));
+            if (!Guid.TryParse(model.ItemId, out var bopId))
+                return Json(new { success = false, message = "ID tidak valid." });
 
+            var bop = await _context.BOPHdrs.FirstOrDefaultAsync(r => r.Id == bopId);
             if (bop == null)
-            {
                 return Json(new { success = false, message = "Data tidak ditemukan." });
-            }
 
             if (bop.Status != "VFER")
-            {
                 return Json(new { success = false, message = "Status tidak bisa diubah." });
-            }
-            if ((model.NewStatus == "NEW" || model.NewStatus == "DECL") && string.IsNullOrEmpty(model.Keterangan))
-            {
-                return PartialView("_ApprovalReasonModal", model);
-            }
 
+            if ((model.NewStatus == "NEW" || model.NewStatus == "DECL") && string.IsNullOrEmpty(model.Keterangan))
+                return PartialView("_ApprovalReasonModal", model);
+
+            // --- update status level 2 ---
             switch (model.NewStatus)
             {
                 case "VERIF":
@@ -1174,6 +1588,7 @@ namespace PRPO.Controllers
                     bop.WaktuApproval2 = DateTime.Now;
                     bop.Status = model.NewStatus;
                     break;
+
                 case "NEW":
                     bop.Approval2 = 2;
                     bop.WaktuRevision2 = DateTime.Now;
@@ -1181,6 +1596,7 @@ namespace PRPO.Controllers
                     bop.KeteranganRevision2 = model.Keterangan;
                     bop.Status = model.NewStatus;
                     break;
+
                 case "DECL":
                     bop.Approval2 = 3;
                     bop.WaktuReject2 = DateTime.Now;
@@ -1188,15 +1604,159 @@ namespace PRPO.Controllers
                     bop.KeteranganReject2 = model.Keterangan;
                     bop.Status = model.NewStatus;
                     break;
+
+                default:
+                    return Json(new { success = false, message = "Status aksi tidak dikenal." });
             }
 
             await _context.SaveChangesAsync();
 
-            NotificationHelper.SetNotification(TempData, "success", "Berhasil!", "Status berhasil diubah.");
-            return Json(new { success = true, redirectUrl = Url.Action("Approval2BOP") });
+            // === 1) Panggil SP (PRISMA/PRPO) untuk add transaction wrapper ===
+            await _context.Database.ExecuteSqlInterpolatedAsync(
+                $"EXEC [dbo].[BPAY_SP_TransactionAddWrapper] @HdrId = {bopId}"
+            );
+
+            // === Ambil SessionId, NoTransaksi (BpayNoTransaksi), DibuatOleh untuk proses file ===
+            var bopMeta = await _context.BOPHdrs
+                .Where(x => x.Id == bopId)
+                .Select(x => new
+                {
+                    x.SessionId,
+                    x.BpayNotransaksi,
+                    x.DibuatOleh
+                })
+                .FirstOrDefaultAsync();
+
+            // Guard: kalau tak ada NoTransaksi atau SessionId, lewati proses file (tapi approval tetap sukses)
+            if (bopMeta?.SessionId != null && !string.IsNullOrWhiteSpace(bopMeta.BpayNotransaksi))
+            {
+                // === 2) Ambil list file by SessionId ===
+                var files = await _context.FileAttachments
+                    .AsNoTracking()
+                    .Where(f => f.SessionId == bopMeta.SessionId)
+                    .ToListAsync();
+
+                if (files.Count > 0)
+                {
+                    string webRoot = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+                    string targetRoot = _configuration["FileMirror:TargetRoot"] ?? Path.Combine(webRoot, "bpay_mirror");
+
+                    // pastikan folder target ada
+                    Directory.CreateDirectory(targetRoot);
+
+                    var prismaFinConn = _configuration.GetConnectionString("PrismaConnection");
+                    using var conn = new SqlConnection(prismaFinConn);
+                    await conn.OpenAsync();
+
+                    foreach (var f in files)
+                    {
+                        string relativePath = (f.UploadPath ?? "").TrimStart('/', '\\');
+
+                        // jika UploadPath sudah lengkap ke file -> pakai itu
+                        string sourcePath = Path.Combine(webRoot, relativePath);
+
+                        // fallback umum: /uploads/{StoredName}
+                        if (!System.IO.File.Exists(sourcePath))
+                            sourcePath = Path.Combine(webRoot, "uploads", f.StoredName ?? "");
+
+                        if (!System.IO.File.Exists(sourcePath))
+                        {
+                            // file sumber tidak ada -> skip (opsional: log)
+                            continue;
+                        }
+
+                        // >>> PERUBAHAN DI SINI: langsung ke root target, TANPA subfolder
+                        string destFileName = f.StoredName ?? Path.GetFileName(sourcePath);
+                        string destPath = Path.Combine(targetRoot, destFileName);
+
+                        // copy (overwrite)
+                        System.IO.File.Copy(sourcePath, destPath, overwrite: true);
+
+                        // panggil SP PRISMAFIN per file
+                        using var cmd = new SqlCommand("[PRISMAFIN].[dbo].[BPAY_SP_TransactionFileUpdate]", conn)
+                        {
+                            CommandType = CommandType.StoredProcedure,
+                            CommandTimeout = 60
+                        };
+                        cmd.Parameters.Add(new SqlParameter("@SeqNo", SqlDbType.BigInt) { Value = 0L });
+                        cmd.Parameters.Add(new SqlParameter("@NoTransaction", SqlDbType.VarChar, 20) { Value = bopMeta.BpayNotransaksi });
+                        cmd.Parameters.Add(new SqlParameter("@FileName", SqlDbType.VarChar, 200) { Value = (object?)destFileName ?? DBNull.Value });
+                        cmd.Parameters.Add(new SqlParameter("@User", SqlDbType.VarChar, 20) { Value = (object?)bopMeta.DibuatOleh ?? DBNull.Value });
+                        cmd.Parameters.Add(new SqlParameter("@Act", SqlDbType.VarChar, 10) { Value = "UPLOAD" });
+
+                        await cmd.ExecuteNonQueryAsync();
+                    }
+                }
+            }
+
+            // -------- Notifikasi via Outbox (non-blok) --------
+            try
+            {
+                string noBop =
+                    (bop.GetType().GetProperty("NoBOP")?.GetValue(bop) as string) ??
+                    (bop.GetType().GetProperty("NomorBOP")?.GetValue(bop) as string) ??
+                    (bop.GetType().GetProperty("Nomor")?.GetValue(bop) as string) ??
+                    "-";
+
+                string? createdByUserId =
+                    (bop.GetType().GetProperty("DibuatOleh")?.GetValue(bop) as string) ??
+                    (bop.GetType().GetProperty("CreatedByUserId")?.GetValue(bop) as string) ??
+                    (bop.GetType().GetProperty("CreatedBy")?.GetValue(bop) as string);
+
+                if (!string.IsNullOrWhiteSpace(createdByUserId))
+                {
+                    string msg = model.NewStatus switch
+                    {
+                        "VERIF" => $"BOP dengan Nomor {noBop} Telah di Approve",
+                        "NEW" => $"BOP dengan Nomor {noBop} Telah di Revisi",
+                        "DECL" => $"BOP dengan Nomor {noBop} Telah di Decline",
+                        _ => $"BOP {noBop} diperbarui."
+                    };
+
+                    byte severity = model.NewStatus == "DECL" ? (byte)3
+                                    : model.NewStatus == "NEW" ? (byte)2
+                                    : (byte)1;
+
+                    var detailUrl = Url.Action("DetailBOP", "BiayaOperasional", new { id = bop.Id });
+
+                    var payload = new NotificationPayload(
+                        UserId: createdByUserId,
+                        Title: "Perubahan Status BOP (Approval 2)",
+                        Message: msg,
+                        Url: detailUrl,
+                        Severity: severity
+                    );
+
+                    _context.NotificationOutboxes.Add(new NotificationOutbox
+                    {
+                        Type = "BOP.StatusChanged.L2",
+                        Payload = System.Text.Json.JsonSerializer.Serialize(payload),
+                        Status = 0
+                    });
+
+                    await _context.SaveChangesAsync();
+                }
+            }
+            catch
+            {
+                // ignore notifikasi error
+            }
+
+            return Json(new
+            {
+                success = true,
+                message = "Status berhasil diubah.",
+                redirectUrl = Url.Action("Approval2", "BiayaOperasional")
+            });
         }
 
-
+        private static string SanitizePath(string input)
+        {
+            if (string.IsNullOrWhiteSpace(input)) return "UNKNOWN";
+            foreach (var c in Path.GetInvalidFileNameChars())
+                input = input.Replace(c, '_');
+            return input.Trim();
+        }
 
 
 
@@ -1277,8 +1837,6 @@ namespace PRPO.Controllers
         #endregion
 
 
-       
-
         #region PDF
 
         [HttpGet("GenerateBopPDF/{id}")]
@@ -1306,7 +1864,7 @@ namespace PRPO.Controllers
                     Kategori = x.RAB.KategoriLookup.DisplayLookup,
                     Tahap = x.RAB.Tahap == 0 ? "-" : x.RAB.Tahap.ToString(),
                     TipeUnit = x.RAB.TipeUnit ?? "-",
-                    DibuatOleh = x.RAB.DibuatOleh,
+                    DibuatOleh = x.DibuatOleh,
                     Mengetahui = x.NamaApproval,
                     RabHdrId = x.RAB.Id
                 })
@@ -1389,17 +1947,16 @@ namespace PRPO.Controllers
                     x.Diskon,
                     x.PPN,
                     x.Total,
-                    HargaDiskon = x.HargaSatuan != null && x.Diskon != null
-                        ? x.HargaSatuan - (x.HargaSatuan * x.Diskon / 100)
-                        : x.HargaSatuan,
-                    HargaPPN = x.HargaSatuan != null && x.Diskon != null && x.PPN != null
-                        ? (x.HargaSatuan - (x.HargaSatuan * x.Diskon / 100)) * (1 + (x.PPN.Value / 100m))
-                        : x.HargaSatuan
+                    HargaDiskon = (x.Kuantitas * x.HargaSatuan) * (x.Diskon ?? 0) / 100,
+                    HargaPPN = (x.Kuantitas * x.HargaSatuan) * (x.PPN ?? 0) / 100,
+
                 })
                 .ToListAsync();
 
-            var totalHarga = data.Sum(d => d.Total ?? 0m);
-            // 1) Build URL preview + signature
+            var totalHargaRaw = data.Sum(d => d.Total ?? 0m);
+
+            // Bulatkan ke rupiah (0 desimal) — away from zero biar konsisten dengan kebiasaan akuntansi
+            var totalHargaRounded = decimal.Round(totalHargaRaw, 0, MidpointRounding.AwayFromZero);            // 1) Build URL preview + signature
             var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
             var unsigned = $"{id}|{ts}";
             var sig = Sign(unsigned);
@@ -1444,8 +2001,8 @@ namespace PRPO.Controllers
                     HargaPPN = item.HargaPPN ?? 0,
                     Total = item.Total ?? 0
                 }).ToList(),
-                Terbilang = ToTerbilang(totalHarga) + " rupiah",
-                TotalHarga = totalHarga,
+                Terbilang = ToTerbilang(totalHargaRounded) + " rupiah",
+                TotalHarga = totalHargaRounded,
                 DibuatOleh = bophdr.DibuatOleh,
                 Mengetahui = bophdr.Mengetahui,
                 LogoPath = Path.Combine(webRootPath, "Image", "Logo-Prisma.png"),
@@ -1461,8 +2018,16 @@ namespace PRPO.Controllers
         // Terbilang sederhana (bilangan bulat)
         private static string ToTerbilang(decimal angka)
         {
-            long n = (long)Math.Floor(angka);
-            if (n == 0) return "nol";
+            // Jika ingin jaga-jaga, pastikan dibulatkan lagi ke 0 desimal di sini.
+            // (Boleh dihapus kalau selalu dibulatkan di pemanggil)
+            angka = decimal.Round(angka, 0, MidpointRounding.AwayFromZero);
+
+            // Handle nol & negatif
+            if (angka == 0) return "nol";
+            bool negatif = angka < 0;
+            if (negatif) angka = Math.Abs(angka);
+
+            long n = (long)angka;
 
             string[] satuan = { "", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan", "sepuluh", "sebelas" };
 
@@ -1476,10 +2041,13 @@ namespace PRPO.Controllers
                 if (x < 2000) return "seribu " + Spell(x - 1000);
                 if (x < 1_000_000) return Spell(x / 1000) + " ribu " + Spell(x % 1000);
                 if (x < 1_000_000_000) return Spell(x / 1_000_000) + " juta " + Spell(x % 1_000_000);
-                return Spell(x / 1_000_000_000) + " miliar " + Spell(x % 1_000_000_000);
+                if (x < 1_000_000_000_000) return Spell(x / 1_000_000_000) + " miliar " + Spell(x % 1_000_000_000);
+                if (x < 1_000_000_000_000_000) return Spell(x / 1_000_000_000_000) + " triliun " + Spell(x % 1_000_000_000_000);
+                return Spell(x / 1_000_000_000_000_000) + " kuadriliun " + Spell(x % 1_000_000_000_000_000);
             }
 
-            return System.Text.RegularExpressions.Regex.Replace(Spell(n), @"\s+", " ").Trim();
+            var teks = System.Text.RegularExpressions.Regex.Replace(Spell(n), @"\s+", " ").Trim();
+            return negatif ? "minus " + teks : teks;
         }
 
         // ==== SIGN & VERIFY MASUK SINI ====
@@ -1602,7 +2170,7 @@ html,body,iframe {{ height:100%; width:100%; margin:0; padding:0; border:0 }}
                     Kategori = x.RAB.KategoriLookup.DisplayLookup,
                     Tahap = x.RAB.Tahap == 0 ? "-" : x.RAB.Tahap.ToString(),
                     TipeUnit = x.RAB.TipeUnit ?? "-",
-                    DibuatOleh = x.RAB.DibuatOleh,
+                    DibuatOleh = x.DibuatOleh,
                     RabHdrId = x.RAB.Id,
                     Mengetahui = x.NamaApproval,
                     KodeProyek = x.RAB.KodeProyek
@@ -1625,15 +2193,15 @@ html,body,iframe {{ height:100%; width:100%; margin:0; padding:0; border:0 }}
             if (!string.IsNullOrWhiteSpace(bophdr.DibuatOleh))
             {
                 const string sql = @"
-            SELECT 
-                e.BankCode,
-                b.BankName,
-                e.AccountNumber,
-                e.AccountName
-            FROM DA..HRD_Employee e
-            LEFT JOIN ADVHRIS.dbo.HRD_MsBank b 
-                ON e.BankCode = b.BankCode
-            WHERE e.EmployeeCode = @EmployeeCode";
+                SELECT 
+                    e.BankCode,
+                    b.BankName,
+                    e.AccountNumber,
+                    e.AccountName
+                FROM DA..HRD_Employee e
+                LEFT JOIN ADVHRIS.dbo.HRD_MsBank b 
+                    ON e.BankCode = b.BankCode
+                WHERE e.EmployeeCode = @EmployeeCode";
 
                 using var conn = new SqlConnection(_configuration.GetConnectionString("DefaultConnection"));
                 using var cmd = new SqlCommand(sql, conn);
@@ -1681,12 +2249,8 @@ html,body,iframe {{ height:100%; width:100%; margin:0; padding:0; border:0 }}
                     material = _context.MsSewas.Where(mi => mi.Id == x.Rabdetail.Uraian_material)
                                                .Select(mi => mi.namaItem)
                                                .FirstOrDefault(),
-                    HargaDiskon = x.HargaSatuan != null && x.Diskon != null
-                        ? x.HargaSatuan - (x.HargaSatuan * x.Diskon / 100)
-                        : x.HargaSatuan,
-                    HargaPPN = x.HargaSatuan != null && x.Diskon != null && x.PPN != null
-                        ? (x.HargaSatuan - (x.HargaSatuan * x.Diskon / 100)) * (1 + (x.PPN.Value / 100m))
-                        : x.HargaSatuan
+                    HargaDiskon = (x.Kuantitas * x.HargaSatuan) * (x.Diskon ?? 0) / 100,
+                    HargaPPN = (x.Kuantitas * x.HargaSatuan) * (x.PPN ?? 0) / 100,
                 })
                 .ToListAsync();
 

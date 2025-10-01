@@ -107,12 +107,11 @@
             <li class="mr-2">
                 <a href="#detail-tab" class="text-sm font-medium px-4 py-2 rounded-t-lg border-b-2 border-blue-600 active">Detail</a>
             </li>
-            @if (Html.HasButtonAccess("f8b317e2-de16-49e7-95cc-f9524d60b4a8"))
-            {
+         
                 <li class="mr-2">
                     <a href="#ba-tab" class="text-sm font-medium px-4 py-2 rounded-t-lg border-b-2 border-transparent">BA</a>
                 </li>
-            }
+            
         </ul>
 
         <div id="detail-tab">
@@ -133,11 +132,11 @@
                         <th>Total_Biaya</th>
                         <th>Harga_Satuan Actual</th>
                         <th>Total_Biaya Actual</th>
-                        <th>script</th>
-                        <th>DibuatOleh</th>
-                        <th>waktuDibuat</th>
-                        <th>dubahOleh</th>
-                        <th>waktuDiubah</th>
+                        <th>Selisih</th>
+                        <th>Dibuat Oleh</th>
+                        <th>waktu Dibuat</th>
+                        <th>dubah Oleh</th>
+                        <th>waktu Diubah</th>
                     </tr>
                 </thead>
 
@@ -389,17 +388,11 @@
         },
             { data: 'dibuatOleh' },
             {
-                data: 'waktuDibuat',
-                render: function (data) {
-                    return data ? new Date(data).toLocaleString() : '';
-                }
+                data: 'waktuDibuat'
             },
             { data: 'dubahOleh' },
             {
-                data: 'waktuDiubah',
-                render: function (data) {
-                    return data ? new Date(data).toLocaleString() : '';
-                }
+                data: 'waktuDiubah'
             }
         ],
             columnControl: [

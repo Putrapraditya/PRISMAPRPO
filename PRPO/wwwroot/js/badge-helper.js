@@ -5,12 +5,15 @@
         // Mapping status DB ke kategori warna
         statusToCategory: {
             'APPR': 'success',     // Approve
+            'CMPL': 'success',     // Approve
             'VERIF': 'success',     // Verified
             'NEW': 'primary',     // New
             'SMBT': 'warning',     // Submited
             'VFER': 'warning',     // Need Verified
-            'DECL': 'secondary',    // Deleted
-            'NAPD': 'warning' 
+            'DECL': 'danger',    // Deleted
+            'NAPD': 'warning', 
+            'NAPPR': 'warning', 
+            'DEL': 'secondary', 
         },
 
         // Mapping status DB ke display text
@@ -21,7 +24,10 @@
             'SMBT': 'Submited',
             'VFER': 'Need Verified',
             'DECL': 'Decline',
-            'NAPD': 'Need Approve Director' 
+            'NAPD': 'Need Approve Director', 
+            'CMPL': 'Completed',
+            'NAPPR': 'Need Approve',
+            'DEL': 'Delete',
 
         },
 

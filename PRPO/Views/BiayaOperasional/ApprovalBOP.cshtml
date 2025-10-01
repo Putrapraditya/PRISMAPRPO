@@ -33,10 +33,13 @@
     <!-- Status -->
     <div class="flex items-center gap-2 mb-3">
         <span class="text-sm whitespace-nowrap w-14">Status</span>
-        <select id="filterStatus"
-                class="border border-gray-300 rounded text-sm p-1 flex-1">
+        <select id="filterStatus" class="border border-gray-300 rounded text-sm p-1 flex-1">
             <option value="">Semua</option>
-            <option value="SMBT">Submitted</option>
+            <option value="SMBT" selected>Submitted</option>
+            <option value="VFER">Approved</option>
+            <option value="VERIF">Verifikator</option>
+            <option value="DECL">Declined</option>
+
         </select>
     </div>
 
@@ -99,20 +102,27 @@
             });
         });
 
-        function buildUrl() {
-            const base = '@Url.Action("Getapproval1DataalldatabopBiayaOperasional", "BiayaOperasional")';
-            const start = $('#start-date').val() ? flatpickr.parseDate($('#start-date').val(), "d M Y").toISOString().slice(0, 10) : '';
-            const end = $('#end-date').val() ? flatpickr.parseDate($('#end-date').val(), "d M Y").toISOString().slice(0, 10) : '';
-            const kategori = $('#filterKategori').val();
-            const status = $('#filterStatus').val();
-            const params = new URLSearchParams({ startDate: start, endDate: end, kategori: kategori, status: status });
-            return `${base}?${params.toString()}`;
-        }
+                  function buildUrl() {
+      const base = '@Url.Action("Getapproval1DataalldatabopBiayaOperasional", "BiayaOperasional")';
+
+      const sVal = $('#start-date').val();
+      const eVal = $('#end-date').val();
+
+      const start = sVal ? flatpickr.formatDate(flatpickr.parseDate(sVal, "d M Y"), "Y-m-d") : "";
+      const end   = eVal ? flatpickr.formatDate(flatpickr.parseDate(eVal, "d M Y"), "Y-m-d") : "";
+
+      const kategori = $('#filterKategori').val() || '';
+      const status   = $('#filterStatus').val() || '';
+
+      const params = new URLSearchParams({ startDate: start, endDate: end, kategori, status });
+      return `${base}?${params.toString()}`;
+    }
 
         let table;
         $(function () {
             const detailUrl = '@Url.Action("DetailApproval1BOP", "BiayaOperasional")';
             table = $('#example').DataTable({
+                scrollX: true,
                 ajax: {
                     url: buildUrl(),
                     dataSrc: 'data'
@@ -122,21 +132,32 @@
                         data: null,
                         render: (data, type, row, meta) => meta.row + 1
                     },
-                    {
-                        data: 'id',
-                        render: function (data, type, row) {
-                            return `
-                            <div class="flex space-x-2">
-                                         <a href="${detailUrl}/${data}">
-                         <button type="button" class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
-                             <i data-lucide="eye"></i>
-                         </button>
-                     </a>
-                    
-                     </div>
-                            `;
-                        }
-                    },
+                            {
+            data: 'id',
+            render: function (data, type, row) {
+                let detailBtn = `
+                    <a href="${detailUrl}/${data}">
+                        <button type="button" class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </a>`;
+
+                // Default: hanya detail
+                let buttons = `<div class="flex space-x-2">${detailBtn}`;
+
+                if (row.status === "VERIF") {
+                    buttons += `
+                    <a href="@Url.Action("GenerateBopPDF", "BiayaOperasional")/${data}">
+                        <button type="button" class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
+                            <i data-lucide="download"></i>
+                        </button>
+                    </a>`;
+                }
+
+                buttons += `</div>`;
+                return buttons;
+            }
+        },
            {
             data: 'status',
             render: function (data, type, row) {
@@ -148,22 +169,15 @@
                     { data: 'kategori' },
                     { data: 'tahap' },
                     {
-                        data: 'totalBiaya',
-                        render: $.fn.dataTable.render.number(',', '.', 2, 'Rp ')
+                        data: 'totalBiaya'
                     },
                     { data: 'dibuatOleh' },
                     {
-                        data: 'dibuatTanggal',
-                        render: function (data) {
-                            return data ? new Date(data).toLocaleString() : '';
-                        }
+                        data: 'dibuatTanggal'
                     },
                     { data: 'dieditOleh' },
                     {
-                        data: 'dieditTanggal',
-                        render: function (data) {
-                            return data ? new Date(data).toLocaleString() : '';
-                        }
+                        data: 'dieditTanggal'
                     }
                 ],
                columnControl: [

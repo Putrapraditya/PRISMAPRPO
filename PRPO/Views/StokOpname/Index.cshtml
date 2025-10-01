@@ -35,7 +35,7 @@
             <span class="group-hover:text-white">Refresh</span>
         </button>
 
-        <button type="button"
+        <button id="btnExportExcel" type="button"
                 class="flex items-center justify-center px-2 py-1 text-sm border border-green-600 rounded group hover:bg-green-700">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
                  fill="none" stroke="currentColor" stroke-width="2"
@@ -47,18 +47,20 @@
             </svg>
             <span class="group-hover:text-white">Export</span>
         </button>
-
-        <button id="openModalBtn" type="button"
-                class="flex items-center justify-center px-2 py-1 text-sm border border-yellow-600 rounded group hover:bg-yellow-700">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                 stroke-linecap="round" stroke-linejoin="round"
-                 class="mr-1 text-yellow-600 group-hover:text-white">
-                <path d="M5 12h14"></path>
-                <path d="M12 5v14"></path>
-            </svg>
-            <span class="group-hover:text-white">Add</span>
-        </button>
+        <a href="@Url.Action("create", "StokOpname")">
+            <button 
+                    class="flex items-center justify-center px-2 py-1 text-sm border border-yellow-600 rounded group hover:bg-yellow-700">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round"
+                     class="mr-1 text-yellow-600 group-hover:text-white">
+                    <path d="M5 12h14"></path>
+                    <path d="M12 5v14"></path>
+                </svg>
+                <span class="group-hover:text-white">Add</span>
+            </button>
+</a>
+       
     </div>
 </div>
 
@@ -222,7 +224,40 @@
                    ],
            ordering: {
                indicators: false
-               }      });
+               },
+                 buttons: [
+      {
+        extend: 'excelHtml5',
+        title: 'Data_SO',
+        exportOptions: {
+          columns: ':visible',
+          format: {
+            header: function (data, columnIdx, node) {
+              // 1) Kalau DataTables mengirim DOM node, ambil span judulnya
+              if (node && node.querySelector) {
+                const titleEl = node.querySelector('.dt-column-title');
+                if (titleEl) {
+                  return titleEl.textContent.trim();
+                }
+                // fallback: ambil seluruh textContent lalu bersihkan
+                return (node.textContent || '')
+                  .replace(/Sort status/gi, '')
+                  .trim();
+              }
+
+              // 2) Fallback kalau hanya dapat string HTML:
+              return (data || '')
+                .replace(/<[^>]*>/g, '')      // strip semua tag HTML
+                .replace(/Sort status/gi, '') // buang teks indikator sort
+                .trim();
+            }
+          }
+        },
+        className: 'd-none'
+      }
+    ]
+               
+           });
 
       // render ulang ikon lucide tiap draw
       $('#example').on('draw.dt', function () {
@@ -238,6 +273,11 @@
       $('#start-date, #end-date').on('change', function(){
         dt.ajax.reload();
       });
+
+              $('#btnExportExcel').on('click', function () {
+            dt.button('.buttons-excel').trigger();
+      });
+
 
       // modal add (opsional) – biarkan sesuai implementasi kamu
       $('#openModalBtn').on('click', function(){

@@ -1,0 +1,25 @@
+﻿@{
+    ViewData["Title"] = "Upload SVG";
+}
+<h1 class="text-2xl font-semibold mb-4">Upload SVG</h1>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="space-y-4 max-w-xl">
+    @Html.AntiForgeryToken()
+    <div>
+        <label class="block text-sm font-medium">Nama</label>
+        <input type="text" name="name" class="border rounded p-2 w-full" required />
+    </div>
+    <div>
+        <label class="block text-sm font-medium">File SVG</label>
+        <input type="file" name="svgFile" accept=".svg,image/svg+xml" class="border rounded p-2 w-full" required />
+        <p class="text-xs text-slate-500 mt-1">Pastikan setiap wilayah memiliki <code>id</code> atau <code>data-sector</code>.</p>
+    </div>
+    <div>
+        <label class="block text-sm font-medium">Catatan</label>
+        <textarea name="notes" rows="3" class="border rounded p-2 w-full"></textarea>
+    </div>
+    <div class="flex gap-2">
+        <a href="@Url.Action("Index")" class="px-4 py-2 border rounded">Batal</a>
+        <button class="px-4 py-2 bg-blue-600 text-white rounded">Simpan</button>
+    </div>
+</form>

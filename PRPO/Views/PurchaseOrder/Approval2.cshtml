@@ -30,6 +30,7 @@
             <option value="SMBT">Submitted</option>
             <option value="VFER">Need Verified</option>
             <option value="VERIF">Verified</option>
+            <option value="APPR">Approved</option>
             <option value="DECL">Decline</option>
             <option value="COMPL">Completed</option>
         </select>
@@ -50,7 +51,7 @@
             <span class="group-hover:text-white">Refresh</span>
         </button>
 
-        <button type="button"
+        <button id="btnExportExcel" type="button"
                 class="flex items-center justify-center px-2 py-1 text-sm border border-green-600 rounded group hover:bg-green-700">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
                  fill="none" stroke="currentColor" stroke-width="2"
@@ -197,11 +198,11 @@
           { data: 'tipe' },
           { data: 'vendor' },
           { data: 'nilaiTagihan', className:'text-right', render: d => d==null?'-': nfID.format(d) },
-          { data: 'timeSend',  render: d => d ? new Date(d).toLocaleString('id-ID') : '-' },
+          { data: 'timeSend' },
           { data: 'userInput' },
-          { data: 'timeInput', render: d => d ? new Date(d).toLocaleString('id-ID') : '-' },
+          { data: 'timeInput'},
           { data: 'userEdit' },
-          { data: 'timeEdit',  render: d => d ? new Date(d).toLocaleString('id-ID') : '-' }
+          { data: 'timeEdit'}
         ],
            columnControl: [
             {
@@ -237,7 +238,17 @@
                 ],
         ordering: {
             indicators: false
-            }
+            },
+            buttons: [
+        {
+            extend: 'excelHtml5',
+            title: 'Data_PO',
+            exportOptions: {
+                columns: ':visible'
+            },
+            className: 'd-none' // disembunyikan
+        }
+    ],
       });
 
       // Tombol Refresh → hit API dengan filter terbaru

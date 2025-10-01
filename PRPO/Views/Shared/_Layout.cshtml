@@ -228,12 +228,6 @@
                             }
                         }
                     }
-                    <li>
-                        <a href="@Url.Action("Index", "Monitoring")" class="menu-item flex items-center p-3 rounded-lg hover:bg-blue-50 text-gray-700 hover:text-blue-600 transition-colors duration-200">
-                            <i data-lucide="bot" class="w-5 h-5"></i>
-                            <span class="ml-3">Bot Monitoring</span>
-                        </a>
-                    </li>
                 </ul>
             </div>
         </div>
@@ -273,10 +267,31 @@
                         </form>
 
                         <!-- Notification Icon -->
-                        <button class="relative p-2 rounded-full hover:bg-gray-100">
-                            <i data-lucide="bell" class="w-5 h-5 text-gray-600"></i>
-                            <span class="absolute top-1 right-1 bg-red-500 rounded-full w-2 h-2"></span>
-                        </button>
+                        <div class="relative">
+                            <button id="notifButton" class="relative p-2 rounded-full hover:bg-gray-100">
+                                <i data-lucide="bell" class="w-5 h-5 text-gray-600"></i>
+                                <span data-notif-badge
+                                      class="hidden absolute -top-1 -right-1 bg-red-600 text-white text-[10px] leading-[14px] px-1.5 rounded-full min-w-[18px] text-center">
+                                </span>
+                            </button>
+
+                            <!-- Dropdown -->
+                            <div id="notifDropdown"
+                                 class="hidden absolute right-0 mt-2 w-96 max-w-[90vw] bg-white rounded-xl shadow-lg border z-50">
+                                <div class="px-3 py-2 border-b flex items-center justify-between">
+                                    <div class="text-sm font-semibold">Notifikasi</div>
+                                    <button id="notifRefresh" class="text-xs text-blue-600 hover:underline">Refresh</button>
+                                </div>
+
+                                <div id="notifList" class="max-h-96 overflow-auto divide-y">
+                                    <!-- items injected here -->
+                                </div>
+
+                                <div id="notifEmpty" class="hidden p-4 text-sm text-gray-500">
+                                    Belum ada notifikasi.
+                                </div>
+                            </div>
+                        </div>
 
                         <!-- User Dropdown -->
                         <div class="relative" data-dropdown-toggle="userDropdown" data-dropdown-placement="bottom-end" type="button">
@@ -320,7 +335,7 @@
                                     <li><a href="@Url.Action("index", "ChangePin")" class="block px-4 py-2 hover:bg-gray-100">Ganti Pin</a></li>
                                 </ul>
                                 <div class="py-1 border-t border-gray-200">
-                                    <form method="post" action="@Url.Action("Logout", "Auth")" class="w-full">
+                                    <form asp-controller="Auth" asp-action="Logout" method="post" class="w-full" id="logoutForm">
                                         @Html.AntiForgeryToken()
                                         <button type="submit"
                                                 class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">
@@ -360,6 +375,7 @@
             <!-- DataTables core -->
                 <script src="@Url.Content("~/Datatables/2.3.2/Tailwind/2.3.2/js/dataTables.js")"></script>
                 <script src="@Url.Content("~/Datatables/2.3.2/Tailwind/2.3.2/js/dataTables.tailwindcss.js")"></script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
 
             <!-- DataTables ColumnControl plugin -->
             <script src="@Url.Content("~/Datatables/columncontrol/1.0.4/dataTables.columnControl.js")"></script>
@@ -471,6 +487,180 @@
           if (window.lucide && typeof lucide.createIcons === 'function') {
             lucide.createIcons();
           }
+        })();
+    </script>
+    <script>
+        (function () {
+          // ===== DOM refs =====
+          const btn       = document.getElementById('notifButton');
+          const dd        = document.getElementById('notifDropdown');
+          const list      = document.getElementById('notifList');
+          const empty     = document.getElementById('notifEmpty');
+          const badge     = document.querySelector('[data-notif-badge]'); // boleh tidak ada
+          const refreshBtn= document.getElementById('notifRefresh');
+          const csrf      = document.querySelector('meta[name="csrf-token"]')?.content;
+
+          // ===== Server-aware URLs =====
+          const hubUrl    = '@Url.Content("~/hubs/notifications")';
+          // Redirect (mark+go) kalau notif ada URL:
+          const goBase    = '@Url.Content("~/notifications/go")';
+          // Template mark-as-read API (replace GUID di JS):
+          const _emptyGuid = '00000000-0000-0000-0000-000000000000';
+          const markReadTemplate = '@Url.Action("MarkRead", "Notifications", new { id = new Guid("00000000-0000-0000-0000-000000000000") })';
+          function buildMarkReadUrl(id) { return markReadTemplate.replace(_emptyGuid, id); }
+
+          // API list & unread count
+          const latestUrl = '@Url.Action("Latest", "Notifications")?take=30';
+          const unreadUrl = '@Url.Action("UnreadCount", "Notifications")';
+
+          // ===== Helpers =====
+          function esc(s){return (s||"").replace(/[&<>"']/g,m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));}
+          function timeAgo(iso){
+            try{
+              const d=new Date(iso); const diff=(Date.now()-d.getTime())/1000;
+              if (diff<60) return `${Math.floor(diff)}s`;
+              if (diff<3600) return `${Math.floor(diff/60)}m`;
+              if (diff<86400) return `${Math.floor(diff/3600)}h`;
+              return d.toLocaleString();
+            } catch { return ""; }
+          }
+          function setBadge(n){
+            if (!badge) return;
+            if (!n) { badge.classList.add('hidden'); badge.textContent=""; return; }
+            badge.classList.remove('hidden');
+            badge.textContent = n>99 ? "99+" : n;
+          }
+          function checkEmpty(){
+            const hasChild = list && list.children.length>0;
+            if (empty) empty.classList.toggle('hidden', hasChild);
+          }
+          function markRowAsRead(rowEl){
+            if (!rowEl) return;
+            rowEl.classList.remove('bg-blue-50');
+            rowEl.querySelector('[data-ts]')?.classList.remove('text-blue-600');
+            const titleEl = rowEl.querySelector('[data-title]');
+            if (titleEl){
+              titleEl.classList.remove('font-semibold');
+              titleEl.classList.add('font-medium');
+            }
+          }
+
+          // ===== Mark-as-read tanpa redirect (untuk notif tanpa URL) =====
+          async function markReadOnly(id, rowEl){
+            try{
+              const resp = await fetch(buildMarkReadUrl(id), {
+                method: 'POST',
+                headers: { 'RequestVerificationToken': csrf }
+              });
+              if (resp.ok) {
+                markRowAsRead(rowEl);
+                // update badge optimistis
+                try {
+                  const curr = parseInt(badge?.textContent || "0") || 0;
+                  setBadge(Math.max(0, curr-1));
+                } catch {}
+              }
+            } catch {}
+          }
+
+          // ===== Render list =====
+          function renderItems(items, {prepend=false}={}){
+            if (!list) return;
+            if (!items || items.length===0) { checkEmpty(); return; }
+
+            const fr = document.createDocumentFragment();
+            items.forEach(it => {
+              const isRead = !!it.isRead;
+              const row = document.createElement('button');
+              row.type="button";
+              row.className = `w-full text-left px-3 py-2 hover:bg-gray-50 ${isRead ? "text-gray-700" : "bg-blue-50"}`;
+              row.innerHTML = `
+                <div class="flex items-start gap-2">
+                  <div class="flex-1">
+                    <div data-title class="text-sm ${isRead ? "font-medium" : "font-semibold"}">${esc(it.title)}</div>
+                    ${it.message ? `<div class="text-sm mt-0.5">${esc(it.message)}</div>` : ""}
+                    <div data-ts class="text-[10px] ${isRead ? "text-gray-400" : "text-blue-600"} mt-1">${timeAgo(it.createdAtUtc)}</div>
+                  </div>
+                </div>
+              `;
+              row.addEventListener('click', () => {
+                if (it.id && it.url) {
+                  // Ada URL → mark+redirect lewat /notifications/go/{id}
+                  window.location.href = `${goBase}/${it.id}`;
+                } else if (it.id) {
+                  // Tanpa URL → mark-as-read saja (stay di halaman)
+                  markReadOnly(it.id, row);
+                }
+              });
+              fr.appendChild(row);
+            });
+
+            if (prepend && list.firstChild) list.prepend(fr);
+            else { list.innerHTML=""; list.appendChild(fr); }
+
+            checkEmpty();
+          }
+
+          async function loadUnreadCount(){
+            try{
+              const resp = await fetch(unreadUrl, { credentials: 'include' });
+              if (!resp.ok) return;
+              const { count } = await resp.json();
+              setBadge(count || 0);
+            }catch{}
+          }
+
+          async function loadLatest(){
+            try{
+              const resp = await fetch(latestUrl, { credentials: 'include' });
+              if (!resp.ok) throw new Error("HTTP "+resp.status);
+              const { data } = await resp.json();
+              renderItems(data || [], {prepend:false});
+            }catch(e){
+              if (list) {
+                list.innerHTML = `<div class="p-4 text-sm text-red-600">Gagal memuat notifikasi</div>`;
+              }
+              if (empty) empty.classList.add('hidden');
+            }
+          }
+
+          // ===== Dropdown toggle =====
+          btn?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dd?.classList.toggle('hidden');
+            if (dd && !dd.classList.contains('hidden')) {
+              loadLatest(); // buka → muat data terbaru
+            }
+          });
+          document.addEventListener('click', (e)=>{
+            if (!dd || !btn) return;
+            if (!dd.contains(e.target) && !btn.contains(e.target)) dd.classList.add('hidden');
+          });
+          refreshBtn?.addEventListener('click', (e)=>{ e.preventDefault(); loadLatest(); });
+
+          if (window.signalR) {
+            const connection = new signalR.HubConnectionBuilder()
+              .withUrl(hubUrl)
+              .withAutomaticReconnect()
+              .build();
+
+            connection.on("Notify", (items) => {
+              renderItems(items || [], {prepend:true});
+              try {
+                const current = parseInt(badge?.textContent || "0") || 0;
+                setBadge(current + (items?.length || 0));
+              } catch { loadUnreadCount(); }
+            });
+
+            (async function start(){
+              try { await connection.start(); }
+              catch { setTimeout(start, 1500); }
+            })();
+          } else {
+            console.warn("SignalR script not found. Realtime notifications disabled.");
+          }
+
+          loadUnreadCount();
         })();
     </script>
 

@@ -42,7 +42,7 @@
             <span class="group-hover:text-white">Refresh</span>
         </button>
 
-        <button type="button"
+        <button id="btnExportExcel" type="button"
                 class="flex items-center justify-center px-2 py-1 text-sm border border-green-600 rounded group hover:bg-green-700">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
                  fill="none" stroke="currentColor" stroke-width="2"
@@ -217,7 +217,19 @@
             ],
     ordering: {
         indicators: false
-        },          responsive: true,
+        },   
+        buttons: [
+        {
+            extend: 'excelHtml5',
+            title: 'Data_PR',
+            exportOptions: {
+                columns: ':visible'
+            },
+            className: 'd-none' // disembunyikan
+        }
+    ],
+
+        responsive: true,
           processing: true,
           serverSide: false
         });
@@ -227,6 +239,11 @@
           table.ajax.reload();
         });
       });
+
+          $('#btnExportExcel').on('click', function () {
+      table.button('.buttons-excel').trigger();
+    });
+
             $('#example').on('draw.dt', function () {
                lucide.createIcons();
            });

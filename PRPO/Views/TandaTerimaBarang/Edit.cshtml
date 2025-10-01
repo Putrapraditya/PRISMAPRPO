@@ -34,7 +34,7 @@
 
             <div>
                 <label class="block text-sm font-medium">Tanggal TTB</label>
-                <input type="date" class="mt-1 w-full rounded-lg border-gray-300" value="@(ViewBag.TanggalTTB != null ? ((DateTime)ViewBag.TanggalTTB).ToString("yyyy-MM-dd") : "")" disabled />
+                <input type="text" class="mt-1 w-full rounded-lg border-gray-300" value="@(ViewBag.TanggalTTB != null ? ((DateTime)ViewBag.TanggalTTB).ToString("dd-MMM-yyyy") : "")" disabled />
             </div>
 
             <div>
@@ -290,13 +290,14 @@
           const noTTB     = '@ViewBag.id';
           const $ = window.jQuery;
 
+          // Flag editable → hanya kalau status TTB = NEW
+          const IS_NEW = @((string.Equals(ViewBag.Status as string, "NEW", StringComparison.OrdinalIgnoreCase)) ? "true" : "false");
+          const IS_NEW_BOOL = (IS_NEW === true || IS_NEW === 'true');
+
           // ======= FALLBACK TOAST =======
           function toast(msg, type) {
-            if (typeof window.showToast === 'function') {
-              window.showToast(msg, type);
-            } else {
-              alert((type ? '[' + (type.toUpperCase()) + '] ' : '') + msg);
-            }
+            if (typeof window.showToast === 'function') window.showToast(msg, type);
+            else alert((type ? '[' + (type.toUpperCase()) + '] ' : '') + msg);
           }
 
           // ======= CEK DATATABLES READY =======
@@ -314,18 +315,24 @@
               { data: 'kodeMaterial' },
               { data: 'uraianMaterial' },
               { data: 'satuan' },
+
+              // J U M L A H   T E R I M A  (nilai absolut) — editable jika NEW
               {
                 data: null,
                 className: 'text-right',
                 render: (d) => {
-                  const max = d.sisa ?? 0;
-                  const exJ = d.existingJumlah ?? 0;
+                  const editable = IS_NEW_BOOL;
 
-                  const isDone = max <= 0;
-                  const disabledAttr = isDone ? 'disabled aria-disabled="true" tabindex="-1"' : '';
-                  const classes = `qty mt-1 w-28 rounded-lg border-gray-300 text-right ${isDone ? 'bg-gray-100 cursor-not-allowed opacity-70' : ''}`;
-                  const placeholder = isDone ? '0 (selesai)' : (exJ > 0 ? exJ : '0');
-                  const value = exJ > 0 ? exJ : '';
+                  // Ambil batas absolut dari kuantitas order (bukan sisa) agar tetap bisa turunkan
+                  const orderQty = Number(d.kuantitasOrder ?? d.kuantitas ?? d.orderQty ?? 0);
+                  const existing = Number(d.existingJumlah ?? d.jumlahDiterima ?? 0);
+
+                  // Fallback jika API belum kirim kuantitasOrder
+                  const sisa   = Number(d.sisa ?? 0);
+                  const maxAbs = orderQty > 0 ? orderQty : (sisa + existing);
+
+                  const disabledAttr = editable ? '' : 'disabled aria-disabled="true" tabindex="-1"';
+                  const classes = `qty mt-1 w-28 rounded-lg border-gray-300 text-right ${editable ? '' : 'bg-gray-100 cursor-not-allowed opacity-70'}`;
 
                   return `
                     <input type="number"
@@ -333,27 +340,34 @@
                            min="0" step="1"
                            ${disabledAttr}
                            data-podtlid="${d.poDtlId}"
-                           data-max="${max}"
-                           value="${value}"
-                           placeholder="${placeholder}" />
+                           data-existing="${existing}"
+                           data-maxabs="${maxAbs}"
+                           value="${existing}" />
                   `;
                 }
               },
+
               { data: 'kuantitasOrder', className: 'text-right' },
               { data: 'sisa', className: 'text-right' },
+
+              // K E T E R A N G A N  — editable jika NEW
               {
                 data: null,
                 render: (d) => {
-                  const exK = d.existingKeterangan ?? '';
-                  const ph = exK ? exK.replace(/"/g, '&quot;') : '(opsional)';
-                  const val = exK ? exK.replace(/"/g, '&quot;') : '';
+                  const editable = IS_NEW_BOOL;
+                  const exK = (d.existingKeterangan ?? '').toString();
+                  const valEsc = exK.replace(/"/g, '&quot;');
+                  const disabledAttr = editable ? '' : 'disabled aria-disabled="true" tabindex="-1"';
+                  const classes   = `ket mt-1 w-full rounded-lg border-gray-300 ${editable ? '' : 'bg-gray-100 cursor-not-allowed opacity-70'}`;
+
                   return `
                     <input type="text"
-                           class="ket mt-1 w-full rounded-lg border-gray-300"
-                           data-podtlid="${d.poDtlId}"
+                           class="${classes}"
                            maxlength="200"
-                           value="${val}"
-                           placeholder="${ph}" />
+                           ${disabledAttr}
+                           data-podtlid="${d.poDtlId}"
+                           data-existing-ket="${valEsc}"
+                           value="${valEsc}" />
                   `;
                 }
               }
@@ -369,7 +383,18 @@
           const btnSave  = document.getElementById('btnSave');
           const spinSave = document.getElementById('btnSaveSpinner');
 
+          // Nonaktifkan tombol simpan bila bukan NEW (opsional)
+          if (!IS_NEW_BOOL && btnSave) {
+            btnSave.disabled = true;
+            btnSave.title = 'TTB bukan status NEW';
+          }
+
           async function doSave() {
+            if (!IS_NEW_BOOL) {
+              toast('TTB bukan status NEW. Perubahan tidak diizinkan.', 'info');
+              return;
+            }
+
             if (btnSave && spinSave) { btnSave.disabled = true; spinSave.classList.remove('hidden'); }
 
             try {
@@ -379,30 +404,44 @@
               const items = [];
               let firstError = null;
 
+              function norm(s) { return (s ?? '').toString().trim(); }
+
               $allQty.each(function () {
                 const qtyEl = this;
-                if (qtyEl.disabled) return;
+                const podtlId  = qtyEl.getAttribute('data-podtlid');
+                const maxAbs   = parseInt(qtyEl.getAttribute('data-maxabs') || '0', 10);
+                const existing = parseInt(qtyEl.getAttribute('data-existing') || '0', 10);
+                const qty      = parseInt(qtyEl.value || '0', 10);
 
-                const podtlId = qtyEl.getAttribute('data-podtlid');
-                const max = parseInt(qtyEl.getAttribute('data-max') || '0', 10);
-                const qty = parseInt(qtyEl.value || '0', 10);
+                // Pasangan keterangan
+                const ketEl = dt.$(`input.ket[data-podtlid="${podtlId}"]`, { page: 'all' })[0] || null;
+                const ket   = ketEl ? ketEl.value : '';
+                const exKet = ketEl ? (ketEl.getAttribute('data-existing-ket') || '') : '';
 
-                const ketEl = dt.$(`input.ket[data-podtlid="${podtlId}"]`, { page: 'all' })[0];
-                const ket = ketEl && ketEl.value ? ketEl.value.trim() : null;
+                // Validasi dasar
+                if (isNaN(qty) || qty < 0) {
+                  firstError = firstError || 'Jumlah terima harus >= 0.';
+                  qtyEl.classList.add('border', 'border-rose-500');
+                  return;
+                } else {
+                  qtyEl.classList.remove('border', 'border-rose-500');
+                }
 
-                if (!isNaN(qty) && qty > 0) {
-                  if (qty > max) {
-                    firstError = firstError || `Jumlah diterima ${qty} > sisa ${max}.`;
-                    qtyEl.classList.add('border', 'border-rose-500');
-                  } else {
-                    qtyEl.classList.remove('border', 'border-rose-500');
-                    items.push({ poDtlId: podtlId, jumlahDiterima: qty, keterangan: ket });
-                  }
+                // Batas absolut = kuantitas order (kalau tersedia)
+                if (maxAbs > 0 && qty > maxAbs) {
+                  firstError = firstError || `Jumlah diterima ${qty} > maksimum ${maxAbs}.`;
+                  qtyEl.classList.add('border', 'border-rose-500');
+                  return;
+                }
+
+                // Kirim hanya kalau berubah (jumlah atau keterangan)
+                if (qty !== existing || norm(ket) !== norm(exKet)) {
+                  items.push({ poDtlId: podtlId, jumlahDiterima: qty, keterangan: norm(ket) || null });
                 }
               });
 
               if (firstError) { toast(firstError, 'error'); return; }
-              if (!items.length) { toast('Isi minimal satu Jumlah Terima', 'info'); return; }
+              if (!items.length) { toast('Tidak ada perubahan untuk disimpan.', 'info'); return; }
 
               const token = getAntiForgeryToken();
               const resp = await fetch(saveUrl, {
@@ -418,7 +457,7 @@
               const json = await resp.json();
               if (!json?.ok) throw new Error(json?.message || 'Gagal simpan');
 
-              toast('Detail berhasil disimpan.', 'success');
+              toast('Perubahan berhasil disimpan.', 'success');
               dt.ajax.reload(null, false);
             } catch (err) {
               console.error(err);
@@ -430,7 +469,7 @@
 
           btnSave?.addEventListener('click', doSave);
 
-          // ======= MODAL PREVIEW GAMBAR =======
+          // ======= MODAL PREVIEW GAMBAR (tetap) =======
           const modal    = document.getElementById('imgPreviewModal');
           const imgEl    = document.getElementById('imgPreviewEl');
           const titleEl  = document.getElementById('imgPreviewTitle');

@@ -47,7 +47,7 @@
             if (res.success) {
                 document.querySelectorAll('.app-modal').forEach(x => x.remove());
                 window.showToast?.(res.message, 'success');
-                setTimeout(() => location.reload(), 800);
+                setTimeout(() => window.location.assign(res.redirectUrl), 800);
             } else {
                 window.showToast?.(res.message || 'Terjadi kesalahan.', 'error');
                 boxes.forEach(b => b.value = '');
@@ -71,7 +71,7 @@ function wireKeteranganForm(postUrl) {
         if (res.success) {
             document.querySelectorAll('.app-modal').forEach(x => x.remove());
             window.showToast?.(res.message, 'success');
-            setTimeout(() => location.reload(), 800);
+            setTimeout(() => window.location.assign(res.redirectUrl), 800);
         } else {
             window.showToast?.(res.message || 'Gagal menyimpan keterangan.', 'error');
         }

@@ -1,6 +1,6 @@
 ﻿@{
     Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewData["Title"] = "Approval Tanda Terima Barang";
+    ViewData["Title"] = "Tanda Terima Barang";
 }
 
 <h2 class="text-2xl font-bold"> @ViewData["Title"]</h2>
@@ -58,7 +58,7 @@
             <span class="group-hover:text-white">Refresh</span>
         </button>
 
-        <button type="button"
+        <button id="btnExportExcel" type="button"
                 class="flex items-center justify-center px-2 py-1 text-sm border border-green-600 rounded group hover:bg-green-700">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
                  fill="none" stroke="currentColor" stroke-width="2"
@@ -208,7 +208,7 @@
             }
 
             if (row.canDownload) {
-                btn.push(`<a href="/TandaTerimaBarang/Download/${row.id}"
+                btn.push(`<a href="@Url.Action("pdf", "TandaTerimaBarang")/${row.id}"
                     class="p-2 text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded-lg">
                     <i data-lucide="download"></i>
                 </a>`);
@@ -273,17 +273,53 @@
                 ],
         ordering: {
             indicators: false
+            },
+            buttons: [
+      {
+        extend: 'excelHtml5',
+        title: 'Data_TTB',
+        exportOptions: {
+          columns: ':visible',
+          format: {
+            header: function (data, columnIdx, node) {
+              // 1) Kalau DataTables mengirim DOM node, ambil span judulnya
+              if (node && node.querySelector) {
+                const titleEl = node.querySelector('.dt-column-title');
+                if (titleEl) {
+                  return titleEl.textContent.trim();
+                }
+                // fallback: ambil seluruh textContent lalu bersihkan
+                return (node.textContent || '')
+                  .replace(/Sort status/gi, '')
+                  .trim();
+              }
+
+              // 2) Fallback kalau hanya dapat string HTML:
+              return (data || '')
+                .replace(/<[^>]*>/g, '')      // strip semua tag HTML
+                .replace(/Sort status/gi, '') // buang teks indikator sort
+                .trim();
             }
+          }
+        },
+        className: 'd-none'
+      }
+    ],
+
       });
 
       // reload saat filter berubah / tombol refresh
       $('#filterKategori, #filterStatus, #start-date, #end-date').on('change', refreshTable);
       $('#btn-refresh').on('click', refreshTable);
-
+         $('#btnExportExcel').on('click', function () {
+      ttbtable.button('.buttons-excel').trigger();
+    });
       $('#example').on('draw.dt', function () {
         if (window.lucide && lucide.createIcons) lucide.createIcons();
       });
     });
+     
+
 
     function refreshTable() {
       ttbtable.ajax.reload(() => {
@@ -309,7 +345,7 @@
     // --- DELETE ---
     function confirmDelete(id) {
         AppHelpers.confirmAction({
-            url: '@Url.Action("SoftDelete", "TandaTerimaBarang")/' + id,
+            url: '@Url.Action("Delete", "TandaTerimaBarang")/' + id,
             title: 'Hapus TTB?',
             text: "Status TTB akan diubah menjadi 'DEL'.",
             confirmButtonText: 'Ya, Hapus!',

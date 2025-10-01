@@ -1,0 +1,332 @@
+﻿@model PRPO.Controllers.MsJadwalController.JadwalCalendarVM
+@{
+    ViewData["Title"] = "Calendar Jadwal";
+    var dates = Model.Dates ?? new List<DateTime>();
+}
+
+@section head {
+        <style>
+            .cell-green { background: #22c55e33; } /* hijau lembut */
+            .cell-red   { background: #ef444433; } /* merah lembut */
+        </style>
+}
+
+<main class="mx-auto p-4 md:p-6">
+    <header class="mb-4">
+        <h1 class="text-2xl font-semibold">Calendar Jadwal</h1>
+        <p class="text-sm text-slate-500">
+            JadwalHdrId: <span class="font-mono">@Model.JadwalHdrId</span> |
+            Periode: @Model.TglMulai.ToString("dd MMM yyyy") – @Model.TglSelesai.ToString("dd MMM yyyy") |
+            Skema: @(Model.IsTermin ? "Termin" : "Borongan")
+        </p>
+    </header>
+
+    <div class="rounded-xl border bg-white shadow-sm overflow-x-auto">
+        <table class="min-w-full text-sm">
+            <!-- THEAD -->
+            <thead class="bg-slate-50 text-slate-700">
+                <tr>
+                    <th class="px-3 py-2 text-left whitespace-nowrap">Term</th>
+                    <th class="px-3 py-2 text-left whitespace-nowrap">Item Pekerjaan</th>
+                    <th class="px-3 py-2 text-center whitespace-nowrap">Hari</th>
+                    @{
+                        var idx = 1;
+                        foreach (var d in dates)
+                        {
+                                    <th class="px-3 py-2 text-center whitespace-nowrap" data-date="@d.ToString("yyyy-MM-dd")">
+                                        <div class="font-semibold">@idx</div>
+                                <div class="text-[11px] text-slate-500">@d.ToString("dd MMM yyyy")</div>
+                                    </th>
+                            ;
+                            idx++;
+                        }
+                    }
+                </tr>
+            </thead>
+
+            <!-- TBODY -->
+            <tbody class="divide-y">
+                @foreach (var r in Model.Rows)
+                {
+                        <tr>
+                            <td class="px-3 py-2 whitespace-nowrap">@r.Term</td>
+                            <td class="px-3 py-2">@r.ItemPekerjaan</td>
+                            <td class="px-3 py-2 text-center">@r.Hari</td>
+
+                        @foreach (var d in dates)
+                        {
+                            var key = $"{r.DtlId:N}|{d:yyyy-MM-dd}";
+                            var isRejected = Model.HasRejectedByDtlAndDate.Contains(key);
+                            var hasDaily = Model.HasDailyByDtlAndDate.Contains(key);
+                            var cls = isRejected ? "cell-red" : hasDaily ? "cell-green" : "";
+
+                                    <td class="px-2 py-2 text-center align-middle @cls"
+                                        data-dtlid="@r.DtlId" data-date="@d:yyyy-MM-dd">
+                                @if (isRejected)
+                                {
+                                                <button type="button"
+                                                        class="inline-flex items-center gap-1 px-2 py-1 text-xs rounded text-white bg-red-600 hover:bg-red-700"
+                                                        onclick="openDailyDetail('@r.DtlId','@(d.ToString("yyyy-MM-dd"))', true)">
+                                                    Detail
+                                                </button>
+                                }
+                                else if (hasDaily)
+                                {
+                                                <button type="button"
+                                                        class="inline-flex items-center gap-1 px-2 py-1 text-xs rounded text-white bg-emerald-600 hover:bg-emerald-700"
+                                                        onclick="openDailyDetail('@r.DtlId','@(d.ToString("yyyy-MM-dd"))', false)">
+                                                    Detail
+                                                </button>
+                                }
+                                    </td>
+                        }
+                        </tr>
+                }
+            </tbody>
+
+            <!-- TFOOT -->
+            <tfoot class="bg-white">
+                <tr class="border-t bg-gray-50 font-medium">
+                    <td class="px-3 py-2" colspan="2">Progress Rencana</td>
+                    <td class="px-3 py-2 text-center">@Model.ProgressHariDone</td>
+                    @foreach (var d in dates)
+                    {
+                        var pct = Model.ProgressRencana.TryGetValue(d, out var v) ? v : 0;
+                            <td class="px-2 py-2 text-center">@pct.ToString("0.#") %</td>
+                    }
+                </tr>
+                <tr class="bg-gray-50 font-medium">
+                    <td class="px-3 py-2" colspan="2">Total Rencana</td>
+                    <td class="px-3 py-2 text-center">@Model.TotalHariHdr</td>
+                    @foreach (var _ in dates)
+                    {
+                            <td class="px-2 py-2 text-center">100 %</td>
+                    }
+                </tr>
+                <tr class="bg-gray-50 font-medium">
+                    <td class="px-3 py-2" colspan="3">Actual Progress</td>
+                    @foreach (var _ in dates)
+                    {
+                            <td class="px-2 py-2"></td>
+                    }
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div class="mt-3 text-xs text-slate-500 flex items-center gap-3">
+        <span class="inline-flex items-center gap-1">
+            <span class="inline-block h-3 w-3 rounded-sm bg-green-300 border border-green-400"></span>
+            Ada Laporan Harian (sel hijau)
+        </span>
+        <span class="inline-flex items-center gap-1">
+            <span class="inline-block h-3 w-3 rounded-sm bg-red-300 border border-red-400"></span>
+            Laporan Tidak Sesuai (sel merah)
+        </span>
+    </div>
+</main>
+
+<!-- MODAL DETAIL -->
+<div id="dailyModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/50" onclick="closeDailyModal()"></div>
+    <div class="absolute inset-0 flex items-start md:items-center justify-center p-4">
+        <div class="w-full max-w-5xl bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="px-4 py-3 border-b flex items-center justify-between">
+                <div class="font-semibold">Detail Laporan Harian</div>
+                <button class="text-slate-500 hover:text-slate-700" onclick="closeDailyModal()">✕</button>
+            </div>
+            <div id="dailyModalBody">
+                <div class="p-6 text-sm text-slate-500">Memuat...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DOKUMENTASI LAPORAN -->
+<div id="attachmentModal" class="fixed inset-0 z-[60] hidden">
+    <div class="absolute inset-0 bg-black/50" onclick="closeAttachmentModal()"></div>
+    <div class="absolute inset-0 flex items-start md:items-center justify-center p-4">
+        <div class="w-full max-w-5xl bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="px-4 py-3 border-b flex items-center justify-between">
+                <div class="font-semibold">Dokumentasi Laporan</div>
+                <button class="text-slate-500 hover:text-slate-700" onclick="closeAttachmentModal()">✕</button>
+            </div>
+            <div id="attachmentModalBody">
+                <div class="p-6 text-sm text-slate-500">Memuat...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DOKUMENTASI SANGGAHAN -->
+<div id="sanggahanModal" class="fixed inset-0 z-[70] hidden">
+  <div class="absolute inset-0 bg-black/50" onclick="closeSanggahanModal()"></div>
+  <div class="absolute inset-0 flex items-start md:items-center justify-center p-4">
+    <div class="w-full max-w-4xl bg-white rounded-2xl shadow-xl overflow-hidden">
+      <div class="px-4 py-3 border-b flex items-center justify-between">
+        <div class="font-semibold">Dokumentasi Sanggahan</div>
+        <button class="text-slate-500 hover:text-slate-700" onclick="closeSanggahanModal()">✕</button>
+      </div>
+      <div id="sanggahanModalBody">
+        <div class="p-6 text-sm text-slate-500">Memuat...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // cache review agar klik ulang tidak refetch
+  window._dailyReviewCache = window._dailyReviewCache || {};
+
+  // buka modal detail
+  async function openDailyDetail(jadwalDtlId, dateStr, readOnly) {
+    try {
+      const ro = (readOnly === true) ? "&readOnly=true" : "";
+      const url = '@Url.Action("DailyDetail", "MsJadwal")' + `?jadwalDtlId=${jadwalDtlId}&date=${dateStr}${ro}`;
+      const res = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" }});
+      const html = await res.text();
+      const body = document.getElementById('dailyModalBody');
+      body.innerHTML = html;
+      document.getElementById('dailyModal').classList.remove('hidden');
+      hydrateReadOnlyReviews(); // penting: jalankan hydrator setelah inject HTML
+    } catch (e) {
+      document.getElementById('dailyModalBody').innerHTML =
+        `<div class="p-6 text-red-600 text-sm">Gagal memuat detail: ${e}</div>`;
+      document.getElementById('dailyModal').classList.remove('hidden');
+    }
+  }
+  function closeDailyModal() {
+    document.getElementById('dailyModal').classList.add('hidden');
+  }
+
+  // buka modal dokumentasi laporan (lampiran harian)
+  async function openAttachmentModal(spkHdrId, dateStr) {
+    try {
+      const url = '@Url.Action("DailyAttachments", "MsJadwal")' + `?spkHdrId=${spkHdrId}&date=${dateStr}`;
+      const res = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" }});
+      const html = await res.text();
+      document.getElementById('attachmentModalBody').innerHTML = html;
+      document.getElementById('attachmentModal').classList.remove('hidden');
+    } catch (e) {
+      document.getElementById('attachmentModalBody').innerHTML =
+        `<div class="p-6 text-red-600 text-sm">Gagal memuat dokumentasi: ${e}</div>`;
+      document.getElementById('attachmentModal').classList.remove('hidden');
+    }
+  }
+  function closeAttachmentModal() {
+    document.getElementById('attachmentModal').classList.add('hidden');
+  }
+
+  // modal sanggahan
+  function openSanggahanPreview(key) {
+    const data = window._dailyReviewCache[key] || { sanggahan: [] };
+    const list = Array.isArray(data.sanggahan) ? data.sanggahan : [];
+
+    const wrap = document.createElement('div');
+    wrap.className = 'p-4';
+
+    if (!list.length) {
+      wrap.innerHTML = '<div class="text-sm text-slate-500">Tidak ada dokumen sanggahan.</div>';
+    } else {
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-2 md:grid-cols-3 gap-4';
+      list.forEach(f => {
+        const isImg = (f.mime || '').toLowerCase().startsWith('image/') || (f.url || '').match(/\.(jpg|jpeg|png|webp)$/i);
+        const card = document.createElement('div');
+        card.className = 'rounded-xl overflow-hidden border bg-white shadow-sm';
+        const frame = document.createElement('div');
+        frame.className = 'aspect-[4/3] bg-slate-100 flex items-center justify-center overflow-hidden';
+
+        if (isImg) {
+          const img = document.createElement('img');
+          img.src = f.url;
+          img.alt = f.name || 'Sanggahan';
+          img.className = 'w-full h-full object-cover';
+          frame.appendChild(img);
+        } else {
+          const dv = document.createElement('div');
+          dv.className = 'text-slate-500 text-xs p-2 text-center';
+          dv.textContent = f.name || 'File';
+          frame.appendChild(dv);
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'px-3 py-2 text-xs';
+        meta.innerHTML = `
+          <div class="truncate" title="${f.name || ''}">${f.name || ''}</div>
+          <div class="text-slate-500">${f.mime || ''}</div>
+          <div class="mt-2"><a href="${f.url}" target="_blank" class="text-blue-600 hover:underline">Buka</a></div>
+        `;
+
+        card.appendChild(frame);
+        card.appendChild(meta);
+        grid.appendChild(card);
+      });
+      wrap.appendChild(grid);
+    }
+
+    const body = document.getElementById('sanggahanModalBody');
+    body.innerHTML = '';
+    body.appendChild(wrap);
+    document.getElementById('sanggahanModal').classList.remove('hidden');
+  }
+  function closeSanggahanModal() {
+    document.getElementById('sanggahanModal').classList.add('hidden');
+  }
+
+  // isi blok read-only dari GetDailyReview
+    function hydrateReadOnlyReviews() {
+      const blocks = document.querySelectorAll('#dailyModalBody .js-ro');
+      if (!blocks.length) {
+        console.debug('[hydrate] tidak ada .js-ro');
+        return;
+      }
+      const endpoint = '@Url.Action("GetDailyReview", "MsJadwal")';
+
+      blocks.forEach(async (blk, i) => {
+        const spk  = blk.getAttribute('data-spk');
+        const date = blk.getAttribute('data-date');
+        const key  = `${spk}|${date}`;
+        console.debug(`[hydrate] blk#${i} key=`, key);
+
+        const yes    = blk.querySelector('.js-ro-yes');
+        const no     = blk.querySelector('.js-ro-no');
+        const noteEl = blk.querySelector('.js-ro-note');
+        const btn    = blk.querySelector('.js-ro-sgbtn');
+        const info   = blk.querySelector('.js-ro-sginfo');
+
+        if (btn && !btn.dataset.bound) {
+          btn.addEventListener('click', () => openSanggahanPreview(key));
+          btn.dataset.bound = "1";
+        }
+
+        try {
+          let data = window._dailyReviewCache[key];
+          if (!data) {
+            const url = `${endpoint}?spkHdrId=${encodeURIComponent(spk)}&date=${encodeURIComponent(date)}`;
+            console.debug('[hydrate] fetching:', url);
+            const res = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" }});
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            data = await res.json();
+            window._dailyReviewCache[key] = data;
+          }
+          console.debug('[hydrate] data:', data);
+
+          if (yes) yes.checked = !!data.isMatch;
+          if (no)  no.checked  = !data.isMatch;
+          if (noteEl) noteEl.value = (data.note && data.note.trim()) ? data.note : "";
+
+          const n = Array.isArray(data.sanggahan) ? data.sanggahan.length : 0;
+          if (info) info.textContent = n > 0 ? `${n} file` : "Tidak ada dokumen sanggahan.";
+          if (btn) {
+            btn.disabled = n === 0;
+            btn.classList.toggle('opacity-60', n === 0);
+            btn.classList.toggle('cursor-not-allowed', n === 0);
+          }
+        } catch (err) {
+          console.error('[hydrate] error:', err);
+          if (info) info.innerHTML = `<span class="text-rose-600">Gagal memuat review: ${err}</span>`;
+        }
+      });
+    }
+</script>

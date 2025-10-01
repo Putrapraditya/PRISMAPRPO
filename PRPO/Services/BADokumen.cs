@@ -193,7 +193,7 @@ public class PdfGeneratorService
                             footer.Cell()
                                 .Element(CellStyleFooter)
                                 .AlignRight()
-                                .Text(model.Materials.Sum(m => m.Total).ToString("N0"))
+                                .Text(model.TotalHarga.ToString("N0"))
                                 .Bold();
                         });
                     });

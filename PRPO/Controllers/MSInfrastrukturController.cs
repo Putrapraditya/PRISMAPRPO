@@ -12,6 +12,8 @@ using PRPO.Core.Interfaces;
 using System.Security.Claims;
 using System.Globalization;
 using PRPO.Services;
+using ClosedXML.Excel;
+using System.Text.RegularExpressions;
 
 
 namespace PRPO.Controllers
@@ -38,6 +40,9 @@ namespace PRPO.Controllers
 
         }
 
+        private string? GetKodeProyek() => User.Claims.FirstOrDefault(c => c.Type == "KodeProyek")?.Value;
+
+
         public IActionResult Index()
         {
             return View();
@@ -53,6 +58,7 @@ namespace PRPO.Controllers
         [HttpGet]
         public async Task<IActionResult> GetBarangDetails()
         {
+            var kodeProyek = GetKodeProyek();
             var data = await _repository.GetAllBarangDetailsAsync();
             return Json(new { data });
         }
@@ -113,15 +119,14 @@ namespace PRPO.Controllers
             {
                 var wwwRootPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
                 var user = User.Identity?.Name ?? "System";
-
-                // pastikan Id ada agar bisa dipakai sebagai foreign key MsInfraId
+                var kodeproyek = GetKodeProyek();
                 if (barang.Id == Guid.Empty)
                     barang.Id = Guid.NewGuid();
+                barang.KodeProyek = GetKodeProyek();
 
                 // simpan barang
                 await _repository.CreateBarangAsync(barang, GambarFile, wwwRootPath, user);
 
-                // kalau jenis STK, catat saldo awal ke MSInfrastruktursaldo
                 if (string.Equals(barang.Jenis, "STK", StringComparison.OrdinalIgnoreCase))
                 {
                     var saldo = new MSInfrastruktursaldo
@@ -341,30 +346,70 @@ namespace PRPO.Controllers
                 .OrderBy(s => s.WaktuPerubahan).ThenBy(s => s.Id)
                 .ToListAsync();
 
-            var sb = new System.Text.StringBuilder();
-            sb.AppendLine("Tanggal Stok,Jenis,No Dokumen,Stok Sebelum,Jml Terima,Jml Pakai,Stok Saat Ini,Penerima,Pemakai,Waktu Perubahan");
+            using var wb = new XLWorkbook();
+            var ws = wb.Worksheets.Add("History");
+
+            var headers = new[]
+            {
+        "Tanggal Stok","Jenis","No Dokumen","Stok Sebelum","Jml Terima",
+        "Jml Pakai","Stok Saat Ini","Penerima","Pemakai","Waktu Perubahan"
+    };
+            for (int c = 0; c < headers.Length; c++)
+                ws.Cell(1, c + 1).Value = headers[c];
+
+            var headerRange = ws.Range(1, 1, 1, headers.Length);
+            headerRange.Style.Font.Bold = true;
+            headerRange.Style.Fill.BackgroundColor = XLColor.LightGray;
+            headerRange.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+
+            int r = 2;
             foreach (var s in data)
             {
-                var stokAwal = s.SaldoAwal ?? 0;
-                var terima = s.JmlTerima ?? 0;
-                var pakai = s.JmlPakai ?? 0;
+                var stokAwal = s.SaldoAwal ?? 0m;
+                var terima = s.JmlTerima ?? 0m;
+                var pakai = s.JmlPakai ?? 0m;
                 var stokAkhir = s.SaldoAkhir ?? (stokAwal + terima - pakai);
-                var line = string.Join(",",
-                    (s.WaktuPerubahan ?? DateTime.MinValue).ToString("dd MMM yyyy", CultureInfo.InvariantCulture),
-                    s.Act,
-                    Csv(s.NoDokumen),
-                    stokAwal, terima, pakai, stokAkhir,
-                    Csv(s.UserPenerima), Csv(s.UserPemakai),
-                    (s.WaktuPerubahan ?? DateTime.MinValue).ToString("dd MMM yyyy HH:mm", CultureInfo.InvariantCulture)
-                );
-                sb.AppendLine(line);
+                var tgl = s.WaktuPerubahan ?? DateTime.MinValue;
+
+                ws.Cell(r, 1).Value = tgl.Date;
+                ws.Cell(r, 2).Value = s.Act ?? "";
+                ws.Cell(r, 3).Value = s.NoDokumen ?? "";
+                ws.Cell(r, 4).Value = stokAwal;
+                ws.Cell(r, 5).Value = terima;
+                ws.Cell(r, 6).Value = pakai;
+                ws.Cell(r, 7).Value = stokAkhir;
+                ws.Cell(r, 8).Value = s.UserPenerima ?? "";
+                ws.Cell(r, 9).Value = s.UserPemakai ?? "";
+                ws.Cell(r, 10).Value = tgl;
+
+                r++;
             }
 
-            var bytes = System.Text.Encoding.UTF8.GetBytes(sb.ToString());
-            var fname = $"History_{item}_{DateTime.Now:yyyyMMddHHmm}.csv";
-            return File(bytes, "text/csv", fname);
-        }
+            ws.Column(1).Style.DateFormat.Format = "dd mmm yyyy";
+            ws.Column(10).Style.DateFormat.Format = "dd mmm yyyy HH:mm";
+            for (int c = 4; c <= 7; c++)
+                ws.Column(c).Style.NumberFormat.Format = "#,##0";
 
+            var lastRow = Math.Max(1, r - 1);
+            var tableRange = ws.Range(1, 1, Math.Max(1, lastRow), headers.Length);
+            var table = tableRange.CreateTable("TblHistory");
+            table.SetShowAutoFilter(true);
+
+            ws.SheetView.FreezeRows(1);
+            ws.Columns().AdjustToContents();
+
+            // === PENTING: JANGAN return Stream yang di-dispose ===
+            // Simpan ke byte[] lalu return File(bytes,...)
+            using var ms = new MemoryStream();
+            wb.SaveAs(ms);
+            var bytes = ms.ToArray();
+
+            // Sanitize nama file dari karakter ilegal OS
+            var safeItem = Regex.Replace(item, @"[^\w\s\-\.\(\)]", "_");
+            var fname = $"History_{safeItem}_{DateTime.Now:yyyyMMddHHmm}.xlsx";
+            const string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            return File(bytes, contentType, fname);
+        }
         private static string Csv(string? s)
             => string.IsNullOrEmpty(s) ? "" : $"\"{s.Replace("\"", "\"\"")}\"";
 

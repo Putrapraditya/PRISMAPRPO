@@ -35,13 +35,13 @@
 
                 <div>
                     <label class="block text-sm font-medium">Tanggal TTB</label>
-                    <input asp-for="TanggalTTB" type="date" class="mt-1 w-full rounded-lg border-gray-300" />
+                    <input asp-for="TanggalTTB" type="date" class="mt-1 w-full rounded-lg border-gray-300" required />
                     <span asp-validation-for="TanggalTTB" class="text-xs text-red-600"></span>
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium">Keterangan</label>
-                    <textarea asp-for="Keterangan" rows="4" class="mt-1 w-full rounded-lg border-gray-300"></textarea>
+                    <textarea asp-for="Keterangan" rows="4" class="mt-1 w-full rounded-lg border-gray-300" required></textarea>
                     <span asp-validation-for="Keterangan" class="text-xs text-red-600"></span>
                 </div>
             </div>
@@ -105,7 +105,7 @@
                     <label class="block text-sm font-medium">Surat Jalan</label>
                     <input asp-for="SuratJalan" type="file"
                            class="mt-1 block w-full rounded-lg border border-gray-300 text-sm
-                                  file:mr-4 file:rounded-lg file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-white hover:file:bg-blue-700" />
+                                  file:mr-4 file:rounded-lg file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-white hover:file:bg-blue-700" required/>
                 </div>
 
                 <div>
@@ -113,14 +113,14 @@
                     <!-- Jika ViewModel Anda single file, hapus 'multiple' -->
                     <input asp-for="FotoMaterial" type="file"
                            class="mt-1 block w-full rounded-lg border border-gray-300 text-sm
-                                  file:mr-4 file:rounded-lg file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-white hover:file:bg-blue-700" />
+                                  file:mr-4 file:rounded-lg file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-white hover:file:bg-blue-700" required />
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium">Penempatan Material</label>
                     <input asp-for="PenempatanMaterial" type="file"
                            class="mt-1 block w-full rounded-lg border border-gray-300 text-sm
-                                  file:mr-4 file:rounded-lg file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-white hover:file:bg-blue-700" />
+                                  file:mr-4 file:rounded-lg file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-white hover:file:bg-blue-700" required />
                 </div>
 
                 <div>
@@ -128,7 +128,7 @@
                     <!-- Jika ViewModel Anda single file, hapus 'multiple' -->
                     <input asp-for="FotoLainnya" type="file"
                            class="mt-1 block w-full rounded-lg border border-gray-300 text-sm
-                                  file:mr-4 file:rounded-lg file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-white hover:file:bg-blue-700" />
+                                  file:mr-4 file:rounded-lg file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-white hover:file:bg-blue-700" required />
                 </div>
             </div>
         </div>

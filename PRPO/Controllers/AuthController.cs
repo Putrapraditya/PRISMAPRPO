@@ -90,20 +90,17 @@ namespace WISECON_WEB.PAYROLL.Controllers
 
                 if (employee == null)
                 {
-                    TempData["Error"] = "NIK tidak ditemukan.";
-                    return RedirectToRoute("default");
+                    TempData["Error"] = "NIK atau Password salah.";
+                    return Redirect("~/");
                 }
 
                 // Cek password (case insensitive)
                 if (!string.Equals(employee.Password.Trim(), password.Trim(), StringComparison.OrdinalIgnoreCase))
                 {
-                    TempData["Error"] = "Password salah.";
-                    return RedirectToRoute("default");
+                    TempData["Error"] = "NIK atau Password salah.";
+                    return Redirect("~/");
                 }
 
-                // Bisa tambah validasi Status_Employee aktif atau lain-lain sesuai kebutuhan
-
-                // Buat claim berdasarkan data employee yang ada
                 var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.Name, employee.Name),
@@ -194,7 +191,7 @@ namespace WISECON_WEB.PAYROLL.Controllers
             {
                 await _errorHandler.LogErrorManually("Terjadi kesalahan saat login.", HttpContext, ex);
                 TempData["Error"] = "Terjadi kesalahan saat login. Silakan coba lagi. " + ex.Message;
-                return RedirectToRoute("default");
+                return Redirect("~/");
             }
         }
 
@@ -205,8 +202,8 @@ namespace WISECON_WEB.PAYROLL.Controllers
             var group = User.FindFirst("Group")?.Value;
             _cache.Remove($"SidebarMenus_{group}");
             await HttpContext.SignOutAsync("Cookies");
-            // return Redirect("~/");
-            return RedirectToRoute("default");
+             return Redirect("~/");
+           // return RedirectToRoute("default");
         }
 
 

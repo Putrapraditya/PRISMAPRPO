@@ -6,17 +6,58 @@
 }
 <meta name="csrf-token" content="@tokens.RequestToken" />
 
+<style>
+    /* Modal sederhana (untuk preview gambar) */
+    .modal {
+        position: fixed;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 50
+    }
 
+        .modal.flex {
+            display: flex
+        }
 
+    .modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,.5)
+    }
 
+    .modal-card {
+        position: relative;
+        z-index: 10;
+        background: #fff;
+        border-radius: 1rem;
+        max-width: 90vw;
+        max-height: 90vh;
+        overflow: auto;
+        padding: 1rem
+    }
 
+    .modal-img {
+        max-width: 80vw;
+        max-height: 80vh;
+        object-fit: contain
+    }
 
+    .modal-close {
+        position: absolute;
+        top: .25rem;
+        right: .5rem;
+        padding: .25rem .5rem;
+        border-radius: .5rem
+    }
+</style>
 
 <main class="mx-auto p-4 md:p-6">
     <div class="mb-4 flex items-center justify-between">
         <div>
-            <h1 class="text-xl md:text-2xl font-semibold text-gray-900">Tambah Data Pengajuan PO</h1>
-            <p class="text-sm text-gray-500">Tambah Detail Purchase Order</p>
+            <h1 class="text-xl md:text-2xl font-semibold text-gray-900">Tambah Data Pengajuan PB</h1>
+            <p class="text-sm text-gray-500">Tambah Detail Pemakaian Barang</p>
         </div>
     </div>
 
@@ -25,7 +66,7 @@
         <section class="lg:col-span-1 bg-white border rounded-xl shadow-sm">
             <header class="px-4 py-3 border-b flex items-center gap-2">
                 <i data-lucide="info" class="w-5 h-5 text-blue-600"></i>
-                <h2 class="font-semibold">Informasi Umum PO</h2>
+                <h2 class="font-semibold">Informasi Umum PB</h2>
             </header>
             <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -37,11 +78,11 @@
                     <div class="w-full px-3 py-2">@ViewBag.NoPB</div>
                 </div>
                 <div>
-                    <label class="block text-sm font-medium mb-1">Nama Mandor Pemnerima</label>
-                    <input id="noRab" type="text" class="w-full rounded-lg border-gray-300" value="-" disabled />
+                    <label class="block text-sm font-medium mb-1">Nama Mandor Penerima</label>
+                    <input id="noRab" type="text" class="w-full rounded-lg border-gray-300" value="@ViewBag.NamaMandorPenerima" disabled />
                 </div>
                 <div>
-                    <label class="block text-sm font-medium mb-1">tanggal Pemakaian Barang</label>
+                    <label class="block text-sm font-medium mb-1">Tanggal Pemakaian Barang</label>
                     <div class="w-full  px-3 py-2">@ViewBag.TanggalPemakaian</div>
                 </div>
                 <div>
@@ -49,7 +90,7 @@
                     <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.norab</div>
                 </div>
                 <div>
-                    <label class="block text-sm font-medium mb-1">Katerangan</label>
+                    <label class="block text-sm font-medium mb-1">Keterangan</label>
                     <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">@ViewBag.keterangan</div>
                 </div>
                 <div>
@@ -76,128 +117,127 @@
             <section class="bg-white border rounded-xl shadow-sm">
                 <header class="px-4 py-3 border-b flex items-center gap-2">
                     <i data-lucide="list-plus" class="w-5 h-5 text-blue-600"></i>
-                    <h2 class="font-semibold">Informasi Detail PO</h2>
+                    <h2 class="font-semibold">Informasi Detail PB</h2>
                 </header>
 
-                <!-- PENTING: asp-route-d gunakan ViewBag.Id -->
                 <div class="px-4 py-3">
                     <!-- Hidden yang dipost -->
                     <input type="hidden" id="Uraian_Material" name="Uraian_Material" />
                     <input type="hidden" id="TotalLineRaw" name="TotalLineRaw" value="0" />
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                            @{
-                                Guid? buktiId = ViewBag.BuktiSerahTerima as Guid?;
-                                Guid? selfieId = ViewBag.SelfieIdCard as Guid?;
-                                Guid? materialId = ViewBag.FotoMaterial as Guid?;
-                                Guid? lainnyaId = ViewBag.FotoLainnya as Guid?;
+                        @{
+                            Guid? buktiId = ViewBag.BuktiSerahTerima as Guid?;
+                            Guid? selfieId = ViewBag.SelfieIdCard as Guid?;
+                            Guid? materialId = ViewBag.FotoMaterial as Guid?;
+                            Guid? lainnyaId = ViewBag.FotoLainnya as Guid?;
 
-                                string btn = "w-full rounded-lg border border-gray-300 bg-blue-50 px-3 py-2 text-left";
-                                string btnD = "w-full rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-left opacity-60 cursor-not-allowed";
+                            string btn = "w-full rounded-lg border border-gray-300 bg-blue-50 px-3 py-2 text-left";
+                            string btnD = "w-full rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-left opacity-60 cursor-not-allowed";
+                        }
+                        <!-- Bukti Serah Terima -->
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Bukti Serah Terima</label>
+                            @if (buktiId.HasValue)
+                            {
+                                <a href="#modal-bukti" class="@btn">Preview Bukti</a>
+                                <div id="modal-bukti" class="modal hidden" aria-modal="true" role="dialog">
+                                    <a href="#" class="modal-backdrop" aria-label="Tutup" data-close></a>
+                                    <div class="modal-card">
+                                        <a href="#" class="modal-close hover:bg-gray-100" data-close>Tutup ✕</a>
+                                        <img class="modal-img" src="@Url.Action("PreviewImage", new { id = buktiId.Value })" alt="Bukti Serah Terima" />
+                                    </div>
+                                </div>
                             }
-                            <!-- Bukti Serah Terima -->
-                            <div>
-                                <label class="block text-sm font-medium mb-1">Bukti Serah Terima</label>
-                                @if (buktiId.HasValue)
-                                {
-                                    <a href="#modal-bukti" class="@btn">Preview Bukti</a>
-                                    <div id="modal-bukti" class="modal" aria-modal="true" role="dialog">
-                                        <a href="#" class="modal-backdrop" aria-label="Tutup"></a>
-                                        <div class="modal-card">
-                                            <a href="#" class="modal-close hover:bg-gray-100">Tutup ✕</a>
-                                            <img class="modal-img" src="@Url.Action("PreviewImage", new { id = buktiId.Value })" alt="Bukti Serah Terima" />
-                                        </div>
-                                    </div>
-                                }
-                                else
-                                {
-                                    <button type="button" class="@btnD" disabled>Tidak ada file</button>
-                                }
-                            </div>
+                            else
+                            {
+                                <button type="button" class="@btnD" disabled>Tidak ada file</button>
+                            }
+                        </div>
 
-                            <!-- Selfie ID Card -->
-                            <div>
-                                <label class="block text-sm font-medium mb-1">Selfie ID Card</label>
-                                @if (selfieId.HasValue)
-                                {
-                                    <a href="#modal-selfie" class="@btn">Preview Selfie</a>
-                                    <div id="modal-selfie" class="modal" aria-modal="true" role="dialog">
-                                        <a href="#" class="modal-backdrop" aria-label="Tutup"></a>
-                                        <div class="modal-card">
-                                            <a href="#" class="modal-close hover:bg-gray-100">Tutup ✕</a>
-                                            <img class="modal-img" src="@Url.Action("PreviewImage", new { id = selfieId.Value })" alt="Selfie ID Card" />
-                                        </div>
+                        <!-- Selfie ID Card -->
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Selfie ID Card</label>
+                            @if (selfieId.HasValue)
+                            {
+                                <a href="#modal-selfie" class="@btn">Preview Selfie</a>
+                                <div id="modal-selfie" class="modal hidden" aria-modal="true" role="dialog">
+                                    <a href="#" class="modal-backdrop" aria-label="Tutup" data-close></a>
+                                    <div class="modal-card">
+                                        <a href="#" class="modal-close hover:bg-gray-100" data-close>Tutup ✕</a>
+                                        <img class="modal-img" src="@Url.Action("PreviewImage", new { id = selfieId.Value })" alt="Selfie ID Card" />
                                     </div>
-                                }
-                                else
-                                {
-                                    <button type="button" class="@btnD" disabled>Tidak ada file</button>
-                                }
-                            </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <button type="button" class="@btnD" disabled>Tidak ada file</button>
+                            }
+                        </div>
 
-                            <!-- Foto Material -->
-                            <div>
-                                <label class="block text-sm font-medium mb-1">Foto Material</label>
-                                @if (materialId.HasValue)
-                                {
-                                    <a href="#modal-material" class="@btn">Preview Material</a>
-                                    <div id="modal-material" class="modal" aria-modal="true" role="dialog">
-                                        <a href="#" class="modal-backdrop" aria-label="Tutup"></a>
-                                        <div class="modal-card">
-                                            <a href="#" class="modal-close hover:bg-gray-100">Tutup ✕</a>
-                                            <img class="modal-img" src="@Url.Action("PreviewImage", new { id = materialId.Value })" alt="Foto Material" />
-                                        </div>
+                        <!-- Foto Material -->
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Foto Material</label>
+                            @if (materialId.HasValue)
+                            {
+                                <a href="#modal-material" class="@btn">Preview Material</a>
+                                <div id="modal-material" class="modal hidden" aria-modal="true" role="dialog">
+                                    <a href="#" class="modal-backdrop" aria-label="Tutup" data-close></a>
+                                    <div class="modal-card">
+                                        <a href="#" class="modal-close hover:bg-gray-100" data-close>Tutup ✕</a>
+                                        <img class="modal-img" src="@Url.Action("PreviewImage", new { id = materialId.Value })" alt="Foto Material" />
                                     </div>
-                                }
-                                else
-                                {
-                                    <button type="button" class="@btnD" disabled>Tidak ada file</button>
-                                }
-                            </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <button type="button" class="@btnD" disabled>Tidak ada file</button>
+                            }
+                        </div>
 
-                            <!-- Foto Lainnya -->
-                            <div>
-                                <label class="block text-sm font-medium mb-1">Foto Lainnya</label>
-                                @if (lainnyaId.HasValue)
-                                {
-                                    <a href="#modal-lainnya" class="@btn">Preview Lainnya</a>
-                                    <div id="modal-lainnya" class="modal" aria-modal="true" role="dialog">
-                                        <a href="#" class="modal-backdrop" aria-label="Tutup"></a>
-                                        <div class="modal-card">
-                                            <a href="#" class="modal-close hover:bg-gray-100">Tutup ✕</a>
-                                            <img class="modal-img" src="@Url.Action("PreviewImage", new { id = lainnyaId.Value })" alt="Foto Lainnya" />
-                                        </div>
+                        <!-- Foto Lainnya -->
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Foto Lainnya</label>
+                            @if (lainnyaId.HasValue)
+                            {
+                                <a href="#modal-lainnya" class="@btn">Preview Lainnya</a>
+                                <div id="modal-lainnya" class="modal hidden" aria-modal="true" role="dialog">
+                                    <a href="#" class="modal-backdrop" aria-label="Tutup" data-close></a>
+                                    <div class="modal-card">
+                                        <a href="#" class="modal-close hover:bg-gray-100" data-close>Tutup ✕</a>
+                                        <img class="modal-img" src="@Url.Action("PreviewImage", new { id = lainnyaId.Value })" alt="Foto Lainnya" />
                                     </div>
-                                }
-                                else
-                                {
-                                    <button type="button" class="@btnD" disabled>Tidak ada file</button>
-                                }
-                            </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <button type="button" class="@btnD" disabled>Tidak ada file</button>
+                            }
+                        </div>
 
-                </div>
+                    </div>
             </section>
+
             <section class="mt-4 bg-white border rounded-xl shadow-sm p-4">
                 <h3 class="font-semibold text-blue-700">Ringkasan</h3>
+
                 <form id="poDtlForm"
                       method="post"
                       action="@Url.Action("savedetail", "PemakaianBarang")/@ViewBag.Id"
                       class="p-4">
                     @Html.AntiForgeryToken()
 
-
                     <!-- ini penting: name="MaterialId" -->
                     <input type="hidden" id="selectedMaterialKode" name="MaterialId" />
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        <!-- ... input tampilan saja, tidak perlu name untuk binding -->
                         <div>
-                            <label class="block text-sm font-medium mb-1"> Material <span class="text-red-500">*</span></label>
+                            <label class="block text-sm font-medium mb-1">Material <span class="text-red-500">*</span></label>
                             <div class="flex">
                                 <input type="text" id="uraianMaterial" class="block w-full sm:text-sm border-gray-300 rounded-l-md" placeholder="Pilih material.." readonly />
                                 <button type="button" id="btnOpenPicker" data-rab-id="@ViewBag.NoRabId"
                                         class="-ml-px inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-r-md bg-gray-50 hover:bg-gray-100">
-                                    <!-- icon -->
+                                    <i data-lucide="search"></i>
                                 </button>
                             </div>
                             <small class="text-xs text-gray-500">Klik cari untuk memilih material.</small>
@@ -221,6 +261,13 @@
                         <div>
                             <label class="block text-sm font-medium mb-1">Satuan</label>
                             <input id="Satuan" type="text" class="w-full rounded-lg border-gray-300" readonly />
+                        </div>
+
+                        <!-- Tambahan: tampilkan Sisa & hidden MaxQty -->
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Sisa Kuantitas (RAB)</label>
+                            <input id="SisaQty" type="text" class="w-full rounded-lg border-gray-300 bg-gray-50" readonly />
+                            <input id="MaxQty" type="hidden" />
                         </div>
                     </div>
 
@@ -257,168 +304,238 @@
     </div>
 </main>
 
-
-
-
-
 @await Html.PartialAsync("_ModalMaterialpb")
-
 <script>
-    (function(){
-      const PO_ID  = '@ViewBag.Id';    
-      const RAB_ID = '@ViewBag.Rabid';  
+    (function () {
+      'use strict';
 
+      // ====== CONFIG ======
       const $ = window.jQuery;
       const hasDT = !!($ && $.fn && $.fn.DataTable);
+      const RAB_ID    = '@ViewBag.Rabid';
+      const DETAIL_ID = '@ViewBag.Id';
 
-      if (window.lucide && typeof lucide.createIcons === 'function') {
-        lucide.createIcons();
+      // Ambil CSRF token (meta) atau fallback Razor
+      function getCsrf() {
+        const m = document.querySelector('meta[name="csrf-token"]');
+        return m ? m.getAttribute('content') : '@(Antiforgery.GetAndStoreTokens(Context).RequestToken)';
       }
 
-      const modalEl = document.getElementById('materialPickerModal'); 
-      const openBtn = document.getElementById('btnOpenPicker');
-
-        function openModal(){
-      const modalEl = document.getElementById('materialPickerModal');
-      modalEl.classList.remove('hidden');
-      modalEl.classList.add('flex');
-      document.body.classList.add('overflow-hidden');     
-      modalEl.querySelector('[role="dialog"]')?.focus();
-    }
-
-    function closeModal(){
-      const modalEl = document.getElementById('materialPickerModal');
-      modalEl.classList.add('hidden');
-      modalEl.classList.remove('flex');
-      document.body.classList.remove('overflow-hidden'); 
-    }
-
-      if (modalEl){
-        modalEl.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', closeModal));
-        modalEl.addEventListener('click', e => {
-          if (e.target.getAttribute('data-close') !== null) closeModal();
-        });
-        document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modalEl.classList.contains('hidden')) closeModal(); });
-      }
-
-         function initMaterialTable(rabId){
-      if (!hasDT){ console.error('DataTables belum di-load.'); return; }
-
-      const url = '@Url.Action("GetMaterialListRABBA", "PemakaianBarang")' + '/' + encodeURIComponent(rabId || '');
-
-      if ($.fn.DataTable.isDataTable('#materialPickerTable')){
-        $('#materialPickerTable').DataTable().clear().destroy();
-      }
-        const nfID = new Intl.NumberFormat('id-ID');
-          const dt = $('#materialPickerTable').DataTable({
-            ajax: {
-              url: url,
-              dataSrc: function(json){
-                if (Array.isArray(json)) return json;
-                if (json && Array.isArray(json.data)) return json.data;
-                console.error('Response tidak sesuai ekspektasi:', json);
-                return [];
-              },
-              error: function(xhr){
-                console.error('AJAX error:', xhr.status, xhr.responseText);
-                alert('Gagal memuat data material. Cek console (F12) untuk detail.');
-              }
-            },
-            processing: true,
-            paging: true,
-            pageLength: 10,
-            order: [[1,'asc']],
-            columns: [
-              { data: 'kode', defaultContent: '' },
-              { data: 'namaBarang', defaultContent: '' },
-              { data: 'groupDisplay', defaultContent: '-' },
-              { data: 'satuanDisplay', defaultContent: '-' },
-              { data: 'tipeDisplay', defaultContent: '-' },
-              { data: 'merkDisplay', defaultContent: '-' },
-              { data: 'kuantitas', className: 'text-right',
-                render: d => d==null ? '0' : nfID.format(d) },
-              { data: 'HargaSatuan', className: 'text-right',
-                render: d => d==null ? '-' : nfID.format(d) }
-            ]
-          });
-
-             $('#materialPickerTable').on('click', 'tbody tr', function () {
-      const row = dt.row(this).data();
-      if (!row) return;
-
-      const missing = [];
-      const setVal = (id, val) => {
+      // ====== MODAL HELPERS (untuk #materialPickerModal) ======
+      function showModalById(id){
         const el = document.getElementById(id);
-        if (!el) { missing.push(id); return; }
-        // untuk input/textarea
-        if ('value' in el) el.value = val ?? '';
-      };
-
-      setVal('uraianMaterial', row.namaBarang);     
-      setVal('unit', row.tipeDisplay);    
-      setVal('Group', row.groupDisplay);  
-      setVal('Satuan', row.satuanDisplay); 
-
-      setVal('selectedMaterialKode', row.rabDetailId); 
-      setVal('Uraian_Material', row.rabDetailId); 
-
-      if (missing.length) {
-        console.warn('Elemen berikut tidak ditemukan di DOM:', missing);
-
+        if(!el) return;
+        el.classList.remove('hidden');
+        el.classList.add('flex'); // wrapper modal kamu pakai items-center justify-center
+        document.body.classList.add('overflow-hidden');
+        el.querySelector('[role="dialog"]')?.focus?.();
       }
-      try { recalcLine?.(); } catch {}
-      try { closeModal?.(); } catch {}
-    });
-    }
+      function hideModalByEl(el){
+        if(!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+        // jika tak ada modal lain yang terbuka, unlock scroll
+        const anyOpen = !!document.querySelector('.fixed.inset-0.flex:not(.hidden)');
+        if (!anyOpen) document.body.classList.remove('overflow-hidden');
+      }
 
-      if (openBtn){
-        openBtn.addEventListener('click', ()=>{
-          const rabId = openBtn.getAttribute('data-rab-id') || RAB_ID;
-          if (!rabId){ alert('RAB Id tidak ditemukan.'); return; }
-          openModal();
+      // ====== OPEN via tombol cari ======
+      const btnOpenPicker = document.getElementById('btnOpenPicker');
+      if (btnOpenPicker) {
+        btnOpenPicker.addEventListener('click', () => {
+          const rabId = btnOpenPicker.getAttribute('data-rab-id') || RAB_ID;
+          if (!rabId) { alert('RAB Id tidak ditemukan.'); return; }
+          showModalById('materialPickerModal');
           initMaterialTable(rabId);
         });
       }
 
-    })();
-</script>
-
-<script>
-    (function(){
-      const nfID = new Intl.NumberFormat('id-ID');
-      const PO_ID = '@ViewBag.Id';
-
-  
-
- 
-
-
-        (function initItemsTable(){
-      const $ = window.jQuery;
-      if (!$ || !$.fn || !$.fn.DataTable) return;
-      if ($.fn.DataTable.isDataTable('#tblItems')) return;
-
-      const detailUrl = '@Url.Action("getdetail", "PemakaianBarang")' + '/' + '@ViewBag.Id';
-
-      $('#tblItems').DataTable({
-        ajax: { url: detailUrl, dataSrc: 'data' },
-        processing: true, paging: true,
-        columns: [
-          { data: null, render: (d,t,r,m)=> m.row + 1, className:'text-center' },
-          { data: 'aksi' },
-          { data: 'grup' },
-          { data: 'uraianMaterial' },
-          { data: 'tipe' },
-          { data: 'kuantitas', className:'text-right' },
-          { data: 'satuan' },
-        ],
-        drawCallback: function(){
-          const api = this.api();
-          const rc = document.getElementById('rowCount');
-          if (rc) rc.textContent = api.rows({page:'current'}).data().length;
-        }
+      // ====== CLOSE via backdrop / [data-close] ======
+      document.addEventListener('click', function(e){
+        const closeEl = e.target.closest('[data-close]');
+        if (!closeEl) return;
+        const modal = closeEl.closest('#materialPickerModal');
+        if (modal) hideModalByEl(modal);
       });
-    })();
+
+      // ====== CLOSE via ESC ======
+      document.addEventListener('keydown', function(e){
+        if (e.key !== 'Escape') return;
+        const modal = document.getElementById('materialPickerModal');
+        if (modal && !modal.classList.contains('hidden')) hideModalByEl(modal);
+      });
+
+      // ====== DATATABLES: Modal Material ======
+      window.initMaterialTable = initMaterialTable;
+      function initMaterialTable(rabId){
+        if (!hasDT){ console.error('DataTables belum dimuat.'); return; }
+
+        const url = '@Url.Action("GetMaterialListRABBA", "PemakaianBarang")' + '/' + encodeURIComponent(rabId||'');
+
+        if ($.fn.DataTable.isDataTable('#materialPickerTable')) {
+          // Kalau sudah pernah init, cukup update URL & reload
+          $('#materialPickerTable').DataTable().ajax.url(url).load();
+          return;
+        }
+
+        const nfID = new Intl.NumberFormat('id-ID');
+
+        const dt = $('#materialPickerTable').DataTable({
+          ajax: {
+            url: url,
+            dataSrc: function(json){
+              // terima bentuk [] atau {data:[]}
+              if (Array.isArray(json)) return json;
+              if (json && Array.isArray(json.data)) return json.data;
+              console.error('Response tidak sesuai ekspektasi:', json);
+              return [];
+            },
+            error: function(xhr){
+              console.error('AJAX error:', xhr.status, xhr.responseText);
+              alert('Gagal memuat data material. Cek console (F12).');
+            }
+          },
+          processing: true,
+          deferRender: true,
+          paging: true,
+          pageLength: 10,
+          order: [[1,'asc']],
+          columns: [
+            { data: 'kode',          defaultContent: '' },
+            { data: 'namaBarang',    defaultContent: '' },
+            { data: 'groupDisplay',  defaultContent: '-' },
+            { data: 'satuanDisplay', defaultContent: '-' },
+            { data: 'tipeDisplay',   defaultContent: '-' },
+            { data: 'merkDisplay',   defaultContent: '-' },
+            { data: 'kuantitas',     className: 'text-right', render: d => d==null ? '0' : nfID.format(d) },
+            { data: 'hargaSatuan',   className: 'text-right', render: d => d==null ? '-' : nfID.format(d) }
+          ]
+        });
+
+        // Klik baris -> isi form dan tutup modal
+        $('#materialPickerTable')
+          .off('click._pick')
+          .on('click._pick','tbody tr',function(){
+            const row = dt.row(this).data();
+            if (!row) return;
+
+            const setVal = (id, val) => {
+              const el = document.getElementById(id);
+              if (!el) return;
+              if ('value' in el) el.value = val ?? '';
+            };
+
+            // field tampilan
+            setVal('uraianMaterial', row.namaBarang);
+            setVal('unit',           row.tipeDisplay);
+            setVal('Group',          row.groupDisplay);
+            setVal('Satuan',         row.satuanDisplay);
+
+            // field yang dipost ke server
+            setVal('selectedMaterialKode', row.rabDetailId);
+            setVal('Uraian_Material',      row.rabDetailId);
+
+            // sisa & batas kuantitas
+            const sisa = Number(row.sisa ?? row.kuantitas ?? 0);
+            setVal('SisaQty', sisa);
+            const maxEl = document.getElementById('MaxQty');
+            if (maxEl) maxEl.value = sisa;
+
+            const qty = document.getElementById('Kuantitas');
+            if (qty) {
+              qty.setAttribute('max', String(sisa));
+              if (!qty.value || Number(qty.value) > sisa) {
+                qty.value = sisa > 0 ? String(sisa) : '';
+              }
+            }
+
+            hideModalByEl(document.getElementById('materialPickerModal'));
+          });
+      }
+
+      // ====== VALIDASI FORM (Kuantitas <= Sisa) ======
+      (function setupClientValidation(){
+        const form = document.getElementById('poDtlForm');
+        const qtyInput = document.getElementById('Kuantitas');
+
+        if (qtyInput) {
+          qtyInput.addEventListener('input', function(){
+            const max = Number(document.getElementById('MaxQty')?.value ?? 0);
+            let val = Number(qtyInput.value || 0);
+            if (max > 0 && val > max) qtyInput.value = String(max);
+            if (val < 1 && qtyInput.value) qtyInput.value = '1';
+          });
+        }
+
+        if (form) {
+          form.addEventListener('submit', function(e){
+            const max = Number(document.getElementById('MaxQty')?.value ?? 0);
+            const val = Number(qtyInput?.value ?? 0);
+            const mat = document.getElementById('selectedMaterialKode')?.value;
+
+            if (!mat) { e.preventDefault(); alert('Material belum dipilih.'); return; }
+            if (val <= 0) { e.preventDefault(); alert('Kuantitas harus > 0.'); return; }
+            if (max > 0 && val > max) { e.preventDefault(); alert(`Kuantitas (${val}) tidak boleh melebihi sisa RAB (${max}).`); }
+          });
+        }
+      })();
+
+      // ====== TABEL DETAIL (opsional; jika dipakai di halaman) ======
+      if (hasDT && document.getElementById('tblItems') && !$.fn.DataTable.isDataTable('#tblItems')) {
+        const detailUrl = '@Url.Action("getdetail", "PemakaianBarang")' + '/' + DETAIL_ID;
+        const tbl = $('#tblItems').DataTable({
+          ajax: { url: detailUrl, dataSrc: 'data' },
+          processing: true,
+          paging: true,
+          columns: [
+            { data: null, render: (d,t,r,m)=> m.row + 1, className:'text-center' },
+            { data: null, orderable:false, searchable:false, className:'text-center',
+              render: function (row) {
+                const id  = row.id;
+                const dis = id ? '' : 'disabled';
+                return `
+                  <button type="button" class="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg"
+                          title="Hapus item" ${dis}
+                          onclick="confirmDelete('${id}')">
+                    <i data-lucide="trash-2"></i>
+                  </button>`;
+              }
+            },
+            { data:'grup' },
+            { data:'uraianMaterial' },
+            { data:'tipe' },
+            { data:'kuantitas', className:'text-right' },
+            { data:'satuan',   className:'text-right' }
+          ],
+          drawCallback:function(){
+            const rc = document.getElementById('rowCount');
+            if (rc) rc.textContent = this.api().rows({page:'current'}).data().length;
+            if (window.lucide?.createIcons) lucide.createIcons?.();
+          }
+        });
+
+        window.refreshTable = function({resetPaging=false}={}){ tbl.ajax.reload(null, resetPaging); };
+      }
+
+      // ====== HAPUS DETAIL (opsional) ======
+      window.confirmDelete = function(id){
+        if (!id) return;
+        if (!confirm('Hapus detail ini?')) return;
+
+        fetch('@Url.Action("DeleteDetail", "PemakaianBarang")' + '/' + id, {
+          method:'PUT',
+          headers:{ 'RequestVerificationToken': getCsrf() }
+        })
+          .then(r => r.ok ? r.json() : Promise.reject(r))
+          .then(() => window.refreshTable?.({}))
+          .catch(async (err) => {
+            try { console.error('DeleteDetail error:', err.status, await err.text()); } catch {}
+            alert('Gagal menghapus.');
+          });
+      };
+
+      // init icon lucide kalau dipakai
+      if (window.lucide?.createIcons) lucide.createIcons();
 
     })();
 </script>

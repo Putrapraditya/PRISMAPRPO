@@ -1,5 +1,5 @@
 ﻿@{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Master Jadwal";
 }
 
 <div class="container mx-auto px-4 py-8">
@@ -31,21 +31,23 @@
     </div>
         </div>
 
-    <!-- Table -->
     <div class="bg-white shadow-md rounded-lg overflow-hidden">
         <table id="scheduleTable" class="w-full text-sm text-left text-gray-500">
             <thead class="text-xs text-gray-700 uppercase bg-gray-50">
                 <tr>
-                    <th scope="col" class="px-6 py-3">Action</th>
-                    <th scope="col" class="px-6 py-3">Tipe</th>
-                    <th scope="col" class="px-6 py-3">Kategori</th>
-                    <th scope="col" class="px-6 py-3">Jadwal</th>
-                    <th scope="col" class="px-6 py-3">Projek</th>
-                    <th scope="col" class="px-6 py-3">Tahap</th>
-                    <th scope="col" class="px-6 py-3">SM</th>
-                    <th scope="col" class="px-6 py-3">Tgl. Mulai</th>
-                    <th scope="col" class="px-6 py-3">Tgl. Selesai</th>
-                    <th scope="col" class="px-6 py-3">Jumlah Hari</th>
+                <th>No</th>              
+                <th>Action</th>    
+                <th>Tipe</th>           
+                <th>Kategori</th>       
+                <th>Nomor Jadwal</th>     
+                <th>Proyek</th>           
+                <th>Tahap</th>         
+                <th>Site Manager</th>   
+                <th>Tgl. Mulai</th>     
+                <th>Tgl. Selesai</th>     
+                <th>Jumlah Hari</th>      
+                <th>Dibuat Oleh</th>
+                <th>Waktu Dibuat</th>
                 </tr>
             </thead>
             <tbody>
@@ -56,18 +58,95 @@
 
 @section scripts {
     <script>
-        $(document).ready(function () {
+               $(document).ready(function () {
             $('#scheduleTable').DataTable({
-                responsive: true
+                responsive: true,
+                ajax: {
+                    url: '@Url.Action("Getdatalistmsjadwal", "msjadwal")',
+                    dataSrc: 'data'
+                },
+                columns: [
+          { data: null, render: (d,t,r,m)=> m.row + 1 },
+                            {
+            data: null,
+            title: 'Action',
+            orderable: false,
+            render: function (data, type, row) {
+                const detailUrl = '@Url.Action("Detail", "msjadwal")/' + row.id + '?kategori=' + encodeURIComponent(row.kategori ?? '');
+                const detailcalendar = '@Url.Action("Calendar", "msjadwal")/' + row.id;
+                return `
+                <div class="flex space-x-2">
+                    <a href="${detailUrl}" title="Detail"
+                       class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg">
+                        <i data-lucide="eye"></i>
+                    </a>
+                    <a href="${detailcalendar}" title="Calendar"
+                       class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg">
+                        <i data-lucide="calendar-days"></i>
+                    </a>
+                </div>`;
+            }
+        },
+                    { data: 'tipe', title: 'Tipe' },
+                    { data: 'kategori', title: 'Kategori' },
+                    { data: 'jadwal', title: 'Nomor Jadwal' },
+                    { data: 'projek', title: 'Proyek' },
+                    { data: 'tahap', title: 'Tahap' },
+                    { data: 'sm', title: 'Site Manager' },
+                    { data: 'tglMulai', title: 'Tgl. Mulai' },
+                    { data: 'tglSelesai', title: 'Tgl. Selesai' },
+                    { data: 'jumlahHari', title: 'Jumlah Hari' },
+                    { data: 'dibuatOleh', title: 'Dibuat Oleh' },
+                    { data: 'waktuDibuat', title: 'Waktu Dibuat' },
+                 ],
+           columnControl: [
+            {
+                target: 0,
+                content: ['orderStatus']
+            },
+            {
+                target: 1,
+                content: ['searchText']
+            }
+        ],
+                 columnDefs: [
+                    {
+
+
+                        targets: [0, 1],
+                        columnControl:
+                        [
+                        {
+                            target: 0,
+                            content: false
+                        },
+                        {
+                            target: 1,
+                            content: false
+                        }
+                        ]
+
+
+                    }
+                ],
+        ordering: {
+            indicators: false
+            },
+            responsive : true,
+            scrollX: true
             });
         });
+             $('#scheduleTable').on('draw.dt', function () {
+            lucide.createIcons();
+        });
+
 
         const routes = {
             Unit: '@Url.Action("Create-unit", "msjadwal")',
-            Infrastruktur: '@Url.Action("Create-infrastruktur", "msjadwal")',
-            Persiapan: '@Url.Action("Create-persiapan", "msjadwal")',
-            Fasum: '@Url.Action("Create-fasum", "msjadwal")',   
-            Fasos: '@Url.Action("Create-fasos", "msjadwal")'    
+            Infrastruktur: '@Url.Action("Create-Nontermin", "msjadwal")',
+            Persiapan: '@Url.Action("Create-Nontermin", "msjadwal")',
+            Fasum: '@Url.Action("Create-Nontermin", "msjadwal")',
+            Fasos: '@Url.Action("Create-Nontermin", "msjadwal")'
         };
 
 
@@ -84,13 +163,14 @@
 
         btn.addEventListener('click', () => toggleMenu());
 
-        menu.addEventListener('click', (e) => {
+              menu.addEventListener('click', (e) => {
             const target = e.target.closest('[data-target]');
             if (!target) return;
-            const key = target.getAttribute('data-target');
-            const url = routes[key];
-            if (url && url !== 'undefined') {
-                window.location.href = url;
+            const key = target.getAttribute('data-target'); // "Unit" | "Infrastruktur" | ...
+            const baseUrl = routes[key];
+            if (baseUrl && baseUrl !== 'undefined') {
+                const sep = baseUrl.includes('?') ? '&' : '?';
+                window.location.href = baseUrl + sep + 'kategori=' + encodeURIComponent(key);
             }
         });
 

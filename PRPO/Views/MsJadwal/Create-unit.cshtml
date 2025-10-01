@@ -1,0 +1,624 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Create";
+}
+
+<main class="mx-auto p-4 md:p-6">
+    <div class="mb-4">
+        <h1 class="text-2xl font-semibold">Master Jadwal</h1>
+        <p class="text-sm text-slate-500">Data Jadwal : Unit</p>
+    </div>
+
+    <form asp-controller="MsJadwal" asp-action="Create-unit" method="post" class="rounded-2xl border bg-white p-4 shadow-sm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Kategori" value="@((string?)ViewBag.Kategori)">
+
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-6">
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">* Nama Proyek</label>
+                <div class="mt-1 rounded-lg border p-2.5 bg-gray-50">@User.FindFirst("NamaProyek")?.Value</div>
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">* Nomor Jadwal</label>
+                <div class="mt-1 rounded-lg border p-2.5 bg-gray-50">Auto Generate</div>
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">* Site Manager</label>
+
+                <div class="flex items-stretch gap-2">
+                    <input type="hidden" id="site_ManagerId" name="SiteManagerId">
+
+                    <!-- input berdiri sendiri -->
+                    <input type="text"
+                           id="site_ManagerInput"
+                           class="w-full rounded-lg border border-gray-300 p-2 text-sm bg-gray-100"
+                           readonly
+                           required
+                           placeholder="Pilih Site Manager" />
+
+                    <!-- tombol cari terpisah di kanan -->
+                    <button type="button"
+                            class="shrink-0 rounded-lg border border-gray-300 px-3 py-2 hover:bg-slate-50"
+                            title="Cari"
+                            onclick="showPersonModal('site_Manager')">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 stroke-slate-600" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">* Tahap</label>
+                <input id="tahap" name="Tahap" type="number" class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500" placeholder="1" />
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">Tanggal Mulai</label>
+                <input id="tglMulai" name="TglMulai" type="date" class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">Tanggal Selesai</label>
+                <input id="tglSelesai" name="TglSelesai" type="date" class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">Jumlah Hari</label>
+                <input id="jumlahHari" name="JumlahHari" type="number" class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500 bg-gray-100" value="0" readonly />
+            </div>
+        </div>
+
+        <hr class="my-5" />
+
+        <div id="terms" class="space-y-6">
+            <div class="term-block rounded-2xl border bg-white p-4 shadow-sm" data-term-index="0">
+                <div class="mb-3 flex items-center justify-between">
+                    <div class="font-medium">Termin <span class="inline-block rounded bg-slate-100 px-2 py-0.5 text-xs">1</span></div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-6">
+                    <div class="space-y-1">
+                        <label class="text-xs font-medium text-slate-600">* Jenis Termin</label>
+                        <select id="TerminId__0" name="Terms[0].TerminId" class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500">
+                            <option value="">-- Pilih Termin --</option>
+                            @if (ViewBag.TerminList != null)
+                            {
+                                foreach (var item in ViewBag.TerminList)
+                                {
+                                    <option value="@item.Id">@item.NamaTermin</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="text-xs font-medium text-slate-600">* Bobot (Max 100)</label>
+                        <input name="Terms[0].Bobot" type="number" class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500" placeholder="0" required />
+                    </div>
+
+                    <div class="space-y-1 md:col-span-2 lg:col-span-2">
+                        <label class="text-xs font-medium text-slate-600">* No RAB</label>
+                        <div class="mt-1 flex rounded-md shadow-sm">
+                            <input type="text" id="NoRAB_Display__0" class="w-full rounded-l-md border border-gray-300 p-2 text-sm bg-gray-50" placeholder="Pilih RAB" readonly />
+                            <input type="hidden" id="NoRAB_Id__0" name="Terms[0].NoRabId" value="">
+                            <button type="button" onclick="openModalrab(0)" class="-ml-px inline-flex items-center justify-center px-3 border border-gray-300 rounded-r-md text-sm bg-gray-50 hover:bg-gray-100">
+                                <svg class="h-5 w-5 text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="items__0" class="mt-6 space-y-4"></div>
+            </div>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <button type="button" id="btnAddTerm" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
+                + Add Term
+            </button>
+            <div class="text-sm font-medium">Total : <span id="totalHari">0</span> Hari</div>
+        </div>
+
+        <div class="mt-6 flex justify-end gap-3">
+            <button type="button" class="rounded-xl bg-slate-200 px-5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-300">Close</button>
+            <button type="submit" class="rounded-xl bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700">Save</button>
+        </div>
+    </form>
+</main>
+
+<div id="personModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50">
+    <div class="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[80vh] overflow-y-auto">
+        <div class="p-4 space-y-4">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="text-lg font-semibold text-gray-800">Pilih Person</h3>
+                <button onclick="hideModal('personModal')" class="text-gray-500 hover:text-gray-700" aria-label="Close">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="mb-4">
+                <input type="text" id="personSearch" placeholder="Cari nama atau jabatan..." class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" onkeyup="searchPerson()">
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jabatan</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="personTableBody" class="bg-white divide-y divide-gray-200">
+                        @if (ViewBag.PersonList != null)
+                        {
+                            foreach (var person in ViewBag.PersonList)
+                            {
+                                <tr class="person-row" data-id="@person.Id" data-nama="@person.Nama" data-jabatan="@person.Jabatan">
+                                    <td class="px-6 py-4 whitespace-nowrap">@person.Nama</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">@person.Jabatan</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <button onclick="selectPerson('@person.Id', '@person.Nama', '@person.Jabatan')" class="px-3 py-1 bg-blue-500 text-white rounded-md hover:bg-blue-600">Pilih</button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="3" class="px-6 py-4 text-sm text-slate-500">Data person tidak tersedia.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="rabModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50">
+    <div class="bg-white rounded-lg shadow-xl w-full max-w-5xl max-h-[85vh] overflow-hidden">
+        <div class="flex items-center justify-between border-b px-4 py-3">
+            <h3 class="text-lg font-semibold">Pilih RAB</h3>
+            <button onclick="closeModalrab()" class="rounded p-1 hover:bg-slate-100" aria-label="Close">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="p-4">
+            <div class="mb-3">
+                <input id="rabSearch" type="text" placeholder="Cari No RAB / Tipe / Kategori / Tahap / Tipe Unit / Uraian..." class="w-full px-3 py-2 border rounded focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <div class="overflow-auto max-h-[60vh]">
+                <table class="min-w-full text-sm">
+                    <thead class="bg-gray-50 text-left">
+                        <tr>
+                            <th class="px-4 py-2">No RAB</th>
+                            <th class="px-4 py-2">Tipe</th>
+                            <th class="px-4 py-2">Kategori</th>
+                            <th class="px-4 py-2">Tahap</th>
+                            <th class="px-4 py-2">Tipe Unit</th>
+                            <th class="px-4 py-2">Total Unit</th>
+                            <th class="px-4 py-2">Uraian</th>
+                            <th class="px-4 py-2">Total Biaya</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rabTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-2 border-t px-4 py-3">
+            <button class="rounded px-3 py-1.5 hover:bg-slate-100" onclick="closeModalrab()">Tutup</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        /* ================= Date Mask dd-MMM-yyyy (display only) ================= */
+        (function(){
+          const MONTHS_ID = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Des'];
+
+          function toDDMMMYYYY(iso){
+            if(!iso) return '';
+            const d = new Date(iso);
+            if(isNaN(d)) return '';
+            const dd = String(d.getDate()).padStart(2,'0');
+            const m  = MONTHS_ID[d.getMonth()];
+            const yy = d.getFullYear();
+            return `${dd}-${m}-${yy}`;
+          }
+
+          function syncDateMask(native){
+            const mask = native?.parentElement?.querySelector('input[data-date-mask]');
+            if (!mask) return;
+            mask.value = toDDMMMYYYY(native.value);
+          }
+
+          function decorateDateInput(native){
+            if (!native || native.dataset.decorated === '1') return;
+            native.dataset.decorated = '1';
+
+            // bungkus input date agar bisa ditimpa tampilan teks
+            const wrapper = document.createElement('div');
+            wrapper.className = 'relative';
+            native.parentNode.insertBefore(wrapper, native);
+            wrapper.appendChild(native);
+
+            // input topeng (tidak ikut submit)
+            const mask = document.createElement('input');
+            mask.type = 'text';
+            mask.readOnly = true;
+            mask.setAttribute('data-date-mask','1');
+            mask.className = 'absolute inset-0 w-full h-full px-3 py-2 text-sm bg-transparent border-0 focus:ring-0 pointer-events-none';
+            wrapper.appendChild(mask);
+
+            // sembunyikan teks asli; tetap gunakan datepicker native
+            native.style.color = 'transparent';
+            native.style.caretColor = 'transparent';
+
+            native.addEventListener('change', () => syncDateMask(native));
+            native.addEventListener('input',  () => syncDateMask(native));
+
+            // klik area wrapper buka datepicker
+            wrapper.addEventListener('click', () => {
+              if (typeof native.showPicker === 'function') native.showPicker();
+              else native.focus();
+            });
+
+            // inisialisasi tampilan
+            syncDateMask(native);
+          }
+
+          // dekorasi massal (termasuk elemen yang ditambah dinamis)
+          window.decorateAllDates = function(root){
+            (root || document).querySelectorAll('input[type="date"]:not([data-decorated="1"])')
+              .forEach(decorateDateInput);
+          };
+
+          // ekspor supaya bisa dipanggil setelah ubah value via script
+          window.syncDateMask = syncDateMask;
+        })();
+
+        /* ================= Util ================= */
+        function safeAddEvent(el, ev, fn){ if (el) el.addEventListener(ev, fn); }
+
+        /* ================= Person Modal ================= */
+        var personModal = document.getElementById('personModal');
+        var currentPersonField = '';
+
+        function showPersonModal(field) {
+          currentPersonField = field || '';
+          if (personModal) { personModal.classList.remove('hidden'); personModal.classList.add('flex'); }
+        }
+        function hideModal(id) {
+          var el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        }
+        function selectPerson(id, nama, jabatan) {
+          if (currentPersonField === 'site_Manager') {
+            var inputText = document.getElementById('site_ManagerInput');
+            var inputId   = document.getElementById('site_ManagerId');
+            if (inputText) inputText.value = nama + (jabatan ? ' (' + jabatan + ')' : '');
+            if (inputId)   inputId.value   = id;
+          }
+          if (personModal) personModal.classList.add('hidden');
+        }
+        function searchPerson() {
+          var input = document.getElementById('personSearch');
+          var body  = document.getElementById('personTableBody');
+          if (!input || !body) return;
+          var term = (input.value || '').toLowerCase();
+          var rows = body.getElementsByClassName('person-row');
+          for (var i = 0; i < rows.length; i++) {
+            var nama    = rows[i].getAttribute('data-nama')    || '';
+            var jabatan = rows[i].getAttribute('data-jabatan') || '';
+            rows[i].style.display = (nama.toLowerCase().indexOf(term) >= 0 || jabatan.toLowerCase().indexOf(term) >= 0) ? '' : 'none';
+          }
+        }
+
+        /* ================= Global Days ================= */
+        function calcInclusiveDays(startStr, endStr) {
+          if (!startStr || !endStr) return null;
+          const s = new Date(startStr), e = new Date(endStr);
+          const ms = e - s; if (isNaN(ms)) return null;
+          const days = Math.floor(ms / 86400000) + 1;
+          return days >= 1 ? days : 1;
+        }
+        function hitungHari() {
+          const mulai = document.getElementById('tglMulai')?.value || '';
+          const selesai = document.getElementById('tglSelesai')?.value || '';
+          const jumlahHariInput = document.getElementById('jumlahHari');
+          const val = calcInclusiveDays(mulai, selesai);
+          if (jumlahHariInput) jumlahHariInput.value = val ?? 0;
+        }
+        // bind + sinkron mask
+        safeAddEvent(document.getElementById('tglMulai'), 'change', function(){
+          hitungHari();
+          syncDateMask(this);
+        });
+        safeAddEvent(document.getElementById('tglSelesai'), 'change', function(){
+          hitungHari();
+          syncDateMask(this);
+        });
+
+        /* ================= Templates ================= */
+        function itemRowTpl({ term, index, labelNo, nama = '', hari = 1, start = '', end = '', rabDetailId = '' }) {
+          return `
+          <div class="rounded-xl border p-3 row-item" data-index="${index}" data-term="${term}">
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-3 lg:grid-cols-6">
+              <input type="hidden" name="Terms[${term}].Items[${index}].RabDetailId" value="${rabDetailId}">
+              <div class="space-y-1 lg:col-span-2">
+                <label class="text-xs font-medium text-slate-600">* Item Pekerjaan ${labelNo}</label>
+                <!-- mirror hidden agar terkirim -->
+                <input type="hidden" name="Terms[${term}].Items[${index}].Nama" value="${nama}">
+                <input type="text" class="w-full rounded-lg border p-2 text-sm bg-gray-100 text-slate-700" value="${nama}" disabled>
+              </div>
+              <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">* Hari</label>
+                <input data-hari name="Terms[${term}].Items[${index}].Hari" type="number" min="1"
+                       class="w-full rounded-lg border p-2 text-sm bg-gray-100 text-slate-700"
+                       value="${hari}" readonly>
+              </div>
+              <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">* Tanggal Mulai</label>
+                <input name="Terms[${term}].Items[${index}].StartDate" data-start type="date"
+                       class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500"
+                       value="${start}">
+              </div>
+              <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">* Tanggal Selesai</label>
+                <input name="Terms[${term}].Items[${index}].EndDate" data-end type="date"
+                       class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500"
+                       value="${end}">
+              </div>
+            </div>
+          </div>`;
+        }
+
+        function termBlockTpl(termIdx) {
+          return `
+          <div class="term-block rounded-2xl border bg-white p-4 shadow-sm" data-term-index="${termIdx}">
+            <div class="mb-3 flex items-center justify-between">
+              <div class="font-medium">Termin <span class="inline-block rounded bg-slate-100 px-2 py-0.5 text-xs">${termIdx + 1}</span></div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-6">
+              <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">* Jenis Termin</label>
+                <select id="TerminId__${termIdx}" name="Terms[${termIdx}].TerminId" class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500"></select>
+              </div>
+
+              <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">* Bobot (Max 100)</label>
+                <input name="Terms[${termIdx}].Bobot" type="number" class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500" placeholder="0" />
+              </div>
+
+              <div class="space-y-1 md:col-span-2 lg:col-span-2">
+                <label class="text-xs font-medium text-slate-600">* No RAB</label>
+                <div class="mt-1 flex rounded-md shadow-sm">
+                  <input type="text" id="NoRAB_Display__${termIdx}" class="w-full rounded-l-md border border-gray-300 p-2 text-sm bg-gray-50" placeholder="Pilih RAB" readonly />
+                  <input type="hidden" id="NoRAB_Id__${termIdx}" name="Terms[${termIdx}].NoRabId" value="">
+                  <button type="button" onclick="openModalrab(${termIdx})" class="-ml-px inline-flex items-center justify-center px-3 border border-gray-300 rounded-r-md text-sm bg-gray-50 hover:bg-gray-100">
+                    <svg class="h-5 w-5 text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="items__${termIdx}" class="mt-6 space-y-4"></div>
+          </div>`;
+        }
+
+        /* ================= Recalc & Global Sync ================= */
+        function syncRowDays(rowEl) {
+          const startEl = rowEl.querySelector('[data-start]');
+          const endEl   = rowEl.querySelector('[data-end]');
+          const hariEl  = rowEl.querySelector('[data-hari]');
+          if (!startEl || !endEl || !hariEl) return;
+          const val = calcInclusiveDays(startEl.value, endEl.value);
+          if (val !== null) hariEl.value = val;
+        }
+
+        function recalcTotalHari() {
+          const totalSpan = document.getElementById('totalHari');
+          const hariInputs = document.querySelectorAll('#terms [data-hari]');
+          let total = 0;
+          hariInputs.forEach(el => { const v = parseInt(el.value, 10); if (!isNaN(v) && v > 0) total += v; });
+          if (totalSpan) totalSpan.textContent = total;
+        }
+
+        // set MIN(start) dan MAX(end) ke global lalu sinkron mask
+        function updateGlobalDatesFromRows() {
+          const rows = Array.from(document.querySelectorAll('#terms .row-item'));
+          const startTop = document.getElementById('tglMulai');
+          const endTop   = document.getElementById('tglSelesai');
+          if (!startTop || !endTop) { hitungHari(); return; }
+
+          let minStartTime = Infinity, minStartStr = '';
+          let maxEndTime   = -Infinity, maxEndStr = '';
+
+          rows.forEach(r => {
+            const s = r.querySelector('[data-start]')?.value || '';
+            const e = r.querySelector('[data-end]')?.value || '';
+
+            if (s) {
+              const ts = Date.parse(s);
+              if (!Number.isNaN(ts) && ts < minStartTime) { minStartTime = ts; minStartStr = s; }
+            }
+            if (e) {
+              const te = Date.parse(e);
+              if (!Number.isNaN(te) && te > maxEndTime) { maxEndTime = te; maxEndStr = e; }
+            }
+          });
+
+          if (isFinite(minStartTime)) startTop.value = minStartStr;
+          if (isFinite(maxEndTime))   endTop.value   = maxEndStr;
+          hitungHari();
+          // sinkron tampilan mask
+          syncDateMask(startTop);
+          syncDateMask(endTop);
+        }
+
+        // Triggers untuk perubahan baris
+        document.addEventListener('change', function (e) {
+          if (e.target && (e.target.matches('#terms .row-item [data-start]') || e.target.matches('#terms .row-item [data-end]'))) {
+            const row = e.target.closest('.row-item');
+            if (row) { syncRowDays(row); recalcTotalHari(); updateGlobalDatesFromRows(); }
+          }
+        });
+        document.addEventListener('input', function (e) {
+          if (e.target && e.target.matches('#terms [data-hari]')) { recalcTotalHari(); }
+        });
+
+        // Add Term
+        safeAddEvent(document.getElementById('btnAddTerm'), 'click', function () {
+          const terms = document.getElementById('terms');
+          const nextIdx = document.querySelectorAll('#terms .term-block').length; // 0-based
+          terms.insertAdjacentHTML('beforeend', termBlockTpl(nextIdx));
+
+          const baseSelect = document.getElementById('TerminId__0');
+          const newSelect  = document.getElementById(`TerminId__${nextIdx}`);
+          if (baseSelect && newSelect) newSelect.innerHTML = baseSelect.innerHTML;
+
+          // hias input date pada blok term yang baru
+          decorateAllDates(terms.lastElementChild);
+        });
+
+        /* ================= RAB Modal (Unit) ================= */
+        (function () {
+          var rabModal     = document.getElementById('rabModal');
+          var rabTableBody = document.getElementById('rabTableBody');
+          var rabSearch    = document.getElementById('rabSearch');
+          var currentTermIdx = 0;
+
+          var RAB_ENDPOINT     = '@Url.Action("GetDatarabBiayaOperasional", "MsJadwal")';
+          var RAB_SPK_ENDPOINT = '@Url.Action("GetRabSpkItems", "MsJadwal")';
+
+          var cachedRabs = [];
+
+          function formatCurrency(amount) { try { return new Intl.NumberFormat('id-ID').format(amount || 0); } catch (e) { return amount; } }
+          function debounce(fn, delay) { var t; return function(){ clearTimeout(t); var a=arguments,c=this; t=setTimeout(function(){fn.apply(c,a)}, delay||300); }; }
+
+          window.openModalrab = function (termIdx) {
+            currentTermIdx = typeof termIdx === 'number' ? termIdx : 0;
+            if (!rabModal) return;
+            rabModal.classList.remove('hidden'); rabModal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+            if (!cachedRabs.length) fetchRabs(); else renderRabRows(cachedRabs);
+          };
+          window.closeModalrab = function () {
+            if (!rabModal) return;
+            rabModal.classList.add('hidden'); rabModal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+          };
+          if (rabModal) {
+            rabModal.addEventListener('click', function (e) { if (e.target === rabModal) window.closeModalrab(); });
+          }
+          document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && rabModal && !rabModal.classList.contains('hidden')) window.closeModalrab(); });
+
+          function fetchRabs() {
+            fetch(RAB_ENDPOINT)
+              .then(r => r.json())
+              .then(json => { cachedRabs = (json && json.data) ? json.data : []; renderRabRows(cachedRabs); })
+              .catch(err => {
+                console.error('Error fetching RABs:', err);
+                if (rabTableBody) rabTableBody.innerHTML = '<tr><td colspan="8" class="px-4 py-3 text-sm text-red-600">Gagal memuat data RAB.</td></tr>';
+              });
+          }
+          function get(r, pascal, camel) { return r?.[camel] ?? r?.[pascal]; }
+          function renderRabRows(list) {
+            if (!rabTableBody) return;
+            rabTableBody.innerHTML = '';
+            if (!list.length) { rabTableBody.innerHTML = '<tr><td colspan="8" class="px-4 py-3 text-sm text-slate-500">Tidak ada data.</td></tr>'; return; }
+            list.forEach(rab => {
+              var tr = document.createElement('tr');
+              tr.className = 'hover:bg-blue-50 cursor-pointer';
+              tr.innerHTML =
+                '<td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">' + (get(rab,'NoRAB','noRAB') ?? '-') + '</td>' +
+                '<td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">' + (get(rab,'Tipe','tipe') ?? '-') + '</td>' +
+                '<td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">' + (get(rab,'Kategori','kategori') ?? '-') + '</td>' +
+                '<td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">' + (get(rab,'Tahap','tahap') ?? '-') + '</td>' +
+                '<td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">' + (get(rab,'TipeUnit','tipeUnit') ?? '-') + '</td>' +
+                '<td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">' + (get(rab,'Total_Unit','total_Unit') ?? '-') + '</td>' +
+                '<td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">' + (get(rab,'UraianPekerjaan','uraianPekerjaan') ?? '-') + '</td>' +
+                '<td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">' + formatCurrency(get(rab,'TotalBiayaActual','totalBiayaActual')) + '</td>';
+              tr._rab = rab;
+              tr.addEventListener('click', function () { handleRabSelection(this._rab); });
+              rabTableBody.appendChild(tr);
+            });
+          }
+
+          function handleRabSelection(rab) {
+            var idVal     = get(rab,'Id','id') ?? '';
+            var noRABVal  = get(rab,'NoRAB','noRAB') ?? '';
+
+            var noRabIdEl      = document.getElementById('NoRAB_Id__' + currentTermIdx);
+            var noRabDisplayEl = document.getElementById('NoRAB_Display__' + currentTermIdx);
+            if (noRabIdEl)      noRabIdEl.value      = idVal;
+            if (noRabDisplayEl) noRabDisplayEl.value = noRABVal;
+
+            if (idVal) {
+              fetch(RAB_SPK_ENDPOINT + '/' + idVal)
+                .then(r => r.json())
+                .then(res => {
+                  renderSpkItemsForTerm(res?.data || [], currentTermIdx);
+                  recalcTotalHari();
+                  updateGlobalDatesFromRows();
+                })
+                .catch(err => console.error('Error fetching SPK items:', err));
+            }
+            window.closeModalrab();
+          }
+
+          function renderSpkItemsForTerm(items, termIdx) {
+            const container = document.getElementById('items__' + termIdx);
+            if (!container) return;
+            container.innerHTML = '';
+            if (!items || !items.length) { container.innerHTML = '<div class="text-sm text-slate-500">Tidak ada item SPK pada RAB ini.</div>'; return; }
+            items.forEach((it, i) => {
+              const nm  = (it.Nama ?? it.nama ?? '').toString();
+              const rid = (it.Id   ?? it.id   ?? '').toString(); // sesuaikan jika API kirim RabDetailId
+              container.insertAdjacentHTML('beforeend', itemRowTpl({
+                term: termIdx, index: i, labelNo: i + 1, nama: nm, hari: 1, start: '', end: '', rabDetailId: rid
+              }));
+            });
+            // hias input date pada daftar item yang baru terpasang
+            decorateAllDates(container);
+          }
+
+          function clientSearch() {
+            var term = (rabSearch.value || '').toLowerCase();
+            if (!term) { renderRabRows(cachedRabs); return; }
+            var filtered = cachedRabs.filter(r => {
+              const val = k => (r?.[k] ?? r?.[k.charAt(0).toLowerCase()+k.slice(1)] ?? '').toString().toLowerCase();
+              return (
+                val('NoRAB').includes(term) ||
+                val('Tipe').includes(term) ||
+                val('Kategori').includes(term) ||
+                val('Tahap').includes(term) ||
+                val('TipeUnit').includes(term) ||
+                val('Total_Unit').includes(term) ||
+                val('UraianPekerjaan').includes(term)
+              );
+            });
+            renderRabRows(filtered);
+          }
+          safeAddEvent(rabSearch, 'input', debounce(clientSearch, 200));
+        })();
+
+        /* ================= Init ================= */
+        document.addEventListener('DOMContentLoaded', function () {
+          // hias semua input date awal (tglMulai, tglSelesai, dan yang ada di DOM)
+          decorateAllDates(document);
+        });
+    </script>
+}
+

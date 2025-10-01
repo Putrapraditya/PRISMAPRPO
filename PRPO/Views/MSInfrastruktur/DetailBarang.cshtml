@@ -83,6 +83,7 @@
                 dt = new DataTable('#historyTable', {
                     ajax: { url: ajaxUrl, dataSrc: 'data' },
                     processing: true,
+                    scrollX: true,
                     columns: [
           { data: null, render: (d, t, r, m) => m.row + 1 },
                         { data: 'tanggalStok'},
@@ -98,7 +99,7 @@
                         { data: 'stokSaatIni', className: 'text-right' },
                         { data: 'penerima', defaultContent: '-' },
                         { data: 'pemakai', defaultContent: '-' },
-                        { data: 'waktuPerubahan', render: d => d ? new Date(d).toLocaleString() : '-' }
+                        { data: 'waktuPerubahan'}
                     ],
                    
                 });

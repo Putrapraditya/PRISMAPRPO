@@ -1,0 +1,836 @@
+﻿@model PRPO.Controllers.SPKController.SPKCreateViewModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Pengajuan SPK";
+}
+
+<div>
+    <div class="mb-4">
+        <h1 class="text-2xl font-semibold">Pengajuan SPK</h1>
+        <p class="text-sm text-slate-500">Tambah Pengajuan SPK</p>
+       
+    </div>
+
+    <form asp-action="Create" asp-controller="SPK" method="post" enctype="multipart/form-data" id="form-spk" class="rounded-2xl border bg-white p-4 shadow-sm" autocomplete="off">
+        @Html.AntiForgeryToken()
+
+        <!-- Hidden untuk serialize Target Unit -->
+        <input type="hidden" id="TargetUnitsJson" name="TargetUnitsJson" />
+        <!-- Hidden untuk waktu upload bukti (diisi dari modal) -->
+        <input asp-for="BuktiUploadTime" id="buktiUploadTime" type="hidden" />
+
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <!-- ========= GRID KIRI: Informasi Umum ========= -->
+            <section class="rounded-xl border border-slate-200 p-4">
+                <h3 class="mb-3 text-sm font-semibold text-slate-700">Informasi Umum</h3>
+
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <!-- Row 1 -->
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-slate-600">No SPK</label>
+                        <input asp-for="NoSpk" class="w-full rounded-lg border-slate-200 bg-slate-100 text-slate-500" placeholder="Auto Generate" disabled />
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Pengajuan SPK<span class="text-rose-600">*</span></label>
+                        <select asp-for="PengajuanSpk" id="pengajuan" class="w-full rounded-lg border-slate-200" required>
+                            <option value="">Pilih</option>
+                            <option value="unit" selected>Unit</option>
+                            <option value="persiapan">Persiapan</option>
+                            <option value="fasilitasumum">Fasilitas Umum</option>
+                            <option value="fasilitassosial">Fasilitas Sosial</option>
+                            <option value="operasional">Operasional</option>
+                        </select>
+                        <span asp-validation-for="PengajuanSpk" class="text-xs text-rose-600"></span>
+                    </div>
+
+                    <!-- Row 2 -->
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Tanggal SPK<span class="text-rose-600">*</span></label>
+                        <input asp-for="TanggalSpk" type="date" id="tglSpk" class="w-full rounded-lg border-slate-200" required />
+                        <span asp-validation-for="TanggalSpk" class="text-xs text-rose-600"></span>
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Pilih Jadwal</label>
+                        <div class="flex gap-2">
+                            <input asp-for="KodeJadwal" id="jadwal" type="text" placeholder="Klik Lookup" class="w-full rounded-lg border-slate-200 bg-slate-50" readonly />
+                            <button type="button" id="btnLookupJadwal" class="inline-flex items-center rounded-lg border border-slate-200 px-2.5 py-2 text-sm hover:bg-slate-50"><i data-lucide="search"></i></button>
+                        </div>
+                        <input asp-for="JadwalId" type="hidden" id="jadwalId" />
+                        <p class="mt-1 text-[11px] text-slate-400">Memilih jadwal akan mengisi tanggal & Site Manager (hanya untuk <em>Unit</em>).</p>
+                    </div>
+
+                    <!-- Row 3 -->
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Site Manager<span class="text-rose-600">*</span></label>
+                        <input asp-for="SiteManager" id="siteManager" class="w-full rounded-lg border-slate-200" required />
+                        <span asp-validation-for="SiteManager" class="text-xs text-rose-600"></span>
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Kontraktor<span class="text-rose-600">*</span></label>
+                        <input asp-for="Kontraktor" id="kontraktor" class="w-full rounded-lg border-slate-200" required />
+                        <span asp-validation-for="Kontraktor" class="text-xs text-rose-600"></span>
+                    </div>
+
+                    <!-- Row 4 -->
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Tanggal Mulai</label>
+                        <input asp-for="TanggalMulai" type="date" id="tglMulai" class="w-full rounded-lg border-slate-200" />
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Tanggal Selesai</label>
+                        <input asp-for="TanggalSelesai" type="date" id="tglSelesai" class="w-full rounded-lg border-slate-200" />
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========= GRID KANAN: Rincian Pekerjaan ========= -->
+            <section class="rounded-xl border border-slate-200 p-4 col-span-2">
+                <h3 class="mb-3 text-sm font-semibold text-slate-700">Rincian Pekerjaan</h3>
+
+                <!-- Row 1 -->
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
+                    <div class="md:col-span-1">
+                        <label class="mb-1 block text-xs font-medium text-slate-600">RAB<span class="text-rose-600">*</span></label>
+                        <div class="flex gap-2">
+                            <input asp-for="RAB" id="rabNo" class="w-full rounded-lg border-slate-200 bg-slate-50" placeholder="Pilih RAB" readonly required />
+                            <button type="button" id="btnLookupRAB" class="rounded-lg border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50 opacity-60 cursor-not-allowed" disabled><i data-lucide="search"></i></button>
+                        </div>
+                        <input asp-for="RabId" type="hidden" id="rabId" />
+                    </div>
+                    <div class="md:col-span-1">
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Jenis Pekerjaan<span class="text-rose-600">*</span></label>
+                        <select asp-for="JenisPekerjaan" id="jenisPekerjaan" class="w-full rounded-lg border-slate-200" required>
+                            <option value="">Pilih</option>
+                        </select>
+                        <span asp-validation-for="JenisPekerjaan" class="text-xs text-rose-600"></span>
+                    </div>
+                    <div class="md:col-span-1">
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Kuantitas<span class="text-rose-600">*</span></label>
+                        <input asp-for="Kuantitas" id="qty" type="number" step="0.01" min="0" class="w-full rounded-lg border-slate-200" required />
+                        <span asp-validation-for="Kuantitas" class="text-xs text-rose-600"></span>
+                    </div>
+                    <div class="md:col-span-1">
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Satuan<span class="text-rose-600">*</span></label>
+                        <input asp-for="Satuan" id="satuan" class="w-full rounded-lg border-slate-200" required />
+                        <span asp-validation-for="Satuan" class="text-xs text-rose-600"></span>
+                    </div>
+                </div>
+
+                <!-- Row 2 -->
+                <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-4">
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Tahap</label>
+                        <input asp-for="Tahap" id="tahap" type="number" min="1" class="w-full rounded-lg border-slate-200" />
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Harga Satuan (Rp)<span class="text-rose-600">*</span></label>
+                        <!-- View (formatted) -->
+                        <input id="hargaSatuan" type="text" class="w-full rounded-lg border-slate-200" placeholder="0" inputmode="numeric" />
+                        <!-- Hidden (raw) bound -->
+                        <input asp-for="HargaSatuan" id="hargaSatuanRaw" type="hidden" />
+                        <span asp-validation-for="HargaSatuan" class="text-xs text-rose-600"></span>
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Total Harga (Rp)</label>
+                        <!-- view only + hidden -->
+                        <input id="totalHargaView" class="w-full rounded-lg border-slate-200 bg-slate-100 text-slate-600" readonly />
+                        <input asp-for="TotalHarga" id="totalHargaRaw" type="hidden" />
+                    </div>
+                    <div></div>
+                </div>
+
+                <!-- Row 3: Upload -->
+                <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Upload Mapping (SVG)</label>
+                        <input asp-for="MappingSvg" type="file" accept=".svg,image/svg+xml" class="w-full rounded-lg border-slate-200 file:cursor-pointer file:rounded-lg file:border-0 file:bg-slate-800 file:px-3 file:py-2 file:text-white" />
+                        <small class="text-[11px] text-slate-400">Maks 5 MB. Hanya .svg</small>
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Bukti Selesai</label>
+                        <button type="button" id="btnOpenBukti" class="inline-flex items-center rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">
+                            + Upload Bukti Selesai
+                        </button>
+                        <div id="buktiSummary" class="mt-2 text-xs text-slate-500"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========= TARGET UNIT (hanya untuk Pengajuan = Unit) ========= -->
+        <section id="sectionBlockUnit" class="mt-6 rounded-xl border border-slate-200 p-3">
+            <h3 class="mb-3 text-sm font-semibold text-slate-700">Target Unit</h3>
+
+            <div class="grid grid-cols-1 items-end gap-3 md:grid-cols-4">
+                <div>
+                    <label class="mb-1 block text-xs font-medium text-slate-600">Block</label>
+                    <div class="flex items-center gap-2">
+                        <select id="ddlBlockList" class="w-full rounded-lg border-slate-200">
+                            <option value="">Pilih</option>
+                        </select>
+                        <button type="button" id="btnAddBlock" class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 px-3">Tambah</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="mb-1 block text-xs font-medium text-slate-600">Unit</label>
+                    <div class="flex items-center gap-2">
+                        <select id="ddlUnitList" class="w-full rounded-lg border-slate-200">
+                            <option value="">Pilih</option>
+                        </select>
+                        <button type="button" id="btnAddUnit" class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 px-3">Tambah</button>
+                    </div>
+                </div>
+                <div class="md:col-span-2">
+                    <button id="btnAddTargetRow" type="button" class="inline-flex w-full items-center justify-center rounded-xl bg-slate-800 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-900">
+                        + Tambah ke Daftar
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-4 overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200">
+                    <thead class="bg-slate-50">
+                        <tr class="text-left text-xs font-semibold text-slate-600">
+                            <th class="px-3 py-2">No</th>
+                            <th class="px-3 py-2">Blok</th>
+                            <th class="px-3 py-2">Unit</th>
+                            <th class="px-3 py-2">Kuantitas</th>
+                            <th class="px-3 py-2">Satuan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-list" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="mt-6 flex items-center justify-end gap-2">
+            <a asp-action="Index" asp-controller="SPK" class="inline-flex items-center rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Close</a>
+            <button type="submit" class="inline-flex items-center rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">Save</button>
+        </div>
+
+        <!-- ===== Modal Upload Bukti Selesai ===== -->
+        <div id="modal-bukti" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40" style="display:none">
+            <div class="mx-4 w-full max-w-lg rounded-2xl bg-white shadow-xl">
+                <div class="flex items-center justify-between border-b px-4 py-3">
+                    <h3 class="text-base font-semibold">Upload Bukti Selesai</h3>
+                    <button type="button" id="btnBuktiClose" class="rounded p-2 hover:bg-slate-100">&times;</button>
+                </div>
+
+                <div class="space-y-3 p-4">
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Keterangan</label>
+                        <textarea asp-for="BuktiKeterangan" id="buktiKet" rows="3" class="w-full rounded-lg border-slate-200" placeholder="Tulis keterangan singkat"></textarea>
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-slate-600">File Bukti (Gambar)</label>
+                        <input asp-for="BuktiSelesai" id="buktiFile" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="w-full rounded-lg border-slate-200 file:cursor-pointer file:rounded-lg file:border-0 file:bg-slate-800 file:px-3 file:py-2 file:text-white" />
+                        <small class="text-[11px] text-slate-400">Maks 10 MB. Format: JPG, PNG, WebP.</small>
+                        <div id="buktiErr" class="mt-1 hidden text-xs text-rose-600"></div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 border-t px-4 py-3">
+                    <button type="button" id="btnBuktiCancel" class="rounded-lg border px-3 py-2 text-sm hover:bg-slate-50">Batal</button>
+                    <button type="button" id="btnBuktiSave" class="rounded-lg bg-slate-800 px-3 py-2 text-sm font-medium text-white hover:bg-slate-900">Simpan Bukti</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========= Modal Lookup Jadwal ========= -->
+        <div id="modal-jadwal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/30" style="display:none">
+            <div class="mx-auto mt-16 w-[95%] max-w-4xl">
+                <div class="rounded-2xl bg-white shadow-xl">
+                    <div class="flex items-center justify-between border-b px-4 py-3">
+                        <h3 class="text-base font-semibold">Lookup Master Jadwal</h3>
+                        <button type="button" id="btnCloseModalJadwal" class="rounded-lg p-2 hover:bg-slate-100">&times;</button>
+                    </div>
+                    <div class="p-4">
+                        <div class="mb-3 flex items-center gap-2">
+                            <input id="lookup-search" type="text" placeholder="Cari nomor jadwal / site manager / uraian" class="w-full rounded-lg border-slate-200" />
+                            <button id="btnSearchLookup" class="rounded-lg bg-slate-800 px-3 py-2 text-sm font-medium text-white hover:bg-slate-900">Cari</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-slate-200">
+                                <thead class="bg-slate-50">
+                                    <tr class="text-left text-xs font-semibold text-slate-600">
+                                        <th class="px-3 py-2">Nomor Jadwal</th>
+                                        <th class="px-3 py-2">Uraian</th>
+                                        <th class="px-3 py-2">Site Manager</th>
+                                        <th class="px-3 py-2">Mulai</th>
+                                        <th class="px-3 py-2">Selesai</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-lookup" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                        <p class="mt-2 text-[11px] text-slate-400">Klik baris untuk memilih jadwal.</p>
+                    </div>
+                    <div class="flex justify-end gap-2 border-t px-4 py-3">
+                        <button type="button" id="btnCloseModalJadwal2" class="rounded-lg border px-3 py-2 text-sm hover:bg-slate-50">Tutup</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========= Modal Lookup RAB ========= -->
+        <div id="modal-rab" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/30" style="display:none">
+            <div class="mx-auto mt-16 w-[95%] max-w-3xl">
+                <div class="rounded-2xl bg-white shadow-xl">
+                    <div class="flex items-center justify-between border-b px-4 py-3">
+                        <h3 class="text-base font-semibold">Lookup RAB</h3>
+                        <button type="button" id="btnCloseModalRAB" class="rounded-lg p-2 hover:bg-slate-100">&times;</button>
+                    </div>
+                    <div class="p-4">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-slate-200">
+                                <thead class="bg-slate-50">
+                                    <tr class="text-left text-xs font-semibold text-slate-600">
+                                        <th class="px-3 py-2">No. RAB</th>
+                                        <th class="px-3 py-2">Tahap</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-rab" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                        <p class="mt-2 text-[11px] text-slate-400">Klik baris untuk memilih RAB.</p>
+                    </div>
+                    <div class="flex justify-end gap-2 border-t px-4 py-3">
+                        <button type="button" id="btnCloseModalRAB2" class="rounded-lg border px-3 py-2 text-sm hover:bg-slate-50">Tutup</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========= Modal Tambah Block ========= -->
+        <div id="modal-add-block" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/30" style="display:none">
+            <div class="mx-auto mt-24 w-[95%] max-w-md">
+                <div class="rounded-2xl bg-white shadow-xl">
+                    <div class="flex items-center justify-between border-b px-4 py-3">
+                        <h3 class="text-base font-semibold">Tambah Block</h3>
+                        <button type="button" id="btnCloseAddBlock" class="rounded-lg p-2 hover:bg-slate-100">&times;</button>
+                    </div>
+                    <div class="p-4">
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Nama Block</label>
+                        <input type="text" id="inputBlockName" class="w-full rounded-lg border-slate-200" placeholder="Misal: AA, BB, CC" />
+                    </div>
+                    <div class="flex justify-end gap-2 border-t px-4 py-3">
+                        <button type="button" id="btnCancelAddBlock" class="rounded-lg border px-3 py-2 text-sm hover:bg-slate-50">Batal</button>
+                        <button type="button" id="btnSaveAddBlock" class="rounded-lg bg-slate-800 px-3 py-2 text-sm font-medium text-white hover:bg-slate-900">Simpan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========= Modal Tambah Unit ========= -->
+        <div id="modal-add-unit" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/30" style="display:none">
+            <div class="mx-auto mt-24 w-[95%] max-w-md">
+                <div class="rounded-2xl bg-white shadow-xl">
+                    <div class="flex items-center justify-between border-b px-4 py-3">
+                        <h3 class="text-base font-semibold">Tambah Unit</h3>
+                        <button type="button" id="btnCloseAddUnit" class="rounded-lg p-2 hover:bg-slate-100">&times;</button>
+                    </div>
+                    <div class="p-4">
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Nama/No Unit</label>
+                        <input type="text" id="inputUnitName" class="w-full rounded-lg border-slate-200" placeholder="Misal: 1, 2, 101" />
+                    </div>
+                    <div class="flex justify-end gap-2 border-t px-4 py-3">
+                        <button type="button" id="btnCancelAddUnit" class="rounded-lg border px-3 py-2 text-sm hover:bg-slate-50">Batal</button>
+                        <button type="button" id="btnSaveAddUnit" class="rounded-lg bg-slate-800 px-3 py-2 text-sm font-medium text-white hover:bg-slate-900">Simpan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+
+
+@section Scripts {
+  <script>
+document.addEventListener('DOMContentLoaded', function () {
+  // ====== COMMON REFS ======
+  const pengajuanSel   = document.getElementById('pengajuan');
+  const siteManagerEl  = document.getElementById('siteManager');
+  const qtyEl          = document.getElementById('qty');
+  const satuanEl       = document.getElementById('satuan');
+  const tahapEl        = document.getElementById('tahap');
+  const hargaViewEl    = document.getElementById('hargaSatuan');
+  const hargaRawEl     = document.getElementById('hargaSatuanRaw');
+  const totalViewEl    = document.getElementById('totalHargaView');
+  const totalRawEl     = document.getElementById('totalHargaRaw');
+  const sectionBlockUnit = document.getElementById('sectionBlockUnit');
+  const tokenEl        = document.querySelector('input[name="__RequestVerificationToken"]');
+
+  // ====== JADWAL MODAL ======
+  const modalJadwal = document.getElementById('modal-jadwal');
+  const btnLookupJ  = document.getElementById('btnLookupJadwal');
+  const btnCloseJ1  = document.getElementById('btnCloseModalJadwal');
+  const btnCloseJ2  = document.getElementById('btnCloseModalJadwal2');
+  const tbodyLookup = document.getElementById('tbody-lookup');
+  const inputSearch = document.getElementById('lookup-search');
+  const btnSearch   = document.getElementById('btnSearchLookup');
+
+  // ====== RAB MODAL ======
+  const modalRAB   = document.getElementById('modal-rab');
+  const btnLookupR = document.getElementById('btnLookupRAB');
+  const btnCloseR1 = document.getElementById('btnCloseModalRAB');
+  const btnCloseR2 = document.getElementById('btnCloseModalRAB2');
+  const tbodyRAB   = document.getElementById('tbody-rab');
+
+  // ====== TARGET UNIT ======
+  const ddlBlock = document.getElementById('ddlBlockList');
+  const ddlUnit  = document.getElementById('ddlUnitList');
+  const btnAddBlock = document.getElementById('btnAddBlock');
+  const btnAddUnit  = document.getElementById('btnAddUnit');
+  const btnAddTargetRow = document.getElementById('btnAddTargetRow');
+  const tbodyTarget = document.getElementById('tbody-list');
+
+  // ====== ADD BLOCK MODAL ======
+  const modalAddBlock = document.getElementById('modal-add-block');
+  const inputBlockName = document.getElementById('inputBlockName');
+  const btnCloseAddBlock = document.getElementById('btnCloseAddBlock');
+  const btnCancelAddBlock = document.getElementById('btnCancelAddBlock');
+  const btnSaveAddBlock = document.getElementById('btnSaveAddBlock');
+
+  // ====== ADD UNIT MODAL ======
+  const modalAddUnit = document.getElementById('modal-add-unit');
+  const inputUnitName = document.getElementById('inputUnitName');
+  const btnCloseAddUnit = document.getElementById('btnCloseAddUnit');
+  const btnCancelAddUnit = document.getElementById('btnCancelAddUnit');
+  const btnSaveAddUnit = document.getElementById('btnSaveAddUnit');
+
+  // ====== BUKTI MODAL ======
+  const modalBukti   = document.getElementById('modal-bukti');
+  const btnOpenBukti = document.getElementById('btnOpenBukti');
+  const btnBuktiClose= document.getElementById('btnBuktiClose');
+  const btnBuktiCancel= document.getElementById('btnBuktiCancel');
+  const btnBuktiSave = document.getElementById('btnBuktiSave');
+  const buktiFile    = document.getElementById('buktiFile');
+  const buktiKet     = document.getElementById('buktiKet');
+  const buktiErr     = document.getElementById('buktiErr');
+  const buktiSummary = document.getElementById('buktiSummary');
+  const buktiUploadTime = document.getElementById('buktiUploadTime');
+
+  // ====== OTHER REFS ======
+  const jadwalIdEl    = document.getElementById('jadwalId');
+  const jadwalKodeEl  = document.getElementById('jadwal');
+  const rabIdEl       = document.getElementById('rabId');
+  const rabNoEl       = document.getElementById('rabNo');
+  const targetJsonEl  = document.getElementById('TargetUnitsJson');
+  const formEl        = document.getElementById('form-spk');
+
+  // ====== HELPERS (angka, tanggal ISO) ======
+  const fmt = (v)=> new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(+v||0);
+  const parseNum = (s)=> (s||'').toString().replace(/\./g,'').replace(/,/g,'').trim() || "0";
+  function fmtDate(d){
+    if(!d) return "";
+    const dt=new Date(d);
+    const p=n=>n.toString().padStart(2,'0');
+    return `${dt.getFullYear()}-${p(dt.getMonth()+1)}-${p(dt.getDate())}`; // yyyy-MM-dd (untuk value)
+  }
+
+  // ====== DATE DISPLAY HELPERS (dd-MMM-yyyy, mirror) ======
+         const MON_ID = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+        function fmtDDMMMYYYY(v){
+          if(!v) return "";
+          const d = new Date(v);
+          if (isNaN(d)) return "";
+          const dd = String(d.getDate()).padStart(2,'0');
+          const m  = MON_ID[d.getMonth()];
+          const y  = d.getFullYear();
+          return `${dd}-${m}-${y}`;
+        }
+        function fmtDateISO(x){
+          if(!x) return "";
+          const d = new Date(x);
+          if (isNaN(d)) return "";
+          const p=n=>String(n).padStart(2,'0');
+          return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+        }
+
+        // Buat input "display" di atas input type=date asli (yang dibuat transparan)
+        function enhanceDateInput(real){
+          if(!real || real.dataset.enhanced === "1") return;
+          const wrapper = document.createElement('div');
+          wrapper.className = 'relative';
+          real.parentElement.insertBefore(wrapper, real);
+
+          const baseClass = real.getAttribute('class') || 'w-full rounded-lg border-slate-200';
+
+          const display = document.createElement('input');
+          display.type = 'text';
+          display.readOnly = true;
+          display.className = baseClass;
+          display.id = real.id ? (real.id + '_display') : '';
+          display.placeholder = 'dd-MMM-yyyy';
+
+          wrapper.appendChild(display);
+          wrapper.appendChild(real);
+
+          Object.assign(real.style, {
+            position: 'absolute', inset: '0', width: '100%', height: '100%',
+            opacity: '0', cursor: 'pointer'
+          });
+          real.tabIndex = 0;
+          display.tabIndex = -1;
+
+          function refresh(){
+            display.value = real.value ? fmtDDMMMYYYY(real.value) : '';
+          }
+          real.addEventListener('change', refresh);
+          real.addEventListener('input',  refresh);
+          display.addEventListener('click', ()=> real.showPicker ? real.showPicker() : real.focus());
+          refresh();
+
+          real.dataset.enhanced = "1";
+        }
+
+        // === Compat shims agar pemanggilan lama tidak error ===
+        function attachMirror(inputEl){
+          // sekarang attachMirror = enhance + sync awal
+          if(!inputEl) return;
+          enhanceDateInput(inputEl);
+          updateMirror(inputEl);
+        }
+        function updateMirror(inputEl){
+          if(!inputEl) return;
+          const disp = document.getElementById(inputEl.id + '_display');
+          if (disp) disp.value = inputEl.value ? fmtDDMMMYYYY(inputEl.value) : '';
+        }
+        // helper untuk set programatik + auto-sync display
+        function setDateValue(inputEl, dateLike){
+          if(!inputEl) return;
+          inputEl.value = fmtDateISO(dateLike);
+          updateMirror(inputEl);
+        }
+
+  // ====== Kalkulasi total ======
+  function recalcTotal(){
+    const qty = +qtyEl.value || 0;
+    const harga = +(hargaRawEl.value || 0);
+    const t = qty * harga;
+    totalRawEl.value  = t.toString();
+    totalViewEl.value = fmt(t);
+  }
+  qtyEl.addEventListener('input', recalcTotal);
+  hargaViewEl.addEventListener('input', ()=>{
+    const raw = +parseNum(hargaViewEl.value);
+    hargaRawEl.value  = isNaN(raw) ? 0 : raw;
+    hargaViewEl.value = fmt(hargaRawEl.value);
+    recalcTotal();
+  });
+  recalcTotal();
+
+  // ====== Lock Site Manager & show/hide Target Unit ======
+  function applySiteManagerLock(){
+    const isUnit = (pengajuanSel.value || '') === 'unit';
+    siteManagerEl.disabled = !isUnit;
+    siteManagerEl.classList.toggle('opacity-60', !isUnit);
+    if (!isUnit) siteManagerEl.value = '';
+    sectionBlockUnit.classList.toggle('hidden', !isUnit);
+    if (!isUnit) { tbodyTarget.innerHTML = ''; targetRows.length = 0; }
+  }
+  pengajuanSel.addEventListener('change', applySiteManagerLock);
+  applySiteManagerLock();
+
+  // ====== Modal Jadwal ======
+  function showModalJadwal(){ showEl(modalJadwal); }
+  function hideModalJadwal(){ hideEl(modalJadwal); }
+  modalJadwal.addEventListener('click', e=>{ if(e.target===modalJadwal) hideModalJadwal(); });
+  btnCloseJ1.addEventListener('click', hideModalJadwal);
+  btnCloseJ2.addEventListener('click', hideModalJadwal);
+
+  function showEl(el){ el.classList.remove('hidden'); el.style.display='block'; }
+  function hideEl(el){ el.classList.add('hidden'); el.style.display='none'; }
+  function setRabLookupEnabled(enabled){
+    btnLookupR.disabled = !enabled;
+    btnLookupR.classList.toggle('opacity-60', !enabled);
+    btnLookupR.classList.toggle('cursor-not-allowed', !enabled);
+  }
+
+  async function loadLookupJadwal(){
+    const q = (inputSearch?.value || '').trim();
+    const url='@Url.Action("GetJadwalLookup", "SPK")'+(q?`?q=${encodeURIComponent(q)}`:'');
+    const res=await fetch(url);
+    const json=await res.json();
+    const rows=json?.data||[];
+    tbodyLookup.innerHTML='';
+    rows.forEach(row=>{
+      const tr=document.createElement('tr');
+      tr.className='cursor-pointer hover:bg-slate-50';
+      const mulai=row.tanggalMulai?new Date(row.tanggalMulai):null;
+      const selesai=row.tanggalSelesai?new Date(row.tanggalSelesai):null;
+      tr.innerHTML=`
+        <td class="px-3 py-2 text-sm">${row.kode??''}</td>
+        <td class="px-3 py-2 text-sm">${row.deskripsi??''}</td>
+        <td class="px-3 py-2 text-sm">${row.siteManager??''}</td>
+        <td class="px-3 py-2 text-sm">${mulai?fmtDDMMMYYYY(mulai):''}</td>
+        <td class="px-3 py-2 text-sm">${selesai?fmtDDMMMYYYY(selesai):''}</td>`;
+      tr.addEventListener('click', ()=>applyJadwal(row));
+      tbodyLookup.appendChild(tr);
+    });
+  }
+  btnLookupJ.addEventListener('click', ()=>{ inputSearch.value=''; loadLookupJadwal(); showModalJadwal(); });
+  inputSearch.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); loadLookupJadwal(); }});
+  btnSearch.addEventListener('click', loadLookupJadwal);
+
+  // ====== Modal RAB ======
+  function showModalRAB(){ showEl(modalRAB); }
+  function hideModalRAB(){ hideEl(modalRAB); }
+  modalRAB.addEventListener('click', e=>{ if(e.target===modalRAB) hideModalRAB(); });
+  btnCloseR1.addEventListener('click', hideModalRAB);
+  btnCloseR2.addEventListener('click', hideModalRAB);
+
+  async function loadRABsForJadwal(jid){
+    const url='@Url.Action("GetRabsByJadwal", "SPK")'+`?jadwalHdrId=${encodeURIComponent(jid)}`;
+    const res=await fetch(url);
+    const json=await res.json();
+    return json?.data||[];
+  }
+  function fillRABTable(rows){
+    tbodyRAB.innerHTML='';
+    rows.forEach(r=>{
+      const tr=document.createElement('tr');
+      tr.className='cursor-pointer hover:bg-slate-50';
+      tr.innerHTML=`<td class="px-3 py-2 text-sm">${r.nomor??r.rabId??''}</td>
+                    <td class="px-3 py-2 text-sm">${r.tahap??''}</td>`;
+      tr.addEventListener('click', ()=>selectRAB(r));
+      tbodyRAB.appendChild(tr);
+    });
+  }
+  async function selectRAB(r){
+    rabIdEl.value = r.rabId;
+    rabNoEl.value = r.nomor ?? r.rabId;
+    if (tahapEl) tahapEl.value = r.tahap ?? tahapEl.value;
+    hideModalRAB();
+    await loadRabDetails(r.rabId, pengajuanSel.value);
+  }
+
+  // ====== RabDetails & Jenis Pekerjaan ======
+  let rabDetailMap = {};
+  async function loadRabDetails(rabId, jenisSpk){
+    if(!rabId) return;
+    const url='@Url.Action("GetRabDetails", "SPK")'+`?rabId=${encodeURIComponent(rabId)}&jenisSpk=${encodeURIComponent(jenisSpk||'')}`;
+    const res=await fetch(url);
+    const json=await res.json();
+    const rows=json?.data||[];
+
+    rabDetailMap = {};
+    const sel = document.getElementById('jenisPekerjaan');
+    sel.innerHTML = '<option value="">Pilih</option>';
+
+    rows.forEach(d=>{
+      rabDetailMap[d.detailId] = d;
+      const opt=document.createElement('option');
+      opt.value = d.detailId;
+      opt.textContent = d.namaPekerjaan ?? '(tanpa nama)';
+      sel.appendChild(opt);
+    });
+  }
+  document.getElementById('jenisPekerjaan').addEventListener('change', (e)=>{
+    const id = e.target.value;
+    const d = rabDetailMap[id];
+    if(!d) return;
+    qtyEl.value      = d.volume ?? 0;
+    satuanEl.value   = d.satuan ?? '';
+    hargaRawEl.value = d.hargaSatuan ?? 0;
+    hargaViewEl.value= fmt(hargaRawEl.value);
+    recalcTotal();
+  });
+
+  // ====== apply jadwal ======
+  async function applyJadwal(item){
+    document.getElementById('jadwalId').value   = item.id ?? '';
+    document.getElementById('jadwal').value     = item.kode ?? '';
+    document.getElementById('tglMulai').value   = fmtDate(item.tanggalMulai);
+    document.getElementById('tglSelesai').value = fmtDate(item.tanggalSelesai);
+    // segarkan mirror tampilan tanggal:
+    updateMirror(document.getElementById('tglMulai'));
+    updateMirror(document.getElementById('tglSelesai'));
+
+    const isUnit = (pengajuanSel.value || '') === 'unit';
+    if (isUnit) siteManagerEl.value = item.siteManager ?? ''; else siteManagerEl.value = '';
+    applySiteManagerLock();
+    hideModalJadwal();
+
+    const rabs = await loadRABsForJadwal(item.id);
+    if (rabs.length === 1){
+      await selectRAB(rabs[0]);
+      setRabLookupEnabled(false);
+    } else if (rabs.length > 1){
+      fillRABTable(rabs);
+      setRabLookupEnabled(true);
+      showModalRAB();
+    } else {
+      rabIdEl.value = ''; rabNoEl.value = '';
+      document.getElementById('jenisPekerjaan').innerHTML = '<option value="">Pilih</option>';
+      setRabLookupEnabled(false);
+    }
+  }
+
+  // manual open RAB lookup
+  btnLookupR.addEventListener('click', async ()=>{
+    const jid = jadwalIdEl.value;
+    if(!jid){ alert('Silakan pilih Jadwal terlebih dahulu.'); return; }
+    const rabs = await loadRABsForJadwal(jid);
+    if (rabs.length === 1){
+      await selectRAB(rabs[0]);
+      setRabLookupEnabled(false);
+    } else if (rabs.length > 1){
+      fillRABTable(rabs);
+      setRabLookupEnabled(true);
+      showModalRAB();
+    } else {
+      setRabLookupEnabled(false);
+    }
+  });
+
+  // ====== Load options Block/Unit & Add via modal ======
+  async function loadOptions(tipe){ // "block" | "unit"
+    const url = '@Url.Action("GetLookupOptions", "SPK")' + `?tipe=${encodeURIComponent(tipe)}`;
+    const res = await fetch(url);
+    const json = await res.json();
+    const rows = json?.data || [];
+    const ddl = (tipe==='block') ? ddlBlock : ddlUnit;
+    const curVal = ddl.value;
+    ddl.innerHTML = '<option value="">Pilih</option>';
+    rows.forEach(r=>{
+      const opt = document.createElement('option');
+      opt.value = r.id; opt.textContent = r.text;
+      ddl.appendChild(opt);
+    });
+    if ([...ddl.options].some(o=>o.value===curVal)) ddl.value = curVal;
+  }
+  loadOptions('block'); loadOptions('unit');
+
+  function openModal(el){ showEl(el); }
+  function closeModal(el){ hideEl(el); }
+
+  // add block flow
+  btnAddBlock.addEventListener('click', ()=>{ inputBlockName.value=''; openModal(modalAddBlock); inputBlockName.focus(); });
+  btnCloseAddBlock.addEventListener('click', ()=> closeModal(modalAddBlock));
+  btnCancelAddBlock.addEventListener('click', ()=> closeModal(modalAddBlock));
+  btnSaveAddBlock.addEventListener('click', async ()=>{
+    const name = (inputBlockName.value || '').trim();
+    if(!name){ inputBlockName.focus(); return; }
+    const url='@Url.Action("AddLookupDetail", "SPK")';
+    const res = await fetch(url, {
+      method:'POST',
+      headers: { 'Content-Type':'application/json', 'RequestVerificationToken': tokenEl?.value || '' },
+      body: JSON.stringify({ tipe:'block', nama:name })
+    });
+    if(!res.ok){ alert('Gagal menambah block'); return; }
+    const json = await res.json();
+    await loadOptions('block');
+    closeModal(modalAddBlock);
+    [...ddlBlock.options].forEach(o=>{ if(o.text===json?.data?.text) ddlBlock.value = o.value; });
+  });
+
+  // add unit flow
+  btnAddUnit.addEventListener('click', ()=>{ inputUnitName.value=''; openModal(modalAddUnit); inputUnitName.focus(); });
+  btnCloseAddUnit.addEventListener('click', ()=> closeModal(modalAddUnit));
+  btnCancelAddUnit.addEventListener('click', ()=> closeModal(modalAddUnit));
+  btnSaveAddUnit.addEventListener('click', async ()=>{
+    const name = (inputUnitName.value || '').trim();
+    if(!name){ inputUnitName.focus(); return; }
+    const url='@Url.Action("AddLookupDetail", "SPK")';
+    const res = await fetch(url, {
+      method:'POST',
+      headers: { 'Content-Type':'application/json', 'RequestVerificationToken': tokenEl?.value || '' },
+      body: JSON.stringify({ tipe:'unit', nama:name })
+    });
+    if(!res.ok){ alert('Gagal menambah unit'); return; }
+    const json = await res.json();
+    await loadOptions('unit');
+    closeModal(modalAddUnit);
+    [...ddlUnit.options].forEach(o=>{ if(o.text===json?.data?.text) ddlUnit.value = o.value; });
+  });
+
+  // ====== Target Unit table data (serialize on submit) ======
+  const targetRows = [];
+  function renderTargetTable(){
+    tbodyTarget.innerHTML = '';
+    targetRows.forEach((row, idx)=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="px-3 py-2 text-sm">${idx+1}</td>
+        <td class="px-3 py-2 text-sm">${row.BlockText||''}</td>
+        <td class="px-3 py-2 text-sm">${row.UnitText||''}</td>
+        <td class="px-3 py-2 text-sm text-right">${fmt(row.Qty||0)}</td>
+        <td class="px-3 py-2 text-sm">${row.Satuan||''}</td>`;
+      tbodyTarget.appendChild(tr);
+    });
+  }
+  btnAddTargetRow.addEventListener('click', ()=>{
+    const blkId   = ddlBlock.value;
+    const blkText = ddlBlock.options[ddlBlock.selectedIndex]?.text || '';
+    const unitId  = ddlUnit.value;
+    const unitText= ddlUnit.options[ddlUnit.selectedIndex]?.text || '';
+    if(!blkId || !unitId){ alert('Pilih Block dan Unit terlebih dahulu.'); return; }
+    const qty = +qtyEl.value || 0;
+    const sat = satuanEl.value || '';
+    targetRows.push({ BlockId: blkId, BlockText: blkText, UnitId: unitId, UnitText: unitText, Qty: qty, Satuan: sat });
+    renderTargetTable();
+  });
+  function clearTargetsIfNonUnit(){
+    const isUnit = (pengajuanSel.value||'')==='unit';
+    if (!isUnit){ targetRows.length = 0; renderTargetTable(); }
+  }
+  pengajuanSel.addEventListener('change', clearTargetsIfNonUnit);
+
+  formEl.addEventListener('submit', function(){
+    const isUnit = (pengajuanSel.value||'')==='unit';
+    targetJsonEl.value = isUnit && targetRows.length>0 ? JSON.stringify(targetRows) : '';
+    // fallback: jika ada file bukti tapi belum tekan "Simpan Bukti" → set now
+    const fileEl = document.getElementById('buktiFile');
+    if (fileEl && fileEl.files && fileEl.files[0] && !buktiUploadTime.value) {
+      buktiUploadTime.value = new Date().toISOString();
+    }
+  });
+
+  // ====== Bukti Modal behavior ======
+  function showBukti(){ modalBukti.classList.remove('hidden'); modalBukti.style.display='flex'; }
+  function hideBukti(){ modalBukti.classList.add('hidden'); modalBukti.style.display='none'; }
+
+  btnOpenBukti.addEventListener('click', showBukti);
+  btnBuktiClose.addEventListener('click', hideBukti);
+  btnBuktiCancel.addEventListener('click', hideBukti);
+  modalBukti.addEventListener('click', (e)=>{ if(e.target === modalBukti) hideBukti(); });
+
+  function validateBukti(){
+    buktiErr.classList.add('hidden'); buktiErr.textContent = '';
+    const f = buktiFile.files && buktiFile.files[0];
+    if(!f){ buktiErr.textContent = 'Pilih file bukti terlebih dahulu.'; buktiErr.classList.remove('hidden'); return false; }
+    if(f.size > 10*1024*1024){ buktiErr.textContent = 'Ukuran maksimal 10 MB.'; buktiErr.classList.remove('hidden'); return false; }
+    const ok = /^image\//.test(f.type) || /\.(jpg|jpeg|png|webp)$/i.test(f.name);
+    if(!ok){ buktiErr.textContent = 'Format tidak didukung. Gunakan JPG/PNG/WebP.'; buktiErr.classList.remove('hidden'); return false; }
+    return true;
+  }
+
+  btnBuktiSave.addEventListener('click', ()=>{
+    if(!validateBukti()) return;
+    const nowIso = new Date().toISOString();
+    buktiUploadTime.value = nowIso;
+    const f = buktiFile.files[0];
+    const ket = (buktiKet.value || '').trim();
+    buktiSummary.innerHTML =
+      `<span class="inline-flex items-center gap-1 rounded bg-green-50 px-2 py-1 text-green-700 border border-green-200">
+         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+           <path d="M20 6 9 17l-5-5"/>
+         </svg>
+         Bukti tersimpan: <strong>${f.name}</strong>${ket?` &mdash; ${ket}`:''}
+       </span>`;
+    hideBukti();
+  });
+
+  // ====== attach date mirrors for inputs ======
+  attachMirror(document.getElementById('tglSpk'));
+  attachMirror(document.getElementById('tglMulai'));
+  attachMirror(document.getElementById('tglSelesai'));
+});
+</script>
+
+    <partial name="_ValidationScriptsPartial" />
+}

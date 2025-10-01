@@ -1,0 +1,710 @@
+﻿@model PRPO.Controllers.SPKController.SpkDailyReportVM
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Laporan Harian";
+    bool isUnit = Model.IsUnit;
+    string rupiah(decimal? v) => v.HasValue ? String.Format(new System.Globalization.CultureInfo("id-ID"), "{0:N0}", v.Value) : "-";
+}
+
+<h2 class="text-2xl font-bold">Laporan Harian</h2>
+<p class="text-gray-500">Laporan Harian Surat Perintah Kerja : <strong>@Model.Nomor</strong></p>
+<hr class="my-3" />
+
+<form asp-action="LaporanHarian" asp-controller="SPK" asp-route-id="@Model.Id" method="post" id="form-laphar" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+
+    <!-- Hidden -->
+    <input type="hidden" id="SelectedInfraIds" name="SelectedInfraIds" />
+    <input type="hidden" id="AlatJson" name="AlatJson" />
+    <input type="file" id="DokumentasiFiles" name="DokumentasiFiles" class="hidden" multiple />
+
+    <!-- ====== INFO SPK ====== -->
+    <div class="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b px-4 py-2 text-sm font-semibold">
+            Informasi Surat Perintah Kerja (@Model.PengajuanSpkLabel)
+        </div>
+        <div class="grid grid-cols-1 gap-4 p-4 md:grid-cols-3">
+            <!-- Kolom 1 -->
+            <div class="text-sm grid grid-cols-2 gap-x-2 gap-y-1">
+                <div>No SPK</div><div>: @Model.Nomor</div>
+                <div>Tanggal SPK</div><div>: @Model.TanggalSpkStr</div>
+                <div>No Jadwal</div><div>: @Model.NomorJadwal</div>
+                <div>Site Manager</div><div>: @(isUnit ? (Model.SiteManagerName ?? "-") : "-")</div>
+                <div>Kontraktor</div><div>: @Model.Kontraktor</div>
+                <div>Tgl Mulai</div><div>: @Model.TglMulaiStr</div>
+                <div>Tgl Selesai</div><div>: @Model.TglSelesaiStr</div>
+                <div>Skema</div><div>: @(Model.Skema ?? "-")</div>
+                <div>Uraian Pekerjaan</div><div>: @(Model.UraianPekerjaan ?? "-")</div>
+                <div>Item Pekerjaan</div><div>: @(Model.ItemPekerjaan ?? "-")</div>
+            </div>
+
+            <!-- Kolom 2 -->
+            <div class="text-sm grid grid-cols-2 gap-x-2 gap-y-1">
+                <div>No RAB</div><div>: @(Model.NoRab ?? "-")</div>
+                <div>Tahap</div><div>: @(Model.Tahap?.ToString() ?? "-")</div>
+                <div>Jenis Pekerjaan</div><div>: @(Model.JenisPekerjaan ?? "-")</div>
+                <div>@(isUnit ? "Kuantitas (Unit)" : "Kuantitas")</div>
+                <div>: @(Model.Kuantitas?.ToString("N0", new System.Globalization.CultureInfo("id-ID")) ?? "-")</div>
+                <div>Satuan</div><div>: @(Model.Satuan ?? (isUnit ? "Unit" : "-"))</div>
+                <div>Harga Satuan (Rp)</div><div>: @rupiah(Model.HargaSatuan)</div>
+                <div class="font-semibold">Total Harga (Rp)</div><div class="font-semibold">: @rupiah(Model.TotalHarga)</div>
+            </div>
+
+            <!-- Kolom 3 -->
+            <div class="text-sm">
+                <!-- View Mapping -->
+                <div class="mb-2 flex items-center gap-2">
+                    <span>View Mapping</span>
+                    @if (!string.IsNullOrWhiteSpace(Model.MappingPath))
+                    {
+                        <a class="inline-flex h-8 w-8 items-center justify-center rounded border border-slate-200 hover:bg-slate-50"
+                           href="@Url.Content("~" + Model.MappingPath)" target="_blank" title="View Mapping">
+                            <i data-lucide="eye"></i>
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="text-slate-400">-</span>
+                    }
+                </div>
+
+                <!-- Download Bukti Selesai -->
+                <div class="mb-2 flex items-center gap-2">
+                    <span>Download Bukti Selesai</span>
+                    @if (!string.IsNullOrWhiteSpace(Model.BuktiPath))
+                    {
+                        <a class="inline-flex h-8 w-8 items-center justify-center rounded border border-slate-200 hover:bg-slate-50"
+                           href="@Url.Content("~" + Model.BuktiPath)" download title="Download Bukti">
+                            <i data-lucide="download"></i>
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="text-slate-400">-</span>
+                    }
+                </div>
+
+                <!-- Form kecil -->
+                <div class="mt-3 grid grid-cols-1 gap-3">
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-slate-600">* Tanggal Laporan</label>
+                        <input type="text"
+                               id="TanggalLaporan"
+                               name="TanggalLaporan"
+                               data-role="tanggal-laporan"
+                               data-spkhdrid="@Model.Id"
+                               data-defaultdate="@DateTime.Now.ToString("yyyy-MM-dd")"
+                               value="@DateTime.Now.ToString("yyyy-MM-dd")"
+                               class="w-full rounded-lg border p-2.5"
+                               placeholder="Pilih tanggal yang tersedia" />
+                        <small id="tglHelp" class="text-[11px] text-slate-500">
+                            Hanya tanggal yang diaktifkan oleh sistem yang dapat dipilih.
+                        </small>
+                    </div>
+
+                    @if (isUnit)
+                    {
+                        <div>
+                            <label class="mb-1 block text-xs font-medium text-slate-600">* Termin ke</label>
+                            @if (Model.TerminOptions != null && Model.TerminOptions.Any())
+                            {
+                                <select id="TerminDtlId" name="TerminDtlId" class="w-full rounded-lg border-slate-200" required>
+                                    <option value="">— pilih termin —</option>
+                                    @foreach (var grp in Model.TerminOptions.GroupBy(o => o.Group?.Name ?? ""))
+                                    {
+                                        if (!string.IsNullOrWhiteSpace(grp.Key))
+                                        {
+                                            <optgroup label="@grp.Key">
+                                                @foreach (var opt in grp)
+                                                {
+                                                    <option value="@opt.Value">@opt.Text</option>
+                                                }
+                                            </optgroup>
+                                        }
+                                        else
+                                        {
+                                            @foreach (var opt in grp)
+                                            {
+                                                <option value="@opt.Value">@opt.Text</option>
+                                            }
+                                        }
+                                    }
+                                </select>
+                            }
+                            else
+                            {
+                                <select class="w-full rounded-lg border-slate-200" disabled>
+                                    <option value="">(Tidak ada termin)</option>
+                                </select>
+                            }
+                        </div>
+                    }
+
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-slate-600">* Upload Dokumentasi</label>
+                        <button type="button" id="btnOpenDoc"
+                                class="inline-flex items-center rounded-lg bg-sky-600 px-3 py-2 text-sm font-medium text-white hover:bg-sky-700">
+                            <span id="docBtnLabel">Progress Pekerjaan</span>
+                            <span id="docCountBadge" class="ml-2 hidden rounded-full bg-white/20 px-2 text-xs">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== GRID PROGRESS ====== -->
+    <div class="mt-5 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+        <table class="min-w-full divide-y divide-slate-200">
+            <thead class="bg-slate-50 text-left text-xs font-semibold text-slate-600">
+                <tr>
+                    <th class="px-3 py-2">No</th>
+                    <th class="px-3 py-2">Item Pekerjaan</th>
+                    <th class="px-3 py-2">Kategori</th>
+                    @if (isUnit)
+                    {
+                        <th class="px-3 py-2">Unit Total</th>
+                        <th class="px-3 py-2">Unit Dikerjakan</th>
+                        <th class="px-3 py-2">Unit Sisa</th>
+                    }
+                    else
+                    {
+                        <th class="px-3 py-2">Kuantitas</th>
+                        <th class="px-3 py-2">Kuantitas Dikerjakan</th>
+                        <th class="px-3 py-2">Kuantitas Sisa</th>
+                    }
+                    <th class="px-3 py-2">Input Progress</th>
+                    <th class="px-3 py-2">Bobot Pekerjaan</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-sm">
+                <tr>
+                    <td class="px-3 py-2">1</td>
+                    <td class="px-3 py-2">@Model.JenisPekerjaan</td>
+                    <td class="px-3 py-2">@(isUnit ? "Termin" : "Borongan")</td>
+
+                    @if (isUnit)
+                    {
+                        <td class="px-3 py-2" id="tdTotal">@Model.UnitTotal</td>
+                        <td class="px-3 py-2" id="tdDone">0</td>
+                        <td class="px-3 py-2" id="tdSisa">@Model.UnitTotal</td>
+                    }
+                    else
+                    {
+                        <td class="px-3 py-2" id="tdTotal">@(@Model.QtyTotal?.ToString("N0", new System.Globalization.CultureInfo("id-ID")) ?? "0")</td>
+                        <td class="px-3 py-2" id="tdDone">0</td>
+                        <td class="px-3 py-2" id="tdSisa">@(@Model.QtyTotal?.ToString("N0", new System.Globalization.CultureInfo("id-ID")) ?? "0")</td>
+                    }
+
+                    <td class="px-3 py-2">
+                        <div class="flex items-center gap-2">
+                            <input id="inpProg" name="ProgressValue" type="number" min="0" step="1" value="0" class="h-9 w-24 rounded-lg border-slate-200 text-right" />
+                            <button type="button" id="btnApply" class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 px-2 hover:bg-slate-50">✔</button>
+                            <button type="button" id="btnClear" class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 px-2 hover:bg-slate-50">✕</button>
+                        </div>
+                        <div class="mt-1 text-[11px] text-slate-500">
+                            Total @(isUnit ? "Unit" : "Qty") : <span id="lblRatio">0/@(isUnit ? Model.UnitTotal : Model.QtyTotal)</span>
+                        </div>
+                    </td>
+
+                    <td class="px-3 py-2">
+                        <div class="flex items-center gap-2">
+                            <input id="inpBobot" name="Bobot" type="number" min="0" max="100" step="0.01"
+                                   class="h-9 w-24 rounded-lg border-slate-200 text-right" />
+                            <span>%</span>
+                        </div>
+                        <div id="errBobot" class="mt-1 hidden text-[11px] text-rose-600">Maksimal 100%.</div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ====== GRID: KONTRAKTOR & SUB KONTRAKTOR ====== -->
+    <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="mb-3 text-sm font-semibold">Kontraktor</div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="mb-1 block text-xs text-slate-600">Jumlah Kontraktor</label>
+                    <input type="number" name="ContractorTotal" class="w-full rounded-lg border-slate-200" value="0" min="0" />
+                </div>
+                <div>
+                    <label class="mb-1 block text-xs text-slate-600">Jumlah Kepala Tukang</label>
+                    <input type="number" name="KepalaTukangTotal" class="w-full rounded-lg border-slate-200" value="0" min="0" />
+                </div>
+                <div>
+                    <label class="mb-1 block text-xs text-slate-600">Jumlah Tukang</label>
+                    <input type="number" name="TukangTotal" class="w-full rounded-lg border-slate-200" value="0" min="0" />
+                </div>
+                <div>
+                    <label class="mb-1 block text-xs text-slate-600">Jumlah Kenek</label>
+                    <input type="number" name="KenekTotal" class="w-full rounded-lg border-slate-200" value="0" min="0" />
+                </div>
+            </div>
+            <div class="mt-4">
+                <label class="mb-1 block text-xs text-slate-600">Cuaca</label>
+                <div class="flex items-center gap-4 text-sm">
+                    <label class="inline-flex items-center gap-1"><input type="radio" name="Cuaca" value="Cerah" checked /> Cerah</label>
+                    <label class="inline-flex items-center gap-1"><input type="radio" name="Cuaca" value="Mendung" /> Mendung</label>
+                    <label class="inline-flex items-center gap-1"><input type="radio" name="Cuaca" value="Hujan" /> Hujan</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="mb-3 text-sm font-semibold">Sub Kontraktor</div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="mb-1 block text-xs text-slate-600">Jumlah Tukang Plafon</label>
+                    <input type="number" name="SubPlafonTotal" class="w-full rounded-lg border-slate-200" value="0" min="0" />
+                </div>
+                <div>
+                    <label class="mb-1 block text-xs text-slate-600">Jumlah Tukang Listrik</label>
+                    <input type="number" name="SubListrikTotal" class="w-full rounded-lg border-slate-200" value="0" min="0" />
+                </div>
+                <div>
+                    <label class="mb-1 block text-xs text-slate-600">Jumlah Tukang Atap</label>
+                    <input type="number" name="SubAtapTotal" class="w-full rounded-lg border-slate-200" value="0" min="0" />
+                </div>
+                <div>
+                    <label class="mb-1 block text-xs text-slate-600">Jumlah Tukang Kusen Kayu</label>
+                    <input type="number" name="SubKusenKayuTotal" class="w-full rounded-lg border-slate-200" value="0" min="0" />
+                </div>
+                <div>
+                    <label class="mb-1 block text-xs text-slate-600">Jumlah Tukang Kusen Aluminium</label>
+                    <input type="number" name="SubKusenAluminiumTotal" class="w-full rounded-lg border-slate-200" value="0" min="0" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== PANEL PEKERJAAN + ALAT ====== -->
+    <div class="mt-5 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div class="md:col-span-2">
+                <label class="mb-1 block text-xs font-medium text-slate-600">* Pekerjaan yang dilakukan</label>
+                <select id="pekerjaanSelect" multiple="multiple" class="w-full"></select>
+                <small class="text-[11px] text-slate-400">Pilih satu atau lebih. Ketik untuk mencari.</small>
+            </div>
+
+            <div class="md:col-span-1 grid grid-cols-2 gap-2">
+                <div>
+                    <label class="mb-1 block text-xs font-medium text-slate-600">Nama Alat</label>
+                    <input type="text" id="namaAlat" class="w-full rounded-lg border-slate-200" placeholder="Misal: Bor" />
+                </div>
+                <div>
+                    <label class="mb-1 block text-xs font-medium text-slate-600">Jumlah Alat</label>
+                    <input type="number" id="jumlahAlat" class="w-full rounded-lg border-slate-200" min="0" value="0" />
+                </div>
+                <div class="col-span-2">
+                    <button type="button" id="btnAddAlat"
+                            class="inline-flex w-full items-center justify-center rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">
+                        Tambahkan
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200">
+                <thead class="bg-slate-50 text-left text-xs font-semibold text-slate-600">
+                    <tr>
+                        <th class="px-3 py-2">No</th>
+                        <th class="px-3 py-2">Nama Alat</th>
+                        <th class="px-3 py-2">Jumlah</th>
+                        <th class="px-3 py-2">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-alat" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+        </div>
+
+        <div class="mt-4">
+            <label class="mb-1 block text-xs font-medium text-slate-600">* Catatan</label>
+            <textarea name="Catatan" rows="3" class="w-full rounded-lg border-slate-200"></textarea>
+        </div>
+    </div>
+
+    <div class="mt-6 flex items-center justify-end gap-2">
+        <button type="submit" class="inline-flex items-center rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">Save</button>
+        <a asp-action="Index" asp-controller="SPK" class="inline-flex items-center rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Close</a>
+    </div>
+
+    <!-- ===== Modal Upload Dokumentasi ===== -->
+    <div id="modal-doc" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40" style="display:none">
+        <div class="mx-4 w-full max-w-3xl rounded-2xl bg-white shadow-xl">
+            <div class="flex items-center justify-between border-b px-4 py-3">
+                <h3 class="text-base font-semibold">Upload Dokumentasi</h3>
+                <button type="button" id="btnDocClose" class="rounded p-2 hover:bg-slate-100">&times;</button>
+            </div>
+
+            <div class="p-4 space-y-4">
+                <div>
+                    <label class="mb-1 block text-xs font-medium text-slate-600">Keterangan</label>
+                    <input type="text" name="DokKeterangan" id="DokKeterangan" class="w-full rounded-lg border-slate-200" placeholder="Deskripsi singkat untuk semua lampiran" />
+                </div>
+
+                <div id="dropZone"
+                     class="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 p-6 text-center transition hover:border-slate-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="mb-2 h-10 w-10 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <path d="M17 8l-5-5-5 5" />
+                        <path d="M12 3v12" />
+                    </svg>
+                    <p class="text-sm text-slate-600">Tarik & lepas gambar ke sini, atau</p>
+                    <button type="button" id="btnPickDoc" class="mt-2 rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Pilih File</button>
+                    <p class="mt-2 text-xs text-slate-400">Format: JPG/PNG/WebP. Maks ~10MB per file.</p>
+                    <input type="file" id="docPicker" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple class="hidden" />
+                </div>
+
+                <div id="docListWrap" class="hidden">
+                    <div class="mb-2 text-sm font-semibold">Lampiran (<span id="docCount">0</span>)</div>
+                    <div id="docList" class="grid grid-cols-1 gap-2 md:grid-cols-2"></div>
+                    <div class="mt-3">
+                        <button type="button" id="btnClearAll" class="rounded-lg border border-rose-300 px-3 py-2 text-sm text-rose-700 hover:bg-rose-50">Clear all</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 border-t px-4 py-3">
+                <button type="button" id="btnDocCancel" class="rounded-lg border px-3 py-2 text-sm hover:bg-slate-50">Batal</button>
+                <button type="button" id="btnDocSave" class="rounded-lg bg-slate-800 px-3 py-2 text-sm font-medium text-white hover:bg-slate-900">Simpan</button>
+            </div>
+        </div>
+    </div>
+</form>
+
+
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function(){
+            /* =========================
+             *  Modal Upload Dokumentasi
+             * ========================= */
+            const modal        = document.getElementById('modal-doc');
+            const btnOpen      = document.getElementById('btnOpenDoc');
+            const btnClose     = document.getElementById('btnDocClose');
+            const btnCancel    = document.getElementById('btnDocCancel');
+            const btnSave      = document.getElementById('btnDocSave');
+            const docCountBadge= document.getElementById('docCountBadge');
+
+            function show(){ modal.classList.remove('hidden'); modal.style.display='flex'; }
+            function hide(){ modal.classList.add('hidden'); modal.style.display='none'; }
+            btnOpen?.addEventListener('click', show);
+            btnClose?.addEventListener('click', hide);
+            btnCancel?.addEventListener('click', hide);
+            modal?.addEventListener('click', (e)=>{ if(e.target===modal) hide(); });
+
+            /* =========================
+             *  Flag IsUnit (server side)
+             * ========================= */
+            const isUnit = @Model.IsUnit.ToString().ToLowerInvariant();
+
+            /* =========================
+             *  Progress + Bobot
+             * ========================= */
+            const totalEl  = document.getElementById('tdTotal');
+            const doneEl   = document.getElementById('tdDone');
+            const sisaEl   = document.getElementById('tdSisa');
+            const inpProg  = document.getElementById('inpProg');
+            const btnApply = document.getElementById('btnApply');
+            const btnClear = document.getElementById('btnClear');
+            const inpBobot = document.getElementById('inpBobot');
+            const errBobot = document.getElementById('errBobot');
+            const lblRatio = document.getElementById('lblRatio');
+
+            function parseNum(s){ return +String(s).replace(/\./g,'').replace(/,/g,'') || 0; }
+            function fmt(n){ return new Intl.NumberFormat('id-ID').format(n); }
+
+            function normalizeBobot() {
+                let v = parseFloat(inpBobot.value);
+                if (isNaN(v) || v < 0) v = 0;
+                if (v > 100) { v = 100; errBobot.classList.remove('hidden'); }
+                else { errBobot.classList.add('hidden'); }
+                inpBobot.value = Number.isInteger(v) ? v.toString() : v.toFixed(2);
+            }
+            inpBobot.addEventListener('input', normalizeBobot);
+            inpBobot.addEventListener('blur', normalizeBobot);
+
+            function applyProgress(){
+                const total = isUnit ? parseInt(totalEl.textContent||'0') : parseNum(totalEl.textContent||'0');
+                let val = +inpProg.value || 0;
+                if (val < 0) val = 0;
+                if (val > total) val = total;
+
+                doneEl.textContent = isUnit ? val : fmt(val);
+                sisaEl.textContent = isUnit ? (total - val) : fmt(total - val);
+                lblRatio.textContent = isUnit ? `${val}/${total}` : `${fmt(val)}/${fmt(total)}`;
+
+                const autoPct = total > 0 ? (val / total) * 100 : 0;
+                if (inpBobot.value === '' || inpBobot.value === null) {
+                    inpBobot.value = autoPct.toFixed(0);
+                }
+                normalizeBobot();
+            }
+            btnApply?.addEventListener('click', applyProgress);
+            btnClear?.addEventListener('click', ()=>{ inpProg.value = 0; applyProgress(); });
+
+            /* =========================
+             *  Select2: Pekerjaan (AJAX)
+             * ========================= */
+            $('#pekerjaanSelect').select2({
+                placeholder: 'Pilih pekerjaan…',
+                allowClear: true,
+                width: '100%',
+                closeOnSelect: false,
+                ajax: {
+                    url: '@Url.Action("GetInfraWorks", "SPK")',
+                    dataType: 'json',
+                    delay: 250,
+                    data: params => ({ q: params.term }),
+                    processResults: data => data
+                }
+            });
+
+            /* =========================
+             *  Daftar Alat (Nama + Jumlah)
+             * ========================= */
+            const namaAlatEl   = document.getElementById('namaAlat');
+            const jumlahAlatEl = document.getElementById('jumlahAlat');
+            const btnAddAlat   = document.getElementById('btnAddAlat');
+            const tbodyAlat    = document.getElementById('tbody-alat');
+            const alatJsonEl   = document.getElementById('AlatJson');
+            const alatList     = [];
+
+            function renderAlat(){
+                tbodyAlat.innerHTML = '';
+                alatList.forEach((a, idx) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="px-3 py-2">${idx+1}</td>
+                        <td class="px-3 py-2">${a.nama}</td>
+                        <td class="px-3 py-2">${new Intl.NumberFormat('id-ID').format(a.jumlah)}</td>
+                        <td class="px-3 py-2">
+                            <button type="button" data-i="${idx}"
+                                    class="btn-hapus inline-flex items-center rounded-lg border border-rose-300 px-2 py-1 text-xs text-rose-700 hover:bg-rose-50">
+                                Hapus
+                            </button>
+                        </td>`;
+                    tbodyAlat.appendChild(tr);
+                });
+                alatJsonEl.value = JSON.stringify(alatList);
+            }
+            btnAddAlat?.addEventListener('click', () => {
+                const nama = (namaAlatEl.value || '').trim();
+                let jml = parseFloat(jumlahAlatEl.value);
+                if (!nama) { namaAlatEl.focus(); return; }
+                if (isNaN(jml) || jml < 0) jml = 0;
+                alatList.push({ nama: nama, jumlah: jml });
+                renderAlat();
+                namaAlatEl.value = ''; jumlahAlatEl.value = '0'; namaAlatEl.focus();
+            });
+            tbodyAlat.addEventListener('click', (e) => {
+                const btn = e.target.closest('.btn-hapus');
+                if (!btn) return;
+                const i = +btn.getAttribute('data-i');
+                if (!isNaN(i) && i >= 0 && i < alatList.length) { alatList.splice(i, 1); renderAlat(); }
+            });
+
+            /* =========================
+             *  Upload Dokumentasi (multi)
+             * ========================= */
+            const dropZone   = document.getElementById('dropZone');
+            const docPicker  = document.getElementById('docPicker');
+            const docListWrap= document.getElementById('docListWrap');
+            const docList    = document.getElementById('docList');
+            const docCount   = document.getElementById('docCount');
+            const hiddenSubmitFiles = document.getElementById('DokumentasiFiles');
+            const docBtnLabel= document.getElementById('docBtnLabel');
+
+            let docFiles = []; // Array<File>
+            const MAX_SIZE = 10 * 1024 * 1024;
+            const ACCEPT   = ['image/jpeg','image/png','image/webp'];
+
+            function humanSize(bytes){
+                const units = ['B','KB','MB','GB']; let i=0, v=bytes;
+                while(v>=1024 && i<units.length-1){ v/=1024; i++; }
+                return `${v.toFixed(v<10 && i>0 ? 1 : 0)} ${units[i]}`;
+            }
+            function renderDocList(){
+                docList.innerHTML = '';
+                if (docFiles.length === 0) docListWrap.classList.add('hidden');
+                else {
+                    docListWrap.classList.remove('hidden');
+                    docFiles.forEach((f, idx) => {
+                        const isImg = f.type && ACCEPT.includes(f.type);
+                        const url = isImg ? URL.createObjectURL(f) : null;
+                        const card = document.createElement('div');
+                        card.className = 'flex items-center gap-3 rounded-lg border border-slate-200 p-2';
+                        card.innerHTML = `
+                            <div class="h-12 w-12 flex-shrink-0 overflow-hidden rounded bg-slate-100 flex items-center justify-center">
+                                ${isImg ? `<img src="${url}" class="h-full w-full object-cover" />`
+                                        : `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                             <path d="M14 2v6h6"/>
+                                           </svg>`}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="truncate text-sm font-medium">${f.name}</div>
+                                <div class="text-xs text-slate-500">${f.type || 'unknown'} · ${humanSize(f.size)}</div>
+                            </div>
+                            <button type="button" data-i="${idx}"
+                                class="btn-del-file rounded-lg border border-rose-300 px-2 py-1 text-xs text-rose-700 hover:bg-rose-50">Hapus</button>`;
+                        docList.appendChild(card);
+                        if (url) { card.querySelector('.btn-del-file').addEventListener('click', () => { URL.revokeObjectURL(url); }, { once:true }); }
+                    });
+                }
+                docCount.textContent = String(docFiles.length);
+                if (docFiles.length > 0) { docCountBadge.classList.remove('hidden'); docCountBadge.textContent = docFiles.length; }
+                else { docCountBadge.classList.add('hidden'); }
+            }
+            function addFiles(fileList){
+                const arr = Array.from(fileList || []);
+                for (const f of arr) {
+                    if (f.size > MAX_SIZE) { alert(`"${f.name}" melebihi 10MB, di-skip.`); continue; }
+                    if (!ACCEPT.includes(f.type)) { alert(`"${f.name}" format tidak didukung.`); continue; }
+                    docFiles.push(f);
+                }
+                renderDocList();
+            }
+            function removeFileAt(i){ if (i>=0 && i<docFiles.length) { docFiles.splice(i,1); renderDocList(); } }
+            ;['dragenter','dragover'].forEach(evt => {
+                dropZone.addEventListener(evt, (e)=>{ e.preventDefault(); e.stopPropagation(); dropZone.classList.add('border-sky-400','bg-sky-50'); });
+            });
+            ;['dragleave','drop'].forEach(evt => {
+                dropZone.addEventListener(evt, (e)=>{ e.preventDefault(); e.stopPropagation(); dropZone.classList.remove('border-sky-400','bg-sky-50'); });
+            });
+            dropZone.addEventListener('drop', (e)=> addFiles(e.dataTransfer.files));
+            document.getElementById('btnPickDoc')?.addEventListener('click', ()=> docPicker.click());
+            docPicker.addEventListener('change', ()=> addFiles(docPicker.files));
+            document.getElementById('btnClearAll')?.addEventListener('click', ()=>{ docFiles = []; renderDocList(); });
+            document.getElementById('docList').addEventListener('click', (e)=>{
+                const btn = e.target.closest('.btn-del-file'); if (!btn) return;
+                const i = +btn.getAttribute('data-i'); removeFileAt(i);
+            });
+            btnSave?.addEventListener('click', ()=>{
+                const dt = new DataTransfer(); docFiles.forEach(f => dt.items.add(f));
+                hiddenSubmitFiles.files = dt.files; hide();
+            });
+
+                    /* =========================
+         *  Datepicker: Tanggal Laporan
+         *  - default = GETDATE() dari server
+         *  - tampil = d-M-Y (contoh: 28-Sep-2025)
+         *  - allowed = union( tanggal API, hari-ini )
+         * ========================= */
+        const tglInput = document.getElementById('TanggalLaporan');
+        const helpEl   = document.getElementById('tglHelp');
+        const spkHdrId = tglInput?.dataset?.spkhdrid;
+
+        // default dari server (GETDATE) dalam ISO yyyy-MM-dd
+        const todayISOFromAttr = tglInput?.dataset?.defaultdate || tglInput?.value || null;
+
+        // fallback kalau atribut tidak ada (antisipasi)
+        function pad(n){ return n < 10 ? '0' + n : '' + n; }
+        function toISO(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+        const todayISO = todayISOFromAttr || toISO(new Date());
+
+        // pastikan input sudah berisi hari ini sebelum init (jaga agar tidak "hilang")
+        if (todayISO && !tglInput.value) tglInput.value = todayISO;
+
+        const openDatesUrl = '@Url.Action("GetOpenReportDates", "SPK")' + `?spkHdrId=${encodeURIComponent(spkHdrId)}`;
+
+        fetch(openDatesUrl, { cache: 'no-store' })
+          .then(r => r.ok ? r.json() : Promise.reject(r))
+          .then(apiDates => {
+              // Normalisasi hasil API
+              let enabledDates = Array.isArray(apiDates) ? apiDates : [];
+
+              // Buat SET gabungan: tanggal API + hari-ini
+              const allowedSet = new Set(enabledDates);
+              if (todayISO) allowedSet.add(todayISO);
+
+              // Fungsi cek “boleh” untuk flatpickr.enable & validasi
+              const isAllowedISO = (iso) => allowedSet.has(iso);
+              const isAllowedDate = (date) => isAllowedISO(toISO(date));
+
+              const fp = flatpickr(tglInput, {
+                  // nilai yang DIKIRIM (tetap yyyy-MM-dd)
+                  dateFormat: "Y-m-d",
+
+                  // tampilan ke user
+                  altInput: true,
+                  altFormat: "d-M-Y",
+                  allowInput: false,
+
+                  // selalu set default = hari-ini (GETDATE)
+                  defaultDate: todayISO,
+
+                  // HANYA boleh pilih tanggal yang lolos fungsi ini (gabungan API + hari-ini)
+                  enable: [ isAllowedDate ],
+
+                  disableMobile: true,
+                  locale: { firstDayOfWeek: 1 },
+
+                  onReady: function (_, __, instance) {
+                      // Jika hari ini tidak ada di API, user tetap melihat hari-ini & bisa submit,
+                      // tapi kita beri info kecil.
+                      if (!enabledDates.includes(todayISO) && helpEl) {
+                          helpEl.classList.remove('text-slate-500');
+                          helpEl.classList.add('text-amber-600');
+                          helpEl.textContent = "Catatan: tanggal hari ini belum aktif; hanya tanggal yang diizinkan dan hari ini yang dapat dipilih.";
+                      }
+
+                      // Sinkronisasi nilai jika ada kasus tertentu
+                      if (todayISO && tglInput.value !== todayISO) {
+                          instance.setDate(todayISO, true);
+                      }
+                  },
+
+                  onChange: function (selectedDates, dateStr, instance) {
+                      // Validasi memakai gabungan (API + hari-ini)
+                      if (dateStr && !isAllowedISO(dateStr)) {
+                          // kunci balik ke hari ini
+                          instance.setDate(todayISO, true);
+                      }
+                  }
+              });
+          })
+          .catch(err => {
+              console.error('Gagal memuat tanggal aktif:', err);
+
+              // Jika API gagal, tetap izinkan minimal hari-ini + format tampil rapi
+              flatpickr(tglInput, {
+                  dateFormat: "Y-m-d",
+                  altInput: true,
+                  altFormat: "d-M-Y",
+                  allowInput: false,
+                  defaultDate: todayISO,
+                  enable: [ (date) => toISO(date) === todayISO ], // hanya hari-ini tetap bisa
+                  disableMobile: true
+              });
+
+              if (helpEl) {
+                  helpEl.classList.remove('text-slate-500');
+                  helpEl.classList.add('text-rose-600');
+                  helpEl.textContent = "Tidak bisa memuat tanggal aktif. Hanya tanggal hari ini yang tersedia.";
+              }
+          });
+
+            /* =========================
+             *  Submit: kirim Select2, Alat, Files
+             * ========================= */
+            document.getElementById('form-laphar').addEventListener('submit', function(){
+                // Selected pekerjaan (Select2)
+                const ids = $('#pekerjaanSelect').val();
+                document.getElementById('SelectedInfraIds').value = (ids && ids.length) ? ids.join(',') : '';
+
+                // Pastikan file sudah masuk ke input hiddenSubmitFiles (DokumentasiFiles)
+                const cur = hiddenSubmitFiles.files;
+                if ((!cur || cur.length===0) && docFiles.length>0){
+                    const dt = new DataTransfer(); docFiles.forEach(f => dt.items.add(f));
+                    hiddenSubmitFiles.files = dt.files;
+                }
+            });
+        });
+    </script>
+
+}

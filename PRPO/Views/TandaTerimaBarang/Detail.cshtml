@@ -5,7 +5,7 @@
 
 <div class="mb-3">
     <h1 class="text-xl font-semibold">@ViewData["Title"]</h1>
-    <p class="text-sm text-gray-500">Gudang : Royal Arjuna Bintaro Park</p>
+    <p class="text-sm text-gray-500">Gudang : @ViewBag.gudang</p>
 </div>
 
 <!-- Card / container -->
@@ -30,7 +30,9 @@
 
             <div>
                 <label class="block text-sm font-medium">Tanggal TTB</label>
-                <input type="date" class="mt-1 w-full rounded-lg border-gray-300" value="@(ViewBag.TanggalTTB != null ? ((DateTime)ViewBag.TanggalTTB).ToString("yyyy-MM-dd") : "")" disabled />
+                <input type="text" class="mt-1 w-full rounded-lg border-gray-300"
+                       value="@(ViewBag.TanggalTTB != null ? ((DateTime)ViewBag.TanggalTTB).ToString("dd-MMM-yyyy") : "")"
+                       readonly />
             </div>
 
             <div>
@@ -295,7 +297,7 @@
               { data: 'kodeMaterial' },
               { data: 'uraianMaterial' },
               { data: 'satuan' },
-              { data: 'totalDiterima'},
+              { data: 'existingJumlah'},
               { data: 'kuantitasOrder' },
               { data: 'sisa'},
         {

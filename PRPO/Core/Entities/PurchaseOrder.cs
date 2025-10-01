@@ -13,6 +13,8 @@ public class TrPOHdr
     public Guid? NoRab { get; set; }
     public Guid? Vendor { get; set; }
     public string? KodeProyek { get; set; }
+    public string? NoBpay { get; set; }
+    public string? BpayNotransaksi { get; set; }
     public int? PPN { get; set; }
     public decimal? Ongkir { get; set; }
     public int? Sendcount { get; set; }

@@ -12,8 +12,8 @@
 <main class="mx-auto p-4 md:p-6">
     <div class="mb-4 flex items-center justify-between">
         <div>
-            <h1 class="text-xl md:text-2xl font-semibold text-gray-900">Tambah Data Pengajuan PO</h1>
-            <p class="text-sm text-gray-500">Tambah Detail Purchase Order</p>
+            <h1 class="text-xl md:text-2xl font-semibold text-gray-900">Tambah Data Pengajuan PB</h1>
+            <p class="text-sm text-gray-500">Tambah Detail Pemakaian</p>
         </div>
     </div>
 
@@ -22,7 +22,7 @@
         <section class="lg:col-span-1 bg-white border rounded-xl shadow-sm">
             <header class="px-4 py-3 border-b flex items-center gap-2">
                 <i data-lucide="info" class="w-5 h-5 text-blue-600"></i>
-                <h2 class="font-semibold">Informasi Umum PO</h2>
+                <h2 class="font-semibold">Informasi Umum PB</h2>
             </header>
             <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -35,7 +35,7 @@
                 </div>
                 <div>
                     <label class="block text-sm font-medium mb-1">Nama Mandor Pemnerima</label>
-                    <input id="noRab" type="text" class="w-full rounded-lg border-gray-300" value="-" disabled />
+                    <input id="noRab" type="text" class="w-full rounded-lg border-gray-300" value="@ViewBag.NamaMandorPenerima" disabled />
                 </div>
                 <div>
                     <label class="block text-sm font-medium mb-1">tanggal Pemakaian Barang</label>
@@ -73,7 +73,7 @@
             <section class="bg-white border rounded-xl shadow-sm">
                 <header class="px-4 py-3 border-b flex items-center gap-2">
                     <i data-lucide="list-plus" class="w-5 h-5 text-blue-600"></i>
-                    <h2 class="font-semibold">Informasi Detail PO</h2>
+                    <h2 class="font-semibold">Informasi Detail PB</h2>
                 </header>
 
                 <!-- PENTING: asp-route-d gunakan ViewBag.Id -->
@@ -183,7 +183,6 @@
                     <thead class="text-xs uppercase bg-gray-50 text-gray-600">
                         <tr>
                             <th class="px-3 py-2 text-center">No</th>
-                            <th class="px-3 py-2">Aksi</th>
                             <th class="px-3 py-2">Grup</th>
                             <th class="px-3 py-2">Material</th>
                             <th class="px-3 py-2">Tipe</th>
@@ -233,7 +232,6 @@
         processing: true, paging: true,
         columns: [
           { data: null, render: (d,t,r,m)=> m.row + 1, className:'text-center' },
-          { data: 'aksi' },
           { data: 'grup' },
           { data: 'uraianMaterial' },
           { data: 'tipe' },

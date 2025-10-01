@@ -129,17 +129,18 @@
         var table =    $('#example').DataTable({
                 processing: true,
                 serverSide: false,
-                ajax: {
-                    url: "@Url.Action("GetApprovalRabData", "Rancangan-Anggaran-Biaya")",
-                    type: 'GET',
-                    data: function (d) {
-                        d.startDate = $('#start-date').val();
-                        d.endDate = $('#end-date').val();
-                        d.status = $('#filter-status').val();
-                    },
-                    dataType: 'json',
-                    dataSrc: 'data'
-                },
+                     ajax: {
+          url: "@Url.Action("GetApprovalRabData", "Rancangan-Anggaran-Biaya")",
+          type: "GET",
+          dataType: "json",
+          dataSrc: "data",
+          data: function (d) {
+            // kirim apa adanya (format Y-m-d dari flatpickr)
+            d.startDate = $('#start-date').val();
+            d.endDate   = $('#end-date').val();
+            d.status    = $('#filter-status').val();
+          }
+        },
                 columns: [
                        {
               data: null,
@@ -243,13 +244,15 @@
                 }
             });
 
-         $('#example').on('draw.dt', function () {
-                lucide.createIcons();
-            });
+                         $('#apply-filter').on('click', function () {
+          table.ajax.reload(null, true);
+        });
 
-                  function refreshTable() {
-                    table.ajax.reload(null, false); // false agar tetap di halaman saat ini
-                }
+        // ikon lucide setelah redraw
+        $('#example').on('draw.dt', function () { lucide.createIcons(); });
+
+        // tombol refresh yang sudah ada
+        window.refreshTable = function () { table.ajax.reload(null, false); };
 
 
 

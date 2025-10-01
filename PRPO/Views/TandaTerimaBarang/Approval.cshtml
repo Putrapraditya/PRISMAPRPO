@@ -58,7 +58,7 @@
             <span class="group-hover:text-white">Refresh</span>
         </button>
 
-        <button type="button"
+        <button id="btnExportExcel" type="button"
                 class="flex items-center justify-center px-2 py-1 text-sm border border-green-600 rounded group hover:bg-green-700">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
                  fill="none" stroke="currentColor" stroke-width="2"
@@ -229,12 +229,25 @@
                 ],
         ordering: {
             indicators: false
-            }
+            },
+              buttons: [
+          {
+              extend: 'excelHtml5',
+              title: 'Data_RAB',
+              exportOptions: {
+                  columns: ':visible'
+              },
+              className: 'd-none' // disembunyikan
+          }
+      ],
     });
 
     // reload saat filter berubah / tombol refresh
     $('#filterKategori, #filterStatus, #start-date, #end-date').on('change', refreshTable);
     $('#btn-refresh').on('click', refreshTable);
+        $('#btnExportExcel').on('click', function () {
+        ttbtable.button('.buttons-excel').trigger();
+    });
 
     $('#example').on('draw.dt', function () {
       if (window.lucide && lucide.createIcons) lucide.createIcons();

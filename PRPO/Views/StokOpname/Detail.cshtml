@@ -1,7 +1,9 @@
-﻿@model PRPO.Core.Entities.TrStockOpnameHdr
+﻿@model PRPO.Controllers.StokOpnameController.StockOpnameDetailVM
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = "Detail Stock Opname";
+    string tglStr = Model.TglSO.HasValue ? Model.TglSO.Value.ToString("dd/MM/yyyy") : "-";
+    string Rupiah(decimal v) => String.Format(new System.Globalization.CultureInfo("id-ID"), "{0:N0}", v);
 }
 
 <main class="mx-auto p-4 md:p-6">
@@ -19,15 +21,15 @@
             </div>
             <div>
                 <div class="text-xs text-slate-500">Tanggal SO</div>
-                <div class="font-medium">@Model.TglSO.ToString("dd/MM/yyyy")</div>
+                <div class="font-medium">@tglStr</div>
             </div>
             <div>
                 <div class="text-xs text-slate-500">Proyek</div>
-                <div class="font-medium">@ViewBag.NamaProyek</div>
+                <div class="font-medium">@Model.NamaProyek</div>
             </div>
             <div>
                 <div class="text-xs text-slate-500">Gudang</div>
-                <div class="font-medium">@ViewBag.NamaGudang</div>
+                <div class="font-medium">@Model.NamaGudang</div>
             </div>
         </div>
 
@@ -44,29 +46,35 @@
 
     <!-- Detail table -->
     <section class="overflow-x-auto rounded-2xl border bg-white shadow-sm">
-        <table id="detail-so-table" class="min-w-[1000px] w-full border-separate border-spacing-0 display">
+        <table id="detail-so-table" class="min-w-[1200px] w-full border-separate border-spacing-0 display">
             <thead>
                 <tr class="bg-slate-100 text-left text-xs font-semibold text-slate-600">
                     <th class="px-3 py-2">No</th>
                     <th class="px-3 py-2">Kode</th>
-                    <th class="px-3 py-2">Material</th>
-                    <th class="px-3 py-2">Stock Sistem</th>
-                    <th class="px-3 py-2">Stock Actual</th>
-                    <th class="px-3 py-2">Selisih</th>
+                    <th class="px-3 py-2">Nama Barang</th>
+                    <th class="px-3 py-2">Group</th>
+                    <th class="px-3 py-2">Tipe</th>
+                    <th class="px-3 py-2">Satuan</th>
+                    <th class="px-3 py-2 text-right">Stock Sistem</th>
+                    <th class="px-3 py-2 text-right">Stock Actual</th>
+                    <th class="px-3 py-2 text-right">Selisih</th>
                     <th class="px-3 py-2">Keterangan</th>
                     <th class="px-3 py-2">Bukti Fisik</th>
                 </tr>
             </thead>
             <tbody class="text-sm">
-                @foreach (var d in Model.Details)
+                @foreach (var d in Model.Rows)
                 {
                     <tr>
-                        <td class="px-3 py-2"></td> <!-- nomor otomatis oleh DataTables -->
-                        <td class="px-3 py-2">@d.MaterialId</td>
-                        <td class="px-3 py-2">@(d.Header?.NoSO)</td>
-                        <td class="px-3 py-2 text-right">@d.StockSystem</td>
-                        <td class="px-3 py-2 text-right">@d.StockActual</td>
-                        <td class="px-3 py-2 text-right">@d.Selisih</td>
+                        <td class="px-3 py-2"></td> <!-- numbering oleh DataTables -->
+                        <td class="px-3 py-2">@d.Kode</td>
+                        <td class="px-3 py-2">@d.NamaBarang</td>
+                        <td class="px-3 py-2">@d.GroupDisplay</td>
+                        <td class="px-3 py-2">@d.TipeDisplay</td>
+                        <td class="px-3 py-2">@d.SatuanDisplay</td>
+                        <td class="px-3 py-2 text-right">@Rupiah(d.StockSystem)</td>
+                        <td class="px-3 py-2 text-right">@Rupiah(d.StockActual)</td>
+                        <td class="px-3 py-2 text-right">@Rupiah(d.Selisih)</td>
                         <td class="px-3 py-2">@d.Keterangan</td>
                         <td class="px-3 py-2">
                             @if (!string.IsNullOrEmpty(d.BuktiFisik))

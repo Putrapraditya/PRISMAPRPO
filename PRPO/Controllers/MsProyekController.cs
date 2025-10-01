@@ -33,13 +33,11 @@ namespace PRPO.Controllers
         {
             var proyekQuery = _context.MsProyeks.AsQueryable();
 
-            // Pencarian
             if (!string.IsNullOrWhiteSpace(search))
             {
                 proyekQuery = proyekQuery.Where(p => p.NamaProyek.Contains(search));
             }
 
-            // Pengurutan
             switch (orderBy?.ToLower())
             {
                 case "name_asc":
@@ -50,7 +48,7 @@ namespace PRPO.Controllers
                     break;
                 case "latest":
                 default:
-                    proyekQuery = proyekQuery.OrderByDescending(p => p.WaktuDibuat); // Terbaru dulu
+                    proyekQuery = proyekQuery.OrderByDescending(p => p.WaktuDibuat);
                     break;
             }
 
@@ -105,7 +103,7 @@ namespace PRPO.Controllers
             
         }
 
-        [HttpGet] // Menampilkan form create
+        [HttpGet] 
         public IActionResult Create()
         {
             return View();

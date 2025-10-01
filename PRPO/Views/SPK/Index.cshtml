@@ -1,0 +1,346 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Surat Perintah Kerja";
+}
+
+<h2 class="text-2xl font-bold">Surat Perintah Kerja</h2>
+<p class="text-gray-500">Data Pengajuan Surat Perintah Kerja</p>
+<hr class="my-3" />
+
+<div class="p-3 rounded-lg border border-blue-100 shadow-sm w-auto max-w-md">
+    <div class="flex items-center gap-2 mb-3">
+        <span class="text-sm whitespace-nowrap">Periode:</span>
+        <div class="flex items-center gap-1 flex-1">
+            <input id="start-date" type="text" placeholder="Start" readonly
+                   class="border border-gray-300 rounded text-sm p-1 w-28">
+            <span class="text-sm">s/d</span>
+            <input id="end-date" type="text" placeholder="End" readonly
+                   class="border border-gray-300 rounded text-sm p-1 w-28">
+        </div>
+    </div>
+
+    <div class="flex items-center gap-2 mb-3">
+        <span class="text-sm whitespace-nowrap w-14">Kategori</span>
+        <select id="filterKategori" class="border border-gray-300 rounded text-sm p-1 flex-1">
+            <option value="">Semua</option>
+            <option value="unit">Unit</option>
+            <option value="persiapan">Persiapan</option>
+            <option value="fasilitasumum">Fasilitas Umum</option>
+            <option value="fasilitassosial">Fasilitas Sosial</option>
+            <option value="operasional">Operasional</option>
+        </select>
+    </div>
+
+    <div class="flex items-center gap-2 mb-3">
+        <span class="text-sm whitespace-nowrap w-14">Status</span>
+        <select id="filterStatus" class="border border-gray-300 rounded text-sm p-1 flex-1">
+            <option value="">Semua</option>
+            <option value="NEW">New</option>
+            <option value="SMBT">Submitted</option>
+            <option value="VFER">Need Verified</option>
+            <option value="VERIF">Verified</option>
+            <option value="DECL">Decline</option>
+            <option value="COMPL">Completed</option>
+        </select>
+    </div>
+
+    <div class="grid grid-cols-3 gap-2">
+        <button id="btn-refresh" type="button" onclick="refreshTable()"
+                class="flex items-center justify-center px-2 py-1 text-sm border border-blue-600 rounded group hover:bg-blue-700">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round"
+                 class="mr-1 text-blue-600 group-hover:text-white">
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                <path d="M8 16H3v5"></path>
+            </svg>
+            <span class="group-hover:text-white">Refresh</span>
+        </button>
+
+        <button id="btnExportExcel" type="button"
+                class="flex items-center justify-center px-2 py-1 text-sm border border-green-600 rounded group hover:bg-green-700">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round"
+                 class="mr-1 text-green-600 group-hover:text-white">
+                <path d="M12 3v12" />
+                <path d="m17 8-5-5-5 5" />
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            </svg>
+            <span class="group-hover:text-white">Export</span>
+        </button>
+
+        <a href="@Url.Action("Create", "SPK")"
+           class="flex items-center justify-center px-2 py-1 text-sm border border-yellow-600 rounded group hover:bg-yellow-700">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round"
+                 class="mr-1 text-yellow-600 group-hover:text-white">
+                <path d="M5 12h14"></path>
+                <path d="M12 5v14"></path>
+            </svg>
+            <span class="group-hover:text-white">Add</span>
+        </a>
+    </div>
+</div>
+
+<div class="mt-4 overflow-x-auto">
+    <table id="example" class="stripe hover order-column" style="width:100%">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Aksi</th>
+                <th>Status</th>
+                <th>No SPK</th>
+                <th>No RAB</th>
+                <th>Tipe</th>
+                <th>Jenis SPK</th>
+                <th>Tahap</th>
+                <th>Tgl Mulai</th>
+                <th>Tgl Selesai</th>
+                <th>SM</th>
+                <th>Kontraktor</th>
+                <th>Status Bayar</th>
+                <th>User Input</th>
+                <th>Time Input</th>
+                <th>User Edit</th>
+                <th>Time Edit</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+
+
+@section Scripts {
+
+
+    <script>
+        (function () {
+          const fmtDateDisp = (v) => {
+            if (!v) return '';
+            const d = new Date(v);
+            if (isNaN(d)) return '';
+            return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+          };
+          const toIsoDate = (d) => {
+            const pad = (n) => n.toString().padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+          };
+
+          const now = new Date();
+          const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+          const end = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+
+          const fpStart = flatpickr("#start-date", { dateFormat: "d M Y", defaultDate: start });
+          const fpEnd   = flatpickr("#end-date",   { dateFormat: "d M Y", defaultDate: end });
+
+          // ====== Filters ======
+          const ddlKategori = document.getElementById('filterKategori');
+          const ddlStatus   = document.getElementById('filterStatus');
+          const btnRefresh  = document.getElementById('btn-refresh');
+
+          // ====== DataTable init ======
+          // 🔴 PENTING: simpan di window agar bisa diakses global
+          window.spkTable = new DataTable('#example', {
+            processing: true,
+            scrollX: true,
+            ajax: {
+              url: '@Url.Action("GetIndexData", "SPK")',
+              dataSrc: 'data',
+              data: function (d) {
+                const s = fpStart.selectedDates?.[0] || start;
+                const e = fpEnd.selectedDates?.[0]   || end;
+                d.start    = toIsoDate(s);
+                d.end      = toIsoDate(e);
+                d.kategori = ddlKategori.value;
+                d.status   = ddlStatus.value;
+              }
+            },
+            order: [[14, 'desc']],
+            paging: true,
+            pageLength: 25,
+            columns: [
+              { data: null, title: 'No', render: (data, type, row, meta) => meta.row + 1, width: 45, orderable: false, searchable: false },
+                   {
+          data: null,
+          title: 'Aksi',
+          orderable: false,
+          searchable: false,
+          render: (_, __, row) => {
+            const id = row.id || '';
+            const urlView = '@Url.Action("Details", "SPK")' + (id ? `/${id}` : '');
+            const urlEdit = '@Url.Action("Edit", "SPK")'     + (id ? `/${id}` : '');
+            const urlLaporanharian = '@Url.Action("LaporanHarian", "SPK")'     + (id ? `/${id}` : '');
+            let html = `<div class="flex items-center justify-center gap-1 whitespace-nowrap">`;
+                    // tombol selalu tampil href="${urlView}"
+                 if (row.canView) {
+          html += `
+            <a href="${urlView}" title="Detail"
+             class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg">
+            <i data-lucide="eye"></i>
+          </a>
+          `;
+        }
+
+            if (row.canEdit) {
+              html += `
+                        <a href="${urlEdit}" class="px-2 py-0.5 border rounded text-xs hover:bg-slate-50">
+                        <i data-lucide="square-pen"></i>
+                     </a>
+              `;
+            }
+
+            if (row.canSubmit) {
+            html += `
+              <button class="p-2 text-green-500 hover:text-green-800 hover:bg-green-50 rounded-lg" onclick="confirmSend('${id}')">
+                <i data-lucide="send"></i>
+              </button>
+            `;
+            }
+            // tampilkan Delete hanya jika row.canDelete == true
+            if (row.canDelete) {
+              html += `
+                <button type="button" title="Delete (DEL)" class="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg" onclick="confirmDelete('${id}')">
+                  <i data-lucide="trash-2"></i>
+                </button>
+              `;
+            }
+                if (row.canlaporan) {
+          html += `
+        @if (Html.HasButtonAccess("781de482-b150-414c-8121-46bee2b42346"))
+        {
+                        <a href="${urlLaporanharian}" >
+                    <button type="button" title="laporan harian" class="p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50 rounded-lg" >
+            <?xml version="1.0" encoding="utf-8"?>
+            <svg width="30" height="30" viewBox="0 0 30 30" class="fill-current" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12.9167 6.66665C13.4456 6.66657 13.9548 6.86768 14.3409 7.22918C14.727 7.59069 14.9611 8.08553 14.9958 8.61332L15 8.74998V12.5875L19.535 13.0917C20.3213 13.179 21.0508 13.5432 21.5932 14.1191C22.1357 14.6949 22.4556 15.4449 22.4958 16.235L22.5 16.4042V16.6667C22.5 18.3987 21.8259 20.0627 20.6204 21.3064C19.415 22.5501 17.7728 23.2759 16.0417 23.33L15.8333 23.3333H15.2717C14.0737 23.3333 12.8979 23.0105 11.8679 22.3988C10.8379 21.7872 9.9917 20.9093 9.41834 19.8575L9.30917 19.6483L6.94084 14.9117C6.64084 14.3117 6.86334 13.5092 7.56334 13.2217C8.43251 12.8658 9.25834 12.7992 10.1092 13.2317C10.2942 13.3261 10.4758 13.4411 10.6542 13.5767L10.8333 13.7183V8.74998C10.8333 8.19745 11.0528 7.66755 11.4435 7.27685C11.8342 6.88614 12.3641 6.66665 12.9167 6.66665ZM12.9167 8.33332C12.8192 8.33329 12.7247 8.36746 12.6498 8.42989C12.5749 8.49232 12.5242 8.57906 12.5067 8.67498L12.5 8.74998V15.8333C12.4999 16.0058 12.4462 16.1741 12.3464 16.3148C12.2466 16.4555 12.1055 16.5618 11.9428 16.6189C11.78 16.6761 11.6035 16.6813 11.4376 16.6339C11.2717 16.5865 11.1246 16.4887 11.0167 16.3542L10.74 16.015L10.4875 15.72C10.0042 15.1725 9.65334 14.87 9.35417 14.7175C9.17724 14.6222 8.97571 14.5824 8.77584 14.6033L8.65834 14.62L10.8 18.9033C11.1999 19.7029 11.8069 20.3806 12.5578 20.8659C13.3087 21.3512 14.1759 21.6263 15.0692 21.6625L15.2717 21.6667H15.8333C17.127 21.6667 18.3703 21.1653 19.3021 20.2679C20.2338 19.3705 20.7815 18.1469 20.83 16.8542L20.8333 16.6667V16.4042C20.8334 16.0169 20.6986 15.6417 20.4521 15.343C20.2056 15.0444 19.8627 14.8409 19.4825 14.7675L19.3508 14.7475L14.8158 14.2442C14.4308 14.2014 14.0727 14.0259 13.8031 13.7477C13.5334 13.4696 13.3691 13.1062 13.3383 12.72L13.3333 12.5875V8.74998C13.3333 8.63948 13.2894 8.5335 13.2113 8.45536C13.1332 8.37722 13.0272 8.33332 12.9167 8.33332ZM8.33334 9.99998C8.55435 9.99998 8.76631 10.0878 8.92259 10.2441C9.07887 10.4003 9.16667 10.6123 9.16667 10.8333C9.16667 11.0543 9.07887 11.2663 8.92259 11.4226C8.76631 11.5789 8.55435 11.6667 8.33334 11.6667H7.50001C7.27899 11.6667 7.06703 11.5789 6.91075 11.4226C6.75447 11.2663 6.66667 11.0543 6.66667 10.8333C6.66667 10.6123 6.75447 10.4003 6.91075 10.2441C7.06703 10.0878 7.27899 9.99998 7.50001 9.99998H8.33334ZM18.3333 9.16665C18.5457 9.16689 18.75 9.24822 18.9045 9.39403C19.0589 9.53983 19.1519 9.73911 19.1643 9.95115C19.1768 10.1632 19.1078 10.372 18.9715 10.5348C18.8351 10.6977 18.6418 10.8024 18.4308 10.8275L18.3333 10.8333H17.5C17.2876 10.8331 17.0833 10.7518 16.9289 10.6059C16.7744 10.4601 16.6815 10.2609 16.669 10.0488C16.6566 9.83679 16.7256 9.628 16.8619 9.46512C16.9982 9.30225 17.1916 9.19757 17.4025 9.17248L17.5 9.16665H18.3333ZM8.9225 6.07748L9.75584 6.91082C9.90764 7.06799 9.99163 7.27849 9.98973 7.49699C9.98783 7.71548 9.90019 7.92449 9.74569 8.079C9.59118 8.23351 9.38217 8.32115 9.16367 8.32305C8.94518 8.32495 8.73467 8.24095 8.57751 8.08915L7.74417 7.25582C7.59237 7.09865 7.50838 6.88815 7.51028 6.66965C7.51218 6.45115 7.59982 6.24214 7.75432 6.08764C7.90883 5.93313 8.11784 5.84549 8.33634 5.84359C8.55483 5.84169 8.76534 5.92569 8.9225 6.07748ZM18.0892 6.07748C18.2454 6.23376 18.3332 6.44568 18.3332 6.66665C18.3332 6.88762 18.2454 7.09955 18.0892 7.25582L17.2558 8.08915C17.179 8.16874 17.087 8.23223 16.9853 8.2759C16.8837 8.31958 16.7743 8.34257 16.6637 8.34353C16.553 8.34449 16.4433 8.3234 16.3409 8.2815C16.2385 8.2396 16.1454 8.17772 16.0672 8.09948C15.9889 8.02124 15.9271 7.92819 15.8852 7.82578C15.8433 7.72337 15.8222 7.61363 15.8231 7.50298C15.8241 7.39233 15.8471 7.28298 15.8908 7.18131C15.9344 7.07964 15.9979 6.98769 16.0775 6.91082L16.9108 6.07748C17.0671 5.92126 17.279 5.8335 17.5 5.8335C17.721 5.8335 17.9329 5.92126 18.0892 6.07748Z"/>
+            </svg>
+            </button>
+                  </a>
+        }
+          `;
+        }
+
+            html += `</div>`;
+            return html;
+          }
+        },
+              { data: 'status', render: data => window.BadgeHelper.renderBadge(data) },
+              { data: 'nomor' },
+              { data: 'rabNomor' },
+              { data: 'pengajuanSpk' },
+              { data: 'jenisPekerjaan' },
+              { data: 'tahap' },
+              { data: 'tglMulai',    render: v => fmtDateDisp(v) },
+              { data: 'tglSelesai',  render: v => fmtDateDisp(v) },
+              { data: 'siteManagerName' },
+              { data: 'kontraktor' },
+              { data: 'statusBayar' },
+              { data: 'dibuatOleh' },
+              { data: 'waktuDibuat', render: v => fmtDateDisp(v) },
+              { data: 'dieditOleh' },
+              { data: 'waktuDiedit', render: v => fmtDateDisp(v) },
+            ],
+            columnControl: [
+              { target: 0, content: ['orderStatus'] },
+              { target: 1, content: ['searchText'] }
+            ],
+            columnDefs: [
+              { targets: 2, width: "130px" },
+              { targets: 7, width: "150px" },
+              {
+                targets: [0, 1],
+                columnControl: [
+                  { target: 0, content: false },
+                  { target: 1, content: false }
+                ]
+              }
+            ],
+            ordering: { indicators: false },
+                  buttons: [
+          {
+            extend: 'excelHtml5',
+            title: 'Data_SPK',
+            exportOptions: {
+              columns: ':visible',
+              format: {
+                header: function (data, columnIdx, node) {
+                  // 1) Kalau DataTables mengirim DOM node, ambil span judulnya
+                  if (node && node.querySelector) {
+                    const titleEl = node.querySelector('.dt-column-title');
+                    if (titleEl) {
+                      return titleEl.textContent.trim();
+                    }
+                    // fallback: ambil seluruh textContent lalu bersihkan
+                    return (node.textContent || '')
+                      .replace(/Sort status/gi, '')
+                      .trim();
+                  }
+
+                  // 2) Fallback kalau hanya dapat string HTML:
+                  return (data || '')
+                    .replace(/<[^>]*>/g, '')      // strip semua tag HTML
+                    .replace(/Sort status/gi, '') // buang teks indikator sort
+                    .trim();
+                }
+              }
+            },
+            className: 'd-none'
+          }
+        ],
+            // (opsional) render ulang ikon lucide setelah draw
+            drawCallback: function () { if (window.lucide?.createIcons) window.lucide.createIcons(); }
+          });
+
+          // 🔴 PENTING: fungsi global untuk reload yang dipakai di mana-mana
+          window.reloadSpkTable = function () {
+            if (window.spkTable) window.spkTable.ajax.reload(null, false);
+          };
+          // Jika Anda ingin mempertahankan nama lama:
+          window.refreshTable = window.reloadSpkTable;
+
+          // Events
+          btnRefresh.addEventListener('click', window.reloadSpkTable);
+          ddlKategori.addEventListener('change', window.reloadSpkTable);
+          ddlStatus.addEventListener('change', window.reloadSpkTable);
+          document.getElementById('start-date').addEventListener('change', window.reloadSpkTable);
+          document.getElementById('end-date').addEventListener('change', window.reloadSpkTable);
+
+                $('#btnExportExcel').on('click', function () {
+          spkTable.button('.buttons-excel').trigger();
+        });
+        })();
+    </script>
+    <script>
+        function refreshTable() {  // sudah di-set ke window.refreshTable di atas
+          window.reloadSpkTable();
+        }
+
+        function confirmSend(id) {
+          AppHelpers.confirmAction({
+            url: `@Url.Action("SendSummitData", "SPK")/${id}`,
+            title: 'Kirim Data?',
+            text: "Status SPK akan diubah menjadi 'Submitted'.",
+            confirmButtonText: 'Ya, Kirim!',
+            onSuccess: function () {
+              window.reloadSpkTable();
+            }
+          });
+        }
+
+        function confirmDelete(id) {
+          AppHelpers.confirmAction({
+            url: '@Url.Action("SoftDelete", "SPK")' + '/' + id,
+            text: "Status SPK akan diubah menjadi 'DELETE'.",
+            confirmButtonText: 'Ya, Hapus!',
+            onSuccess: function () {
+              window.reloadSpkTable();
+            }
+          });
+        }
+    </script>
+}

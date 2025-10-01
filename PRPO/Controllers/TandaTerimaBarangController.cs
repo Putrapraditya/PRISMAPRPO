@@ -10,6 +10,11 @@ using PRPO.Core.Entities.ViewModel;
 using PRPO.Core.ViewModel;
 using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Authorization;
+using QRCoder;
+using QuestPDF.Fluent;
+using System.Security.Cryptography;
+using System.Text;
+using System.Linq;
 
 namespace PRPO.Controllers
 {
@@ -52,7 +57,7 @@ namespace PRPO.Controllers
                     PoId = x.TrPOHdr.Id,
                     x.TanggalTTB,
                     x.Keterangan,
-
+                    x.Status,
                     // kolom image
                     x.ImageSuratJalan,
                     x.ImageFotoMaterial,
@@ -146,8 +151,20 @@ namespace PRPO.Controllers
                 return prefix + Path.Combine("/uploads/ttb", fileOrPath).Replace("\\", "/");
             }
 
+            string? kodeProyek = GetKodeProyek();
+            string? namaGudang = null;
+
+            if (!string.IsNullOrWhiteSpace(kodeProyek))
+            {
+                namaGudang = await _context.MsProyeks
+                    .Where(p => p.KodeProyek == kodeProyek)
+                    .Select(p => p.NamaGudang)   // ganti ke kolom yang Anda maksud, misalnya NamaGudang/NamaProyek
+                    .FirstOrDefaultAsync();
+            }
+
             // Simpan ke ViewBag
             ViewBag.Id = hdr.Id;
+            ViewBag.gudang = namaGudang ?? "-";  
             ViewBag.NoTTB = hdr.NoTTB;
             ViewBag.NoPOid = hdr.NoPO;
             ViewBag.NoPO = hdr.NoPO_String;
@@ -168,6 +185,7 @@ namespace PRPO.Controllers
             ViewBag.ImageFotoMaterial = BaseUrl(hdr.ImageFotoMaterial);
             ViewBag.ImagePenempatan = BaseUrl(hdr.ImagePenempatanMaterial);
             ViewBag.ImageFotoLainnya = BaseUrl(hdr.ImageFotoLainnya);
+            ViewBag.status = hdr.Status ?? "-";
 
             return true;
         }
@@ -203,7 +221,7 @@ namespace PRPO.Controllers
 
             var q = _context.TrTTBHdrs
                 .Include(h => h.TrPOHdr)
-                .Where(h => h.KodeProyek == kodeProyek);
+                .Where(h => h.KodeProyek == kodeProyek && h.Status != "Del");
 
             // === apply filters ===
             if (!string.IsNullOrWhiteSpace(status))
@@ -388,7 +406,8 @@ namespace PRPO.Controllers
 
             var poQuery = from po in _context.TrPOHdrs
                           .Include(p => p.Rab) // pastikan ada nav property ke Rab
-                          where po.Status == "APPR" && po.KodeProyek == kodeProyek
+                          where (po.Status == "APPR" || po.Status == "CMPL")
+                                && po.KodeProyek == kodeProyek
                           select new
                           {
                               po.Id,
@@ -560,7 +579,6 @@ namespace PRPO.Controllers
         [HttpGet("GetPODetails/{id:guid}")]
         public async Task<IActionResult> GetPODetails(Guid id, [FromQuery] Guid? noTTB)
         {
-         
             // 1) Ambil semua PODetail untuk PO ini
             var poDtls = await _context.TrPODtls
                 .AsNoTracking()
@@ -617,15 +635,20 @@ namespace PRPO.Controllers
 
             var satuanByKode = satuans.ToDictionary(x => x.KodeLookup, x => x.DisplayLookup);
 
-            // 5) Total diterima (semua TTB) per PODtlId
+            // 5) Total approved dari TTB LAIN (status APPR, exclude noTTB)
             var poDtlIds = poDtls.Select(x => x.Id).ToList();
-            var diterimaAgg = await _context.TrTTBDtls
-                .AsNoTracking()
-                .Where(t => poDtlIds.Contains(t.PODtlId))
-                .GroupBy(t => t.PODtlId)
-                .Select(g => new { PODtlId = g.Key, Total = g.Sum(x => (int?)x.JumlahDiterima) ?? 0 })
-                .ToListAsync();
-            var diterimaByDtl = diterimaAgg.ToDictionary(x => x.PODtlId, x => x.Total);
+
+            var approvedAgg = await (
+                from d in _context.TrTTBDtls.AsNoTracking()
+                join h in _context.TrTTBHdrs.AsNoTracking() on d.NoTTB equals h.Id
+                where poDtlIds.Contains(d.PODtlId)
+                      && h.Status == "APPR"
+                      && (!noTTB.HasValue || h.Id != noTTB.Value)
+                group d by d.PODtlId into g
+                select new { PODtlId = g.Key, TotalApproved = g.Sum(x => (int?)x.JumlahDiterima) ?? 0 }
+            ).ToListAsync();
+
+            var approvedByDtl = approvedAgg.ToDictionary(x => x.PODtlId, x => x.TotalApproved);
 
             // 6) EXISTING detail utk TTB saat ini (NoTTB + PODtlId unik)
             var existingByDtl = new Dictionary<Guid, (int jumlah, string? ket)>();
@@ -660,30 +683,36 @@ namespace PRPO.Controllers
                 }
 
                 var orderQty = d.KuantitasOrder;
-                var sudah = diterimaByDtl.TryGetValue((Guid)d.Id, out var tot) ? tot : 0;
-                var sisa = Math.Max(orderQty - sudah, 0);
+                var approvedOther = approvedByDtl.TryGetValue((Guid)d.Id, out var totAppr) ? totAppr : 0;
 
-                // Ambil existing utk TTB ini (kalau ada)
                 existingByDtl.TryGetValue((Guid)d.Id, out var ex);
                 var existingJumlah = ex.jumlah;                // default 0 jika tidak ada
                 var existingKeterangan = ex.ket;               // bisa null
 
+                // Batas input absolut untuk TTB INI
+                var maxAbsForThis = Math.Max(orderQty - approvedOther, 0);
+
+                // Sisa tampilan = (Order - ApprovedOther - ExistingThis)
+                var sisa = Math.Max(orderQty - (approvedOther + existingJumlah), 0);
+
                 result.Add(new
                 {
-                    poDtlId = d.Id,            // camelCase untuk konsisten dgn JS
+                    poDtlId = d.Id,
                     aksi = string.Empty,
                     kodeMaterial = kode,
                     uraianMaterial = nama,
                     satuan = satuan,
                     kuantitasOrder = orderQty,
-                    totalDiterima = sudah,
-                    sisa = sisa,
+
+                    // informasi penting untuk UI
+                    totalApprovedOther = approvedOther,
                     existingJumlah,
-                    existingKeterangan
+                    existingKeterangan,
+                    maxAbsForThis,   // gunakan untuk data-maxabs input qty
+                    sisa             // tampilkan di kolom "Sisa"
                 });
             }
 
-            // Optional: urutkan
             var ordered = result.OrderBy(x => ((dynamic)x).kodeMaterial as string).ToList();
             return Json(new { data = ordered });
         }
@@ -708,115 +737,158 @@ namespace PRPO.Controllers
         public async Task<IActionResult> SaveDetails([FromBody] TtbDetailUpsertRequest req)
         {
             if (req == null || req.Items == null || req.Items.Count == 0)
-                return BadRequest("Payload tidak valid.");
+            {
+                NotificationHelper.SetNotification(TempData, "error", "Error", "Payload tidak valid.");
+                return Json(new { ok = false });
+            }
 
-            // === CEK STATUS HEADER ===
+            // 1) Cek header TTB
             var hdr = await _context.TrTTBHdrs
                 .AsNoTracking()
                 .FirstOrDefaultAsync(h => h.Id == req.NoTTB);
 
             if (hdr == null)
-                return BadRequest("Header TTB tidak ditemukan.");
+            {
+                NotificationHelper.SetNotification(TempData, "error", "Error", "Header TTB tidak ditemukan.");
+                return Json(new { ok = false });
+            }
 
             if (!string.Equals(hdr.Status, "NEW", StringComparison.OrdinalIgnoreCase))
-                return BadRequest($"TTB dengan status {hdr.Status} tidak bisa menambah detail. Hanya status NEW yang diizinkan.");
+            {
+                NotificationHelper.SetNotification(TempData, "error", "Error", $"TTB dengan status {hdr.Status} tidak bisa diubah. Hanya status NEW yang diizinkan.");
+                return Json(new { ok = false });
+            }
 
-
-            // Ambil data order (kuantitas) per PODtlId
+            // 2) Ambil kuantitas order untuk semua PODtl yang dikirim
             var poIds = req.Items.Select(i => i.PODtlId).Distinct().ToList();
             var poMap = await _context.TrPODtls
                 .Where(x => poIds.Contains((Guid)x.Id))
                 .Select(x => new { x.Id, Kuantitas = (int)(x.Kuantitas ?? 0) })
                 .ToDictionaryAsync(x => x.Id, x => x.Kuantitas);
 
-            // Ambil total diterima saat ini per PODtlId (jika pakai satu baris per PODtlId, ini cukup ambil langsung dari tabel)
-            var ttbMap = await _context.TrTTBDtls
-                .Where(x => poIds.Contains(x.PODtlId))
-                .Select(x => new { x.PODtlId, x.JumlahDiterima })
-                .ToDictionaryAsync(x => x.PODtlId, x => x.JumlahDiterima);
-
-            // Validasi pra-transaksi
+            // validasi awal sederhana (tidak melempar; biar pesan tegas kalau ada PODtl tak valid)
             foreach (var it in req.Items)
             {
-                if (it.JumlahDiterima <= 0)
-                    return BadRequest("JumlahDiterima harus > 0 untuk setiap item.");
-
                 if (!poMap.TryGetValue(it.PODtlId, out var orderQty))
-                    return BadRequest($"PO detail {it.PODtlId} tidak ditemukan.");
-
-                var sudahDiterima = ttbMap.TryGetValue(it.PODtlId, out var cur) ? cur : 0;
-                var sisa = orderQty - sudahDiterima;
-                if (it.JumlahDiterima > sisa)
-                    return BadRequest($"Jumlah diterima (+{it.JumlahDiterima}) melebihi sisa ({sisa}) untuk item {it.PODtlId}.");
+                {
+                    NotificationHelper.SetNotification(TempData, "error", "Error", $"PO detail {it.PODtlId} tidak ditemukan.");
+                    return Json(new { ok = false });
+                }
+                if (it.JumlahDiterima < 0)
+                {
+                    NotificationHelper.SetNotification(TempData, "error", "Error", "Jumlah diterima harus >= 0.");
+                    return Json(new { ok = false });
+                }
+                if (it.JumlahDiterima > orderQty)
+                {
+                    NotificationHelper.SetNotification(TempData, "error", "Error", $"Jumlah {it.JumlahDiterima} melebihi order {orderQty}.");
+                    return Json(new { ok = false });
+                }
             }
 
+            // 3) Transaksi + SERIALIZABLE (hindari balapan)
             var strategy = _context.Database.CreateExecutionStrategy();
             try
             {
                 await strategy.ExecuteAsync(async () =>
                 {
-                    await using var tx = await _context.Database.BeginTransactionAsync();
+                    await using var tx = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+
+                    // gunakan list error; kalau ada 1 saja → rollback & throw
+                    var errors = new List<string>();
 
                     foreach (var it in req.Items)
                     {
-                        // Cari by PODtlId (bukan NoTTB)
-                        var existing = await _context.TrTTBDtls
-                            .FirstOrDefaultAsync(e => e.PODtlId == it.PODtlId);
+                        // Ambil ulang orderQty di dalam transaksi
+                        var poRow = await _context.TrPODtls
+                            .Where(po => po.Id == it.PODtlId)
+                            .Select(po => new { OrderQty = (int)(po.Kuantitas ?? 0) })
+                            .FirstOrDefaultAsync();
 
-                        if (existing == null)
+                        if (poRow == null)
                         {
-                            // Belum ada → INSERT sekali saja (pakai NoTTB dari request)
-                            var entity = new TrTTBDtl
+                            errors.Add($"PO detail {it.PODtlId} tidak ditemukan (race).");
+                            break;
+                        }
+
+                        // Hitung total approved dari TTB lain (hanya APPR, exclude TTB ini)
+                        int approvedOther = await (
+                            from d in _context.TrTTBDtls
+                            join h in _context.TrTTBHdrs on d.NoTTB equals h.Id
+                            where d.PODtlId == it.PODtlId
+                                  && h.Id != req.NoTTB
+                                  && h.Status == "APPR"
+                            select (int?)d.JumlahDiterima
+                        ).SumAsync() ?? 0;
+
+                        // Batas absolut untuk TTB INI
+                        int maxForThisTTB = Math.Max(0, poRow.OrderQty - approvedOther);
+
+                        if (it.JumlahDiterima > maxForThisTTB)
+                        {
+                            errors.Add($"Jumlah {it.JumlahDiterima} melebihi sisa {maxForThisTTB} (Order {poRow.OrderQty}, sudah approved {approvedOther}).");
+                            break; // cukup satu error, langsung batalkan batch ini
+                        }
+
+                        // Insert/Update HANYA baris milik TTB ini (NoTTB, PODtlId)
+                        var existingThis = await _context.TrTTBDtls
+                            .FirstOrDefaultAsync(e => e.NoTTB == req.NoTTB && e.PODtlId == it.PODtlId);
+
+                        string? ket = string.IsNullOrWhiteSpace(it.Keterangan) ? null : it.Keterangan.Trim();
+
+                        if (existingThis == null)
+                        {
+                            if (it.JumlahDiterima == 0) continue;
+
+                            _context.TrTTBDtls.Add(new TrTTBDtl
                             {
                                 Id = Guid.NewGuid(),
-                                NoTTB = req.NoTTB,                  // catat header TTB saat pertama kali masuk
+                                NoTTB = req.NoTTB,
                                 PODtlId = it.PODtlId,
-                                JumlahDiterima = it.JumlahDiterima, // set awal
-                                Keterangan = string.IsNullOrWhiteSpace(it.Keterangan) ? null : it.Keterangan
-                            };
-                            _context.TrTTBDtls.Add(entity);
+                                JumlahDiterima = it.JumlahDiterima,
+                                Keterangan = ket
+                            });
                         }
                         else
                         {
-                            // Sudah ada → UPDATE (tambah kuantitas, ubah keterangan)
-                            checked
-                            {
-                                existing.JumlahDiterima = existing.JumlahDiterima + it.JumlahDiterima;
-                            }
-
-                            // Pilih salah satu kebijakan untuk Keterangan:
-                            // 1) Overwrite jika user isi (kalau kosong, biarkan lama):
-                            if (!string.IsNullOrWhiteSpace(it.Keterangan))
-                                existing.Keterangan = it.Keterangan.Trim();
-
-                            // 2) Atau append (uncomment jika mau gabung):
-                            // if (!string.IsNullOrWhiteSpace(it.Keterangan))
-                            //     existing.Keterangan = string.Join(" | ", new[]{ existing.Keterangan, it.Keterangan }.Where(s => !string.IsNullOrWhiteSpace(s)));
-
-                            _context.TrTTBDtls.Update(existing);
+                            existingThis.JumlahDiterima = it.JumlahDiterima; // absolut utk TTB ini
+                            existingThis.Keterangan = ket;
+                            _context.TrTTBDtls.Update(existingThis);
                         }
+                    }
+
+                    if (errors.Count > 0)
+                    {
+                        await tx.RollbackAsync();
+                        // lempar supaya keluar ke catch luar → set notif error & ok:false
+                        throw new InvalidOperationException(string.Join(" ", errors));
                     }
 
                     await _context.SaveChangesAsync();
                     await tx.CommitAsync();
                 });
 
+                NotificationHelper.SetNotification(TempData, "success", "Berhasil", "Perubahan berhasil disimpan.");
                 return Json(new { ok = true });
             }
-            catch (OverflowException)
+            catch (InvalidOperationException ex)
             {
-                return BadRequest("JumlahDiterima terlalu besar (overflow).");
+                // pesan dari throw validasi di transaksi
+                NotificationHelper.SetNotification(TempData, "error", "Error", ex.Message);
+                return Json(new { ok = false });
             }
             catch (DbUpdateException ex) when (ex.InnerException?.Message.Contains("UX_TrTTBDtl_PODtlId") == true)
             {
-                // Race condition: baris lain insert duluan → ulangi sebagai update
-                return StatusCode(409, "Terjadi konflik penyimpanan. Coba simpan lagi.");
+                NotificationHelper.SetNotification(TempData, "error", "Error", "Konflik indeks unik lama (PODtlId). Ubah ke unique index (NoTTB, PODtlId).");
+                return Json(new { ok = false });
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"Gagal menyimpan detail: {ex.Message}");
+                NotificationHelper.SetNotification(TempData, "error", "Error", $"Gagal menyimpan detail: {ex.Message}");
+                return Json(new { ok = false });
             }
         }
+
 
         #endregion
 
@@ -853,10 +925,16 @@ namespace PRPO.Controllers
 
             var q = _context.TrTTBHdrs
                 .Include(h => h.TrPOHdr)
-                .Where(h => h.KodeProyek == kodeProyek && h.Status != "NEW");
-
-            if (!string.IsNullOrWhiteSpace(status))
+                .Where(h => h.KodeProyek == kodeProyek);
+            if (string.IsNullOrWhiteSpace(status))
+            {
+                q = q.Where(h => h.Status == "SMBT");
+            }
+            else
+            {
                 q = q.Where(h => h.Status == status);
+            }
+
 
             if (!string.IsNullOrWhiteSpace(kategori))
                 q = q.Where(h => h.TrPOHdr.Rab.KategoriLookup.DisplayLookup == kategori);
@@ -1008,10 +1086,13 @@ namespace PRPO.Controllers
             {
                 return PartialView("_ApprovalReasonModal", req);
             }
-
+            
 
             var pr = await _context.TrTTBHdrs.FindAsync(Guid.Parse(req.ItemId));
             if (pr == null) return Json(new { success = false, message = "Data tidak ditemukan." });
+
+            if (pr.Status != "SMBT")
+                return Json(new { success = false, message = "Status tidak bisa diubah." });
 
             switch (req.NewStatus)
             {
@@ -1084,11 +1165,249 @@ namespace PRPO.Controllers
                 }
             }
 
-            NotificationHelper.SetNotification(TempData, "success", "Berhasil!", "Status berhasil diubah.");
-            return Json(new { success = true, redirectUrl = Url.Action("Approval") });
+            return Json(new { success = true, message = "Status berhasil diubah.", redirectUrl = Url.Action("Approval", "TandaTerimaBarang") });
+
 
         }
         #endregion
+
+        [HttpGet("Pdf/{id:guid}")]
+        public async Task<IActionResult> Pdf(Guid id)
+        {
+            // Kultur Indonesia untuk tanggal
+            var ci = new CultureInfo("id-ID");
+            CultureInfo.CurrentCulture = ci;
+            CultureInfo.CurrentUICulture = ci;
+
+            // siapkan URL preview + signature untuk QR
+            var baseUrl = $"{Request.Scheme}://{Request.Host}{Request.PathBase}";
+            long ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            string input = $"{id}|{ts}";
+            string sig = Sign(input);
+            var previewUrl = $"{baseUrl}/TandaTerimaBarang/Preview/{id}?ts={ts}&sig={sig}";
+
+            // generate gambar QR dari URL preview
+            var qrBytes = GenerateQrPng(previewUrl, 10);
+
+            // build PDF bytes (pakai QR override)
+            var bytes = await GenerateTtbPdfBytesAsync(id, qrBytes);
+            if (bytes == null)
+                return NotFound("TTB tidak ditemukan.");
+
+            // download attachment
+            var hdr = await _context.Set<TrTTBHdr>().AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+            var fileName = $"TTB-{hdr?.NoTTB ?? id.ToString("N")}.pdf";
+            return File(bytes, "application/pdf", fileName);
+        }
+
+        // Halaman HTML yang menampilkan iframe PDF (untuk hasil scan QR)
+
+        [AllowAnonymous]
+        [HttpGet("Preview/{id:guid}")]
+        public IActionResult Preview(Guid id, [FromQuery] long ts, [FromQuery] string sig)
+        {
+            if (!ValidateSignature(id, ts, sig))
+                return Unauthorized("Tautan tidak valid atau kedaluwarsa.");
+
+            var pdfUrl = Url.Action(
+                action: nameof(PdfInline),
+                controller: "TandaTerimaBarang",
+                values: new { id, ts, sig },
+                protocol: Request.Scheme,
+                host: Request.Host.ToString()
+            ) ?? "#";
+
+            var html = $@"<!doctype html>
+<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>Preview TTB</title>
+<style>
+html,body,iframe {{ height:100%; width:100%; margin:0; padding:0; border:0 }}
+.badge {{ position:fixed; top:10px; left:10px; background:#0ea5e9; color:#fff; padding:6px 10px; border-radius:6px;
+         font:12px/1.2 sans-serif; z-index:2 }}
+</style>
+</head><body>
+<div class='badge'>Dokumen valid • PRPO</div>
+<iframe src=""{pdfUrl}#toolbar=1&navpanes=0&scrollbar=1"" allowfullscreen referrerpolicy=""no-referrer""></iframe>
+</body></html>";
+
+            return Content(html, "text/html");
+        }
+
+        [AllowAnonymous]
+        [HttpGet("PdfInline/{id:guid}")]
+        public async Task<IActionResult> PdfInline(Guid id, [FromQuery] long ts, [FromQuery] string sig)
+        {
+            if (!ValidateSignature(id, ts, sig))
+                return Unauthorized("Tautan tidak valid atau kedaluwarsa.");
+
+            var baseUrl = $"{Request.Scheme}://{Request.Host}{Request.PathBase}";
+            var previewUrl = $"{baseUrl}/TandaTerimaBarang/Preview/{id}?ts={ts}&sig={sig}";
+            var qrBytes = GenerateQrPng(previewUrl, 10);
+
+            var bytes = await GenerateTtbPdfBytesAsync(id, qrBytes);
+            if (bytes == null)
+                return NotFound("TTB tidak ditemukan.");
+
+            Response.Headers["Content-Disposition"] = "inline; filename=TTB.pdf";
+            return File(bytes, "application/pdf");
+        }
+
+        // ========================= HELPER: PDF GENERATION =========================
+
+        private async Task<byte[]?> GenerateTtbPdfBytesAsync(Guid id, byte[]? qrImageOverride)
+        {
+            // Ambil header
+            var hdr = await _context.Set<TrTTBHdr>()
+                .AsNoTracking()
+                .Include(h => h.TrPOHdr)
+                .ThenInclude(p => p.Vendors)    // kalau tidak ada, EF abaikan
+                .FirstOrDefaultAsync(h => h.Id == id);
+
+            if (hdr == null)
+                return null;
+
+            var poId = hdr.NoPO ?? Guid.Empty;
+
+            // Gudang dari MsProyeks
+            var gudang = await _context.MsProyeks
+                .AsNoTracking()
+                .Where(p => p.KodeProyek == hdr.KodeProyek)
+                .Select(p => p.NamaGudang)
+                .FirstOrDefaultAsync() ?? "-";
+
+            // Logo (opsional)
+            var webRootPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+            var logoPath = Path.Combine(webRootPath, "Image", "Logo-Prisma.png");
+            byte[]? logoBytes = System.IO.File.Exists(logoPath)
+                ? await System.IO.File.ReadAllBytesAsync(logoPath)
+                : null;
+
+            // Detail join (PO Dtl + RAB + MsInfra + Lookup ISTUAN + LEFT TTB Dtl)
+            var detailRows = await (
+                from d in _context.TrPODtls.AsNoTracking()
+                where d.PODhrId == poId
+                join ttb in _context.TrTTBDtls.AsNoTracking().Where(x => x.NoTTB == id)
+                    on d.Id equals ttb.PODtlId into ttbj
+                from ttb in ttbj.DefaultIfEmpty()
+                join rd in _context.RabDetails.AsNoTracking() on d.Uraian_Material equals rd.Id
+                where rd.tipe_material == "Bahan"
+                join mi0 in _context.MSInfrastrukturs.AsNoTracking() on rd.Uraian_material equals mi0.Id into mij
+                from mi in mij.DefaultIfEmpty()
+                join l0 in _context.LookupDetails.AsNoTracking()
+                    on new { KodeLookup = mi.SatuanId, Kode = "ISTUAN" }
+                    equals new { KodeLookup = l0.KodeLookup, Kode = l0.Kode } into lj
+                from l in lj.DefaultIfEmpty()
+                select new
+                {
+                    material = mi != null ? mi.NamaBarang : "",
+                    satuan = l != null ? l.DisplayLookup : "",
+                    qtyPo = d.Kuantitas ?? 0m,
+                    qtyTerima = (decimal?)(ttb != null ? ttb.JumlahDiterima : 0) ?? 0m,
+                    ket = (ttb != null && !string.IsNullOrWhiteSpace(ttb.Keterangan)) ? ttb.Keterangan! : "-"
+                }
+            ).ToListAsync();
+
+            // Helper refleksi aman
+            static string GetStr(object? obj, string prop)
+                => obj?.GetType().GetProperty(prop)?.GetValue(obj) as string ?? "-";
+
+            // Header info tambahan
+            string namaProyek = User.FindFirst("NamaProyek")?.Value ?? hdr.KodeProyek;
+            string nomorPo = hdr.TrPOHdr != null ? GetStr(hdr.TrPOHdr, "NoPO") : "-";
+
+            string vendor = "-";
+            if (hdr.TrPOHdr != null)
+            {
+                var vendorsNav = hdr.TrPOHdr.Vendors;
+                vendor = GetStr(vendorsNav, "NamaVendor");
+                if (string.IsNullOrWhiteSpace(vendor) || vendor == "-")
+                {
+                    vendor = GetStr(hdr.TrPOHdr, "NamaVendor");
+                    if (vendor == "-") vendor = GetStr(hdr.TrPOHdr, "VendorName");
+                    if (vendor == "-") vendor = GetStr(hdr.TrPOHdr, "SupplierName");
+                }
+            }
+
+            string tipe = hdr.TrPOHdr != null ? GetStr(hdr.TrPOHdr, "Tipe") : "-";
+            if (tipe == "-") tipe = "Infrastruktur";
+            string kategori = hdr.TrPOHdr != null ? GetStr(hdr.TrPOHdr, "Kategori") : "-";
+            string uraianPekerjaan = hdr.TrPOHdr != null ? GetStr(hdr.TrPOHdr, "UraianPekerjaan") : "-";
+
+            // Bangun VM
+            var vm = new TtbViewModel
+            {
+                NomorTTB = hdr.NoTTB,
+                Logo = logoBytes,
+                NamaProyek = namaProyek,
+                PoNomor = nomorPo,
+                Gudang = gudang,
+                TanggalTtb = hdr.TanggalTTB ?? DateTime.Today,
+                Tipe = tipe,
+                Kategori = kategori,
+                UraianPekerjaan = uraianPekerjaan,
+                Tahap = "-",
+                Vendor = hdr.TrPOHdr.Vendors.NameVendor,
+                Keterangan = string.IsNullOrWhiteSpace(hdr.Keterangan) ? "-" : hdr.Keterangan,
+                QrImage = qrImageOverride
+            };
+
+            vm.Items = detailRows.Select((x, idx) => new TtbItem
+            {
+                No = idx + 1,
+                Material = string.IsNullOrWhiteSpace(x.material) ? "-" : x.material,
+                Satuan = string.IsNullOrWhiteSpace(x.satuan) ? "-" : x.satuan,
+                Terima = x.qtyTerima > 0 ? x.qtyTerima : x.qtyPo,
+                Keterangan = string.IsNullOrWhiteSpace(x.ket) ? "-" : x.ket
+            }).ToList();
+
+            // Generate PDF
+            var doc = new TtbDocument(vm);
+            using var ms = new MemoryStream();
+            doc.GeneratePdf(ms);
+            return ms.ToArray();
+        }
+
+        // ========================= SIGN & QR HELPERS =========================
+
+        private string Sign(string input)
+        {
+            // "App": { "PdfSignSecret": "..." }
+            var secret = _configuration["App:PdfSignSecret"] ?? "CHANGE_ME_SECRET";
+            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
+            var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(input));
+            return Convert.ToHexString(hash).ToLowerInvariant();
+        }
+
+        private bool ValidateSignature(Guid id, long ts, string sig, long maxAgeSeconds = 7 * 24 * 3600) // default 7 hari
+        {
+            if (ts <= 0) return false;
+
+            var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            if (now - ts > maxAgeSeconds) return false; // kedaluwarsa
+
+            var expected = Sign($"{id}|{ts}");
+            return string.Equals(expected, sig, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static byte[] GenerateQrPng(string payload, int pixelsPerModule = 8)
+        {
+            using var qrGen = new QRCodeGenerator();
+            using var data = qrGen.CreateQrCode(payload, QRCodeGenerator.ECCLevel.M);
+            var png = new PngByteQRCode(data);
+            return png.GetGraphic(pixelsPerModule);
+        }
+
+
+        private static TProp? TryGet<TProp>(object? obj, string propName)
+        {
+            try
+            {
+                if (obj == null) return default;
+                return EF.Property<TProp>(obj, propName);
+            }
+            catch { return default; }
+        }
+
 
     }
 }

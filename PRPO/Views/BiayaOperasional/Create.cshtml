@@ -148,7 +148,7 @@
             <h3 class="font-medium text-gray-700 mb-3">Informasi Detail BOP</h3>
             <div class="grid grid-cols-3 gap-4 mb-4">
                 <div>
-                    <label class="block font-medium text-gray-700 mb-1">Uraian Material</label>
+                    <label class="block font-medium text-gray-700 mb-1">Uraian</label>
                     <div class="flex">
                         <input type="text" name="no_rab" id="uraianMaterial" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" value="">
                         <input type="hidden" id="selectedMaterialKode" name="Uraian_material">
@@ -160,7 +160,7 @@
                     </div>
                 </div>
                 <div>
-                    <label class="block font-medium text-gray-700 mb-1">Item (Material Umum)</label>
+                    <label class="block font-medium text-gray-700 mb-1">Item (Umum)</label>
                     <div class="flex">
                         <input type="text" name="Item_umum" id="item" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-l-md" value="" disabled>
                     </div>
@@ -575,50 +575,55 @@
     <!-- File Uploader -->
 
     <script type="module">
-        import { UploadManager } from '@Url.Content("~/js/uploadManager.js")';
-        const baseurl = '@Url.Content("~")';
-        const sessionId = '@ViewBag.SessionId';
-        const uploadUrl = '@Url.Action("UploadFiles", "Upload")';
-        const syncFileUrl = '@Url.Action("SyncFiles", "Upload")'; 
-        const cekSessionIdUrl = '@Url.Action("CheckSessionId", "Upload")';
+        import { UploadManager } from '@Url.Content("~/js/uploadManager.js")?v=3'; // cache-buster
 
         const uploadManager = new UploadManager(
-            document.getElementById('preview-container'),
-            document.getElementById('message'),
-            document.getElementById('progress-container'),
-            5,
-            uploadUrl,
-            syncFileUrl,
-            cekSessionIdUrl,
-            baseurl,
-            sessionId
+          document.getElementById('preview-container'),
+          document.getElementById('message'),
+          document.getElementById('progress-container'),
+          5,
+          '@Url.Action("UploadFiles", "Upload")',
+          '@Url.Action("SyncFiles", "Upload")',
+          '@Url.Action("CheckSessionId", "Upload")',
+          '@Url.Content("~")',               // base url untuk gambar (prefix)
+          '@ViewBag.SessionId',
+          '@Url.Action("DeleteFile", "Upload")'  // <-- URL hapus dari server
         );
 
+        // optional: expose jika mau dipanggil dari HTML lain
+        window.uploadManager = uploadManager;
+
         document.addEventListener('DOMContentLoaded', async () => {
-            const btn = document.getElementById('btn-upload-edit');
-            const btnText = document.getElementById('btn-text');
-
-            // Load file yang sudah ada (dari DB / session)
-            await uploadManager.loadExisting();
-            btnText.textContent = uploadManager.allFiles.length
-                ? 'Edit Bukti Bayar'
-                : 'Upload Bukti Bayar';
-                
+          const btnText = document.getElementById('btn-text');
+          await uploadManager.loadExisting();
+          if (btnText) {
+            btnText.textContent = uploadManager.allFiles.length ? 'Edit Bukti Bayar' : 'Upload Bukti Bayar';
+          }
         });
 
-        // Event ketika file dipilih
-        document.getElementById('dropzone-file').addEventListener('change', e => {
-            uploadManager.addFiles(e.target.files);
+        document.getElementById('dropzone-file')?.addEventListener('change', e => {
+          uploadManager.addFiles(e.target.files);
         });
 
-        // Event ketika tombol simpan ditekan
-        document.getElementById('save-btn').addEventListener('click', async () => {
-            await uploadManager.edit();
+        document.getElementById('save-btn')?.addEventListener('click', async (ev) => {
+          const btn = ev.currentTarget;
+          btn.disabled = true;
+          const prev = btn.innerHTML;
+          btn.innerHTML = 'Menyimpan...';
+
+          try {
+            await uploadManager.edit(); // akan menampilkan pesan via _showMsg
+          } finally {
+            btn.disabled = false;
+            btn.innerHTML = prev;
+          }
         });
 
-            function closeModal() {
-            document.getElementById('upload-modal').classList.add('hidden');
+        // kalau butuh di-close dari JS lain
+        function closeModal() {
+          document.getElementById('upload-modal').classList.add('hidden');
         }
+        window.closeUploadModal = closeModal; // optional
     </script>
 
 

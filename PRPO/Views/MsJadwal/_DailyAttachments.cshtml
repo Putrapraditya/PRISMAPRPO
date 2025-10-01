@@ -1,0 +1,86 @@
+﻿@model List<PRPO.Controllers.MsJadwalController.FileAttachmentVM>
+
+@functions {
+    string BuildUrl(PRPO.Controllers.MsJadwalController.FileAttachmentVM f, IUrlHelper url)
+    {
+        if (f == null || string.IsNullOrWhiteSpace(f.StoredName)) return "#";
+        var up = (f.UploadPath ?? "").Trim();
+
+        // Kalau sudah absolut (CDN / domain lain), langsung gabung
+        if (up.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+            up.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        {
+            return $"{up.TrimEnd('/')}/{f.StoredName}";
+        }
+
+        // Normalisasi ke app-relative: wajib mulai dengan "~/" agar Url.Content menambah base path
+        if (up.StartsWith("~/"))
+        {
+            // ok
+        }
+        else if (up.StartsWith("/"))
+        {
+            up = "~" + up; // "/uploads" -> "~/uploads"
+        }
+        else
+        {
+            up = "~/" + up; // "uploads" -> "~/uploads"
+        }
+
+        return url.Content($"{up.TrimEnd('/')}");
+    }
+}
+
+<div class="p-4">
+    <h3 class="text-lg font-semibold mb-3">Dokumentasi Laporan</h3>
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="text-sm text-slate-500">Tidak ada lampiran untuk laporan ini.</div>
+    }
+    else
+    {
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            @foreach (var f in Model)
+            {
+                var isImg =
+                (f.MimeType ?? "").StartsWith("image/", StringComparison.OrdinalIgnoreCase) ||
+                (f.StoredName ?? "").EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                (f.StoredName ?? "").EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) ||
+                (f.StoredName ?? "").EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
+                (f.StoredName ?? "").EndsWith(".webp", StringComparison.OrdinalIgnoreCase);
+
+                var urlResolved = BuildUrl(f, Url);
+
+                <div class="rounded-xl overflow-hidden border bg-white shadow-sm">
+                    <div class="aspect-[4/3] bg-slate-100 flex items-center justify-center overflow-hidden">
+                        @if (isImg)
+                        {
+                            <img src="@urlResolved" alt="@f.OriginalName" class="w-full h-full object-cover" />
+                        }
+                        else
+                        {
+                            <div class="text-slate-500 text-xs p-2 text-center">
+                                <div class="mb-1">File</div>
+                                <div class="break-all">@f.OriginalName</div>
+                            </div>
+                        }
+                    </div>
+                    <div class="px-3 py-2 text-xs">
+                        <div class="truncate" title="@f.OriginalName">@f.OriginalName</div>
+                        <div class="text-slate-500">@f.MimeType</div>
+                        <div class="mt-2">
+                            <a href="@urlResolved" target="_blank" class="inline-flex items-center gap-1 text-blue-600 hover:underline">
+                                Buka
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <div class="mt-4 flex justify-end">
+        <button type="button" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200" onclick="closeAttachmentModal()">Close</button>
+    </div>
+</div>

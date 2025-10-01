@@ -1,6 +1,6 @@
 ﻿@{
     Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewData["Title"] = "Rangan Anggaran Biaya";
+    ViewData["Title"] = "Rancangan Anggaran Biaya";
 }
 <h2 class="text-2xl font-bold">Rancangan Anggaran Biaya</h2>
 <p class="text-gray-500">Data Rancangan Anggaran Biaya</p>
@@ -49,11 +49,11 @@
             <select id="filter-status"
                     class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
                 <option value="">Semua Status</option>
-                <option value="New">New</option>
-                <option value="Submited">Submited</option>
-                <option value="Revision">Revision</option>
-                <option value="Approve">Approve</option>
-                <option value="Reject">Reject</option>
+                <option value="NEW">New</option>
+                <option value="SMBT">Submited</option>
+                <option value="NEW">Revision</option>
+                <option value="APPR">Approve</option>
+                <option value="DECL">Reject</option>
             </select>
         </div>
 
@@ -115,14 +115,14 @@
                 <th>User Decline</th>
                 <th>Time Decline</th>
                 <th>Keterangan Decline</th>
-                <th>User Approve Directur</th>
-                <th>Time Approve Directur</th>
-                <th>User Revisio Directur</th>
-                <th>Time Revision Directur</th>
-                <th>Keterangan Revision Directur</th>
-                <th>User Decline Directur</th>
-                <th>Time Decline Directur</th>
-                <th>Keterangan Decline Directur</th>
+                <th>User Approve direktur </th>
+                <th>Time Approve direktur </th>
+                <th>User Revisio direktur </th>
+                <th>Time Revision direktur </th>
+                <th>Keterangan Revision direktur </th>
+                <th>User Decline direktur </th>
+                <th>Time Decline direktur </th>
+                <th>Keterangan Decline direktur </th>
             </tr>
         </thead>
         <tbody>
@@ -289,12 +289,6 @@
                                         <i data-lucide="send"></i>
                                     </button>`;
                             }
-                            if (row.canEdit) {
-                                html += `
-                                    <button class="p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50 rounded-lg transition-all duration-200">
-                                        <i data-lucide="square-pen"></i>
-                                    </button>`;
-                            }
                             if (row.canView) {
                                 html += `
                                     <a href="${detailUrl}/${data.id}">
@@ -390,21 +384,57 @@
         ordering: {
             indicators: false
             },
-                footerCallback: function (row, data, start, end, display) {
-                    var api = this.api();
+                     buttons: [
+          {
+            extend: 'excelHtml5',
+            title: 'Data_RAB',
+            exportOptions: {
+              columns: ':visible',
+              format: {
+                header: function (data, columnIdx, node) {
+                  // 1) Kalau DataTables mengirim DOM node, ambil span judulnya
+                  if (node && node.querySelector) {
+                    const titleEl = node.querySelector('.dt-column-title');
+                    if (titleEl) {
+                      return titleEl.textContent.trim();
+                    }
+                    // fallback: ambil seluruh textContent lalu bersihkan
+                    return (node.textContent || '')
+                      .replace(/Sort status/gi, '')
+                      .trim();
+                  }
 
-                    var totalBiaya = api.column(8, { search: 'applied' }).data()
-                        .reduce((sum, val) => sum + parseFloat(val || 0), 0);
-
-                    var totalBiayaActual = api.column(9, { search: 'applied' }).data()
-                        .reduce((sum, val) => sum + parseFloat(val || 0), 0);
-
-                    var selisih = Math.abs(totalBiaya - totalBiayaActual);
-
-                    $('#summaryTotalBiaya').text(formatRupiah(totalBiaya));
-                    $('#summaryTotalBiayaActual').text(formatRupiah(totalBiayaActual));
-                    $('#summarySelisih').text(formatRupiah(selisih));
+                  // 2) Fallback kalau hanya dapat string HTML:
+                  return (data || '')
+                    .replace(/<[^>]*>/g, '')      // strip semua tag HTML
+                    .replace(/Sort status/gi, '') // buang teks indikator sort
+                    .trim();
                 }
+              }
+            },
+            className: 'd-none'
+          }
+        ],
+        footerCallback: function (row, data, start, end, display) {
+            var api = this.api();
+
+            // Filter hanya status APPR dan NAPD
+            var filteredData = data.filter(row =>
+                row.status === "APPR" || row.status === "NAPD"
+            );
+
+            // Hitung total dari kolom sesuai index (sesuaikan dengan kolom yang dipakai)
+            var totalBiaya = filteredData.reduce((sum, row) => sum + parseFloat(row.totalBiayaActual || 0), 0);
+            var totalHargaTerpakai = filteredData.reduce((sum, row) => sum + parseFloat(row.hargaTerpakai || 0), 0);
+
+            // Selisih
+            var selisih = Math.abs(totalBiaya - totalHargaTerpakai);
+
+            // Update footer summary
+            $('#summaryTotalBiaya').text(formatRupiah(totalBiaya));
+            $('#summaryTotalBiayaActual').text(formatRupiah(totalHargaTerpakai));
+            $('#summarySelisih').text(formatRupiah(selisih));
+        }
             });
 
             // Reload table saat tombol Apply diklik
@@ -413,9 +443,10 @@
             });
 
             // Trigger export excel bawaan DataTables
-            $('#btnExportExcel').on('click', function () {
-                table.button('.buttons-excel').trigger();
-            });
+                 $('#btnExportExcel').on('click', function () {
+            table.button('.buttons-excel').trigger();
+        });
+
         });
     </script>
     <script>

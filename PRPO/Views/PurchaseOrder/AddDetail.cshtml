@@ -126,7 +126,7 @@
 
                         <div>
                             <label class="block text-sm font-medium mb-1">Harga Satuan RAB</label>
-                            <input id="priceRab" type="number" class="w-full rounded-lg border-gray-300" min="0" readonly />
+                            <input id="priceRab" type="text" class="w-full rounded-lg border-gray-300" min="0" readonly />
                         </div>
 
                         <div>
@@ -301,7 +301,7 @@
             { data: 'tipeDisplay', defaultContent: '-' },
             { data: 'merkDisplay', defaultContent: '-' },
             { data: 'kuantitas', className: 'text-right', render: d => d==null ? '0' : nfID.format(d) },
-            { data: 'HargaSatuan', className: 'text-right', render: d => d==null ? '-' : nfID.format(d) }
+            { data: 'hargaSatuan', className: 'text-right', render: d => d==null ? '-' : nfID.format(d) }
           ]
         });
 
@@ -313,8 +313,9 @@
           document.getElementById('uraianMaterial').value = row.namaBarang ?? '';
           document.getElementById('unit').value = row.satuanDisplay ?? '';
           document.getElementById('qtySisa').value = row.kuantitas ?? 0;
-          document.getElementById('priceRab').value = row.hargaSatuan ?? 0;
-
+    document.getElementById('priceRab').value =
+        new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0 })
+            .format(row.hargaSatuan ?? 0);
           document.getElementById('selectedMaterialKode').value = row.rabDetailId ?? '';
           document.getElementById('Uraian_Material').value = row.rabDetailId ?? '';
 
@@ -450,22 +451,35 @@
           console.error('Gagal memuat ringkasan:', e);
         }
       };
-      document.addEventListener('DOMContentLoaded', window.loadPOSummary);
-
-      // Init DataTable detail
-      (function initItemsTable(){
+          (function initItemsTable() {
         const $ = window.jQuery;
         if (!$ || !$.fn || !$.fn.DataTable) return;
         if ($.fn.DataTable.isDataTable('#tblItems')) return;
 
         const detailUrl = '@Url.Action("GetPODetails", "PurchaseOrder")' + '/' + PO_ID;
 
-        $('#tblItems').DataTable({
+        // SIMPAN KE GLOBAL:
+        window.tblItems = $('#tblItems').DataTable({
           ajax: { url: detailUrl, dataSrc: 'data' },
           processing: true, paging: true,
           columns: [
             { data: null, render: (d,t,r,m)=> m.row + 1, className:'text-center' },
-            { data: 'aksi' },
+            {
+              data: null, title: 'Aksi', orderable: false, searchable: false,
+              render: (_, __, row) => {
+                const disabled = !row.canDelete;
+                const title = disabled ? 'Tidak bisa hapus: status PO bukan NEW' : 'Hapus (Hard Delete)';
+                const clsDisabled = disabled ? 'opacity-40 cursor-not-allowed' : 'hover:bg-red-50';
+                return `
+                  <div class="flex gap-1">
+                    <button type="button" title="${title}"
+                            class="px-2 py-0.5 border rounded text-xs ${clsDisabled}"
+                            ${disabled ? 'disabled' : `onclick="confirmDeleteDetail('${row.id}')"`}>
+                      Hapus
+                    </button>
+                  </div>`;
+              }
+            },
             { data: 'noRAB' },
             { data: 'uraianPekerjaan' },
             { data: 'uraianMaterial' },
@@ -487,5 +501,33 @@
         });
       })();
 
+      document.addEventListener('DOMContentLoaded', window.loadPOSummary);
     })();
+
+    function confirmDeleteDetail(id){
+      if (!id) return;
+      if (!confirm('Yakin hapus detail ini? Tindakan ini permanen.')) return;
+      deleteDetail(id);
+    }
+
+    function deleteDetail(id){
+      const token = $('input[name="__RequestVerificationToken"]').val();
+      $.ajax({
+        url: `@Url.Action("DeleteDetail", "PurchaseOrder")/${id}`,
+        type: 'POST',
+        headers: { 'RequestVerificationToken': token },
+        success: function(res){
+          alert(res?.message || 'Berhasil dihapus.');
+          // GUNAKAN GLOBAL YANG KITA SIMPAN:
+          if (window.tblItems) window.tblItems.ajax.reload(null, false);
+          window.loadPOSummary();
+        },
+        error: function(xhr){
+          const msg = xhr?.responseJSON?.message || 'Gagal hapus.';
+          alert(msg);
+          if (window.tblItems) window.tblItems.ajax.reload(null, false);
+          window.loadPOSummary();
+        }
+      });
+    }
 </script>

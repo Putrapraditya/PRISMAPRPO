@@ -34,7 +34,7 @@
                 </div>
                 <div>
                     <label class="block text-sm font-medium mb-1">Nama Mandor Pemnerima</label>
-                    <input id="noRab" type="text" class="w-full rounded-lg border-gray-300" value="-" disabled />
+                    <input id="noRab" type="text" class="w-full rounded-lg border-gray-300" value="@ViewBag.NamaMandorPenerima" disabled />
                 </div>
                 <div>
                     <label class="block text-sm font-medium mb-1">tanggal Pemakaian Barang</label>
@@ -182,7 +182,6 @@
                     <thead class="text-xs uppercase bg-gray-50 text-gray-600">
                         <tr>
                             <th class="px-3 py-2 text-center">No</th>
-                            <th class="px-3 py-2">Aksi</th>
                             <th class="px-3 py-2">Grup</th>
                             <th class="px-3 py-2">Material</th>
                             <th class="px-3 py-2">Tipe</th>
@@ -248,8 +247,7 @@
         processing: true, paging: true,
         columns: [
           { data: null, render: (d,t,r,m)=> m.row + 1, className:'text-center' },
-          { data: 'aksi' },
-          { data: 'grup' },
+              { data: 'grup' },
           { data: 'uraianMaterial' },
           { data: 'tipe' },
           { data: 'kuantitas', className:'text-right' },

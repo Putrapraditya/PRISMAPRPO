@@ -1,74 +1,90 @@
-﻿@* Views/Error/Error.cshtml *@
+﻿@model PRPO.Models.ErrorViewModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
 @{
-    Layout = null;
-    ViewData["Title"] = $"Error {Model.StatusCode}";
+    Layout = null; // Standalone (tanpa _Layout) agar CSS/JS tidak dobel
+    var code = Model?.StatusCode > 0 ? Model.StatusCode : 500;
+    var titleText = !string.IsNullOrWhiteSpace(Model?.StatusDescription)
+        ? Model.StatusDescription
+        : (code >= 400 && code < 500 ? "Client Error" : "Internal Server Error");
+    var message = !string.IsNullOrWhiteSpace(Model?.ErrorMessage)
+        ? Model.ErrorMessage
+        : (code == 404 ? "The requested resource could not be found." : "We are already working to solve the problem.");
+    var path = Model?.RequestPath ?? "/";
 }
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@ViewData["Title"]</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewData["Title"] ?? $"{code} {titleText}")</title>
+
     <!-- Flowbite CSS -->
     <link href="@Url.Content("~/lib/flowbite/2.3.0/flowbite.min.css")" rel="stylesheet" />
-    <!-- Tailwind CSS -->
+    <!-- Tailwind CSS (CDN) -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        .error-emoji {
-            font-size: 6rem;
-            animation: bounce 2s infinite;
-        }
 
-        @@keyframes bounce {
-            0%, 100% {
-                transform: translateY(0);
-            }
-
-            50% {
-                transform: translateY(-20px);
-            }
-        }
-    </style>
+    <meta name="robots" content="noindex,nofollow" />
 </head>
 <body class="bg-gray-50 dark:bg-gray-900">
-    <div class="flex flex-col items-center justify-center px-6 py-8 mx-auto h-screen lg:py-0">
-        <div class="w-full bg-white rounded-lg shadow dark:border md:mt-0 sm:max-w-md dark:bg-gray-800 dark:border-gray-700 p-8">
-            <!-- Error Emoji -->
-            <div class="text-center mb-6">
-                <span class="error-emoji">😕</span>
+
+    <section class="bg-white dark:bg-gray-900">
+        <div class="py-8 px-4 mx-auto max-w-screen-xl lg:py-16 lg:px-6">
+            <div class="mx-auto max-w-screen-sm text-center">
+                <h1 class="mb-4 text-7xl tracking-tight font-extrabold lg:text-9xl text-primary-600 dark:text-primary-500">
+                    @code
+                </h1>
+                <p class="mb-2 text-3xl tracking-tight font-bold text-gray-900 md:text-4xl dark:text-white">
+                    @titleText
+                </p>
+                <p class="mb-6 text-lg font-light text-gray-500 dark:text-gray-400">
+                    @message
+                </p>
+
+                <div class="flex items-center justify-center gap-3">
+                    <a href="@Url.Content("~/")"
+                       class="inline-flex items-center px-5 py-2.5 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:ring-4 focus:outline-none focus:ring-primary-300 rounded-lg dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
+                        Go Home
+                    </a>
+                    <button type="button"
+                            onclick="history.back()"
+                            class="inline-flex items-center px-5 py-2.5 text-sm font-medium text-primary-700 bg-white border border-primary-200 hover:bg-primary-50 focus:ring-4 focus:outline-none focus:ring-primary-100 rounded-lg dark:text-primary-400 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700">
+                        Go Back
+                    </button>
+                </div>
+
+                <div class="mt-8 text-left mx-auto max-w-2xl">
+                    <div class="text-xs text-gray-500 dark:text-gray-400 space-y-1">
+                        <div><span class="font-semibold">Path:</span> <code>@path</code></div>
+                        @if (!string.IsNullOrWhiteSpace(Model?.RequestId))
+                        {
+                            <div><span class="font-semibold">Request ID:</span> <code>@Model.RequestId</code></div>
+                        }
+                    </div>
+
+                    @* Detail error hanya tampil di Development *@
+                    @if (Env.IsDevelopment() && Model?.Exception != null)
+                    {
+                        <div class="mt-6">
+                            <button data-collapse-toggle="error-details"
+                                    aria-expanded="false"
+                                    aria-controls="error-details"
+                                    class="w-full flex items-center justify-between px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
+                                <span>Show Error Details (Development)</span>
+                                <svg class="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 10 6">
+                                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M9 5 5 1 1 5" />
+                                </svg>
+                            </button>
+                            <div id="error-details" class="hidden mt-3">
+                                <pre class="p-4 bg-gray-900 text-gray-100 rounded-lg overflow-auto text-xs dark:bg-gray-900 dark:text-gray-100">@Model.Exception</pre>
+                            </div>
+                        </div>
+                    }
+                </div>
             </div>
-
-            <!-- Error Code -->
-            <div class="text-center mb-4">
-                <span class="bg-red-100 text-red-800 text-5xl font-bold px-4 py-2 rounded-full dark:bg-red-900 dark:text-red-200">
-                    @Model.StatusCode
-                </span>
-            </div>
-
-            <!-- Error Title -->
-            <h1 class="text-center text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                @Model.StatusDescription
-            </h1>
-
-            <!-- Error Message -->
-            <p class="text-center text-gray-500 dark:text-gray-300 mb-8">
-                @Model.ErrorMessage
-            </p>  <!-- Error Message -->
-            <p class="text-center text-gray-500 dark:text-gray-300 mb-8">
-                @Model.RequestPath
-            </p>
-
-            <!-- Action Buttons -->
-            <div class="flex flex-col space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4 justify-center">
-                <a href="~/" class="px-5 py-2.5 text-sm font-medium text-white bg-blue-700 hover:bg-blue-800 rounded-lg text-center dark:bg-blue-600 dark:hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300">
-                    Go Back Home
-                </a>
-
-            </div>
-
         </div>
-    </div>
+    </section>
 
     <!-- Flowbite JS -->
     <script src="@Url.Content("~/lib/flowbite/2.3.0/flowbite.min.js")"></script>

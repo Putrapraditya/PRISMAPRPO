@@ -1,0 +1,234 @@
+﻿@model JadwalDetailVM
+@{
+    ViewData["Title"] = "Detail Jadwal";
+    var isBorongan = Model.IsBorongan;
+    var isUnit = string.Equals(Model.Kategori, "Unit", StringComparison.OrdinalIgnoreCase);
+}
+
+
+
+<main class="mx-auto p-4 md:p-6">
+    <div class="mb-4">
+        <h1 class="text-2xl font-semibold">Detail Jadwal</h1>
+        <p class="text-sm text-slate-500">Nomor: @Model.NomorJadwal</p>
+    </div>
+
+    <form asp-controller="MsJadwal" asp-action="Detail" asp-route-id="@Model.Id" method="post" class="rounded-2xl border bg-white p-4 shadow-sm">
+        @Html.AntiForgeryToken()
+
+        <!-- Header Summary -->
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-6">
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">Proyek</label>
+                <div class="mt-1 rounded-lg border p-2.5 bg-gray-50">@Model.NamaProyek</div>
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">Nomor Jadwal</label>
+                <div class="mt-1 rounded-lg border p-2.5 bg-gray-50">@Model.NomorJadwal</div>
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">Kategori</label>
+                <div class="mt-1 rounded-lg border p-2.5 bg-gray-50">@Model.Kategori</div>
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">Skema</label>
+                <div class="mt-1 rounded-lg border p-2.5 bg-gray-50">@Model.SkemaPembayaran</div>
+            </div>
+
+            @if (isUnit)
+            {
+                    <div class="space-y-1">
+                        <label class="text-xs font-medium text-slate-600">Tahap</label>
+                        <div class="mt-1 rounded-lg border p-2.5 bg-gray-50">@Model.Tahap?.ToString()</div>
+                    </div>
+            }
+
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">Site Manager</label>
+                <div class="mt-1 rounded-lg border p-2.5 bg-gray-50">@Model.SiteManagerName</div>
+            </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-6">
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">Tanggal Mulai (Header)</label>
+                <div class="mt-1 rounded-lg border p-2.5 bg-gray-50">@Model.TglMulaiDisp</div>
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">Tanggal Selesai (Header)</label>
+                <div class="mt-1 rounded-lg border p-2.5 bg-gray-50">@Model.TglSelesaiDisp</div>
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">Jumlah Hari (Header)</label>
+                <div class="mt-1 rounded-lg border p-2.5 bg-gray-50">@Model.JumlahHari</div>
+            </div>
+        </div>
+
+        @if (!isUnit)
+        {
+                <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-6">
+                    <div class="space-y-1 lg:col-span-3">
+                        <label class="text-xs font-medium text-slate-600">Uraian Pekerjaan (Global)</label>
+                        <div class="mt-1 rounded-lg border p-2.5 bg-gray-50">@Model.UraianGlobalName</div>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-medium text-slate-600">Bobot Global (%)</label>
+                        <div class="mt-1 rounded-lg border p-2.5 bg-gray-50">@Model.BobotGlobal?.ToString("0.##")</div>
+                    </div>
+                </div>
+        }
+
+        <hr class="my-5" />
+
+        <!-- Terms -->
+        <div id="terms" class="space-y-6">
+            @for (var t = 0; t < Model.Terms.Count; t++)
+            {
+                var term = Model.Terms[t];
+                    <div class="term-block rounded-2xl border bg-white p-4 shadow-sm" data-term-index="@t">
+                        <div class="term-header mb-3 flex items-center justify-between">
+                            <div class="font-medium">
+                                Termin <span class="inline-block rounded bg-slate-100 px-2 py-0.5 text-xs">@(t + 1)</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-6">
+                            <div class="only-termin space-y-1 @(isBorongan ? "hidden" : "")">
+                                <label class="text-xs font-medium text-slate-600">Jenis Termin</label>
+                                <input value="@term.TerminName" class="w-full rounded-lg border p-2 text-sm bg-gray-50" readonly />
+                            </div>
+
+                            <div class="only-termin space-y-1 @(isBorongan ? "hidden" : "")">
+                                <label class="text-xs font-medium text-slate-600">Bobot Termin (%)</label>
+                                <input value="@(term.Bobot?.ToString("0.##") ?? "")" class="w-full rounded-lg border p-2 text-sm bg-gray-50" readonly />
+                            </div>
+
+                            <div class="space-y-1 md:col-span-2 lg:col-span-2">
+                                <label class="text-xs font-medium text-slate-600">No RAB</label>
+                                <input value="@term.NoRAB" class="w-full rounded-lg border p-2 text-sm bg-gray-50" readonly />
+                                <input type="hidden" name="Terms[@t].NoRabId" value="@term.NoRabId" />
+                            </div>
+                        </div>
+
+                        <!-- Items -->
+                        <div id="items__@t" class="mt-6 space-y-4">
+                        @for (var i = 0; i < term.Items.Count; i++)
+                        {
+                            var it = term.Items[i];
+                            var rowId = $"row-{t}-{i}";
+                                    <div id="@rowId" class="rounded-xl border p-3 row-item" data-index="@i" data-term="@t">
+                                        <div class="grid grid-cols-1 gap-3 md:grid-cols-3 lg:grid-cols-6">
+                                            <input type="hidden" name="Terms[@t].Items[@i].Id" value="@it.Id" />
+
+                                            <div class="space-y-1 lg:col-span-2">
+                                                <label class="text-xs font-medium text-slate-600">Item Pekerjaan @(i + 1)</label>
+                                                <input value="@it.NamaPekerjaan" class="w-full rounded-lg border p-2 text-sm bg-gray-50" readonly />
+                                            </div>
+
+                                            <div class="space-y-1">
+                                                <label class="text-xs font-medium text-slate-600">Hari</label>
+                                                <input name="Terms[@t].Items[@i].Hari" value="@(it.Hari ?? 0)"
+                                                       class="w-full rounded-lg border p-2 text-sm bg-gray-50 js-hari" readonly />
+                                            </div>
+
+                                            <!-- Tanggal Mulai -->
+                                            <div class="space-y-1">
+                                                <label class="text-xs font-medium text-slate-600">Tanggal Mulai</label>
+                                                <input
+                                                    id="sd-@t-@i"
+                                                    name="Terms[@t].Items[@i].StartDate"
+                                                    type="text"
+                                                    value="@(it.StartDate?.ToString("yyyy-MM-dd"))"
+                                                    class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500 js-fp-date js-start"
+                                                    data-row="#@rowId" />
+                                            </div>
+
+                                            <!-- Tanggal Selesai -->
+                                            <div class="space-y-1">
+                                                <label class="text-xs font-medium text-slate-600">Tanggal Selesai</label>
+                                                <input
+                                                    id="ed-@t-@i"
+                                                    name="Terms[@t].Items[@i].EndDate"
+                                                    type="text"
+                                                    value="@(it.EndDate?.ToString("yyyy-MM-dd"))"
+                                                    class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500 js-fp-date js-end"
+                                                    data-row="#@rowId" />
+                                            </div>
+                                        </div>
+                                    </div>
+                        }
+                        </div>
+                    </div>
+            }
+        </div>
+
+        <div class="mt-6 flex justify-end gap-3">
+            <a asp-action="Index" asp-controller="MsJadwal" class="rounded-xl bg-slate-200 px-5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-300">Kembali</a>
+            <button type="submit" class="rounded-xl bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700">Simpan</button>
+        </div>
+    </form>
+</main>
+
+
+        <script>
+            // Parse aman "YYYY-MM-DD" -> Date tanpa zona waktu (hindari offset)
+            function parseYmd(ymd) {
+                if (!ymd) return null;
+                const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
+                if (!m) return null;
+                const y = +m[1], mo = +m[2] - 1, d = +m[3];
+                return new Date(y, mo, d);
+            }
+
+            // Hitung hari inklusif
+            function calcInclusiveDaysStr(startYmd, endYmd) {
+                const s = parseYmd(startYmd), e = parseYmd(endYmd);
+                if (!s || !e) return null;
+                const one = 24 * 60 * 60 * 1000;
+                const days = Math.round((e - s) / one) + 1;
+                return days >= 1 ? days : 1;
+            }
+
+            function updateHariForRow(rowEl) {
+                const sEl = rowEl.querySelector('.js-start');
+                const eEl = rowEl.querySelector('.js-end');
+                const hEl = rowEl.querySelector('.js-hari');
+                if (!sEl || !eEl || !hEl) return;
+
+                // Nilai yang di-submit oleh flatpickr tersimpan di "input asli" (elemen ini),
+                // karena kita set dateFormat: "Y-m-d".
+                const sVal = sEl.value;
+                const eVal = eEl.value;
+
+                const v = calcInclusiveDaysStr(sVal, eVal);
+                if (v !== null) hEl.value = v;
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                // Inisialisasi semua input tanggal
+                document.querySelectorAll('.js-fp-date').forEach(function (inp) {
+                    const defaultVal = inp.value || null;
+
+                    flatpickr(inp, {
+                        altInput: true,           // tampil format cantik di UI
+                        altFormat: "d-M-Y",       // 28-Sep-2025
+                        dateFormat: "Y-m-d",      // NILAI YANG DI-POST ke server (tidak berubah)
+                        defaultDate: defaultVal,  // pakai nilai awal (yyyy-MM-dd)
+                        allowInput: true,         // biar bisa ketik manual juga (opsional)
+                        onChange: function(selectedDates, dateStr, instance) {
+                            // dateStr = nilai Y-m-d yang akan di-post
+                            const rowSel = inp.getAttribute('data-row');
+                            const rowEl = rowSel ? document.querySelector(rowSel) : inp.closest('.row-item');
+                            if (rowEl) updateHariForRow(rowEl);
+                        }
+                    });
+                });
+
+                // Hitung awal (jika sudah ada nilai)
+                document.querySelectorAll('.row-item').forEach(updateHariForRow);
+            });
+        </script>
+

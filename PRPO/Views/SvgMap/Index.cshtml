@@ -1,0 +1,32 @@
+﻿@model IEnumerable<SvgMapHdr>
+@{
+    ViewData["Title"] = "SVG Maps";
+}
+<div class="mb-4 flex items-center justify-between">
+    <h1 class="text-2xl font-semibold">SVG Maps</h1>
+    <a class="px-3 py-2 rounded bg-blue-600 text-white" href="@Url.Action("Create")">Upload Baru</a>
+</div>
+
+<table class="min-w-full border rounded-xl overflow-hidden">
+    <thead class="bg-slate-50">
+        <tr>
+            <th class="p-2 text-left">Nama</th>
+            <th class="p-2 text-left">File</th>
+            <th class="p-2 text-left">Uploaded</th>
+            <th class="p-2"></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var x in Model)
+        {
+            <tr class="border-t">
+                <td class="p-2">@x.Name</td>
+                <td class="p-2">@x.OriginalFileName</td>
+                <td class="p-2">@x.UploadedAt.ToLocalTime()</td>
+                <td class="p-2 text-right">
+                    <a class="text-blue-600 underline" href="@Url.Action("Preview", new { id = x.Id })">Preview</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

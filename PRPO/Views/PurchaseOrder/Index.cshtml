@@ -2,7 +2,9 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = "Purchase Order";
 }
-
+<form id="__af" method="post" class="hidden">
+    @Html.AntiForgeryToken()
+</form>
 
 <h2 class="text-2xl font-bold"> Purchase Order</h2>
 <p class="text-gray-500">Data Pengajuan Purchase Order</p>
@@ -35,6 +37,7 @@
             <option value="SMBT">Submitted</option>
             <option value="VFER">Need Verified</option>
             <option value="VERIF">Verified</option>
+            <option value="APPR">Approved</option>
             <option value="DECL">Decline</option>
             <option value="COMPL">Completed</option>
         </select>
@@ -55,7 +58,7 @@
             <span class="group-hover:text-white">Refresh</span>
         </button>
 
-        <button type="button"
+        <button id="btnExportExcel" type="button"
                 class="flex items-center justify-center px-2 py-1 text-sm border border-green-600 rounded group hover:bg-green-700">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
                  fill="none" stroke="currentColor" stroke-width="2"
@@ -95,12 +98,31 @@
                 <th>Tahap</th>
                 <th>Tipe</th>
                 <th>Vendor</th>
-                <th>Nilai Tagiohan</th>
+                <th>Nilai Tagihan</th>
                 <th>Time Send</th>
                 <th>User Input</th>
                 <th>Time Input</th>
                 <th>user Edit</th>
                 <th>Time Edit</th>
+                <!-- Revisi & Decline Level 1 -->
+                <th>User approve </th>
+                <th>Time approve </th>
+                <th>User Revisi </th>
+                <th>Time Revisi </th>
+                <th>Alasan Revisi </th>
+                <th>User Decline </th>
+                <th>Time Decline </th>
+                <th>Alasan Decline </th>
+
+                <!-- Revisi & Decline Level 2 -->
+                <th>User approve 2</th>
+                <th>Time approve 2</th>
+                <th>User Revisi 2</th>
+                <th>Time Revisi 2</th>
+                <th>Alasan Revisi 2</th>
+                <th>User Decline 2</th>
+                <th>Time Decline 2</th>
+                <th>Alasan Decline 2</th>
             </tr>
         </thead>
         <tbody>
@@ -617,9 +639,16 @@
         },
         columns: [
           { data: null, render: (d,t,r,m)=> m.row + 1 },
-             { data: null, orderable:false, searchable:false, render: function (row) {
+                {
+      data: null,
+      orderable: false,
+      searchable: false,
+      render: function (row) {
         const id = row.id;
-        const isNew = String(row.status || '').toUpperCase() === 'NEW';
+        const status = String(row.status || '').toUpperCase();
+        const isNew = status === 'NEW';
+    const isApprove = status === 'APPR';
+    const isApprovednw = status === 'APPR' || status === 'CMPL';
 
         const editBtn  = isNew ? `
           <a href="@Url.Action("AddDetail", "PurchaseOrder")/${id}" title="Edit (Add Detail)"
@@ -641,14 +670,36 @@
             <i data-lucide="trash-2"></i>
           </button>` : '';
 
-            const detailBtn = !isNew ? `
-      <a href="@Url.Action("detail", "PurchaseOrder")/${id}" title="Detail"
-         class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg">
-        <i data-lucide="eye"></i>
-      </a>` : '';
+        const detailBtn = !isNew ? `
+          <a href="@Url.Action("Detail", "PurchaseOrder")/${id}" title="Detail"
+             class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg">
+            <i data-lucide="eye"></i>
+          </a>` : '';
 
-    return `<div class="flex space-x-2">${editBtn}${sendBtn}${delBtn}${detailBtn}</div>`;
-    } },
+        const msgBtn = isApprove ? `
+          <button type="button" title="Resend Message"
+                  class="p-2 text-emerald-600 hover:text-emerald-800 hover:bg-emerald-50 rounded-lg"
+                  onclick="sendPoMessage('${id}', this)">
+        <svg xmlns="http://www.w3.org/2000/svg"  width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" ><path d="M20 4H2v16h10v-2H4V6h16v6h2V4h-2zM6 8h2v2H6V8zm4 4H8v-2h2v2zm4 0v2h-4v-2h4zm2-2v2h-2v-2h2zm0 0V8h2v2h-2zm8 8h-2v-2h-2v-2h-2v2h2v2h-6v2h6v2h-2v2h2v-2h2v-2h2v-2z"/></svg>
+
+              </button>` : '';
+
+           const dnwBtn = isApprovednw ? `
+           <a href="@Url.Action("pdf", "PurchaseOrder")/${id}" title="Download"
+             class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg">
+            <i data-lucide="download"></i>
+          </a>` : '';
+
+        return `<div class="flex space-x-1">
+                  ${editBtn}
+                  ${sendBtn}
+                  ${delBtn}
+                  ${detailBtn}
+                  ${dnwBtn}
+                  ${msgBtn}
+                </div>`;
+      }
+    },
           { data: 'status', render: d => window.BadgeHelper ? window.BadgeHelper.renderBadge(d) : (d ?? '-') },
           { data: 'noPO' },
           { data: 'noRAB' },
@@ -657,11 +708,27 @@
           { data: 'tipe' },
           { data: 'vendor' },
           { data: 'nilaiTagihan', className:'text-right', render: d => d==null?'-': nfID.format(d) },
-          { data: 'timeSend',  render: d => d ? new Date(d).toLocaleString('id-ID') : '-' },
+          { data: 'timeSend'},
           { data: 'userInput' },
-          { data: 'timeInput', render: d => d ? new Date(d).toLocaleString('id-ID') : '-' },
+          { data: 'timeInput'},
           { data: 'userEdit' },
-          { data: 'timeEdit',  render: d => d ? new Date(d).toLocaleString('id-ID') : '-' }
+          { data: 'timeEdit' },
+          { data: 'userapproval' },
+          { data: 'timeapproval' },
+          { data: 'userRevisi1' },
+    { data: 'timeRevisi1' },
+    { data: 'alasanRevisi1' },
+    { data: 'userDecline1' },
+    { data: 'timeDecline1'},
+    { data: 'alasanDecline1' },
+    { data: 'userapproval2' },
+    { data: 'timeapproval2' },
+    { data: 'userRevisi2' },
+    { data: 'timeRevisi2'},
+    { data: 'alasanRevisi2' },
+    { data: 'userDecline2' },
+    { data: 'timeDecline2' },
+    { data: 'alasanDecline2' }
         ],
            columnControl: [
             {
@@ -695,7 +762,39 @@
                 ],
         ordering: {
             indicators: false
+            },
+              buttons: [
+      {
+        extend: 'excelHtml5',
+        title: 'Data_PO',
+        exportOptions: {
+          columns: ':visible',
+          format: {
+            header: function (data, columnIdx, node) {
+              // 1) Kalau DataTables mengirim DOM node, ambil span judulnya
+              if (node && node.querySelector) {
+                const titleEl = node.querySelector('.dt-column-title');
+                if (titleEl) {
+                  return titleEl.textContent.trim();
+                }
+                // fallback: ambil seluruh textContent lalu bersihkan
+                return (node.textContent || '')
+                  .replace(/Sort status/gi, '')
+                  .trim();
+              }
+
+              // 2) Fallback kalau hanya dapat string HTML:
+              return (data || '')
+                .replace(/<[^>]*>/g, '')      // strip semua tag HTML
+                .replace(/Sort status/gi, '') // buang teks indikator sort
+                .trim();
             }
+          }
+        },
+        className: 'd-none'
+      }
+    ],
+
       });
 
 
@@ -743,5 +842,61 @@
           refreshTable();
         }
       });
+    }
+</script>
+
+<script>
+    function getAntiforgeryToken() {
+      const el = document.querySelector('#__af input[name="__RequestVerificationToken"]');
+      return el ? el.value : '';
+    }
+
+    async function sendPoMessage(id, btnEl) {
+      if (!confirm('Kirim pesan WA ke vendor untuk PO ini?')) return;
+
+      // URL aman via Url.Action
+      const url = '@Url.Action("send-message", "purchaseOrder")/' + id;
+
+      // siapkan FormData + token
+      const fd = new FormData();
+      fd.append('__RequestVerificationToken', getAntiforgeryToken());
+
+      // optional: kalau server suatu saat butuh data lain, isi di sini
+      // fd.append('anything', 'value');
+
+      const prevHtml = btnEl ? btnEl.innerHTML : null;
+      if (btnEl) { btnEl.disabled = true; btnEl.innerHTML = '<span class="animate-pulse">Mengirim…</span>'; }
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          body: fd,
+          credentials: 'same-origin' // penting untuk cookie antiforgery
+        });
+
+        // coba parse JSON; kalau gagal, ambil text mentah
+        let payload;
+        const text = await res.text();
+        try { payload = JSON.parse(text); } catch { payload = null; }
+
+        if (!res.ok) {
+          const msg = payload?.message || text || `HTTP ${res.status}`;
+          alert('Gagal membuat antrian (Bad Request): ' + msg);
+          return;
+        }
+
+        if (payload?.ok) {
+          alert('Antrian WA berhasil dibuat. ID: ' + payload.id);
+          if (typeof refreshTable === 'function') refreshTable();
+        } else {
+          alert('Gagal membuat antrian: ' + (payload?.message ?? 'Unknown error'));
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Terjadi kesalahan jaringan saat mengirim pesan.');
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = prevHtml; }
+        if (window.lucide && lucide.createIcons) lucide.createIcons();
+      }
     }
 </script>

@@ -1,0 +1,706 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Create";
+}
+
+<main class="mx-auto p-4 md:p-6">
+    <div class="mb-4">
+        <h1 class="text-2xl font-semibold">Master Jadwal</h1>
+        <p class="text-sm text-slate-500">Data Jadwal : @ViewBag.Kategori</p>
+    </div>
+
+    <form asp-controller="MsJadwal" asp-action="Create-Nontermin" method="post" class="rounded-2xl border bg-white p-4 shadow-sm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Kategori" value="@((string?)ViewBag.Kategori)">
+
+        <!-- ===== Top Meta ===== -->
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-6">
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">* Nama Proyek</label>
+                <div class="mt-1 rounded-lg border p-2.5 bg-gray-50">@User.FindFirst("NamaProyek")?.Value</div>
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">* Nomor Jadwal</label>
+                <div class="mt-1 rounded-lg border p-2.5 bg-gray-50">Auto Generate</div>
+            </div>
+
+            <!-- Site Manager -->
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">* Site Manager</label>
+                <div class="flex items-stretch gap-2">
+                    <input type="hidden" id="site_ManagerId" name="SiteManagerId">
+                    <input type="text"
+                           id="site_ManagerInput"
+                           class="w-full rounded-lg border border-gray-300 p-2 text-sm bg-gray-100"
+                           placeholder="Pilih Site Manager"
+                           readonly
+                           required />
+                    <button type="button"
+                            class="shrink-0 rounded-lg border border-gray-300 px-3 py-2 hover:bg-slate-50"
+                            title="Cari Site Manager"
+                            onclick="showPersonModal('site_Manager')">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 stroke-slate-600" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Skema -->
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">* Skema Pembayaran</label>
+                <select id="skemaPembayaran" name="SkemaPembayaran" class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500" required>
+                    <option value="">-- Pilih Skema Pembayaran --</option>
+                    <option value="termin">Termin</option>
+                    <option value="borongan">Borongan</option>
+                </select>
+            </div>
+
+            <!-- GLOBAL DATES -->
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">* Tanggal Mulai</label>
+                <input id="tglMulai" name="TglMulai" type="date" class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500" required />
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">* Tanggal Selesai</label>
+                <input id="tglSelesai" name="TglSelesai" type="date" class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500" required />
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">Jumlah Hari</label>
+                <input id="jumlahHari" name="JumlahHari" type="number" class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500 bg-gray-100" value="0" readonly />
+            </div>
+        </div>
+
+        <!-- ===== Header info ringan ===== -->
+        <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-6 items-end">
+            <div class="space-y-1 lg:col-span-2">
+                <label class="text-xs font-medium text-slate-600">Uraian Pekerjaan (Header)</label>
+                <input id="UraianGlobal" name="UraianGlobal" type="text"
+                       class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500"
+                       placeholder="Opsional: keterangan umum" />
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">Bobot Header (Opsional)</label>
+                <input id="BobotGlobal" name="GlobalBobot" type="number" step="0.01"
+                       class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500" placeholder="0" />
+            </div>
+        </div>
+
+        <hr class="my-5" />
+
+        <!-- ===== Terms Container ===== -->
+        <div id="terms" class="space-y-6">
+            <!-- Term 0 -->
+            <div class="term-block rounded-2xl border bg-white p-4 shadow-sm" data-term-index="0">
+                <div class="term-header mb-3 flex items-center justify-between">
+                    <div class="font-medium">Termin <span class="inline-block rounded bg-slate-100 px-2 py-0.5 text-xs">1</span></div>
+                </div>
+
+                <!-- Term fields (No RAB sejajar Jenis & Bobot) -->
+                <div class="term-fields grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-6">
+                    <!-- Jenis Termin (hide on borongan) -->
+                    <div class="term-jenis space-y-1">
+                        <label class="text-xs font-medium text-slate-600">* Jenis Termin</label>
+                        <select id="TerminId__0" name="Terms[0].TerminId" class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500">
+                            <option value="">-- Pilih Termin --</option>
+                            @if (ViewBag.TerminList != null)
+                            {
+                                foreach (var item in ViewBag.TerminList)
+                                {
+                                    <option value="@item.Id">@item.NamaTermin</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <!-- Bobot Term (hide on borongan) -->
+                    <div class="term-bobot space-y-1">
+                        <label class="text-xs font-medium text-slate-600">* Bobot (Max 100)</label>
+                        <input name="Terms[0].Bobot" type="number" class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500" placeholder="0" />
+                    </div>
+
+                    <!-- No RAB Term (selalu tampak) -->
+                    <div class="term-norab space-y-1 md:col-span-2 lg:col-span-2">
+                        <label class="text-xs font-medium text-slate-600">* No RAB</label>
+                        <div class="mt-1 flex rounded-md shadow-sm">
+                            <input type="text" id="NoRAB_Display__0" class="w-full rounded-l-md border border-gray-300 p-2 text-sm bg-gray-50" placeholder="Pilih RAB" readonly />
+                            <input type="hidden" id="NoRAB_Id__0" name="Terms[0].NoRabId" value="">
+                            <button type="button" onclick="openTermRab(0)"
+                                    class="-ml-px inline-flex items-center justify-center px-3 border border-gray-300 rounded-r-md text-sm bg-gray-50 hover:bg-gray-100" title="Cari RAB">
+                                <svg class="h-5 w-5 text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Items list (terisi saat pilih RAB) -->
+                <div id="items__0" class="mt-6 space-y-4"></div>
+            </div>
+        </div>
+
+        <!-- ===== Actions ===== -->
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <button type="button" id="btnAddTerm" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
+                + Add Term
+            </button>
+            <div class="text-sm font-medium">Total : <span id="totalHari">0</span> Hari</div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-6 flex justify-end gap-3">
+            <button type="button" class="rounded-xl bg-slate-200 px-5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-300">Close</button>
+            <button type="submit" class="rounded-xl bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700">Save</button>
+        </div>
+    </form>
+</main>
+
+<!-- ===== Person Modal ===== -->
+<!-- Person Modal (rapi) -->
+<div id="personModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50">
+    <div class="w-full max-w-3xl bg-white rounded-2xl shadow-xl max-h-[85vh] overflow-hidden flex flex-col">
+        <!-- Header sticky -->
+        <div class="sticky top-0 bg-white border-b px-4 py-3 flex items-center justify-between">
+            <h3 class="text-lg font-semibold">Pilih Site Manager</h3>
+            <button onclick="hideModal('personModal')" class="rounded p-1 hover:bg-slate-100" aria-label="Close">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Search sticky -->
+        <div class="sticky top-[49px] bg-white px-4 py-3 border-b">
+            <input id="personSearch" type="text"
+                   class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500"
+                   placeholder="Cari nama / jabatan..." />
+        </div>
+
+        <!-- List -->
+        <div class="overflow-y-auto p-0">
+            <ul id="personList" class="divide-y">
+                @if (ViewBag.PersonList != null)
+                {
+                    foreach (var p in ViewBag.PersonList)
+                    {
+                        <li class="person-row flex items-center justify-between gap-3 px-4 py-3 hover:bg-blue-50"
+                            data-id="@p.Id" data-nama="@p.Nama" data-jabatan="@p.Jabatan">
+                            <div class="min-w-0">
+                                <div class="font-medium truncate">@p.Nama</div>
+                                <div class="text-xs text-slate-500 truncate">@p.Jabatan</div>
+                            </div>
+                            <button type="button"
+                                    class="shrink-0 rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
+                                    onclick="selectPerson('@p.Id','@p.Nama','@p.Jabatan')">
+                                Pilih
+                            </button>
+                        </li>
+                    }
+                }
+                else
+                {
+                    <li class="px-4 py-3 text-sm text-slate-500">Data person tidak tersedia.</li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- ===== RAB Modal (Per-Term) ===== -->
+<div id="rabModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50">
+    <div class="bg-white rounded-lg shadow-xl w-full max-w-5xl max-h-[85vh] overflow-hidden">
+        <div class="flex items-center justify-between border-b px-4 py-3">
+            <h3 class="text-lg font-semibold">Pilih RAB</h3>
+            <button onclick="closeModalrab()" class="rounded p-1 hover:bg-slate-100" aria-label="Close">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="p-4">
+            <div class="mb-3">
+                <input id="rabSearch" type="text" placeholder="Cari No RAB / Tipe / Kategori / Tahap / Tipe Unit / Uraian..." class="w-full px-3 py-2 border rounded focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <div class="overflow-auto max-h-[60vh]">
+                <table class="min-w-full text-sm">
+                    <thead class="bg-gray-50 text-left">
+                        <tr>
+                            <th class="px-4 py-2">No RAB</th>
+                            <th class="px-4 py-2">Tipe</th>
+                            <th class="px-4 py-2">Kategori</th>
+                            <th class="px-4 py-2">Tahap</th>
+                            <th class="px-4 py-2">Tipe Unit</th>
+                            <th class="px-4 py-2">Total Unit</th>
+                            <th class="px-4 py-2">Uraian</th>
+                            <th class="px-4 py-2">Total Biaya</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rabTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-2 border-t px-4 py-3">
+            <button class="rounded px-3 py-1.5 hover:bg-slate-100" onclick="closeModalrab()">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+      /* ============================ Util umum ============================ */
+      function safeAddEvent(el, ev, fn) { if (el) el.addEventListener(ev, fn); }
+      function debounce(fn, d){ let t; return function(){ clearTimeout(t); t=setTimeout(()=>fn.apply(this, arguments), d||200); }; }
+
+      /* =================== Date mask dd-MMM-yyyy (display only) =================== */
+      const MONTHS_ID = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
+      function toDDMMMYYYY(iso){
+        if(!iso) return '';
+        const d = new Date(iso);
+        if(isNaN(d)) return '';
+        const dd = String(d.getDate()).padStart(2,'0');
+        const m  = MONTHS_ID[d.getMonth()];
+        const yy = d.getFullYear();
+        return `${dd}-${m}-${yy}`;
+      }
+      function syncDateMask(native){
+        const mask = native?.parentElement?.querySelector('input[data-date-mask]');
+        if (!mask) return;
+        mask.value = toDDMMMYYYY(native.value);
+      }
+      function decorateDateInput(native){
+        if (!native || native.dataset.decorated === '1') return;
+        native.dataset.decorated = '1';
+        const wrapper = document.createElement('div');
+        wrapper.className = 'relative';
+        native.parentNode.insertBefore(wrapper, native);
+        wrapper.appendChild(native);
+
+        const mask = document.createElement('input');
+        mask.type = 'text';
+        mask.readOnly = true;
+        mask.setAttribute('data-date-mask','1');
+        mask.className = 'absolute inset-0 w-full h-full px-3 py-2 text-sm text-slate-900 bg-transparent border-0 focus:ring-0 pointer-events-none';
+        wrapper.appendChild(mask);
+
+        native.style.color = 'transparent';
+        native.style.caretColor = 'transparent';
+
+        native.addEventListener('change', () => syncDateMask(native));
+        native.addEventListener('input',  () => syncDateMask(native));
+
+        wrapper.addEventListener('click', () => {
+          if (typeof native.showPicker === 'function') native.showPicker(); else native.focus();
+        });
+
+        syncDateMask(native);
+      }
+      window.decorateAllDates = function(root){
+        (root || document).querySelectorAll('input[type="date"]:not([data-decorated="1"])')
+          .forEach(decorateDateInput);
+      };
+      window.syncDateMask = syncDateMask;
+
+      /* ======================= Person (Site Manager) Modal ======================= */
+      var personModal = document.getElementById('personModal');
+      var personListEl = document.getElementById('personList') || document.getElementById('personTableBody'); // fallback table
+      var personSearchEl = document.getElementById('personSearch');
+      var currentPersonField = '';
+
+      window.showPersonModal = function (field) {
+        currentPersonField = field || '';
+        if (!personModal) return;
+        personModal.classList.remove('hidden'); personModal.classList.add('flex');
+        document.body.classList.add('overflow-hidden');
+        setTimeout(() => personSearchEl?.focus(), 50);
+      };
+      window.hideModal = function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden'); el.classList.remove('flex');
+        document.body.classList.remove('overflow-hidden');
+      };
+      personModal?.addEventListener('click', function (e) {
+        if (e.target === personModal) hideModal('personModal');
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && personModal && !personModal.classList.contains('hidden')) hideModal('personModal');
+      });
+
+      window.selectPerson = function (id, nama, jabatan) {
+        if (currentPersonField === 'site_Manager') {
+          var inputText = document.getElementById('site_ManagerInput');
+          var inputId   = document.getElementById('site_ManagerId');
+          if (inputText) inputText.value = nama + (jabatan ? ' (' + jabatan + ')' : '');
+          if (inputId)   inputId.value   = id;
+        }
+        hideModal('personModal');
+      };
+
+      // Klik baris (untuk versi UL) -> pilih
+      personListEl?.addEventListener('click', function (e) {
+        var row = e.target.closest('.person-row');
+        if (!row) return;
+        if (e.target.tagName.toLowerCase() !== 'button') {
+          window.selectPerson(row.dataset.id, row.dataset.nama, row.dataset.jabatan);
+        }
+      });
+
+      function personFilter() {
+        var q = (personSearchEl?.value || '').toLowerCase();
+        var rows = personListEl?.querySelectorAll('.person-row') || [];
+        rows.forEach(function (r) {
+          var nama = (r.dataset.nama || r.getAttribute('data-nama') || '').toLowerCase();
+          var jab  = (r.dataset.jabatan || r.getAttribute('data-jabatan') || '').toLowerCase();
+          r.style.display = (nama.includes(q) || jab.includes(q)) ? '' : 'none';
+        });
+      }
+      personSearchEl?.addEventListener('input', debounce(personFilter, 120));
+
+      /* ======================= Hari Global & Sinkronisasi ======================= */
+      function calcInclusiveDays(startStr, endStr) {
+        if (!startStr || !endStr) return null;
+        const s = new Date(startStr), e = new Date(endStr);
+        const ms = e - s; if (isNaN(ms)) return null;
+        const days = Math.floor(ms / 86400000) + 1;
+        return days >= 1 ? days : 1;
+      }
+      function hitungHari() {
+        const startEl = document.getElementById('tglMulai');
+        const endEl   = document.getElementById('tglSelesai');
+        const jumlahHariInput = document.getElementById('jumlahHari');
+        if (!startEl || !endEl || !jumlahHariInput) return;
+        const val = calcInclusiveDays(startEl.value || '', endEl.value || '');
+        jumlahHariInput.value = val ?? 0;
+      }
+      safeAddEvent(document.getElementById('tglMulai'), 'change', function(){ hitungHari(); syncDateMask(this); });
+      safeAddEvent(document.getElementById('tglSelesai'), 'change', function(){ hitungHari(); syncDateMask(this); });
+
+      function syncRowDays(rowEl) {
+        const startEl = rowEl.querySelector('[data-start]');
+        const endEl   = rowEl.querySelector('[data-end]');
+        const hariEl  = rowEl.querySelector('[data-hari]');
+        if (!startEl || !endEl || !hariEl) return;
+        const val = calcInclusiveDays(startEl.value, endEl.value);
+        if (val !== null) hariEl.value = val;
+      }
+      function recalcTotalHari() {
+        const totalSpan = document.getElementById('totalHari');
+        const hariInputs = document.querySelectorAll('#terms [data-hari]');
+        let total = 0;
+        hariInputs.forEach(el => { const v = parseInt(el.value, 10); if (!isNaN(v) && v > 0) total += v; });
+        if (totalSpan) totalSpan.textContent = total;
+      }
+      function updateGlobalDatesFromRows() {
+        const rows = Array.from(document.querySelectorAll('#terms .row-item'));
+        const startTop = document.getElementById('tglMulai');
+        const endTop   = document.getElementById('tglSelesai');
+        if (!startTop || !endTop) { hitungHari(); return; }
+
+        let minStartTime = Infinity, minStartStr = '';
+        let maxEndTime   = -Infinity, maxEndStr = '';
+
+        rows.forEach(r => {
+          const s = r.querySelector('[data-start]')?.value || '';
+          const e = r.querySelector('[data-end]')?.value || '';
+          if (s) {
+            const ts = Date.parse(s);
+            if (!Number.isNaN(ts) && ts < minStartTime) { minStartTime = ts; minStartStr = s; }
+          }
+          if (e) {
+            const te = Date.parse(e);
+            if (!Number.isNaN(te) && te > maxEndTime) { maxEndTime = te; maxEndStr = e; }
+          }
+        });
+
+        if (isFinite(minStartTime)) startTop.value = minStartStr;
+        if (isFinite(maxEndTime))   endTop.value   = maxEndStr;
+        hitungHari();
+        syncDateMask(startTop); syncDateMask(endTop);
+      }
+      document.addEventListener('input', function (e) {
+        if (e.target && e.target.matches('#terms [data-hari]')) { recalcTotalHari(); }
+      });
+      document.addEventListener('change', function (e) {
+        if (e.target && (e.target.matches('#terms .row-item [data-start]') || e.target.matches('#terms .row-item [data-end]'))) {
+          const row = e.target.closest('.row-item');
+          if (row) { syncRowDays(row); recalcTotalHari(); updateGlobalDatesFromRows(); }
+        }
+      });
+
+      /* ======================= Skema: Termin / Borongan ======================= */
+      function currentMode() {
+        return document.getElementById('skemaPembayaran')?.value || '';
+      }
+      function setTermBobotRequired(isRequired) {
+        document.querySelectorAll('#terms input[name$=".Bobot"]').forEach(inp => {
+          if (isRequired) { inp.setAttribute('required', 'required'); inp.setAttribute('aria-required', 'true'); }
+          else { inp.removeAttribute('required'); inp.removeAttribute('aria-required'); }
+        });
+      }
+         function applySkemaMode() {
+      const mode   = currentMode();
+      const terms  = document.getElementById('terms');
+      const addBtn = document.getElementById('btnAddTerm');
+
+      if (mode === 'borongan') {
+        // Sembunyikan tombol tambah term & kolom yang tak relevan
+        addBtn?.classList.add('hidden');
+
+        // Biarkan hanya 1 term untuk borongan
+        const blocks = terms.querySelectorAll('.term-block');
+        blocks.forEach((b, i) => { if (i > 0) b.remove(); });
+
+        // Hide header "Termin 1" saat borongan
+        terms.querySelectorAll('.term-header').forEach(el => el.classList.add('hidden'));
+
+        terms.querySelectorAll('.term-jenis, .term-bobot').forEach(el => el.classList.add('hidden'));
+        terms.querySelectorAll('.term-norab').forEach(el => el.classList.remove('hidden'));
+        setTermBobotRequired(false);
+      } else {
+        // Tampilkan kembali untuk skema termin
+        addBtn?.classList.remove('hidden');
+        terms.querySelectorAll('.term-header').forEach(el => el.classList.remove('hidden'));
+        terms.querySelectorAll('.term-jenis, .term-bobot').forEach(el => el.classList.remove('hidden'));
+        terms.querySelectorAll('.term-norab').forEach(el => el.classList.remove('hidden'));
+        setTermBobotRequired(true);
+      }
+    }
+      safeAddEvent(document.getElementById('skemaPembayaran'), 'change', applySkemaMode);
+
+      /* ======================= Templates (Term & Item) ======================= */
+      window.itemRowTpl = function({ term, index, labelNo, mode = 'termin', nama = '', hari = 1, start = '', end = '', bobot = 0, rabDetailId = '' }) {
+        const showBobot = (mode === 'termin');
+        return `
+          <div class="rounded-xl border p-3 row-item" data-index="${index}" data-term="${term}">
+            <input type="hidden" name="Terms[${term}].Items[${index}].RabDetailId" value="${rabDetailId}">
+            ${showBobot ? `<input type="hidden" name="Terms[${term}].Items[${index}].ItemBobot" value="${bobot}">` : ``}
+
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-3 lg:grid-cols-6">
+              <div class="space-y-1 lg:col-span-2">
+                <label class="text-xs font-medium text-slate-600">* Item Pekerjaan ${labelNo}</label>
+                <input name="Terms[${term}].Items[${index}].Nama" type="text"
+                       class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500"
+                       placeholder="Isi uraian pekerjaan" value="${nama}">
+              </div>
+              <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">* Hari</label>
+                <input data-hari name="Terms[${term}].Items[${index}].Hari" type="number" min="1"
+                       class="w-full rounded-lg border p-2 text-sm bg-gray-100 text-slate-700"
+                       value="${hari}" readonly>
+              </div>
+              <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">* Tanggal Mulai</label>
+                <input name="Terms[${term}].Items[${index}].StartDate" data-start type="date"
+                       class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500"
+                       value="${start}">
+              </div>
+              <div class="space-y-1">
+                <label class="text-xs font-medium text-slate-600">* Tanggal Selesai</label>
+                <input name="Terms[${term}].Items[${index}].EndDate" data-end type="date"
+                       class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500"
+                       value="${end}">
+              </div>
+            </div>
+          </div>`;
+      };
+
+      window.termBlockTpl = function(termIdx) {
+        return `
+          <div class="term-block rounded-2xl border bg-white p-4 shadow-sm" data-term-index="${termIdx}">
+            <div class="term-header mb-3 flex items-center justify-between">
+              <div class="font-medium">Termin <span class="inline-block rounded bg-slate-100 px-2 py-0.5 text-xs">${termIdx + 1}</span></div>
+            </div>
+
+            <div class="term-fields grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-6">
+              <div class="term-jenis space-y-1">
+                <label class="text-xs font-medium text-slate-600">* Jenis Termin</label>
+                <select id="TerminId__${termIdx}" name="Terms[${termIdx}].TerminId" class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500"></select>
+              </div>
+              <div class="term-bobot space-y-1">
+                <label class="text-xs font-medium text-slate-600">* Bobot (Max 100)</label>
+                <input name="Terms[${termIdx}].Bobot" type="number" class="w-full rounded-lg border p-2 text-sm focus:ring-2 focus:ring-blue-500" placeholder="0" />
+              </div>
+              <div class="term-norab space-y-1 md:col-span-2 lg:col-span-2">
+                <label class="text-xs font-medium text-slate-600">* No RAB</label>
+                <div class="mt-1 flex rounded-md shadow-sm">
+                  <input type="text" id="NoRAB_Display__${termIdx}" class="w-full rounded-l-md border border-gray-300 p-2 text-sm bg-gray-50" placeholder="Pilih RAB" readonly />
+                  <input type="hidden" id="NoRAB_Id__${termIdx}" name="Terms[${termIdx}].NoRabId" value="">
+                  <button type="button" onclick="openTermRab(${termIdx})"
+                          class="-ml-px inline-flex items-center justify-center px-3 border border-gray-300 rounded-r-md text-sm bg-gray-50 hover:bg-gray-100" title="Cari RAB">
+                    <svg class="h-5 w-5 text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="items__${termIdx}" class="mt-6 space-y-4"></div>
+          </div>`;
+      };
+
+      /* ======================= Add Term ======================= */
+      safeAddEvent(document.getElementById('btnAddTerm'), 'click', function () {
+        const terms = document.getElementById('terms');
+        const nextIdx = document.querySelectorAll('#terms .term-block').length;
+        terms.insertAdjacentHTML('beforeend', termBlockTpl(nextIdx));
+
+        // Clone opsi termin dari #0
+        const baseSelect = document.getElementById('TerminId__0');
+        const newSelect  = document.getElementById(`TerminId__${nextIdx}`);
+        if (baseSelect && newSelect) newSelect.innerHTML = baseSelect.innerHTML;
+
+        applySkemaMode();
+        decorateAllDates(terms.lastElementChild);
+      });
+
+      // Validasi on submit (wajib Bobot saat Termin)
+      document.querySelector('form[asp-controller="MsJadwal"]')?.addEventListener('submit', function(e){
+        if (currentMode() === 'termin') {
+          const invalid = Array.from(document.querySelectorAll('#terms input[name$=".Bobot"]'))
+            .find(inp => !inp.value || Number(inp.value) <= 0);
+          if (invalid) {
+            e.preventDefault();
+            invalid.focus();
+            alert('Bobot per termin wajib diisi (> 0) saat skema pembayaran Termin.');
+          }
+        }
+      });
+
+      /* ======================= RAB Modal (Per-Term) ======================= */
+      var rabModal     = document.getElementById('rabModal');
+      var rabTableBody = document.getElementById('rabTableBody');
+      var rabSearch    = document.getElementById('rabSearch');
+      var currentTermIdx = 0;
+
+      var RAB_ENDPOINT     = '@Url.Action("GetDatarabBiayaOperasional", "MsJadwal")';
+      var RAB_SPK_ENDPOINT = '@Url.Action("GetRabSpkItems", "MsJadwal")';
+
+      var cachedRabs = [];
+
+      function formatCurrency(amount) { try { return new Intl.NumberFormat('id-ID').format(amount || 0); } catch (e) { return amount; } }
+
+      window.openTermRab = function (termIdx) {
+        currentTermIdx = termIdx;
+        if (!rabModal) return;
+        rabModal.classList.remove('hidden'); rabModal.classList.add('flex');
+        document.body.classList.add('overflow-hidden');
+        if (!cachedRabs.length) fetchRabs(); else renderRabRows(cachedRabs);
+      };
+      window.closeModalrab = function () {
+        if (!rabModal) return;
+        rabModal.classList.add('hidden'); rabModal.classList.remove('flex');
+        document.body.classList.remove('overflow-hidden');
+      };
+      rabModal?.addEventListener('click', function (e) { if (e.target === rabModal) window.closeModalrab(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && rabModal && !rabModal.classList.contains('hidden')) window.closeModalrab(); });
+
+      function fetchRabs() {
+        fetch(RAB_ENDPOINT)
+          .then(r => r.json())
+          .then(json => { cachedRabs = (json && json.data) ? json.data : []; renderRabRows(cachedRabs); })
+          .catch(err => {
+            console.error('Error fetching RABs:', err);
+            if (rabTableBody) rabTableBody.innerHTML = '<tr><td colspan="8" class="px-4 py-3 text-sm text-red-600">Gagal memuat data RAB.</td></tr>';
+          });
+      }
+      function get(r, pascal, camel) { return r?.[camel] ?? r?.[pascal]; }
+
+      function renderRabRows(list) {
+        if (!rabTableBody) return;
+        rabTableBody.innerHTML = '';
+        if (!list.length) { rabTableBody.innerHTML = '<tr><td colspan="8" class="px-4 py-3 text-sm text-slate-500">Tidak ada data.</td></tr>'; return; }
+        list.forEach(rab => {
+          var tr = document.createElement('tr');
+          tr.className = 'hover:bg-blue-50 cursor-pointer';
+          tr.innerHTML =
+            '<td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">' + (get(rab,'NoRAB','noRAB') ?? '-') + '</td>' +
+            '<td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">' + (get(rab,'Tipe','tipe') ?? '-') + '</td>' +
+            '<td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">' + (get(rab,'Kategori','kategori') ?? '-') + '</td>' +
+            '<td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">' + (get(rab,'Tahap','tahap') ?? '-') + '</td>' +
+            '<td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">' + (get(rab,'TipeUnit','tipeUnit') ?? '-') + '</td>' +
+            '<td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">' + (get(rab,'Total_Unit','total_Unit') ?? '-') + '</td>' +
+            '<td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">' + (get(rab,'UraianPekerjaan','uraianPekerjaan') ?? '-') + '</td>' +
+            '<td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">' + formatCurrency(get(rab,'TotalBiayaActual','totalBiayaActual')) + '</td>';
+          tr._rab = rab;
+          tr.addEventListener('click', function () { handleRabSelection(this._rab); });
+          rabTableBody.appendChild(tr);
+        });
+      }
+
+      function handleRabSelection(rab) {
+        var idVal    = get(rab,'Id','id') ?? '';
+        var noRABVal = get(rab,'NoRAB','noRAB') ?? '';
+
+        var idEl   = document.getElementById('NoRAB_Id__' + currentTermIdx);
+        var dispEl = document.getElementById('NoRAB_Display__' + currentTermIdx);
+        if (idEl)   idEl.value   = idVal;
+        if (dispEl) dispEl.value = noRABVal;
+
+        if (idVal) {
+          fetch(RAB_SPK_ENDPOINT + '/' + idVal)
+            .then(r => r.json())
+            .then(res => {
+              renderSpkItemsForTerm(res?.data || [], currentTermIdx);
+              recalcTotalHari();
+              updateGlobalDatesFromRows();
+            })
+            .catch(err => console.error('Error fetching SPK items:', err));
+        }
+        window.closeModalrab();
+      }
+
+      function renderSpkItemsForTerm(items, termIdx) {
+        const container = document.getElementById('items__' + termIdx);
+        if (!container) return;
+        container.innerHTML = '';
+        if (!items || !items.length) {
+          container.innerHTML = '<div class="text-sm text-slate-500">Tidak ada item SPK pada RAB ini.</div>';
+          return;
+        }
+        const mode = currentMode() || 'termin';
+        items.forEach((it, i) => {
+          const rabDetailGuid = it.RabDetailId ?? it.rabDetailId ?? it.Id ?? it.id ?? '';
+          const nm  = (it.Nama ?? it.nama ?? '').toString();
+          const bob = (it.ItemBobot ?? it.itemBobot ?? 0);
+          container.insertAdjacentHTML('beforeend', itemRowTpl({
+            term: termIdx, index: i, labelNo: i + 1, mode, nama: nm, hari: 1, start: '', end: '', bobot: bob, rabDetailId: rabDetailGuid
+          }));
+        });
+        applySkemaMode();
+        decorateAllDates(container);
+      }
+
+      function clientSearchRab() {
+        var term = (rabSearch.value || '').toLowerCase();
+        if (!term) { renderRabRows(cachedRabs); return; }
+        var filtered = cachedRabs.filter(r => {
+          const val = k => (r?.[k] ?? r?.[k.charAt(0).toLowerCase()+k.slice(1)] ?? '').toString().toLowerCase();
+          return (
+            val('NoRAB').includes(term) ||
+            val('Tipe').includes(term) ||
+            val('Kategori').includes(term) ||
+            val('Tahap').includes(term) ||
+            val('TipeUnit').includes(term) ||
+            val('Total_Unit').includes(term) ||
+            val('UraianPekerjaan').includes(term)
+          );
+        });
+        renderRabRows(filtered);
+      }
+      rabSearch?.addEventListener('input', debounce(clientSearchRab, 200));
+
+      /* ======================= Init ======================= */
+      document.addEventListener('DOMContentLoaded', function(){
+        applySkemaMode();
+        decorateAllDates(document);
+      });
+    })();
+</script>

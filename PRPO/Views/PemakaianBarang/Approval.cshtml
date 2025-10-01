@@ -50,7 +50,7 @@
             <span class="group-hover:text-white">Refresh</span>
         </button>
 
-        <button type="button"
+        <button id="btnExportExcel" type="button"
                 class="flex items-center justify-center px-2 py-1 text-sm border border-green-600 rounded group hover:bg-green-700">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
                  fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -198,7 +198,48 @@
           {
             data: 'timeDecline'},
           { data: 'ketDecline' }
-        ]
+        ],
+         columnControl: [
+            {
+                target: 0,
+                content: ['orderStatus']
+            },
+            {
+                target: 1,
+                content: ['searchText']
+            }
+        ],
+                 columnDefs: [
+                      { targets: 2, width: "130px" },
+                     { targets: 7, width: "150px" },
+                    {
+
+                        targets: [0, 1],
+                        columnControl:
+                        [
+                        {
+                            target: 0,
+                            content: false
+                        },
+                        {
+                            target: 1,
+                            content: false
+                        }
+                        ]
+
+
+                    }
+                ],
+        buttons: [
+        {
+            extend: 'excelHtml5',
+            title: 'Data_RAB',
+            exportOptions: {
+                columns: ':visible'
+            },
+            className: 'd-none' // disembunyikan
+        }
+    ],
       });
 
       // --- Refresh: reload dengan filter sekarang ---
@@ -208,9 +249,10 @@
 
       // --- Trigger export Excel ---
       // Pastikan tombol Export di HTML punya id="btn-export"
-      $('#btn-export, #btnExportExcel').on('click', function () {
-        table.button('.buttons-excel').trigger();
-      });
+         $('#btnExportExcel').on('click', function () {
+      table.button('.buttons-excel').trigger();
+    });
+
 
       // --- Render ulang ikon lucide setelah draw ---
       $('#example').on('draw.dt', function () {

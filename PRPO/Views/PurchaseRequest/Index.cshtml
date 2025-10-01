@@ -58,7 +58,7 @@
             <span class="group-hover:text-white">Refresh</span>
         </button>
 
-        <button type="button"
+        <button id="btnExportExcel" type="button"
                 class="flex items-center justify-center px-2 py-1 text-sm border border-green-600 rounded group hover:bg-green-700">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
                  fill="none" stroke="currentColor" stroke-width="2"
@@ -230,14 +230,21 @@
     function formatCurrency(amount) {
             return new Intl.NumberFormat('id-ID').format(amount);
         }
-      flatpickr("#start-date", {
-                dateFormat: "d M Y",
-                defaultDate: start
-            });
-            flatpickr("#end-date", {
-                dateFormat: "d M Y",
-                defaultDate: end
-            });
+
+       $(function () {
+           const now   = new Date();
+           const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+           const end   = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+
+           flatpickr("#start-date", {
+               dateFormat: "d M Y",
+               defaultDate: start
+           });
+           flatpickr("#end-date", {
+               dateFormat: "d M Y",
+               defaultDate: end
+           });
+       });
 
     // Initialize Select2 for Vendor
     $(document).ready(function() {
@@ -360,12 +367,7 @@
 </script>
 <script>
   // helper format yyyy-MM-dd tanpa bias timezone
-  function toYmd(d) {
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth()+1).padStart(2,'0');
-    const dd = String(d.getDate()).padStart(2,'0');
-    return `${yyyy}-${mm}-${dd}`;
-  }
+
 
   // set default periode: start = -1 bulan, end = +1 hari (inclusive server akan pakai < end)
   const today = new Date();
@@ -374,8 +376,7 @@
 
   $(document).ready(function () {
     // set nilai default input tanggal
-    $('#start-date').val(toYmd(startDefault));
-    $('#end-date').val(toYmd(endDefault));
+   
 
     // load opsi filter kategori & status
     $.get('@Url.Action("GetPrFilterOptions", "PurchaseRequest")', function (res) {
@@ -446,7 +447,6 @@
         { data: 'tipeUnit' },
         { data: 'jumlahmaterial' },
         { data: 'dibuatoleh' },
-        // gunakan nilai dari server (TimeInput), jangan new Date()
         { data: 'timeInput' }
       ],
             columnControl: [
@@ -482,6 +482,37 @@
             ordering: {
                 indicators: false
                 },
+                          buttons: [
+          {
+            extend: 'excelHtml5',
+            title: 'Data_PR',
+            exportOptions: {
+              columns: ':visible',
+              format: {
+                header: function (data, columnIdx, node) {
+                  // 1) Kalau DataTables mengirim DOM node, ambil span judulnya
+                  if (node && node.querySelector) {
+                    const titleEl = node.querySelector('.dt-column-title');
+                    if (titleEl) {
+                      return titleEl.textContent.trim();
+                    }
+                    // fallback: ambil seluruh textContent lalu bersihkan
+                    return (node.textContent || '')
+                      .replace(/Sort status/gi, '')
+                      .trim();
+                  }
+
+                  // 2) Fallback kalau hanya dapat string HTML:
+                  return (data || '')
+                    .replace(/<[^>]*>/g, '')      // strip semua tag HTML
+                    .replace(/Sort status/gi, '') // buang teks indikator sort
+                    .trim();
+                }
+              }
+            },
+            className: 'd-none'
+          }
+        ],
       responsive: true,
       processing: true,
       serverSide: false
@@ -489,6 +520,10 @@
              $('#example').on('draw.dt', function () {
                    lucide.createIcons();
                });
+
+                    $('#btnExportExcel').on('click', function () {
+            table.button('.buttons-excel').trigger();
+      });
 
 
         // tombol refresh -> reload dengan filter saat ini

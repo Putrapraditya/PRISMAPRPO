@@ -99,6 +99,7 @@ namespace PRPO.Infrastructure.Repositories
             barang.IsActive = true;
             barang.WaktuDibuat = DateTime.Now;
             barang.DibuatOleh = user;
+            //barang.KodeProyek = kodeproyek;
             barang.KodeBarang = await GenerateNextKodeBarangAsync();
 
             int groupNumber = ExtractNumber(barang.GroupId);
@@ -191,11 +192,11 @@ namespace PRPO.Infrastructure.Repositories
                         .Select(l => l.DisplayLookup)
                         .FirstOrDefault(),
                     TipeDisplay = _context.LookupDetails
-                        .Where(l => l.KodeLookup == x.GroupId && l.Kode == "TPRDTI")
+                        .Where(l => l.KodeLookup == x.TipeId && l.Kode == "TPRDTI")
                         .Select(l => l.DisplayLookup)
                         .FirstOrDefault(),
                     merkDisplay = _context.LookupDetails
-                        .Where(l => l.KodeLookup == x.GroupId && l.Kode == "IPRDMR")
+                        .Where(l => l.KodeLookup == x.MerkId && l.Kode == "IPRDMR")
                         .Select(l => l.DisplayLookup)
                         .FirstOrDefault(),
                     satuanDisplay = _context.LookupDetails

@@ -50,7 +50,7 @@
             <span class="group-hover:text-white">Refresh</span>
         </button>
 
-        <button type="button"
+        <button id="btnExportExcel" type="button"
                 class="flex items-center justify-center px-2 py-1 text-sm border border-green-600 rounded group hover:bg-green-700">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
                  fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -208,7 +208,7 @@
                                         <select id="KategoriId" name="KategoriId"
                                                 asp-items="@(ViewBag.Groups as IEnumerable<SelectListItem>)"
                                                 class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
-                                            <option value="">Pilih Blok</option>
+                                            <option value="">Pilih Kategori</option>
                                         </select>
                                  
                                     </div>
@@ -354,11 +354,11 @@
 
 <div id="kategoriModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center hidden z-[80]">
     <div class="bg-white rounded-lg p-6 w-80">
-        <h2 class="text-lg font-bold mb-4">Tambah Kategori</h2>
+        <h2 class="text-lg font-bold mb-4">Tambah Blok</h2>
         <div class="mb-4">
             <label class="block text-gray-700 mb-1">Nama</label>
-            <input id="kategoriNama" type="text" class="w-full border border-gray-300 rounded px-3 py-2" placeholder="Masukkan nama kategori">
-            <div id="error-kategori-nama" class="hidden text-red-500 text-sm mt-1">Nama kategori tidak boleh kosong.</div>
+            <input id="kategoriNama" type="text" class="w-full border border-gray-300 rounded px-3 py-2" placeholder="Masukkan nama Blok">
+            <div id="error-kategori-nama" class="hidden text-red-500 text-sm mt-1">Nama Blok tidak boleh kosong.</div>
         </div>
         <div class="flex justify-end space-x-2">
             <button id="closeKategoriModal" class="bg-gray-300 hover:bg-gray-400 px-4 py-2 rounded">Close</button>
@@ -401,10 +401,7 @@
             console.error('Response tidak sesuai ekspektasi:', json);
             return [];
           }
-        },
-
-        order: [[11, 'desc']],
-
+        },  
         columns: [
           { data: null, orderable: false, searchable: false,
             render: function (data, type, row, meta) {
@@ -416,6 +413,7 @@
             render: function (data, type, row) {
               const id = row.id;
               const isNew = String(row.status || '').toUpperCase() === 'NEW';
+        const isApprove = status === 'APPR';
 
               const editBtn = isNew ? `
                 <a href="@Url.Action("AddDetail", "PemakaianBarang")/${id}" title="Edit (Add Detail)"
@@ -442,8 +440,13 @@
                    class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg">
                   <i data-lucide="eye"></i>
                 </a>` : '';
+                const donwloadBtn = isApprove ? `
+                <a href="@Url.Action("print", "PemakaianBarang")/${id}" title="Detail"
+                   class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg">
+                  <i data-lucide="eye"></i>
+                </a>` : '';
 
-              return `<div class="flex space-x-2">${editBtn}${sendBtn}${delBtn}${detailBtn}</div>`;
+              return `<div class="flex space-x-2">${editBtn}${sendBtn}${delBtn}${detailBtn}${donwloadBtn}</div>`;
             }
           },
 
@@ -479,7 +482,70 @@
           {
             data: 'timeDecline'},
           { data: 'ketDecline' }
-        ]
+        ],
+        columnControl: [
+            {
+                target: 0,
+                content: ['orderStatus']
+            },
+            {
+                target: 1,
+                content: ['searchText']
+            }
+        ],
+                 columnDefs: [
+                    {
+
+                        targets: [0, 1],
+                        columnControl:
+                        [
+                        {
+                            target: 0,
+                            content: false
+                        },
+                        {
+                            target: 1,
+                            content: false
+                        }
+                        ]
+
+
+                    }
+                ],
+        ordering: {
+            indicators: false
+            },
+                buttons: [
+      {
+        extend: 'excelHtml5',
+        title: 'Data_Pemakaian_Barang',
+        exportOptions: {
+          columns: ':visible',
+          format: {
+            header: function (data, columnIdx, node) {
+              // 1) Kalau DataTables mengirim DOM node, ambil span judulnya
+              if (node && node.querySelector) {
+                const titleEl = node.querySelector('.dt-column-title');
+                if (titleEl) {
+                  return titleEl.textContent.trim();
+                }
+                // fallback: ambil seluruh textContent lalu bersihkan
+                return (node.textContent || '')
+                  .replace(/Sort status/gi, '')
+                  .trim();
+              }
+
+              // 2) Fallback kalau hanya dapat string HTML:
+              return (data || '')
+                .replace(/<[^>]*>/g, '')      // strip semua tag HTML
+                .replace(/Sort status/gi, '') // buang teks indikator sort
+                .trim();
+            }
+          }
+        },
+        className: 'd-none'
+      }
+    ]
       });
 
       $('#btn-refresh').on('click', function () {
@@ -509,8 +575,8 @@
     function confirmSend(id) {
       AppHelpers.confirmAction({
         url: '@Url.Action("Send", "PemakaianBarang")' + '/' + id,
-        title: 'Kirim PO?',
-        text: "Status PO akan diubah menjadi 'SMBT'.",
+        title: 'Kirim PB?',
+        text: "Status PB akan diubah menjadi 'SMBT'.",
         confirmButtonText: 'Ya, Kirim!',
         onSuccess: function () {
           refreshTable();
@@ -710,7 +776,7 @@
           .then(function (list) {
             var sel = document.getElementById('BlokId');
             if (!sel) return;
-            sel.innerHTML = '<option value="">Pilih Kategori</option>';
+            sel.innerHTML = '<option value="">Pilih Blok</option>';
             for (var i = 0; i < list.length; i++) {
               var opt = document.createElement('option');
               opt.value = list[i].value;

@@ -3,10 +3,12 @@ using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.Http;
+using System.IO;
+using System.Linq;
 
 namespace PRPO.Middlewares
 {
@@ -33,32 +35,123 @@ namespace PRPO.Middlewares
         }
 
         public async Task Invoke(HttpContext context)
-        
         {
             try
             {
                 await _next(context);
+
+                // Redirect 4xx/451 → view error dengan status code yang sama
                 if (context.Response.StatusCode >= 400 && context.Response.StatusCode <= 451)
                 {
                     // Hindari redirect jika sudah di halaman error
                     if (context.Request.Path.StartsWithSegments("/Error"))
-                    {
-                        return; // Stop agar tidak loop
-                    }
+                        return;
 
                     var pathBase = context.Request.PathBase.HasValue ? context.Request.PathBase.Value : "";
                     var originalPath = context.Request.Path;
                     context.Response.Redirect($"{pathBase}/Error/{context.Response.StatusCode}?path={Uri.EscapeDataString(originalPath)}");
-
                 }
-
-
             }
             catch (Exception ex)
             {
+                // Exception → HTML: redirect ke view; AJAX: JSON 500
                 await HandleErrorWith200StatusCode(context, ex);
             }
         }
+
+        // ======== Perilaku return view (HTML) vs JSON (AJAX) ========
+        private async Task HandleErrorWith200StatusCode(HttpContext context, Exception exception)
+        {
+            // Log terlebih dahulu
+            await LogErrorToFile(context, exception);
+
+            // AJAX/Fetch/API → balas JSON (agar front-end bisa handle)
+            if (IsAjaxRequest(context))
+            {
+                context.Response.Clear();
+                context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                context.Response.ContentType = "application/json";
+
+                var errorResponse = new ErrorResponse
+                {
+                    Success = false,
+                    StatusCode = context.Response.StatusCode,
+                    ErrorMessage = "Terjadi kesalahan. Silakan coba lagi atau hubungi administrator.",
+                    Timestamp = DateTime.UtcNow
+                };
+
+                var jsonResponse = JsonSerializer.Serialize(errorResponse, new JsonSerializerOptions
+                {
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                    WriteIndented = true
+                });
+
+                await context.Response.WriteAsync(jsonResponse);
+                return;
+            }
+
+            // Non-AJAX (HTML) → redirect ke view Error
+            var isOnErrorPage = context.Request.Path.StartsWithSegments("/Error", StringComparison.OrdinalIgnoreCase);
+
+            // 1) Jika belum di /Error dan response belum mulai → redirect ke /Error
+            if (!isOnErrorPage && !context.Response.HasStarted)
+            {
+                var pathBase = context.Request.PathBase.HasValue ? context.Request.PathBase.Value : "";
+                var originalPath = context.Request.Path.ToString();
+
+                context.Response.Clear();
+                context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+
+                var target = $"{pathBase}/Error?path={Uri.EscapeDataString(originalPath)}";
+                context.Response.Redirect(target);
+                return;
+            }
+
+            // 2) Jika sudah di /Error (mis. view error sebelumnya meledak),
+            //    coba re-execute sekali agar tetap render view alih-alih fallback HTML
+            const string ReexecKey = "__ErrorReexecOnce";
+            if (isOnErrorPage && !context.Items.ContainsKey(ReexecKey) && _next != null && !context.Response.HasStarted)
+            {
+                context.Items[ReexecKey] = true; // guard agar tidak loop
+
+                var origPath = context.Request.Path;
+                var origQuery = context.Request.QueryString;
+
+                // Pastikan pakai /Error (tanpa status code) dan kirim path asli via query
+                context.Request.Path = "/Error";
+                context.Request.QueryString = new QueryString($"?path={Uri.EscapeDataString(origPath)}");
+
+                context.Response.Clear();
+                context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+
+                try
+                {
+                    await _next(context); // render ErrorController/View
+                    return;
+                }
+                finally
+                {
+                    // Pulihkan
+                    context.Request.Path = origPath;
+                    context.Request.QueryString = origQuery;
+                }
+            }
+
+            // 3) Fallback: jika tidak bisa redirect/re-exec (response sudah started atau view tetap error)
+            if (!context.Response.HasStarted)
+            {
+                context.Response.Clear();
+                context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                context.Response.ContentType = "text/html; charset=utf-8";
+                await context.Response.WriteAsync(@"
+<!doctype html><html><head><meta charset='utf-8'><title>Error</title></head>
+<body>
+<h1>Terjadi Kesalahan</h1>
+<p>Silakan kembali ke <a href='/'>beranda</a> atau hubungi administrator.</p>
+</body></html>");
+            }
+        }
+        // ======== END perubahan ========
 
         // Method untuk logging manual dari service/controller
         public async Task LogErrorManually(string message, HttpContext context = null, Exception exception = null)
@@ -80,7 +173,7 @@ namespace PRPO.Middlewares
 
                 if (exception != null)
                 {
-                    var statusCode = context.Response.StatusCode;
+                    var statusCode = context?.Response?.StatusCode ?? 500;
                     var statusDescription = Enum.IsDefined(typeof(HttpStatusCode), statusCode)
                         ? ((HttpStatusCode)statusCode).ToString()
                         : "Unknown";
@@ -102,30 +195,6 @@ namespace PRPO.Middlewares
             {
                 _logger.LogError(ex, "Failed to write manual error to log file");
             }
-        }
-
-        private async Task HandleErrorWith200StatusCode(HttpContext context, Exception exception)
-        {
-            context.Response.StatusCode = StatusCodes.Status200OK;
-            context.Response.ContentType = "application/json";
-
-            await LogErrorToFile(context, exception);
-
-            var errorResponse = new ErrorResponse
-            {
-                Success = false,
-                StatusCode = context.Response.StatusCode,
-                ErrorMessage = "Terjadi kesalahan. Silakan coba lagi atau hubungi administrator.",
-                Timestamp = DateTime.UtcNow
-            };
-
-            var jsonResponse = JsonSerializer.Serialize(errorResponse, new JsonSerializerOptions
-            {
-                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-                WriteIndented = true
-            });
-
-                await context.Response.WriteAsync(jsonResponse);
         }
 
         private async Task LogErrorToFile(HttpContext context, Exception exception)
@@ -208,6 +277,24 @@ namespace PRPO.Middlewares
                 _logger.LogError(ex, "Failed to cleanup old log files");
             }
         }
+
+        // Deteksi AJAX/Fetch untuk pilih JSON vs View
+        private static bool IsAjaxRequest(HttpContext context)
+        {
+            var isXmlHttp = string.Equals(
+                context.Request.Headers["X-Requested-With"],
+                "XMLHttpRequest",
+                StringComparison.OrdinalIgnoreCase);
+
+            var accept = context.Request.Headers["Accept"].ToString() ?? "";
+            var wantsJson = accept.Contains("application/json", StringComparison.OrdinalIgnoreCase)
+                            || accept.Contains("text/json", StringComparison.OrdinalIgnoreCase);
+
+            var contentType = context.Request.ContentType ?? "";
+            var isJsonBody = contentType.Contains("application/json", StringComparison.OrdinalIgnoreCase);
+
+            return isXmlHttp || wantsJson || isJsonBody;
+        }
     }
 
     public class ErrorResponse
@@ -217,7 +304,6 @@ namespace PRPO.Middlewares
         public string ErrorMessage { get; set; }
         public DateTime Timestamp { get; set; }
     }
-
 
     public static class HttpContextHelper
     {
