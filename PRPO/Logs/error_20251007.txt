@@ -2,3 +2,7 @@ Time: 2025-10-07 10:10:15
 Path: /SPK/Edit/423ee0a0-82c8-44df-aff6-bbb443b5c8f3
 Manual Log: Notification set: Berhasil! - Target Unit dan dokumen berhasil diperbarui.
 --------------------------------------------------
+Time: 2025-10-07 14:16:25
+Path: /SPK/Edit/01681168-dbea-4816-a04f-b9b9c04c3bfe
+Manual Log: Notification set: Berhasil! - Target Unit dan dokumen berhasil diperbarui.
+--------------------------------------------------
