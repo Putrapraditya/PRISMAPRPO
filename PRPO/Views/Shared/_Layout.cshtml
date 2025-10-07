@@ -38,6 +38,7 @@
     <script src="@Url.Content("~/lib/apexcharts/apexcharts.js")"></script>
     <script src="@Url.Content("~/lib/driverjs/1.0.1/driver.js.iife.js")"></script>
     <script src="@Url.Content("~/js/uploadManager.js")"></script>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/Index.css" />
     <script>
         window.assetBase = '@Url.Content("~/Assets/")';
@@ -94,15 +95,15 @@
 
 <body class="bg-gray-100 font-sans">
     @await Component.InvokeAsync("Toast")
-    <div class="flex h-screen">
+    <div class="flex flex-col md:flex-row min-h-screen">
         <!-- Mobile menu button -->
-        <button id="mobileMenuButton" class="md:hidden fixed top-4 left-4 z-50 p-2 rounded-md bg-white shadow-md">
+        <button id="mobileMenuButton" class="md:hidden fixed top-4 left-4 z-50 rounded-md bg-white shadow-md p-2" aria-controls="sidebar" aria-label="Toggle navigation">
             <i data-lucide="menu"></i>
         </button>
 
         <!-- Sidebar -->
         <div id="sidebar"
-             class="sidebar bg-white w-64 fixed inset-y-0 left-0 shadow-md z-40 flex flex-col will-change-transform">
+             class="sidebar bg-white md:bg-white/95 backdrop-blur md:backdrop-blur-none w-72 max-w-full md:max-w-none fixed md:static inset-y-0 left-0 shadow-md z-40 flex flex-col will-change-transform transform -translate-x-full md:translate-x-0 transition-transform duration-200">
             <div class="p-4 border-b border-gray-200">
                 <h1 class="text-xl font-bold text-gray-800">Prisma Management System</h1>
             </div>
@@ -234,34 +235,34 @@
         </div>
 
         <!-- Main Dashboard -->
-        <div class="relative flex flex-1 flex-col md:ml-64 min-w-0" style="background-color: #F2F7FF;">
+        <div class="relative flex flex-1 flex-col w-full min-w-0 md:ml-72 bg-[#F2F7FF]">
             <!-- Navbar -->
-            <header class="sticky top-0 bg-white shadow-sm z-30">
-                <div class="px-6 py-4 flex justify-between items-center">
-                    <div class="flex items-center">
+            <header class="sticky top-0 z-30 bg-white shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+                    <div class="flex items-center min-w-0">
                         <h1 class="text-lg font-semibold text-gray-800">@ViewData["Title"]</h1>
                     </div>
 
                     <!-- Right side of navbar -->
-                    <div class="flex items-center space-x-6">
+                    <div class="flex flex-wrap items-center justify-end gap-3 sm:gap-6 w-full sm:w-auto">
                         <!-- Project Info -->
-                        <div class="hidden sm:flex flex-col text-right">
+                        <div class="hidden sm:flex flex-col text-right max-w-full">
                             @if (User.Identity.IsAuthenticated)
                             {
                                 var namaProyek = User.FindFirst("NamaProyek")?.Value;
                                 if (!string.IsNullOrEmpty(namaProyek))
                                 {
                                     <span class="text-xs font-medium text-gray-500">Proyek Aktif:</span>
-                                    <span class="text-sm font-semibold text-blue-700 truncate max-w-xs" title="@namaProyek">@namaProyek</span>
+                                    <span class="text-sm font-semibold text-blue-700 truncate max-w-[16rem]" title="@namaProyek">@namaProyek</span>
                                 }
                             }
                         </div>
 
                         <!-- Change Project Button -->
-                        <form method="post" action="@Url.Action("Index", "MsProyek")" class="inline">
+                        <form method="post" action="@Url.Action("Index", "MsProyek")" class="inline w-full sm:w-auto">
                             @Html.AntiForgeryToken()
                             <button type="submit"
-                                    class="px-4 py-2 text-sm rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-colors duration-200"
+                                    class="w-full sm:w-auto px-4 py-2 text-sm rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-colors duration-200"
                                     title="Ganti Proyek">
                                 Ganti Proyek
                             </button>
@@ -278,7 +279,7 @@
 
                             <!-- Dropdown -->
                             <div id="notifDropdown"
-                                 class="hidden absolute right-0 mt-2 w-96 max-w-[90vw] bg-white rounded-xl shadow-lg border z-50">
+                                 class="hidden absolute right-0 mt-2 w-80 sm:w-96 max-w-[90vw] bg-white rounded-xl shadow-lg border z-50">
                                 <div class="px-3 py-2 border-b flex items-center justify-between">
                                     <div class="text-sm font-semibold">Notifikasi</div>
                                     <button id="notifRefresh" class="text-xs text-blue-600 hover:underline">Refresh</button>
@@ -351,10 +352,10 @@
             </header>
 
             <!-- Main Content Area -->
-            <main class="flex-grow p-6 overflow-auto">
+            <main class="flex-grow w-full px-4 py-6 sm:px-6 lg:px-8 overflow-x-hidden">
                 <!-- Breadcrumbs -->
-                <nav class="mb-4 text-sm" aria-label="Breadcrumb">
-                    <ol class="flex items-center space-x-2 text-gray-500">
+                <nav class="mb-4 text-sm overflow-x-auto" aria-label="Breadcrumb">
+                    <ol class="flex items-center gap-2 text-gray-500 whitespace-nowrap">
                         <li>
                             <a href="@Url.Action("Index", "Home")" class="flex items-center hover:text-blue-600">
                                 <i data-lucide="home" class="w-4 h-4 mr-2"></i>
@@ -364,39 +365,41 @@
                         <li id="breadcrumb-segments" class="flex items-center space-x-2"></li>
                     </ol>
                 </nav>
-
                 <!-- Page Content -->
-             
-
-            <!-- Scripts -->
-            <script src="@Url.Content("~/lib/jquery/3.7.0/jquery-3.7.0.min.js")"></script>
-            <script src="@Url.Content("~/lib/Select2/4.1.0/select2.min.js")"></script>
-            <script src="~/js/Script.js"></script>
-            <script src="@Url.Content("~/js/badge-helper.js")"></script>
-            <!-- DataTables core -->
-                <script src="@Url.Content("~/Datatables/2.3.2/Tailwind/2.3.2/js/dataTables.js")"></script>
-                <script src="@Url.Content("~/Datatables/2.3.2/Tailwind/2.3.2/js/dataTables.tailwindcss.js")"></script>
-                <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
-
-            <!-- DataTables ColumnControl plugin -->
-            <script src="@Url.Content("~/Datatables/columncontrol/1.0.4/dataTables.columnControl.js")"></script>
-            <script src="@Url.Content("~/Datatables/columncontrol/1.0.4/js/columnControl.dataTables.js")"></script>
-            <!-- DataTables DateTime plugin -->
-            <script src="@Url.Content("~/Datatables/datetime/1.5.5/js/dataTables.dateTime.min.js")"></script>
-            <!-- DataTables Buttons plugin -->
-            <script src="@Url.Content("~/Datatables/buttons/2.4.2/js/dataTables.buttons.min.js")"></script>
-            <script src="@Url.Content("~/lib/jszip/3.10.1/jszip.min.js")"></script>
-            <script src="@Url.Content("~/Datatables/buttons/2.4.2/js/buttons.html5.min.js")"></script>
-            <script src="@Url.Content("~/lib/sweetalert2/sweetalert2@11.js")"></script>
-            <script src="@Url.Content("~/lib/lucide/lucide.min.js")"></script>
-            <script src="@Url.Content("~/lib/flatpickr/flatpickr.js")"></script>
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    @RenderBody()
-                </div>
+                <section class="page-content space-y-6">
+                    <div class="bg-white rounded-lg shadow-md p-4 sm:p-6 lg:p-8 w-full overflow-hidden">
+                        <div class="page-body space-y-6">
+                            @RenderBody()
+                        </div>
+                    </div>
+                </section>
             </main>
         </div>
     </div>
 
+    <!-- Scripts -->
+    <script src="@Url.Content("~/lib/jquery/3.7.0/jquery-3.7.0.min.js")"></script>
+    <script src="@Url.Content("~/lib/Select2/4.1.0/select2.min.js")"></script>
+    <script src="~/js/Script.js"></script>
+    <script src="@Url.Content("~/js/badge-helper.js")"></script>
+    <!-- DataTables core -->
+    <script src="@Url.Content("~/Datatables/2.3.2/Tailwind/2.3.2/js/dataTables.js")"></script>
+    <script src="@Url.Content("~/Datatables/2.3.2/Tailwind/2.3.2/js/dataTables.tailwindcss.js")"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+
+    <!-- DataTables ColumnControl plugin -->
+    <script src="@Url.Content("~/Datatables/columncontrol/1.0.4/dataTables.columnControl.js")"></script>
+    <script src="@Url.Content("~/Datatables/columncontrol/1.0.4/js/columnControl.dataTables.js")"></script>
+    <!-- DataTables DateTime plugin -->
+    <script src="@Url.Content("~/Datatables/datetime/1.5.5/js/dataTables.dateTime.min.js")"></script>
+    <!-- DataTables Buttons plugin -->
+    <script src="@Url.Content("~/Datatables/buttons/2.4.2/js/dataTables.buttons.min.js")"></script>
+    <script src="@Url.Content("~/lib/jszip/3.10.1/jszip.min.js")"></script>
+    <script src="@Url.Content("~/Datatables/buttons/2.4.2/js/buttons.html5.min.js")"></script>
+    <script src="@Url.Content("~/lib/sweetalert2/sweetalert2@11.js")"></script>
+    <script src="@Url.Content("~/lib/lucide/lucide.min.js")"></script>
+    <script src="@Url.Content("~/lib/flatpickr/flatpickr.js")"></script>
+    <script src="~/js/responsive-enhancements.js" asp-append-version="true"></script>
     <script src="~/js/custom-fileinput.js"></script>
     <script src="~/js/app-helpers.js"></script>
     @await RenderSectionAsync("Scripts", required: false)

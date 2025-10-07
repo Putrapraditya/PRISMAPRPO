@@ -1,4 +1,6 @@
-﻿.sidebar {
+﻿@import url('site.css');
+
+.sidebar {
     transition: all 0.3s ease;
 }
 
