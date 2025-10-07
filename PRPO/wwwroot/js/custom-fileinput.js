@@ -21,17 +21,26 @@
 
     // ==== Deteksi kamera (tanpa UI stream) ====
     async function hasCamera() {
+        const mediaDevices = navigator.mediaDevices;
+        if (!mediaDevices) return false;
+
+        const ua = navigator.userAgent || "";
+
         try {
-            if (navigator.mediaDevices?.enumerateDevices) {
-                const devs = await navigator.mediaDevices.enumerateDevices();
+            if (typeof mediaDevices.enumerateDevices === "function") {
+                const devs = await mediaDevices.enumerateDevices();
                 if (devs.some(d => d.kind === "videoinput")) return true;
+
+                // iOS & beberapa browser mobile tidak mengembalikan daftar sebelum izin.
+                if (/iPad|iPhone|iPod/i.test(ua) || /Android/i.test(ua)) {
+                    return true;
+                }
             }
-            // Beberapa iOS Safari tidak melaporkan devices sebelum permission;
-            // jangan paksa permission, cukup fallback.
-            return false;
         } catch {
-            return false;
+            // abaikan dan coba fallback
         }
+
+        return typeof mediaDevices.getUserMedia === "function";
     }
 
     // ==== Render kontrol kustom untuk satu input ====
@@ -42,7 +51,7 @@
         // Wrapper tampilan (mirip native bar + ikon)
         const wrap = document.createElement("div");
         wrap.className =
-            "flex items-center gap-2 rounded-lg border border-gray-300 px-2 py-1 text-sm";
+            "mt-1 flex w-full items-center gap-2 rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm";
 
         // Tombol: Choose File (upload)
         const btnFile = document.createElement("button");
@@ -51,6 +60,7 @@
             "flex h-8 w-8 shrink-0 items-center justify-center rounded border border-gray-300 hover:bg-gray-50";
         btnFile.innerHTML = `<i data-lucide="upload" class="h-4 w-4"></i>`;
         btnFile.title = "Choose File";
+        btnFile.setAttribute("aria-label", "Pilih berkas");
 
         // Tombol: Open Camera
         const btnCam = document.createElement("button");
@@ -59,11 +69,29 @@
             "flex h-8 w-8 shrink-0 items-center justify-center rounded border border-gray-300 hover:bg-gray-50";
         btnCam.innerHTML = `<i data-lucide="camera" class="h-4 w-4"></i>`;
         btnCam.title = "Open Camera";
+        btnCam.setAttribute("aria-label", "Buka kamera");
 
         // Label nama file
         const nameSpan = document.createElement("span");
         nameSpan.className = "truncate text-gray-600";
         nameSpan.textContent = "No file chosen";
+
+        const originalAccept = input.getAttribute("accept");
+        const originalCapture = input.getAttribute("capture");
+
+        const restoreInputAttrs = () => {
+            if (originalAccept !== null) {
+                input.setAttribute("accept", originalAccept);
+            } else {
+                input.removeAttribute("accept");
+            }
+
+            if (originalCapture !== null) {
+                input.setAttribute("capture", originalCapture);
+            } else {
+                input.removeAttribute("capture");
+            }
+        };
 
         // Sisipkan sebelum input, lalu sembunyikan input
         input.style.display = "none";
@@ -80,7 +108,7 @@
 
         // Event: pilih file biasa
         btnFile.addEventListener("click", () => {
-            input.removeAttribute("capture");
+            restoreInputAttrs();
             input.click();
         });
 
@@ -88,8 +116,8 @@
         btnCam.addEventListener("click", async () => {
             const cameraOk = await hasCamera();
             if (!cameraOk) {
-                notify("Kamera tidak ditemukan. Membuka file picker sebagai gantinya.");
-                input.removeAttribute("capture");
+                notify("Kamera tidak ditemukan. Silakan pilih berkas secara manual.");
+                restoreInputAttrs();
                 input.click();
                 return;
             }
@@ -98,14 +126,31 @@
             input.setAttribute("capture", "environment");
             input.click();
             // kembalikan agar klik manual berikutnya tetap normal
-            setTimeout(() => input.removeAttribute("capture"), 0);
+            setTimeout(() => restoreInputAttrs(), 0);
         });
 
         // Update nama file
         input.addEventListener("change", () => {
-            const f = input.files && input.files[0];
-            nameSpan.textContent = f ? f.name : "No file chosen";
+            if (input.files && input.files.length > 1) {
+                nameSpan.textContent = `${input.files.length} file dipilih`;
+            } else {
+                const f = input.files && input.files[0];
+                nameSpan.textContent = f ? f.name : "No file chosen";
+            }
+            restoreInputAttrs();
         });
+
+        const syncDisabled = () => {
+            const isDisabled = input.disabled;
+            btnFile.disabled = isDisabled;
+            btnCam.disabled = isDisabled;
+            wrap.classList.toggle("opacity-60", isDisabled);
+        };
+
+        syncDisabled();
+
+        const attrObserver = new MutationObserver(() => syncDisabled());
+        attrObserver.observe(input, { attributes: true, attributeFilter: ["disabled"] });
     }
 
     // ==== Init untuk semua input[type=file].custom-file ====
