@@ -6,3 +6,15 @@ Time: 2025-10-07 14:16:25
 Path: /SPK/Edit/01681168-dbea-4816-a04f-b9b9c04c3bfe
 Manual Log: Notification set: Berhasil! - Target Unit dan dokumen berhasil diperbarui.
 --------------------------------------------------
+Time: 2025-10-07 15:27:37
+Path: /TandaTerimaBarang/Create
+Manual Log: Notification set: Sukses - TTB TTB202510001 berhasil dibuat.
+--------------------------------------------------
+Time: 2025-10-07 15:39:12
+Path: /TandaTerimaBarang/Create
+Manual Log: Notification set: Sukses - TTB TTB202510002 berhasil dibuat.
+--------------------------------------------------
+Time: 2025-10-07 15:45:30
+Path: /PemakaianBarang
+Manual Log: Notification set: Berhasil! - PB PB202510001 berhasil dibuat.
+--------------------------------------------------
