@@ -22,6 +22,8 @@ namespace PRPO.Core.Entities
         public int StockSystem { get; set; }
         public int StockActual { get; set; }
         public int Selisih { get; set; }
+        [Column("SO")]
+        public bool So { get; set; }
         public string? Keterangan { get; set; }
         public string? BuktiFisik { get; set; }
 

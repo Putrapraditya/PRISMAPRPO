@@ -265,7 +265,9 @@ namespace PRPO.Controllers
              && s.WaktuPerubahan.Value.Month == bulan)
     .OrderByDescending(s => s.WaktuPerubahan)
     .Select(s => s.SaldoAkhir)
-    .FirstOrDefault()
+    .FirstOrDefault(),
+
+                    so = false
                 })
                 .ToListAsync();
 
@@ -405,6 +407,7 @@ namespace PRPO.Controllers
                             StockSystem = (int)it.StockSistem,
                             StockActual = (int)it.StockActual,
                             Selisih = sel,
+                            So = it.So,
                             Keterangan = it.Keterangan, // boleh kosong kalau selisih = 0
                             BuktiFisik = buktiPath
                         });
@@ -457,6 +460,7 @@ namespace PRPO.Controllers
             public decimal StockActual { get; set; }
             public decimal Selisih { get; set; }
             public string? Keterangan { get; set; }
+            public bool So { get; set; }
         }
 
 
@@ -534,7 +538,8 @@ namespace PRPO.Controllers
                          {
                              d.StockActual,
                              d.Keterangan,
-                             d.BuktiFisik
+                             d.BuktiFisik,
+                             d.So
                          })
                          .FirstOrDefault()
                  })
@@ -556,6 +561,7 @@ namespace PRPO.Controllers
                 stokActual = (int?)x.Detail?.StockActual,
                 keterangan = x.Detail?.Keterangan,
                 buktiFisik = x.Detail?.BuktiFisik,
+                so = x.Detail?.So ?? false,
 
                 // nilai bantu: selisih (server-side)
                 selisih = (int?)((x.Detail?.StockActual ?? 0) - (x.StokSistem ?? 0))
@@ -573,6 +579,7 @@ namespace PRPO.Controllers
             public int stockActual { get; set; }
             public int selisih { get; set; }
             public string? keterangan { get; set; }
+            public bool so { get; set; }
         }
 
         [HttpPost("SaveEdit/{id}")]
@@ -623,6 +630,7 @@ namespace PRPO.Controllers
                     dtl.StockSystem = it.stockSistem;
                     dtl.StockActual = it.stockActual;
                     dtl.Selisih = it.selisih;
+                    dtl.So = it.so;
                     dtl.Keterangan = it.keterangan;
 
                     // jika ada file baru untuk material ini → ganti bukti fisik
@@ -670,6 +678,7 @@ namespace PRPO.Controllers
                 public int StockSystem { get; set; }
                 public int StockActual { get; set; }
                 public int Selisih { get; set; }
+                public bool So { get; set; }
                 public string? Keterangan { get; set; }
                 public string? BuktiFisik { get; set; } // path file bukti fisik
             }
@@ -736,6 +745,7 @@ namespace PRPO.Controllers
                     StockSystem = d.StockSystem,
                     StockActual = d.StockActual,
                     Selisih = d.Selisih,
+                    So = d.So,
                     Keterangan = d.Keterangan,
                     BuktiFisik = d.BuktiFisik
                 }
@@ -825,6 +835,7 @@ namespace PRPO.Controllers
                     StockSystem = d.StockSystem,
                     StockActual = d.StockActual,
                     Selisih = d.Selisih,
+                    So = d.So,
                     Keterangan = d.Keterangan,
                     BuktiFisik = d.BuktiFisik
                 }

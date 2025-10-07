@@ -94,6 +94,7 @@
                     <th class="border-b px-3 py-3 text-right">Stock Sistem</th>
                     <th class="border-b px-3 py-3">Stock Actual</th>
                     <th class="border-b px-3 py-3 text-right">Selisih</th>
+                    <th class="border-b px-3 py-3 text-center">SO</th>
                     <th class="border-b px-3 py-3">Keterangan Selisih</th>
                     <th class="border-b px-3 py-3">Bukti Fisik</th>
                 </tr>
@@ -175,7 +176,7 @@
               {
                 data: null,
                 className: 'px-3 py-3',
-                render: (data,type,row) => {
+                render: (data,type,row,meta) => {
                   const stokSys = row.stok ?? 0;
                   return `
                     <input type="number" step="0.001" min="0"
@@ -188,6 +189,26 @@
                 data: null,
                 className: 'px-3 py-3 text-right',
                 render: () => `<span class="cell-selisih">0</span>`
+              },
+              {
+                data: null,
+                className: 'px-3 py-3 text-center',
+                render: (data, type, row, meta) => {
+                  const rawKode = (row.kode ?? `row${meta.row}`).toString();
+                  const name = `so_${rawKode.replace(/[^a-zA-Z0-9_-]/g, '-')}_${meta.row}`;
+                  const isYes = row.so === true;
+                  return `
+                    <div class="flex items-center justify-center gap-3">
+                      <label class="inline-flex items-center gap-1 text-sm">
+                        <input type="radio" class="input-so" name="${name}" value="true" ${isYes ? 'checked' : ''}>
+                        <span>Ya</span>
+                      </label>
+                      <label class="inline-flex items-center gap-1 text-sm">
+                        <input type="radio" class="input-so" name="${name}" value="false" ${isYes ? '' : 'checked'}>
+                        <span>Tidak</span>
+                      </label>
+                    </div>`;
+                }
               },
               {
                 data: null,
@@ -259,10 +280,12 @@
                 const inputActual = rowNode.querySelector('.input-actual');
                 const inputKet    = rowNode.querySelector('.input-ket');
                 const inputFile   = rowNode.querySelector('.input-file');
+                const inputSo     = rowNode.querySelector('input.input-so:checked');
 
                 const actual  = Number(inputActual?.value || 0);
                 const selisih = actual - stokSistem;
                 const ket     = (inputKet?.value || '').trim();
+                const so       = inputSo ? inputSo.value === 'true' : false;
 
                 // reset indikator
                 inputFile?.classList.remove('file-missing');
@@ -290,7 +313,8 @@
                   stockSistem: stokSistem,
                   stockActual: actual,
                   selisih,
-                  keterangan: ket
+                  keterangan: ket,
+                  so
                 });
 
                 // kirim file per-row jika ada

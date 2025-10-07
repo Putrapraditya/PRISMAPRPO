@@ -58,6 +58,7 @@
                     <th class="px-3 py-2 text-right">Stock Sistem</th>
                     <th class="px-3 py-2 text-right">Stock Actual</th>
                     <th class="px-3 py-2 text-right">Selisih</th>
+                    <th class="px-3 py-2 text-center">SO</th>
                     <th class="px-3 py-2">Keterangan</th>
                     <th class="px-3 py-2">Bukti Fisik</th>
                 </tr>
@@ -75,6 +76,7 @@
                         <td class="px-3 py-2 text-right">@Rupiah(d.StockSystem)</td>
                         <td class="px-3 py-2 text-right">@Rupiah(d.StockActual)</td>
                         <td class="px-3 py-2 text-right">@Rupiah(d.Selisih)</td>
+                        <td class="px-3 py-2 text-center">@(d.So ? "Ya" : "Tidak")</td>
                         <td class="px-3 py-2">@d.Keterangan</td>
                         <td class="px-3 py-2">
                             @if (!string.IsNullOrEmpty(d.BuktiFisik))
