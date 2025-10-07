@@ -542,6 +542,7 @@ namespace PRPO.Controllers
                 return View("Index");
             }
         }
+
         [HttpPut("SendSummitData/{id}")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SendSummitData(Guid id)
@@ -903,7 +904,8 @@ WHERE u.RoleID = @roleId";
                         : null,
         r.Harga_Satuan_IsEdit,
         r.Volume_IsEdit,
-        canview = r.Rab.Status != "NEW"
+        canview = r.Rab.Status != "NEW",
+        r.UpdateDetail
     };
 })
 .Cast<object>()
@@ -914,8 +916,12 @@ WHERE u.RoleID = @roleId";
 
 
         [HttpGet("AddDetailRAB/{id}")]
-        public async Task<IActionResult> AddDetail(Guid id)
+        public async Task<IActionResult> AddDetail(Guid id, [FromQuery] string mode = "add")
         {
+            // normalisasi mode
+            mode = string.IsNullOrWhiteSpace(mode) ? "add" : mode.ToLowerInvariant();
+            if (mode != "add" && mode != "update") mode = "add";
+
             var rabData = await _context.Rabs
                 .Include(r => r.TipeLookup)
                 .Include(r => r.KategoriLookup)
@@ -930,17 +936,14 @@ WHERE u.RoleID = @roleId";
                 })
                 .FirstOrDefaultAsync();
 
-            if (rabData == null)
-            {
-                return NotFound();
-            }
+            if (rabData == null) return NotFound();
 
             var lookupCodes = new[] { "UPRDGR", "USTUAN", "IPRDGR", "ISTUAN", "TPRDTI", "IPRDMR", "SPRDGR", "SSTUAN" };
             var lookups = await _context.LookupDetails
                 .Where(ld => lookupCodes.Contains(ld.Kode))
                 .ToDictionaryAsync(ld => ld.Kode + "_" + ld.KodeLookup, ld => ld.DisplayLookup);
 
-            // Get pekerjaan data
+            // pekerjaan
             var pekerjaanData = await _context.MsUpahs
                 .Where(x => x.IsActive == true)
                 .ToListAsync();
@@ -954,7 +957,7 @@ WHERE u.RoleID = @roleId";
                 SatuanId = lookups.GetValueOrDefault("USTUAN_" + p.SatuanId, "")
             }).ToList();
 
-            // Get material data
+            // material
             var materialData = await _context.MSInfrastrukturs
                 .Where(x => x.IsActive == true)
                 .ToListAsync();
@@ -970,7 +973,7 @@ WHERE u.RoleID = @roleId";
                 MerkId = lookups.GetValueOrDefault("IPRDMR_" + m.MerkId, "")
             }).ToList();
 
-            // Get sewa data
+            // sewa
             var sewaData = await _context.MsSewas
                 .Where(x => x.IsActive == true)
                 .ToListAsync();
@@ -984,19 +987,22 @@ WHERE u.RoleID = @roleId";
                 SatuanId = lookups.GetValueOrDefault("SSTUAN_" + m.SatuanId, "")
             }).ToList();
 
-
             ViewBag.pekerjaanList = pekerjaanList;
             ViewBag.materialList = materialList;
             ViewBag.sewalist = sewalist;
-            ViewBag.Tipe = rabData?.Tipe;
-            ViewBag.Kategori = rabData?.Kategori;
-            ViewBag.Tahap = rabData?.Tahap;
-            ViewBag.TipeUnit = rabData?.TipeUnit;
-            ViewBag.IdRAB = rabData?.IdRAB;
+            ViewBag.Tipe = rabData.Tipe;
+            ViewBag.Kategori = rabData.Kategori;
+            ViewBag.Tahap = rabData.Tahap;
+            ViewBag.TipeUnit = rabData.TipeUnit;
+            ViewBag.IdRAB = rabData.IdRAB;
 
+            // === penanda mode & form action ===
+            ViewBag.Mode = mode; // "add" | "update"
+            ViewBag.FormAction = mode == "update" ? "UpdateRABDetail" : "CreateRAB";
 
             return View();
         }
+
         [HttpGet("GetSewaById")]
         public async Task<IActionResult> GetSewaById(Guid id)
         {
@@ -1106,15 +1112,9 @@ WHERE u.RoleID = @roleId";
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddDetail(RabDetail rabDetail)
         {
-
-            string status = await CekStatusRabDhrid(rabDetail.Rabhdrid);
-
-            if (status != "New")
-            {
-                NotificationHelper.SetNotification(TempData, "error", "Gagal Menyimpan Data", "Data Tidak tersimpan karena hanya bisa dengan staus New");
-            }
-
-            var NIKClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            // baca mode dari form: default = add
+            var mode = (Request?.Form["Mode"].ToString() ?? "add").Trim().ToLowerInvariant();
+            if (mode != "add" && mode != "update") mode = "add";
 
             if (!ModelState.IsValid)
             {
@@ -1127,12 +1127,25 @@ WHERE u.RoleID = @roleId";
                 return RedirectToAction(nameof(Index));
             }
 
+            // Cek status hanya untuk ADD (bukan update)
+            if (mode == "add")
+            {
+                string status = await CekStatusRabDhrid(rabDetail.Rabhdrid);
+                if (!string.Equals(status, "New", StringComparison.OrdinalIgnoreCase))
+                {
+                    NotificationHelper.SetNotification(TempData, "error", "Gagal Menyimpan Data", "Data tidak tersimpan karena status RAB bukan New.");
+                    return RedirectToAction("Detail", new { id = rabDetail.Rabhdrid });
+                }
+            }
+
             try
             {
-                // Map RabDetail from ViewModel to actual Entity
-                var rabEntity = new RabDetail
+                var nik = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+                // INSERT baris baru, bedanya hanya flag UpdateDetail
+                var entity = new RabDetail
                 {
-                    Id = Guid.NewGuid(), // Or use rabDetail.RabDetail.Id if editing
+                    Id = Guid.NewGuid(),
                     Rabhdrid = rabDetail.Rabhdrid,
                     Catatan = rabDetail.Catatan,
                     Jenis = rabDetail.Jenis,
@@ -1140,43 +1153,39 @@ WHERE u.RoleID = @roleId";
                     Uraian_pekerjaan = rabDetail.Uraian_pekerjaan,
                     Uraian_material = rabDetail.Uraian_material,
                     Volume = rabDetail.Volume,
-                    VolumeActual = rabDetail.Volume,
+                    VolumeActual = rabDetail.Volume,           // awal = sama
                     Satuan = rabDetail.Satuan,
                     Harga_Satuan = rabDetail.Harga_Satuan,
+                    Harga_Satuan_Actual = rabDetail.Harga_Satuan,     // awal = sama
                     Total_Biaya = rabDetail.Total_Biaya,
                     Status = rabDetail.Status,
-                    Harga_Satuan_Actual = rabDetail.Harga_Satuan,
-                    DibuatOleh = NIKClaim,
+                    DibuatOleh = nik,
                     WaktuDibuat = DateTime.Now,
 
+                    // ⬇️ INI POINTNYA
+                    UpdateDetail = (mode == "update")
                 };
 
-
-
-                // Add to context
-                _context.RabDetails.Add(rabEntity);
+                _context.RabDetails.Add(entity);
                 await _context.SaveChangesAsync();
 
-                NotificationHelper.SetNotification(TempData, "success", "Berhasil", "Data berhasil disimpan.");
+                var msg = mode == "update" ? "Data update-detail berhasil disimpan." : "Data berhasil disimpan.";
+                NotificationHelper.SetNotification(TempData, "success", "Berhasil", msg);
                 return RedirectToAction("Detail", new { id = rabDetail.Rabhdrid });
             }
             catch (Exception ex)
             {
                 await _errorHandler.LogErrorManually("Terjadi kesalahan", HttpContext, ex);
+                NotificationHelper.SetNotification(TempData, "error", "Gagal", "Terjadi kesalahan saat menyimpan.");
                 return RedirectToAction("Detail", new { id = rabDetail.Rabhdrid });
-
             }
         }
-
 
         private async Task<string> CekStatusRabDhrid(Guid id)
         {
             var data = await _context.Rabs
                 .Where(r => r.Id == id)
-                .Select(r => new
-                {
-                    Status = r.Status
-                })
+                .Select(r => new { r.Status })
                 .FirstOrDefaultAsync();
 
             return data?.Status ?? "Unknown";
@@ -1203,38 +1212,68 @@ WHERE u.RoleID = @roleId";
         public async Task<IActionResult> UpdateVolumeHarga(Guid id, int volume, decimal hargaSatuan)
         {
             var detail = await _context.RabDetails.FindAsync(id);
-
-            var NIKClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
             if (detail == null)
                 return NotFound();
 
-            // Simpan nilai lama
-            bool volumeChanged = detail.Volume != volume;
-            bool hargaSatuanChanged = detail.Harga_Satuan_Actual != hargaSatuan;
+            var nik = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "System";
 
-            // Update field yang dibutuhkan
+            bool volumeChanged = detail.VolumeActual != volume;
+            bool hargaChanged = detail.Harga_Satuan_Actual != hargaSatuan;
+
+            // hanya update nilai actual (bukan planned)
             detail.VolumeActual = volume;
             detail.Harga_Satuan_Actual = hargaSatuan;
-            detail.Total_Biaya = volume * hargaSatuan;
-            detail.DubahOleh = NIKClaim ?? "System";
+
+            // tidak ubah Total_Biaya planned, cukup update waktu/flag
+            detail.DubahOleh = nik;
             detail.WaktuDiubah = DateTime.Now;
 
-            // Update flag isEdit berdasarkan perubahan
             if (volumeChanged)
-            {
                 detail.Volume_IsEdit = true;
-            }
 
-            if (hargaSatuanChanged)
-            {
+            if (hargaChanged)
                 detail.Harga_Satuan_IsEdit = true;
-            }
 
             await _context.SaveChangesAsync();
-            return Ok();
+
+            return Json(new
+            {
+                success = true,
+                message = "Data berhasil diperbarui",
+                volumeActual = detail.VolumeActual,
+                hargaSatuanActual = detail.Harga_Satuan_Actual
+            });
         }
 
+
+        [HttpPost("SubmitUpdateToNew")]
+        public async Task<IActionResult> SubmitUpdateToNew(Guid id)
+        {
+            var rabHdr = await _context.Rabs.FirstOrDefaultAsync(r => r.Id == id);
+            if (rabHdr == null)
+                return NotFound();
+
+            if (rabHdr.Status != "APPR")
+            {
+                return BadRequest(new { success = false, message = "Status RAB harus Approve." });
+            }
+
+            try
+            {
+                rabHdr.Status = "NEW";
+                rabHdr.Approval = null;
+                rabHdr.ApprovalDirector = null;
+                rabHdr.DieditOleh = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "System";
+                rabHdr.DieditTanggal = DateTime.Now;
+
+                await _context.SaveChangesAsync();
+                return Ok(new { success = true, message = "Status RAB berhasil diubah menjadi NEW." });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = "Terjadi kesalahan: " + ex.Message });
+            }
+        }
         #endregion
 
         #region Berita Acara
@@ -2081,10 +2120,18 @@ WHERE u.RoleID = @roleId";
             if (rab == null)
                 return Json(new { success = false, message = "Data tidak ditemukan." });
 
-            // Cek BA RAB sudah ada
-            var rabbaExists = await _context.TrRAB_BAHdrs.AnyAsync(r => r.No_RAB == rab.Id);
+            var rabbaExists = await _context.TrRAB_BAHdrs
+                .AsNoTracking()
+                .AnyAsync(r => r.No_RAB == rab.Id);
 
-            // Hanya boleh ubah status saat SMBT, atau saat NAPD -> APPR dengan permission
+
+            var updatedDetailExists = await _context.RabDetails
+       .AsNoTracking()
+       .AnyAsync(d => d.Rabhdrid == rab.Id && d.UpdateDetail == true);
+
+            bool rabReadyForNextPhase = rabbaExists || updatedDetailExists;
+
+      
             bool allowed =
                 (rab.Status == "SMBT") ||
                 (rab.Status == "NAPD" && model.NewStatus == "APPR" && hasPermission);
@@ -2096,7 +2143,6 @@ WHERE u.RoleID = @roleId";
             if ((model.NewStatus == "NEW" || model.NewStatus == "DECL") && string.IsNullOrEmpty(model.Keterangan))
                 return PartialView("_ApprovalReasonModal", model);
 
-            // Flag pola notifikasi setelah SaveChanges
             bool notifApprTahapAwal = false;   // !rabbaExists -> ke dibuatoleh
             bool notifNaikNapd = false;        // rab.Approval=4; Status=NAPD -> ke dibuatoleh + PRPO_PM
             bool notifApproveDirector = false; // ApprovalDirector=1 -> hanya ke dibuatoleh
@@ -2105,7 +2151,7 @@ WHERE u.RoleID = @roleId";
             switch (model.NewStatus)
             {
                 case "APPR":
-                    if (!rabbaExists)
+                    if (!rabReadyForNextPhase)
                     {
                         // Approve tahap awal
                         rab.Approval = 1;
@@ -2120,20 +2166,17 @@ WHERE u.RoleID = @roleId";
                     {
                         if (rab.Approval == 4)
                         {
-                            // *** FIX: Bungkus seluruh unit kerja dalam execution strategy + transaksi ***
                             var strategy = _context.Database.CreateExecutionStrategy();
                             await strategy.ExecuteAsync(async () =>
                             {
                                 await using var tx = await _context.Database.BeginTransactionAsync();
 
-                                // 1) Update header (approve director final)
                                 rab.ApprovalDirector = 1;
                                 rab.NamaApprovalDirector = username;
                                 rab.WaktuApprovalDirector = DateTime.Now;
                                 rab.Status = "APPR";
                                 await _context.SaveChangesAsync();
 
-                                // 2) Panggil Stored Procedure dalam transaksi yang sama
                                 var conn = (SqlConnection)_context.Database.GetDbConnection();
                                 if (conn.State != ConnectionState.Open)
                                     await conn.OpenAsync();
@@ -2152,8 +2195,7 @@ WHERE u.RoleID = @roleId";
                                     cmd.Parameters.Add(pOut);
 
                                     await cmd.ExecuteNonQueryAsync();
-                                    // var affected = (pOut.Value == DBNull.Value) ? 0 : Convert.ToInt32(pOut.Value);
-                                    // (opsional) log affected
+                                  
                                 }
 
                                 await tx.CommitAsync();
@@ -2163,7 +2205,6 @@ WHERE u.RoleID = @roleId";
                         }
                         else
                         {
-                            // Naik ke NAPD (menunggu approval director)
                             rab.Approval = 4;
                             rab.ApprovalDirector = 0;
                             rab.NamaApproval = username;

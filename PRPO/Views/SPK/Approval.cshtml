@@ -164,7 +164,10 @@
                               const urlView = '@Url.Action("DetailApproval", "SPK")' + (id ? `/${id}` : '');
                   return `
                     <div class="flex gap-1">
-                      <a href="${urlView}" class="px-2 py-0.5 border rounded text-xs hover:bg-slate-50">View</a>
+                     <a href="${urlView}" title="Detail"
+             class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg">
+            <i data-lucide="eye"></i>
+          </a>
                     </div>`;
                 }
               },
@@ -217,7 +220,13 @@
                 ],
         ordering: {
             indicators: false
-            }
+            },
+
+        drawCallback: function () {
+          if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+          }
+        }
           });
 
           btnRefresh.addEventListener('click', () => table.ajax.reload());

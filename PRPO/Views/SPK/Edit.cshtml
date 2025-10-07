@@ -11,13 +11,13 @@
         <p class="text-sm text-slate-500">Ubah daftar Target Unit untuk SPK <strong>@Model.NoSpk</strong></p>
     </div>
 
-    <form asp-action="EditTargets" asp-controller="SPK" method="post" id="form-spk" class="rounded-2xl border bg-white p-4 shadow-sm" autocomplete="off">
+    <form asp-action="Edit" asp-controller="SPK" method="post" id="form-spk" class="rounded-2xl border bg-white p-4 shadow-sm" autocomplete="off" enctype="multipart/form-data">
         @Html.AntiForgeryToken()
         <input type="hidden" name="id" value="@spkId" />
         <input type="hidden" id="TargetUnitsJson" name="targetUnitsJson" />
 
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <!-- ========= GRID KIRI: Informasi Umum (READONLY) ========= -->
+            <!-- ========= GRID KIRI: Informasi Umum ========= -->
             <section class="rounded-xl border border-slate-200 p-4">
                 <h3 class="mb-3 text-sm font-semibold text-slate-700">Informasi Umum</h3>
 
@@ -46,7 +46,7 @@
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-medium text-slate-600">Kontraktor</label>
-                        <input value="@Model.Kontraktor" class="w-full rounded-lg border-slate-200 bg-slate-100 text-slate-600" disabled />
+                        <input name="Kontraktor" value="@Model.Kontraktor" class="w-full rounded-lg border-slate-200" placeholder="Nama kontraktor" />
                     </div>
 
                     <div>
@@ -60,7 +60,7 @@
                 </div>
             </section>
 
-            <!-- ========= GRID KANAN: Rincian Pekerjaan (READONLY) ========= -->
+            <!-- ========= GRID KANAN: Rincian Pekerjaan ========= -->
             <section class="rounded-xl border border-slate-200 p-4 col-span-2">
                 <h3 class="mb-3 text-sm font-semibold text-slate-700">Rincian Pekerjaan</h3>
 
@@ -97,6 +97,63 @@
                         <input value="@(Model.TotalHarga?.ToString("N0", new System.Globalization.CultureInfo("id-ID")))" class="w-full rounded-lg border-slate-200 bg-slate-100 text-slate-600" disabled />
                     </div>
                     <div></div>
+                </div>
+
+                <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <!-- Upload Mapping -->
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Upload Mapping (SVG/PNG/JPG)</label>
+                        <input id="MappingFile" name="MappingFile" type="file" accept=".svg,.png,.jpg,.jpeg" class="w-full rounded-lg border-slate-200">
+                        <p class="mt-1 text-xs text-slate-500">Jika file SVG, preview akan dirubah ke PNG (client-side) agar tidak lag.</p>
+
+                        <div class="mt-3">
+                            <div class="text-xs font-medium text-slate-600 mb-1">Preview Mapping</div>
+                            <div id="MappingPreview" class="rounded-lg border p-2 bg-slate-50">
+                                @if (!string.IsNullOrWhiteSpace(Model?.ExistingMappingUrl))
+                                {
+                                    <img src="@Model.ExistingMappingUrl" alt="Mapping" class="max-h-64 w-auto" />
+                                }
+                                else
+                                {
+                                    <div class="text-xs text-slate-400">Belum ada file.</div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upload Bukti Selesai -->
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Upload Bukti Selesai (bisa banyak)</label>
+                        <input id="BuktiSelesaiFiles" name="BuktiSelesaiFiles" type="file" multiple accept=".png,.jpg,.jpeg,.pdf" class="w-full rounded-lg border-slate-200">
+                        <p class="mt-1 text-xs text-slate-500">Gambar akan di-preview; PDF tampil sebagai kartu tautan.</p>
+
+                        <div class="mt-3">
+                            <div class="text-xs font-medium text-slate-600 mb-1">Preview Bukti</div>
+                            <div id="BuktiPreview" class="grid grid-cols-2 gap-2 md:grid-cols-3">
+                                @if (Model?.ExistingBuktiUrls != null && Model.ExistingBuktiUrls.Any())
+                                {
+                                    foreach (var url in Model.ExistingBuktiUrls)
+                                    {
+                                        if (url.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <div class="rounded-lg border bg-white p-2 text-xs">
+                                                <div class="mb-2">PDF</div>
+                                                <a href="@url" target="_blank" class="text-blue-600 underline break-all">Lihat PDF</a>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <img src="@url" class="max-h-40 w-auto rounded border" />
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="text-xs text-slate-400">Belum ada bukti.</div>
+                                }
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
         </div>
@@ -241,7 +298,7 @@
             targetJsonEl.value = targetRows.length>0 ? JSON.stringify(targetRows) : "[]";
           });
 
-          // Modal add block/unit (re-use endpoint AddLookupDetail)
+          // ====== Reuse modal Add Block/Unit dari Create ======
           const modalAddBlock = document.getElementById('modal-add-block');
           const inputBlockName = document.getElementById('inputBlockName');
           const btnCloseAddBlock = document.getElementById('btnCloseAddBlock');
@@ -292,45 +349,121 @@
             await loadOptions('unit');
             hideEl(modalAddUnit);
           });
+
+          // ======== Preview Uploads ========
+          const mappingInput = document.getElementById('MappingFile');
+          const mappingPreview = document.getElementById('MappingPreview');
+          const buktiInput = document.getElementById('BuktiSelesaiFiles');
+          const buktiPreview = document.getElementById('BuktiPreview');
+
+          function clearEl(el){ while (el && el.firstChild) el.removeChild(el.firstChild); }
+
+          function previewImageFile(file, container){
+            const url = URL.createObjectURL(file);
+            const img = document.createElement('img');
+            img.onload = ()=> {
+              img.className = 'max-h-64 w-auto rounded border';
+              URL.revokeObjectURL(url);
+            };
+            img.src = url;
+            container.appendChild(img);
+          }
+
+          // Rasterize SVG to PNG (client-side) for preview only
+          async function svgFileToPngDataUrl(file, maxWidth = 1400, maxHeight = 1400){
+            const text = await file.text();
+            const svgBlob = new Blob([text], { type: 'image/svg+xml' });
+            const svgUrl = URL.createObjectURL(svgBlob);
+
+            const img = new Image();
+            img.decoding = 'async';
+
+            const dataUrl = await new Promise((resolve, reject) => {
+              img.onload = () => {
+                let w = img.naturalWidth || img.width;
+                let h = img.naturalHeight || img.height;
+                const ratio = Math.min(maxWidth / w, maxHeight / h, 1);
+                w = Math.max(1, Math.floor(w * ratio));
+                h = Math.max(1, Math.floor(h * ratio));
+
+                const canvas = document.createElement('canvas');
+                canvas.width = w; canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                try {
+                  const out = canvas.toDataURL('image/png');
+                  resolve(out);
+                } catch (e) {
+                  reject(e);
+                } finally {
+                  URL.revokeObjectURL(svgUrl);
+                }
+              };
+              img.onerror = reject;
+              img.src = svgUrl;
+            });
+
+            return dataUrl;
+          }
+
+          // Mapping preview (SVG->PNG to avoid lag)
+          mappingInput?.addEventListener('change', async (e) => {
+            clearEl(mappingPreview);
+            const f = e.target.files?.[0];
+            if(!f){
+              mappingPreview.innerHTML = '<div class="text-xs text-slate-400">Belum ada file.</div>';
+              return;
+            }
+            if (f.type === 'image/svg+xml') {
+              try {
+                const png = await svgFileToPngDataUrl(f);
+                const img = document.createElement('img');
+                img.src = png;
+                img.className = 'max-h-64 w-auto rounded border';
+                mappingPreview.appendChild(img);
+              } catch {
+                mappingPreview.innerHTML = `<div class="text-xs">File: ${f.name}</div>`;
+              }
+            } else if (f.type.startsWith('image/')) {
+              previewImageFile(f, mappingPreview);
+            } else {
+              mappingPreview.innerHTML = `<div class="text-xs">File: ${f.name}</div>`;
+            }
+          });
+
+          // Bukti Selesai preview (image: show; pdf: card with link)
+          buktiInput?.addEventListener('change', (e) => {
+            clearEl(buktiPreview);
+            const files = Array.from(e.target.files || []);
+            if (files.length === 0) {
+              buktiPreview.innerHTML = '<div class="text-xs text-slate-400">Belum ada bukti.</div>';
+              return;
+            }
+            files.forEach(f => {
+              if (f.type.startsWith('image/')) {
+                const wrap = document.createElement('div');
+                wrap.className = 'rounded-lg border bg-white p-1';
+                buktiPreview.appendChild(wrap);
+                previewImageFile(f, wrap);
+              } else if (f.type === 'application/pdf') {
+                const card = document.createElement('div');
+                card.className = 'rounded-lg border bg-white p-2 text-xs';
+                const url = URL.createObjectURL(f);
+                card.innerHTML = `<div class="mb-1">PDF</div>
+                  <a href="${url}" target="_blank" class="text-blue-600 underline break-all">${f.name}</a>`;
+                buktiPreview.appendChild(card);
+              } else {
+                const div = document.createElement('div');
+                div.className = 'rounded-lg border bg-white p-2 text-xs';
+                div.textContent = f.name;
+                buktiPreview.appendChild(div);
+              }
+            });
+          });
         });
     </script>
 
-    <!-- Reuse modal Add Block/Unit dari Create agar konsisten -->
-    <div id="modal-add-block" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/30" style="display:none">
-        <div class="mx-auto mt-24 w-[95%] max-w-md">
-            <div class="rounded-2xl bg-white shadow-xl">
-                <div class="flex items-center justify-between border-b px-4 py-3">
-                    <h3 class="text-base font-semibold">Tambah Block</h3>
-                    <button type="button" id="btnCloseAddBlock" class="rounded-lg p-2 hover:bg-slate-100">&times;</button>
-                </div>
-                <div class="p-4">
-                    <label class="mb-1 block text-xs font-medium text-slate-600">Nama Block</label>
-                    <input type="text" id="inputBlockName" class="w-full rounded-lg border-slate-200" placeholder="Misal: AA, BB, CC" />
-                </div>
-                <div class="flex justify-end gap-2 border-t px-4 py-3">
-                    <button type="button" id="btnCancelAddBlock" class="rounded-lg border px-3 py-2 text-sm hover:bg-slate-50">Batal</button>
-                    <button type="button" id="btnSaveAddBlock" class="rounded-lg bg-slate-800 px-3 py-2 text-sm font-medium text-white hover:bg-slate-900">Simpan</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div id="modal-add-unit" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/30" style="display:none">
-        <div class="mx-auto mt-24 w-[95%] max-w-md">
-            <div class="rounded-2xl bg-white shadow-xl">
-                <div class="flex items-center justify-between border-b px-4 py-3">
-                    <h3 class="text-base font-semibold">Tambah Unit</h3>
-                    <button type="button" id="btnCloseAddUnit" class="rounded-lg p-2 hover:bg-slate-100">&times;</button>
-                </div>
-                <div class="p-4">
-                    <label class="mb-1 block text-xs font-medium text-slate-600">Nama/No Unit</label>
-                    <input type="text" id="inputUnitName" class="w-full rounded-lg border-slate-200" placeholder="Misal: 1, 2, 101" />
-                </div>
-                <div class="flex justify-end gap-2 border-t px-4 py-3">
-                    <button type="button" id="btnCancelAddUnit" class="rounded-lg border px-3 py-2 text-sm hover:bg-slate-50">Batal</button>
-                    <button type="button" id="btnSaveAddUnit" class="rounded-lg bg-slate-800 px-3 py-2 text-sm font-medium text-white hover:bg-slate-900">Simpan</button>
-                </div>
-            </div>
-        </div>
-    </div>
+  
 }

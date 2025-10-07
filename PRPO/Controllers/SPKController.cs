@@ -275,6 +275,9 @@ namespace PRPO.Controllers
             public bool IsEditTargets { get; set; } = false;
             public List<TargetUnitSeed> ExistingTargets { get; set; } = new();
 
+            public string? ExistingMappingUrl { get; set; }
+            public List<string> ExistingBuktiUrls { get; set; } = new();
+
         }
 
         // ===================== GET: Create =====================
@@ -844,33 +847,22 @@ namespace PRPO.Controllers
                 .FirstOrDefaultAsync(x => x.Id == id && x.KodeProyek == GetKodeProyek());
             if (hdr == null) return NotFound();
 
-            // pastikan hanya tipe Unit yang boleh
-            if (!string.Equals(hdr.PengajuanSpk, "unit", StringComparison.OrdinalIgnoreCase))
-            {
-                NotificationHelper.SetNotification(TempData, "warning", "Tidak bisa diedit",
-                    "Target Unit hanya tersedia untuk SPK tipe Unit.");
-                return RedirectToAction(nameof(Index));
-            }
-
-            // ambil target lama
             var dets = await _context.TrSpkDtls
                 .AsNoTracking()
                 .Where(d => d.SpkHdrId == id)
-                .OrderBy(d => d.BlockText).ThenBy(d => d.UnitText)
-                .Select(d => new TargetUnitSeed
-                {
-                    BlockId = d.BlockLookupId != null ? d.BlockLookupId.ToString() : null,
-                    BlockText = d.BlockText,
-                    UnitId = d.UnitLookupId != null ? d.UnitLookupId.ToString() : null,
-                    UnitText = d.UnitText,
+                .OrderBy(d => d.BlockText)
+                .ThenBy(d => d.UnitText)
+                .Select(d => new TargetUnitSeed { 
+                    BlockId = d.BlockLookupId != null ? d.BlockLookupId.ToString() : null, 
+                    BlockText = d.BlockText, 
+                    UnitId = d.UnitLookupId != null ? d.UnitLookupId.ToString() : null, 
+                    UnitText = d.UnitText, 
                     Qty = d.Kuantitas,
-                    Satuan = d.Satuan
-                })
-                .ToListAsync();
+                    Satuan = d.Satuan 
+                }).ToListAsync();
 
             var vm = new SPKCreateViewModel
             {
-                // header diisi dari hdr (untuk tampilan saja)
                 NoSpk = hdr.Nomor,
                 PengajuanSpk = hdr.PengajuanSpk ?? "unit",
                 TanggalSpk = hdr.TanggalSpk,
@@ -882,8 +874,8 @@ namespace PRPO.Controllers
                 TanggalSelesai = hdr.TglSelesai,
                 RAB = hdr.RabNomor,
                 RabId = hdr.RabHdrId,
-                JenisPekerjaan = hdr.RabDetailId?.ToString() ?? hdr.JenisPekerjaan, // tampil
-                Kuantitas = hdr.Kuantitas,
+                JenisPekerjaan = hdr.JenisPekerjaan,
+                Kuantitas = hdr.Kuantitas.HasValue ? (int)Math.Truncate(hdr.Kuantitas.Value) : 0,
                 Satuan = hdr.Satuan,
                 Tahap = hdr.Tahap,
                 HargaSatuan = hdr.HargaSatuan,
@@ -894,7 +886,32 @@ namespace PRPO.Controllers
                 ExistingTargets = dets
             };
 
-            // kirim id via ViewBag
+
+            // ------- Ambil file existing untuk preview (opsional) -------
+            var basePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "spk", id.ToString());
+            if (Directory.Exists(basePath))
+            {
+                // mapping.* (ambil 1 file pertama yg cocok)
+                var mapping = Directory.EnumerateFiles(basePath, "mapping.*", SearchOption.TopDirectoryOnly)
+                                       .FirstOrDefault();
+                if (!string.IsNullOrEmpty(mapping))
+                {
+                    var rel = mapping.Replace(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"), "").Replace('\\', '/');
+                    vm.ExistingMappingUrl = rel.StartsWith("/") ? rel : ("/" + rel);
+                }
+
+                // bukti-*.*
+                var buktis = Directory.EnumerateFiles(basePath, "bukti-*.*", SearchOption.TopDirectoryOnly)
+                                      .OrderBy(f => f)
+                                      .ToList();
+                foreach (var f in buktis)
+                {
+                    var rel = f.Replace(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"), "").Replace('\\', '/');
+                    vm.ExistingBuktiUrls.Add(rel.StartsWith("/") ? rel : ("/" + rel));
+                }
+            }
+            // ------------------------------------------------------------
+
             ViewBag.SpkHdrId = hdr.Id;
             return View(vm);
         }
@@ -902,15 +919,22 @@ namespace PRPO.Controllers
         // POST: EditTargets (hanya ubah Target Unit)
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(Guid id, string? targetUnitsJson)
+        public async Task<IActionResult> Edit(
+     Guid id,
+     string? targetUnitsJson,
+     string? Kontraktor,
+     IFormFile? MappingFile,
+     List<IFormFile>? BuktiSelesaiFiles)
         {
             var hdr = await _context.SpkHdrs
                 .FirstOrDefaultAsync(x => x.Id == id && x.KodeProyek == GetKodeProyek());
-            if (hdr == null) return NotFound(new { ok = false, message = "SPK tidak ditemukan." });
+            if (hdr == null)
+                return NotFound(new { ok = false, message = "SPK tidak ditemukan." });
 
             if (!string.Equals(hdr.PengajuanSpk, "unit", StringComparison.OrdinalIgnoreCase))
                 return Ok(new { success = false, type = "warning", message = "Hanya SPK tipe Unit yang dapat mengubah Target Unit." });
 
+            // Deserialize targetUnitsJson (sama seperti kodenya)
             List<TargetUnitRow> rows = new();
             try
             {
@@ -927,55 +951,101 @@ namespace PRPO.Controllers
                 return Ok(new { success = false, type = "error", message = "Format Target Unit tidak valid." });
             }
 
-            using var trx = await _context.Database.BeginTransactionAsync();
+            var strategy = _context.Database.CreateExecutionStrategy();
+
             try
             {
-                var old = await _context.TrSpkDtls.Where(d => d.SpkHdrId == id).ToListAsync();
-                if (old.Count > 0)
+                await strategy.ExecuteAsync(async () =>
                 {
-                    _context.TrSpkDtls.RemoveRange(old);
-                    await _context.SaveChangesAsync();
-                }
+                    await using var trx = await _context.Database.BeginTransactionAsync();
 
-                if (rows.Count > 0)
-                {
-                    var dets = new List<TrSpkDtl>(rows.Count);
-                    foreach (var r in rows)
+                    // ====== 1) Update Kontraktor ======
+                    hdr.Kontraktor = Kontraktor; // boleh null/empty sesuai kebutuhan validasi
+                    hdr.DieditOleh = GetUserId();
+                    hdr.DieditTanggal = DateTime.UtcNow;
+
+                    // ====== 2) Replace detail target (kode kamu yang sudah ada) ======
+                    var old = await _context.TrSpkDtls.Where(d => d.SpkHdrId == id).ToListAsync();
+                    if (old.Count > 0) _context.TrSpkDtls.RemoveRange(old);
+
+                    if (rows.Count > 0)
                     {
-                        Guid? blkId = Guid.TryParse(r.BlockId, out var _b) ? _b : (Guid?)null;
-                        Guid? untId = Guid.TryParse(r.UnitId, out var _u) ? _u : (Guid?)null;
-
-                        dets.Add(new TrSpkDtl
+                        var dets = new List<TrSpkDtl>(rows.Count);
+                        foreach (var r in rows)
                         {
-                            Id = Guid.NewGuid(),
-                            SpkHdrId = id,
-                            BlockLookupId = blkId,
-                            UnitLookupId = untId,
-                            BlockText = r.BlockText,
-                            UnitText = r.UnitText,
-                            Kuantitas = r.Qty ?? hdr.Kuantitas,
-                            Satuan = r.Satuan ?? hdr.Satuan,
-                            DibuatOleh = GetUserId(),
-                            WaktuDibuat = DateTime.UtcNow
-                        });
+                            Guid? blkId = Guid.TryParse(r.BlockId, out var _b) ? _b : (Guid?)null;
+                            Guid? untId = Guid.TryParse(r.UnitId, out var _u) ? _u : (Guid?)null;
+
+                            dets.Add(new TrSpkDtl
+                            {
+                                Id = Guid.NewGuid(),
+                                SpkHdrId = id,
+                                BlockLookupId = blkId,
+                                UnitLookupId = untId,
+                                BlockText = r.BlockText,
+                                UnitText = r.UnitText,
+                                Kuantitas = r.Qty ?? hdr.Kuantitas,
+                                Satuan = r.Satuan ?? hdr.Satuan,
+                                DibuatOleh = GetUserId(),
+                                WaktuDibuat = DateTime.UtcNow
+                            });
+                        }
+                        await _context.TrSpkDtls.AddRangeAsync(dets);
                     }
-                    _context.TrSpkDtls.AddRange(dets);
-                }
 
-                // audit hdr
-                hdr.DieditOleh = GetUserId();
-                hdr.DieditTanggal = DateTime.UtcNow;
+                    await _context.SaveChangesAsync();
 
-                await _context.SaveChangesAsync();
-                await trx.CommitAsync();
+                    // ====== 3) Simpan FILES ke folder ======
+                    // (kalau sudah ada storage service sendiri / FileAttachment table, pindahkan logika ini ke sana)
+                    var webroot = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+                    var baseDir = Path.Combine(webroot, "uploads", "spk", id.ToString());
+                    Directory.CreateDirectory(baseDir);
 
-                NotificationHelper.SetNotification(TempData, "success", "Berhasil!", "Target Unit berhasil diperbarui.");
+                    // ---- MappingFile (single). Simpan dengan nama "mapping.ext"
+                    if (MappingFile != null && MappingFile.Length > 0)
+                    {
+                        var ext = Path.GetExtension(MappingFile.FileName); // .svg/.png/.jpg
+                        var saveName = "mapping" + ext.ToLowerInvariant();
+                        var savePath = Path.Combine(baseDir, saveName);
+
+                        // Hapus mapping lama biar 1 file saja
+                        foreach (var f in Directory.EnumerateFiles(baseDir, "mapping.*"))
+                            System.IO.File.Delete(f);
+
+                        await using (var fs = new FileStream(savePath, FileMode.Create, FileAccess.Write))
+                        {
+                            await MappingFile.CopyToAsync(fs);
+                        }
+
+                        // OPTIONAL: Jika kamu ingin auto-convert SVG ke PNG di server agar loading cepat di halaman2 lain:
+                        // if (ext.Equals(".svg", StringComparison.OrdinalIgnoreCase)) { RasterizeSvgToPng(savePath, Path.Combine(baseDir, "mapping.png")); }
+                        // Kamu bisa pakai library seperti Svg.Skia / ImageSharp.Svg (jika tersedia di proyek).
+                    }
+
+                    // ---- BuktiSelesaiFiles (multiple). Simpan dengan prefix "bukti-yyyymmddhhmmss-idx.ext"
+                    if (BuktiSelesaiFiles != null && BuktiSelesaiFiles.Count > 0)
+                    {
+                        var ts = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
+                        int idx = 0;
+                        foreach (var f in BuktiSelesaiFiles.Where(x => x?.Length > 0))
+                        {
+                            var ext = Path.GetExtension(f.FileName);
+                            var name = $"bukti-{ts}-{idx++}{ext.ToLowerInvariant()}";
+                            var path = Path.Combine(baseDir, name);
+                            await using var fs = new FileStream(path, FileMode.Create, FileAccess.Write);
+                            await f.CopyToAsync(fs);
+                        }
+                    }
+
+                    await trx.CommitAsync();
+                });
+
+                NotificationHelper.SetNotification(TempData, "success", "Berhasil!", "Target Unit dan dokumen berhasil diperbarui.");
                 return RedirectToAction(nameof(Index));
             }
             catch
             {
-                await trx.RollbackAsync();
-                return Ok(new { success = false, type = "error", message = "Gagal menyimpan Target Unit." });
+                return Ok(new { success = false, type = "error", message = "Gagal menyimpan perubahan." });
             }
         }
         #endregion
@@ -1689,6 +1759,9 @@ namespace PRPO.Controllers
 
             public int UnitTotal { get; set; }
             public decimal? QtyTotal { get; set; }
+
+            public int UnitDoneSoFar { get; set; }
+            public int UnitRemaining { get; set; }
         }
 
         [HttpGet]
@@ -1815,6 +1888,20 @@ namespace PRPO.Controllers
             int unitTotal = isUnit ? (int)Math.Max(0, (hdr.Kuantitas ?? 0m)) : 0;
             decimal? qtyTotal = !isUnit ? (hdr.Kuantitas ?? 0m) : null;
 
+            int unitDoneSoFar = 0;
+            int unitRemaining = 0;
+            if (isUnit)
+            {
+                unitDoneSoFar = await _context.Set<SpkDailyReport>()
+                    .AsNoTracking()
+                    .Where(d => d.SpkHdrId == hdr.Id && d.IsUnit)
+                    .SumAsync(d => (int?)d.UnitDone ?? 0);
+
+                unitDoneSoFar = Math.Clamp(unitDoneSoFar, 0, unitTotal);
+                unitRemaining = Math.Max(0, unitTotal - unitDoneSoFar);
+            }
+
+
             var vm = new SpkDailyReportVM
             {
                 Id = hdr.Id,
@@ -1846,7 +1933,9 @@ namespace PRPO.Controllers
                 TerminOptions = terminOptions,
 
                 UnitTotal = unitTotal,
-                QtyTotal = qtyTotal
+                QtyTotal = qtyTotal,
+                UnitDoneSoFar = unitDoneSoFar,
+                UnitRemaining = unitRemaining
             };
 
             // lock tanggal (UI) = hari ini (WIB)

@@ -23,7 +23,7 @@
       "launchBrowser": true,
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
-      },
+      }
     }
   },
   "$schema": "http://json.schemastore.org/launchsettings.json",
@@ -32,7 +32,7 @@
     "anonymousAuthentication": true,
     "iisExpress": {
       "applicationUrl": "http://localhost:47090/PRPO",
-      "sslPort": 44370
+      "sslPort": 0
     }
   }
 }

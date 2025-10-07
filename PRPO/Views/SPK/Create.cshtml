@@ -120,7 +120,7 @@
                 <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-4">
                     <div>
                         <label class="mb-1 block text-xs font-medium text-slate-600">Tahap</label>
-                        <input asp-for="Tahap" id="tahap" type="number" min="1" class="w-full rounded-lg border-slate-200" />
+                        <input asp-for="Tahap" id="tahap" type="number"  class="w-full rounded-lg border-slate-200" readonly />
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-medium text-slate-600">Harga Satuan (Rp)<span class="text-rose-600">*</span></label>
@@ -757,7 +757,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <td class="px-3 py-2 text-sm">${idx+1}</td>
         <td class="px-3 py-2 text-sm">${row.BlockText||''}</td>
         <td class="px-3 py-2 text-sm">${row.UnitText||''}</td>
-        <td class="px-3 py-2 text-sm text-right">${fmt(row.Qty||0)}</td>
+        <td class="px-3 py-2 text-sm">${fmt(row.Qty||0)}</td>
         <td class="px-3 py-2 text-sm">${row.Satuan||''}</td>`;
       tbodyTarget.appendChild(tr);
     });

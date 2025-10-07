@@ -37,6 +37,7 @@ namespace PRPO.Core.Entities
 
         public bool IsDelete { get; set; }
 
+
         // approval 1
 
         public string? NamaApproval { get; set; }
@@ -121,6 +122,9 @@ namespace PRPO.Core.Entities
         public bool Status { get; set; }
          public bool Harga_Satuan_IsEdit { get; set; } = false;
          public bool Volume_IsEdit { get; set; } = false;
+
+        public bool UpdateDetail { get; set; } = false;
+
 
         [StringLength(20)]
         public string? DibuatOleh { get; set; }

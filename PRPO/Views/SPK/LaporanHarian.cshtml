@@ -186,8 +186,8 @@
                     @if (isUnit)
                     {
                         <td class="px-3 py-2" id="tdTotal">@Model.UnitTotal</td>
-                        <td class="px-3 py-2" id="tdDone">0</td>
-                        <td class="px-3 py-2" id="tdSisa">@Model.UnitTotal</td>
+                        <td class="px-3 py-2" id="tdDone">@Model.UnitDoneSoFar</td>
+                        <td class="px-3 py-2" id="tdSisa">@Model.UnitRemaining</td>
                     }
                     else
                     {
@@ -203,8 +203,24 @@
                             <button type="button" id="btnClear" class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 px-2 hover:bg-slate-50">✕</button>
                         </div>
                         <div class="mt-1 text-[11px] text-slate-500">
-                            Total @(isUnit ? "Unit" : "Qty") : <span id="lblRatio">0/@(isUnit ? Model.UnitTotal : Model.QtyTotal)</span>
+                            @if (isUnit)
+                            {
+                                <text>
+                                    Sisa Unit hari ini: <span id="lblRatio"
+                                                              data-prev-done="@Model.UnitDoneSoFar"
+                                                              data-remaining="@Model.UnitRemaining"
+                                                              data-total="@Model.UnitTotal">0/@Model.UnitRemaining</span>
+                                </text>
+                            }
+                            else
+                            {
+                                <text>Total Qty : <span id="lblRatio">0/@(@Model.QtyTotal?.ToString("N0", new System.Globalization.CultureInfo("id-ID")) ?? "0")</span></text>
+                            }
                         </div>
+                        @if (isUnit && Model.UnitRemaining <= 0)
+                        {
+                            <div class="mt-1 text-[11px] text-rose-600">Semua unit telah dikerjakan. Laporan harian baru tidak dapat dibuat.</div>
+                        }
                     </td>
 
                     <td class="px-3 py-2">
@@ -375,8 +391,6 @@
     </div>
 </form>
 
-
-
 @section Scripts {
     <script>
         document.addEventListener('DOMContentLoaded', function(){
@@ -418,6 +432,20 @@
             function parseNum(s){ return +String(s).replace(/\./g,'').replace(/,/g,'') || 0; }
             function fmt(n){ return new Intl.NumberFormat('id-ID').format(n); }
 
+            // NEW: cache baseline prevDone & remaining dari server
+            const prevDoneBase = isUnit ? parseInt(lblRatio?.dataset?.prevDone || '0', 10) : 0;
+            let   remainingBase= isUnit ? parseInt(lblRatio?.dataset?.remaining || '0', 10) : 0;
+            const totalBase    = isUnit ? parseInt(lblRatio?.dataset?.total || '0', 10) : parseNum(totalEl.textContent||'0');
+
+            // Jika sisa 0: kunci form input progres
+            if (isUnit && remainingBase <= 0) {
+                inpProg.value = 0;
+                inpProg.disabled = true;
+                btnApply.disabled = true;
+                btnClear.disabled = true;
+                lblRatio.textContent = `0/0`;
+            }
+
             function normalizeBobot() {
                 let v = parseFloat(inpBobot.value);
                 if (isNaN(v) || v < 0) v = 0;
@@ -429,16 +457,40 @@
             inpBobot.addEventListener('blur', normalizeBobot);
 
             function applyProgress(){
-                const total = isUnit ? parseInt(totalEl.textContent||'0') : parseNum(totalEl.textContent||'0');
+                if (!isUnit) {
+                    // Borongan/Qty behavior lama
+                    const total = parseNum(totalEl.textContent||'0');
+                    let val = +inpProg.value || 0;
+                    if (val < 0) val = 0;
+                    if (val > total) val = total;
+
+                    doneEl.textContent = fmt(val);
+                    sisaEl.textContent = fmt(total - val);
+                    lblRatio.textContent = `${fmt(val)}/${fmt(total)}`;
+
+                    const autoPct = total > 0 ? (val / total) * 100 : 0;
+                    if (inpBobot.value === '' || inpBobot.value === null) {
+                        inpBobot.value = autoPct.toFixed(0);
+                    }
+                    return normalizeBobot();
+                }
+
+                // === isUnit: batas berdasarkan "remaining"
+                let remaining = remainingBase;
                 let val = +inpProg.value || 0;
+
                 if (val < 0) val = 0;
-                if (val > total) val = total;
+                if (val > remaining) val = remaining;
+                inpProg.value = val;
 
-                doneEl.textContent = isUnit ? val : fmt(val);
-                sisaEl.textContent = isUnit ? (total - val) : fmt(total - val);
-                lblRatio.textContent = isUnit ? `${val}/${total}` : `${fmt(val)}/${fmt(total)}`;
+                const newDoneCumulative = prevDoneBase + val;
+                const newRemaining = totalBase - newDoneCumulative;
 
-                const autoPct = total > 0 ? (val / total) * 100 : 0;
+                doneEl.textContent = newDoneCumulative;
+                sisaEl.textContent = newRemaining;
+                lblRatio.textContent = `${val}/${remaining}`;
+
+                const autoPct = totalBase > 0 ? (newDoneCumulative / totalBase) * 100 : 0;
                 if (inpBobot.value === '' || inpBobot.value === null) {
                     inpBobot.value = autoPct.toFixed(0);
                 }
@@ -589,105 +641,78 @@
                 hiddenSubmitFiles.files = dt.files; hide();
             });
 
-                    /* =========================
-         *  Datepicker: Tanggal Laporan
-         *  - default = GETDATE() dari server
-         *  - tampil = d-M-Y (contoh: 28-Sep-2025)
-         *  - allowed = union( tanggal API, hari-ini )
-         * ========================= */
-        const tglInput = document.getElementById('TanggalLaporan');
-        const helpEl   = document.getElementById('tglHelp');
-        const spkHdrId = tglInput?.dataset?.spkhdrid;
+            /* =========================
+             *  Datepicker: Tanggal Laporan
+             *  - default = GETDATE() dari server
+             *  - tampil = d-M-Y (contoh: 28-Sep-2025)
+             *  - allowed = union( tanggal API, hari-ini )
+             * ========================= */
+            const tglInput = document.getElementById('TanggalLaporan');
+            const helpEl   = document.getElementById('tglHelp');
+            const spkHdrId = tglInput?.dataset?.spkhdrid;
 
-        // default dari server (GETDATE) dalam ISO yyyy-MM-dd
-        const todayISOFromAttr = tglInput?.dataset?.defaultdate || tglInput?.value || null;
+            function pad(n){ return n < 10 ? '0' + n : '' + n; }
+            function toISO(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
 
-        // fallback kalau atribut tidak ada (antisipasi)
-        function pad(n){ return n < 10 ? '0' + n : '' + n; }
-        function toISO(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
-        const todayISO = todayISOFromAttr || toISO(new Date());
+            const todayISOFromAttr = tglInput?.dataset?.defaultdate || tglInput?.value || null;
+            const todayISO = todayISOFromAttr || toISO(new Date());
+            if (todayISO && !tglInput.value) tglInput.value = todayISO;
 
-        // pastikan input sudah berisi hari ini sebelum init (jaga agar tidak "hilang")
-        if (todayISO && !tglInput.value) tglInput.value = todayISO;
+            const openDatesUrl = '@Url.Action("GetOpenReportDates", "SPK")' + `?spkHdrId=${encodeURIComponent(spkHdrId)}`;
 
-        const openDatesUrl = '@Url.Action("GetOpenReportDates", "SPK")' + `?spkHdrId=${encodeURIComponent(spkHdrId)}`;
+            fetch(openDatesUrl, { cache: 'no-store' })
+              .then(r => r.ok ? r.json() : Promise.reject(r))
+              .then(api => {
+                  let enabledDates = Array.isArray(api?.results || api) ? (api.results ?? api) : [];
+                  const allowedSet = new Set(enabledDates);
+                  if (todayISO) allowedSet.add(todayISO);
 
-        fetch(openDatesUrl, { cache: 'no-store' })
-          .then(r => r.ok ? r.json() : Promise.reject(r))
-          .then(apiDates => {
-              // Normalisasi hasil API
-              let enabledDates = Array.isArray(apiDates) ? apiDates : [];
+                  const isAllowedISO  = (iso)  => allowedSet.has(iso);
+                  const isAllowedDate = (date) => isAllowedISO(toISO(date));
 
-              // Buat SET gabungan: tanggal API + hari-ini
-              const allowedSet = new Set(enabledDates);
-              if (todayISO) allowedSet.add(todayISO);
-
-              // Fungsi cek “boleh” untuk flatpickr.enable & validasi
-              const isAllowedISO = (iso) => allowedSet.has(iso);
-              const isAllowedDate = (date) => isAllowedISO(toISO(date));
-
-              const fp = flatpickr(tglInput, {
-                  // nilai yang DIKIRIM (tetap yyyy-MM-dd)
-                  dateFormat: "Y-m-d",
-
-                  // tampilan ke user
-                  altInput: true,
-                  altFormat: "d-M-Y",
-                  allowInput: false,
-
-                  // selalu set default = hari-ini (GETDATE)
-                  defaultDate: todayISO,
-
-                  // HANYA boleh pilih tanggal yang lolos fungsi ini (gabungan API + hari-ini)
-                  enable: [ isAllowedDate ],
-
-                  disableMobile: true,
-                  locale: { firstDayOfWeek: 1 },
-
-                  onReady: function (_, __, instance) {
-                      // Jika hari ini tidak ada di API, user tetap melihat hari-ini & bisa submit,
-                      // tapi kita beri info kecil.
-                      if (!enabledDates.includes(todayISO) && helpEl) {
-                          helpEl.classList.remove('text-slate-500');
-                          helpEl.classList.add('text-amber-600');
-                          helpEl.textContent = "Catatan: tanggal hari ini belum aktif; hanya tanggal yang diizinkan dan hari ini yang dapat dipilih.";
+                  const fp = flatpickr(tglInput, {
+                      dateFormat: "Y-m-d",
+                      altInput: true,
+                      altFormat: "d-M-Y",
+                      allowInput: false,
+                      defaultDate: todayISO,
+                      enable: [ isAllowedDate ],
+                      disableMobile: true,
+                      locale: { firstDayOfWeek: 1 },
+                      onReady: function (_, __, instance) {
+                          if (!enabledDates.includes(todayISO) && helpEl) {
+                              helpEl.classList.remove('text-slate-500');
+                              helpEl.classList.add('text-amber-600');
+                              helpEl.textContent = "Catatan: tanggal hari ini belum aktif; hanya tanggal yang diizinkan dan hari ini yang dapat dipilih.";
+                          }
+                          if (todayISO && tglInput.value !== todayISO) {
+                              instance.setDate(todayISO, true);
+                          }
+                      },
+                      onChange: function (selectedDates, dateStr, instance) {
+                          if (dateStr && !isAllowedISO(dateStr)) {
+                              instance.setDate(todayISO, true);
+                          }
                       }
-
-                      // Sinkronisasi nilai jika ada kasus tertentu
-                      if (todayISO && tglInput.value !== todayISO) {
-                          instance.setDate(todayISO, true);
-                      }
-                  },
-
-                  onChange: function (selectedDates, dateStr, instance) {
-                      // Validasi memakai gabungan (API + hari-ini)
-                      if (dateStr && !isAllowedISO(dateStr)) {
-                          // kunci balik ke hari ini
-                          instance.setDate(todayISO, true);
-                      }
+                  });
+              })
+              .catch(err => {
+                  console.error('Gagal memuat tanggal aktif:', err);
+                  flatpickr(tglInput, {
+                      dateFormat: "Y-m-d",
+                      altInput: true,
+                      altFormat: "d-M-Y",
+                      allowInput: false,
+                      defaultDate: todayISO,
+                      enable: [ (date) => toISO(date) === todayISO ],
+                      disableMobile: true
+                  });
+                  if (helpEl) {
+                      helpEl.classList.remove('text-slate-500');
+                      helpEl.classList.add('text-rose-600');
+                      helpEl.textContent = "Tidak bisa memuat tanggal aktif. Hanya tanggal hari ini yang tersedia.";
                   }
               });
-          })
-          .catch(err => {
-              console.error('Gagal memuat tanggal aktif:', err);
-
-              // Jika API gagal, tetap izinkan minimal hari-ini + format tampil rapi
-              flatpickr(tglInput, {
-                  dateFormat: "Y-m-d",
-                  altInput: true,
-                  altFormat: "d-M-Y",
-                  allowInput: false,
-                  defaultDate: todayISO,
-                  enable: [ (date) => toISO(date) === todayISO ], // hanya hari-ini tetap bisa
-                  disableMobile: true
-              });
-
-              if (helpEl) {
-                  helpEl.classList.remove('text-slate-500');
-                  helpEl.classList.add('text-rose-600');
-                  helpEl.textContent = "Tidak bisa memuat tanggal aktif. Hanya tanggal hari ini yang tersedia.";
-              }
-          });
 
             /* =========================
              *  Submit: kirim Select2, Alat, Files
@@ -704,7 +729,12 @@
                     hiddenSubmitFiles.files = dt.files;
                 }
             });
+
+            // Panggil sekali supaya tabel sinkron saat load
+            (function firstApply(){
+                const btnApply = document.getElementById('btnApply');
+                if (btnApply && !btnApply.disabled) btnApply.click();
+            })();
         });
     </script>
-
 }

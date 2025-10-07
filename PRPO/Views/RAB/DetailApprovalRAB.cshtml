@@ -111,7 +111,9 @@
                 <li class="mr-2">
                     <a href="#ba-tab" class="text-sm font-medium px-4 py-2 rounded-t-lg border-b-2 border-transparent">BA</a>
                 </li>
-            
+            <li class="mr-2">
+                <a href="#update-tab" class="text-sm font-medium px-4 py-2 rounded-t-lg border-b-2 border-transparent">Update Detail</a>
+            </li>
         </ul>
 
         <div id="detail-tab">
@@ -149,179 +151,100 @@
         @await Html.PartialAsync("_PartialBA")
     </div>
 
+    <!-- UPDATE DETAIL TAB -->
+    <div id="update-tab" class="hidden">
+        <table id="UpdateTable" class="table table-striped table-bordered" style="width:100%">
+            <thead>
+                <tr>
+                    <th>Aksi</th>
+                    <th>Jenis</th>
+                    <th>Pekerjaan</th>
+                    <th>Material</th>
+                    <th>Volume</th>
+                    <th>Volume Actual</th>
+                    <th>Sisa Volume</th>
+                    <th>Catatan</th>
+                    <th>Satuan</th>
+                    <th>Harga_Satuan</th>
+                    <th>Harga_Satuan Actual</th>
+                    <th>Total_Biaya</th>
+                    <th>Total_Biaya Actual</th>
+                    <th>Selisih</th>
+                    <th>Dibuat Oleh</th>
+                    <th>waktu Dibuat</th>
+                    <th>dubah Oleh</th>
+                    <th>waktu Diubah</th>
+                </tr>
+            </thead>
+        </table>
+    </div>
 </div>
-
 
 
 @section scripts {
     <script src="@Url.Content("~/js/pin-modal.js")"></script>
 
     <script>
-        // Variabel untuk menyimpan status inisialisasi tab
-        let tabInitialized = {
-            detail: true,    // Tab detail sudah diinisialisasi sejak awal
-            ba: false        // Tab BA belum diinisialisasi
-        };
+        // =========================
+        // TAB NAV + HEADER
+        // =========================
+        let tabInitialized = { detail: true, update: false, ba: false };
 
-        // Cache elemen yang sering digunakan
-        const $tabContent = $('#tab-content');
-        const $detailTab = $('#detail-tab');
-        const $baTab = $('#ba-tab');
-        const $tabLinks = $('ul li a');
-        const $tabHeader = $('#tab-header');
+        const $detailTab  = $('#detail-tab');
+        const $updateTab  = $('#update-tab');
+        const $baTab      = $('#ba-tab');
+        const $tabLinks   = $('#button-navigate li a');
+        const $tabHeader  = $('#tab-header');
         const $templateDetail = $('#template-detail');
-        const $templateBa = $('#template-ba');
+        const $templateBa     = $('#template-ba');
 
         function loadTab(tabName) {
-            // Hindari operasi yang tidak perlu jika tab sudah aktif
-            if ($(this).hasClass('active')) return;
-
-            // Sembunyikan semua tab
+            // sembunyi semua pane
             $detailTab.addClass('hidden');
+            $updateTab.addClass('hidden');
             $baTab.addClass('hidden');
 
-            // Update tampilan tab navigasi
+            // nav state
             $tabLinks.removeClass('border-blue-600 active').addClass('border-transparent');
             $(`a[href="#${tabName}-tab"]`).removeClass('border-transparent').addClass('border-blue-600 active');
 
-            // Tampilkan tab yang dipilih
+            // tampilkan pane
             $(`#${tabName}-tab`).removeClass('hidden');
 
-            // Update header sesuai tab
-            updateTabHeader(tabName);
-
-            // Lazy load konten BA hanya saat pertama kali diakses
-            if (tabName === 'ba' && !tabInitialized.ba) {
-                loadBAContent();
+            // header
+            if (tabName === 'ba') {
+                $tabHeader.html($templateBa.html());
+            } else {
+                // detail & update pakai header "Detail RAB"
+                $tabHeader.html($templateDetail.html());
             }
 
-            // Render ikon setelah DOM diperbarui (gunakan debounce jika sering dipanggil)
+            // lazy init
+            if (tabName === 'ba' && !tabInitialized.ba) {
+                loadBAContent();
+            } else if (tabName === 'update' && !tabInitialized.update) {
+                initUpdateTable();
+                tabInitialized.update = true;
+            }
+
             setTimeout(() => lucide.createIcons(), 50);
         }
 
         function updateTabHeader(tabName) {
-            if (tabName === 'detail') {
-                $tabHeader.html($templateDetail.html());
-            } else if (tabName === 'ba') {
-                $tabHeader.html($templateBa.html());
-            }
+            // dipertahankan untuk kompatibilitas pemanggilan lama
+            loadTab(tabName);
         }
 
-        function loadBAContent() {
-            $.get('@Url.Action("GetBAContent", "Rancangan-Anggaran-Biaya")',
-                { id: '@Model.Id' },
-         function (data) {
-                   $('#BAtable').DataTable({
-            processing: true,
-            serverSide: false,
-            scrollX: true,
-            scrollY: false,
-            ajax: {
-                url: "@Url.Action("GetDataRABBA", "Rancangan-Anggaran-Biaya", new { id = Model.Id })",
-                type: 'GET'
-            },
-            columns: [
-                {
-                    data: 'id',
-                    orderable: false,
-                    render: function (data, type, row) {
-                        return `
-                            <div class="flex space-x-2" id="action-${data}">
-                                <a href="@Url.Action("DetailRABBA", "Rancangan-Anggaran-Biaya")/${data}"><button  class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
-                                    <i data-lucide="eye"></i>
-                                </button></a>
-                                <a href="@Url.Action("GeneratePdf", "Rancangan-Anggaran-Biaya")/${data}"><button  class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
-                                    <i data-lucide="download"></i>
-                                </button></a>
-
-                            </div>`;
-                    }
-                },
-                { data: 'noba' },
-                { data: 'keterangaBa' },
-                { data: 'site_Manager' },
-                { data: 'logistik' },
-                { data: 'dibuatOleh' },
-                {
-                    data: 'dibuatTanggal',
-                },
-                { data: 'dieditOleh' },
-                {
-                    data: 'dieditTanggal',
-                }
-            ],
-            columnControl: [
-            {
-                target: 0,
-                content: ['orderStatus']
-            },
-            {
-                target: 1,
-                content: ['searchText']
-            }
-        ],
-                 columnDefs: [
-                    {
-                        targets: [0],
-                        columnControl:
-                        [
-                        {
-                            target: 0,
-                            content: false
-                        },
-                        {
-                            target: 1,
-                            content: false
-                        }
-                        ]
-
-
-                    }
-                ],
-                        ordering: {
-            indicators: false
-        }});
-                    tabInitialized.ba = true;
-
-                     $('#BAtable').on('draw.dt', function () {
-            lucide.createIcons();
-        });
-                })
-                .fail(function() {
-                    console.error('Gagal memuat konten BA');
-                });
+        // =========================
+        // DETAIL TABLE
+        // =========================
+        function formatRupiahNumber(n) {
+            const num = parseFloat(n || 0);
+            if (isNaN(num)) return '0';
+            return num.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
         }
 
-        $(document).ready(function () {
-            // Inisialisasi tab default
-            loadTab('detail');
-
-            // Event delegation untuk tab navigasi
-            $('#button-navigate').on('click', 'li a', function(e) {
-                e.preventDefault();
-                const tabName = $(this).attr('href').replace('#', '').replace('-tab', '');
-                loadTab(tabName);
-            });
-        });
-
-    </script>
-
-
-
-
-
-
-
-
-    <script>
-
-        // Fungsi untuk format angka ke format Rupiah
-        function formatRupiah(angka) {
-            return 'Rp. ' + angka.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-        }
-
-        // Inisialisasi DataTable
-        var table = $('#example').DataTable({
+        const table = $('#example').DataTable({
             processing: true,
             serverSide: false,
             scrollX: true,
@@ -330,149 +253,270 @@
                 url: "@Url.Action("GetRabDetailData", "Rancangan-Anggaran-Biaya", new { id = Model.Id })",
                 type: 'GET'
             },
-                   columns: [
-            {
-                data: 'id',
-                orderable: false,
-                render: function (data, type, row) {
-                    return `
-                        <div class="flex space-x-2" id="action-${data}">
-                                <a href="@Url.Action("ApprovalDetailRAB", "Rancangan-Anggaran-Biaya")/${data}"><button  class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200">
-                                    <i data-lucide="eye"></i>
-                                </button></a>
-                        </div>`;
-                }
-            },
-            { data: 'jenis' },
-            { data: 'pekerjaan' },
-            { data: 'material' },
-            { data: 'volume' },
-            {
-                data: 'volumeActual',
-                render: function (data, type, row) {
-                    if (row.volume_IsEdit) {
-                        return `<span style="color: green;">${data}</span>`;
-                    } else {
-                        return data;
+            columns: [
+                {
+                    data: 'id',
+                    orderable: false,
+                    render: function (data, type, row) {
+                        // aksi lihat saja (sesuai view sekarang)
+                        return `
+                            <div class="flex space-x-2" id="action-${data}">
+                                <a href="@Url.Action("ApprovalDetailRAB", "Rancangan-Anggaran-Biaya")/${data}">
+                                    <button class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200" title="Lihat">
+                                        <i data-lucide="eye"></i>
+                                    </button>
+                                </a>
+                            </div>`;
                     }
-                }
-            },
-            { data: 'sisaVolume' },
-            { data: 'catatan' },
-            { data: 'satuan' },
-            { data: 'harga_Satuan' },
-            {
-                data: 'hargaSatuanActual',
-                render: function (data, type, row) {
-                    if (row.harga_Satuan_IsEdit) {
-                        return `<span style="color: green;">${data}</span>`;
-                    } else {
-                        return data;
+                },
+                { data: 'jenis' },
+                { data: 'pekerjaan' },
+                { data: 'material' },
+                { data: 'volume' },
+                {
+                    data: 'volumeActual',
+                    render: function (data, type, row) {
+                        return row.volume_IsEdit ? `<span style="color: green;">${data}</span>` : data;
                     }
-                }
-            },
-            { data: 'total_Biaya' },
-            {
-                data: 'totalBiayaActual',
-                render: function (data, type, row) {
-                    if (row.waktuDiubah) {
-                        return `<span style="color: green;">${data}</span>`;
-                    } else {
-                        return data;
+                },
+                { data: 'sisaVolume' },
+                { data: 'catatan' },
+                { data: 'satuan' },
+                {
+                    data: 'harga_Satuan',
+                    render: d => formatRupiahNumber(d)
+                },
+                {
+                    data: 'hargaSatuanActual',
+                    render: function (data, type, row) {
+                        const text = formatRupiahNumber(data);
+                        return row.harga_Satuan_IsEdit ? `<span style="color: green;">${text}</span>` : text;
                     }
-                }
-            },
-                   {
-            data: 'selisih',
-            render: (data, type, row) => `<span style="color: red;">${data}</span>`
-        },
-            { data: 'dibuatOleh' },
-            {
-                data: 'waktuDibuat'
-            },
-            { data: 'dubahOleh' },
-            {
-                data: 'waktuDiubah'
+                },
+                {
+                    data: 'total_Biaya',
+                    render: d => formatRupiahNumber(d)
+                },
+                {
+                    data: 'totalBiayaActual',
+                    render: function (data, type, row) {
+                        const text = formatRupiahNumber(data);
+                        return row.waktuDiubah ? `<span style="color: green;">${text}</span>` : text;
+                    }
+                },
+                {
+                    data: 'selisih',
+                    render: (data) => `<span style="color: red;">${formatRupiahNumber(data)}</span>`
+                },
+                { data: 'dibuatOleh' },
+                { data: 'waktuDibuat' },
+                { data: 'dubahOleh' },
+                { data: 'waktuDiubah' }
+            ],
+            ordering: { indicators: false },
+            footerCallback: function () {
+                const api = this.api();
+                const allData = api.rows({ search: 'applied' }).data();
+                const totalBiaya = allData.toArray().reduce((sum, r) => sum + parseFloat(r.total_Biaya || 0), 0);
+                const totalBiayaActual = allData.toArray().reduce((sum, r) => sum + parseFloat(r.totalBiayaActual || 0), 0);
+                $('#summaryTotalBiaya').text('Rp. ' + formatRupiahNumber(totalBiaya));
+                $('#summaryTotalBiayaActual').text('Rp. ' + formatRupiahNumber(totalBiayaActual));
+                $('#summarySelisih').text('Rp. ' + formatRupiahNumber(Math.abs(totalBiaya - totalBiayaActual)));
             }
-        ],
-            columnControl: [
-            {
-                target: 0,
-                content: ['orderStatus']
-            },
-            {
-                target: 1,
-                content: ['searchText']
-            }
-        ],
-                 columnDefs: [
-                    {
-                        targets: [0],
-                        columnControl:
-                        [
-                        {
-                            target: 0,
-                            content: false
-                        },
-                        {
-                            target: 1,
-                            content: false
-                        }
-                        ]
-
-
-                    }
-                ],
-                        ordering: {
-            indicators: false
-        },
-                   footerCallback: function (row, data, start, end, display) {
-            var api = this.api();
-
-            // Ambil semua baris (termasuk yang disembunyikan karena pagination)
-            var allData = api.rows({ search: 'applied' }).data(); // atau { page: 'all' }
-
-            // Hitung total Biaya (kolom 10 - total_Biaya)
-            var totalBiaya = allData
-                .toArray()
-                .reduce(function (sum, row) {
-                    return sum + parseFloat(row.total_Biaya || 0);
-                }, 0);
-
-            // Hitung total Biaya Actual (kolom 12 - totalBiayaActual)
-            var totalBiayaActual = allData
-                .toArray()
-                .reduce(function (sum, row) {
-                    return sum + parseFloat(row.totalBiayaActual || 0);
-                }, 0);
-
-            // Update summary cards
-            $('#summaryTotalBiaya').text(formatRupiah(totalBiaya));
-            $('#summaryTotalBiayaActual').text(formatRupiah(totalBiayaActual));
-            $('#summarySelisih').text(formatRupiah(Math.abs(totalBiaya - totalBiayaActual)));
-        }
         });
 
-        // Refresh tabel beserta summary
         function refreshTable() {
-            table.ajax.reload(null, false); // false agar tetap di halaman saat ini
+            table.ajax.reload(null, false);
+            if ($.fn.DataTable.isDataTable('#UpdateTable')) {
+                $('#UpdateTable').DataTable().ajax.reload(null, false);
+            }
         }
 
-        // Pastikan ikon Lucide dirender ulang setelah draw tabel
         $('#example').on('draw.dt', function () {
             lucide.createIcons();
         });
 
-    </script>
-    <script>
+        // =========================
+        // UPDATE DETAIL TABLE
+        // =========================
+        function isTrueLike(val) {
+            if (val === true) return true;
+            if (typeof val === 'number') return val === 1;
+            if (typeof val === 'string') {
+                const s = val.trim().toLowerCase();
+                return s === '1' || s === 'y' || s === 'true';
+            }
+            return false;
+        }
+
+        function initUpdateTable() {
+            $('#UpdateTable').DataTable({
+                processing: true,
+                serverSide: false,
+                scrollX: true,
+                scrollY: false,
+                ajax: {
+                    url: "@Url.Action("GetRabDetailData", "Rancangan-Anggaran-Biaya", new { id = Model.Id })",
+                    type: 'GET',
+                    dataSrc: function (res) {
+                        const rows = Array.isArray(res?.data) ? res.data : [];
+                        // filter hanya UpdateDetail == true
+                        return rows.filter(r => isTrueLike(r.updateDetail ?? r.UpdateDetail));
+                    }
+                },
+                columns: [
+                    {
+                        data: 'id',
+                        orderable: false,
+                        render: function (data, type, row) {
+                            return `
+                                <div class="flex space-x-2" id="action-upd-${data}">
+                                    <a href="@Url.Action("ApprovalDetailRAB", "Rancangan-Anggaran-Biaya")/${data}">
+                                        <button class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200" title="Lihat">
+                                            <i data-lucide="eye"></i>
+                                        </button>
+                                    </a>
+                                </div>`;
+                        }
+                    },
+                    { data: 'jenis' },
+                    { data: 'pekerjaan' },
+                    { data: 'material' },
+                    { data: 'volume' },
+                    {
+                        data: 'volumeActual',
+                        render: function (data, type, row) {
+                            return row.volume_IsEdit ? `<span style="color: green;">${data}</span>` : data;
+                        }
+                    },
+                    { data: 'sisaVolume' },
+                    { data: 'catatan' },
+                    { data: 'satuan' },
+                    {
+                        data: 'harga_Satuan',
+                        render: d => formatRupiahNumber(d)
+                    },
+                    {
+                        data: 'hargaSatuanActual',
+                        render: function (data, type, row) {
+                            const text = formatRupiahNumber(data);
+                            return row.harga_Satuan_IsEdit ? `<span style="color: green;">${text}</span>` : text;
+                        }
+                    },
+                    {
+                        data: 'total_Biaya',
+                        render: d => formatRupiahNumber(d)
+                    },
+                    {
+                        data: 'totalBiayaActual',
+                        render: function (data, type, row) {
+                            const text = formatRupiahNumber(data);
+                            return row.waktuDiubah ? `<span style="color: green;">${text}</span>` : text;
+                        }
+                    },
+                    {
+                        data: 'selisih',
+                        render: (data) => `<span style="color: red;">${formatRupiahNumber(data)}</span>`
+                    },
+                    { data: 'dibuatOleh' },
+                    { data: 'waktuDibuat' },
+                    { data: 'dubahOleh' },
+                    { data: 'waktuDiubah' }
+                ],
+                ordering: { indicators: false },
+                rowCallback: function (row) {
+                    // highlight hijau lembut
+                    row.style.backgroundColor = 'rgba(16,185,129,0.08)'; 
+                },
+                drawCallback: function () {
+                    lucide.createIcons();
+                }
+            });
+        }
+
+        // =========================
+        // BA PARTIAL
+        // =========================
+        function loadBAContent() {
+            $.get('@Url.Action("GetBAContent", "Rancangan-Anggaran-Biaya")',
+                { id: '@Model.Id' },
+                function () {
+                    $('#BAtable').DataTable({
+                        processing: true,
+                        serverSide: false,
+                        scrollX: true,
+                        scrollY: false,
+                        ajax: {
+                            url: "@Url.Action("GetDataRABBA", "Rancangan-Anggaran-Biaya", new { id = Model.Id })",
+                            type: 'GET'
+                        },
+                        columns: [
+                            {
+                                data: 'id',
+                                orderable: false,
+                                render: function (data) {
+                                    return `
+                                        <div class="flex space-x-2" id="action-ba-${data}">
+                                            <a href="@Url.Action("DetailRABBA", "Rancangan-Anggaran-Biaya")/${data}">
+                                                <button class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200" title="Lihat">
+                                                    <i data-lucide="eye"></i>
+                                                </button>
+                                            </a>
+                                            <a href="@Url.Action("GeneratePdf", "Rancangan-Anggaran-Biaya")/${data}">
+                                                <button class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-200" title="PDF">
+                                                    <i data-lucide="download"></i>
+                                                </button>
+                                            </a>
+                                        </div>`;
+                                }
+                            },
+                            { data: 'noba' },
+                            { data: 'keterangaBa' },
+                            { data: 'site_Manager' },
+                            { data: 'logistik' },
+                            { data: 'dibuatOleh' },
+                            { data: 'dibuatTanggal' },
+                            { data: 'dieditOleh' },
+                            { data: 'dieditTanggal' }
+                        ],
+                        ordering: { indicators: false },
+                        drawCallback: function () { lucide.createIcons(); }
+                    });
+
+                    tabInitialized.ba = true;
+                })
+                .fail(function () {
+                    console.error('Gagal memuat konten BA');
+                });
+        }
+
+        // =========================
+        // PIN MODAL
+        // =========================
         function openPinModal(itemId, newStatus) {
-             const url = `@Url.Action("GetPinModal", "Rancangan-Anggaran-Biaya")?itemId=${itemId}&newStatus=${newStatus}`;
-             fetch(url)
-                 .then(response => response.text())
-                 .then(html => {
-                     document.getElementById('modal-container').innerHTML = html;
-                     initPinModalHandlers();
-                 });
-         }
+            const url = `@Url.Action("GetPinModal", "Rancangan-Anggaran-Biaya")?itemId=${itemId}&newStatus=${newStatus}`;
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('modal-container').innerHTML = html;
+                    if (typeof initPinModalHandlers === 'function') initPinModalHandlers();
+                });
+        }
+        window.openPinModal = openPinModal;
+
+        // =========================
+        // DOM READY
+        // =========================
+        $(document).ready(function () {
+            // default tab
+            loadTab('detail');
+
+            // event tab click
+            $('#button-navigate').on('click', 'li a', function (e) {
+                e.preventDefault();
+                const tabName = $(this).attr('href').replace('#', '').replace('-tab', '');
+                loadTab(tabName);
+            });
+        });
     </script>
 }

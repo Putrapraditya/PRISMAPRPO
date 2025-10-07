@@ -43,6 +43,7 @@
 <!-- Informasi Detail Tipe RAB -->
 <form action="@Url.Action("CreateRAB", "Rancangan-Anggaran-Biaya")" method="post">
     @Html.AntiForgeryToken()
+    <input type="hidden" name="Mode" value="@ViewBag.Mode" />
     <!-- Informasi Jenis RAB -->
     <div class="border-b border-gray-200 px-6 py-4">
         <h2 class="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
@@ -149,10 +150,11 @@
 
     <!-- Footer Actions -->
     <div class="bg-gray-50 px-6 py-4 flex justify-end space-x-3">
-        <button class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center gap-2">
-            batal
-        </button>
-        <button class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center gap-2">
+        <a href="@Url.Action("Index","Rancangan-Anggaran-Biaya")"
+           class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 ...">
+            Batal
+        </a>
+        <button type="submit" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center gap-2">
             <i data-lucide="save"></i> Simpan
         </button>
     </div>

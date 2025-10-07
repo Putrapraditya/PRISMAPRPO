@@ -18,29 +18,28 @@
 
     <div class="grid grid-cols-1 gap-4 p-4 md:grid-cols-3">
         <!-- Kolom 1 -->
-        <div class="text-sm">
-            <div class="flex justify-between"><span>No SPK</span><span>: @Model.Nomor</span></div>
-            <div class="flex justify-between"><span>Tanggal SPK</span><span>: @Model.TanggalSpkStr</span></div>
-            <div class="flex justify-between"><span>No Jadwal</span><span>: @Model.NomorJadwal</span></div>
-            <div class="flex justify-between"><span>Site Manager</span><span>: @(isUnit ? (Model.SiteManagerName ?? "-") : "-")</span></div>
-            <div class="flex justify-between"><span>Kontraktor</span><span>: @Model.Kontraktor</span></div>
-            <div class="flex justify-between"><span>Tgl Mulai</span><span>: @Model.TglMulaiStr</span></div>
-            <div class="flex justify-between"><span>Tgl Selesai</span><span>: @Model.TglSelesaiStr</span></div>
-            <div class="flex justify-between"><span>Skema</span><span>: @(Model.Skema ?? "-")</span></div>
-            <div class="flex justify-between"><span>Uraian Pekerjaan</span><span>: @(Model.UraianPekerjaan ?? "-")</span></div>
-            <div class="flex justify-between"><span>Item Pekerjaan</span><span>: @(Model.ItemPekerjaan ?? "-")</span></div>
+        <div class="text-sm grid grid-cols-2 gap-x-2 gap-y-1">
+            <div>No SPK</div><div>: @Model.Nomor</div>
+            <div>Tanggal SPK</div><div>: @Model.TanggalSpkStr</div>
+            <div>No Jadwal</div><div>: @Model.NomorJadwal</div>
+            <div>Site Manager</div><div>: @(isUnit ? (Model.SiteManagerName ?? "-") : "-")</div>
+            <div>Kontraktor</div><div>: @Model.Kontraktor</div>
+            <div>Tgl Mulai</div><div>: @Model.TglMulaiStr</div>
+            <div>Tgl Selesai</div><div>: @Model.TglSelesaiStr</div>
+            <div>Skema</div><div>: @(Model.Skema ?? "-")</div>
+            <div>Uraian Pekerjaan</div><div>: @(Model.UraianPekerjaan ?? "-")</div>
+            <div>Item Pekerjaan</div><div>: @(Model.ItemPekerjaan ?? "-")</div>
         </div>
-
         <!-- Kolom 2 -->
-        <div class="text-sm">
-            <div class="flex justify-between"><span>No RAB</span><span>: @(Model.NoRab ?? "-")</span></div>
-            <div class="flex justify-between"><span>Tipe RAB</span><span>: @(Model.TipeRab ?? "-")</span></div>
-            <div class="flex justify-between"><span>Tahap</span><span>: @(Model.Tahap?.ToString() ?? "-")</span></div>
-            <div class="flex justify-between"><span>Jenis Pekerjaan</span><span>: @(Model.JenisPekerjaan ?? "-")</span></div>
-            <div class="flex justify-between"><span>Kuantitas</span><span>: @(Model.Kuantitas?.ToString("N0", new System.Globalization.CultureInfo("id-ID")) ?? "-")</span></div>
-            <div class="flex justify-between"><span>Satuan</span><span>: @(Model.Satuan ?? "-")</span></div>
-            <div class="flex justify-between"><span>Harga Satuan (Rp)</span><span>: @rupiah(Model.HargaSatuan)</span></div>
-            <div class="flex justify-between font-semibold"><span>Total Harga (Rp)</span><span>: @rupiah(Model.TotalHarga)</span></div>
+        <div class="text-sm grid grid-cols-2 gap-x-2 gap-y-1">
+            <div>No RAB</div><div>: @(Model.NoRab ?? "-")</div>
+            <div>Tipe RAB</div><div>: @(Model.TipeRab ?? "-")</div>
+            <div>Tahap</div><div>: @(Model.Tahap?.ToString() ?? "-")</div>
+            <div>Jenis Pekerjaan</div><div>: @(Model.JenisPekerjaan ?? "-")</div>
+            <div>Kuantitas</div><div>: @(Model.Kuantitas?.ToString("N0", new System.Globalization.CultureInfo("id-ID")) ?? "-")</div>
+            <div>Satuan</div><div>: @(Model.Satuan ?? "-")</div>
+            <div>Harga Satuan (Rp)</div><div>: @rupiah(Model.HargaSatuan)</div>
+            <div class="font-semibold">Total Harga (Rp)</div><div class="font-semibold">: @rupiah(Model.TotalHarga)</div>
         </div>
 
         <!-- Kolom 3: tombol file -->
@@ -50,13 +49,8 @@
                 @if (!string.IsNullOrWhiteSpace(Model.MappingPath))
                 {
                     <a class="inline-flex h-8 w-8 items-center justify-center rounded border border-slate-200 hover:bg-slate-50"
-                       href="@Url.Content(Model.MappingPath)" target="_blank" title="View Mapping">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M15 3h6v6"></path>
-                            <path d="M10 14 21 3"></path>
-                            <path d="M18 21H6a2 2 0 0 1-2-2V6"></path>
-                        </svg>
+                       href="@Url.Content("~" + Model.MappingPath)" target="_blank" title="View Mapping">
+                        <i data-lucide="eye"></i>
                     </a>
                 }
                 else
@@ -69,13 +63,8 @@
                 @if (!string.IsNullOrWhiteSpace(Model.BuktiPath))
                 {
                     <a class="inline-flex h-8 w-8 items-center justify-center rounded border border-slate-200 hover:bg-slate-50"
-                       href="@Url.Content(Model.BuktiPath)" download title="Download Bukti">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 3v12"></path>
-                            <path d="m17 8-5 5-5-5"></path>
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                        </svg>
+                       href="@Url.Content("~" + Model.BuktiPath)" download title="Download Bukti">
+                        <i data-lucide="download"></i>
                     </a>
                 }
                 else
@@ -84,10 +73,6 @@
                 }
             </div>
 
-            <div class="mt-4 text-xs text-slate-500">
-                <div>Input oleh: <strong>@(Model.DibuatOlehName ?? Model.DibuatOleh ?? "-")</strong></div>
-                <div>Time Input: @Model.WaktuDibuatStr</div>
-            </div>
         </div>
     </div>
 </div>

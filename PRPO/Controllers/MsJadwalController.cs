@@ -139,10 +139,10 @@ namespace PRPO.Controllers
             var list = await q.OrderByDescending(x => x.NomorJadwal).ToListAsync();
 
             string Fmt(DateTime? dt) =>
-                dt.HasValue ? dt.Value.ToString("dd-MMM-yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture) : "-";
+                dt.HasValue ? dt.Value.ToString("dd-MMM-yyyy HH:mm") : "-";
 
             string Fmtnonjam(DateTime? dt) =>
-                dt.HasValue ? dt.Value.ToString("dd-MMM-yyyy", System.Globalization.CultureInfo.InvariantCulture) : "-";
+                dt.HasValue ? dt.Value.ToString("dd-MMM-yyyy") : "-";
 
             var rows = list.Select(x => new
             {
@@ -294,7 +294,7 @@ namespace PRPO.Controllers
                         TglSelesai = model.TglSelesai,
                         JumlahHari = model.JumlahHari,
                         DibuatOleh = dibuatOleh,
-                        WaktuDibuat = DateTime.UtcNow,
+                        WaktuDibuat = DateTime.Now,
                         Kategori = string.IsNullOrWhiteSpace(model.Kategori) ? null : model.Kategori
 
                     };
