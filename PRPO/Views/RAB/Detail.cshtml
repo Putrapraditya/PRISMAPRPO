@@ -397,248 +397,179 @@
 </div>
 
 @section scripts {
-       <script>
-    function getCsrfToken() {
-      var t = document.querySelector('input[name="__RequestVerificationToken"]');
-      if (t && t.value) return t.value;
-      var m = document.querySelector('meta[name="request-verification-token"]');
-      if (m && m.content) return m.content;
-      return null;
-    }
-
-    function formatRupiah(angka) {
-      var num = parseFloat(angka || 0);
-      if (isNaN(num)) return '0';
-      return num.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-    }
-
-    function showToast(message, type) {
-      console.log('[' + (type ? type.toUpperCase() : 'INFO') + '] ' + message);
-    }
-
-    function ensureIcons() {
-      if (window.lucide) setTimeout(function(){ lucide.createIcons(); }, 30);
-    }
-
-    /* =========================
-       TAB STATE & CACHE
-       ========================= */
-    var tabInitialized = { detail:true, ba:false, update:false };
-    var $detailTab      = $('#detail-tab');
-    var $baTab          = $('#ba-tab');
-    var $updateTab      = $('#update-tab');
-    var $tabLinks       = $('#button-navigate li a');
-    var $tabHeader      = $('#tab-header');
-    var $templateDetail = $('#template-detail');
-    var $templateBa     = $('#template-ba');
-    var $templateUpdate = $('#template-update');
-
-    function loadTab(tabName) {
-      $detailTab.addClass('hidden');
-      $baTab.addClass('hidden');
-      $updateTab.addClass('hidden');
-
-      $tabLinks.removeClass('border-blue-600 active').addClass('border-transparent');
-      $('a[href="#' + tabName + '-tab"]').removeClass('border-transparent').addClass('border-blue-600 active');
-
-      $('#' + tabName + '-tab').removeClass('hidden');
-      updateTabHeader(tabName);
-
-      if (tabName === 'ba' && !tabInitialized.ba) loadBAContent();
-      else if (tabName === 'update' && !tabInitialized.update) loadUpdateContent();
-
-      ensureIcons();
-    }
-
-    function updateTabHeader(tabName) {
-      if (tabName === 'detail') $tabHeader.html($templateDetail.html());
-      else if (tabName === 'ba') $tabHeader.html($templateBa.html());
-      else if (tabName === 'update') $tabHeader.html($templateUpdate.html());
-    }
-
-    /* =========================
-       GENERIC INLINE EDIT HELPERS (dipakai Detail & Update)
-       ========================= */
-    function beginInlineEdit(tableId, id, volumeColIndex, hargaColIndex, totalColIndex, actionPrefix) {
-      var dt = $(tableId).DataTable();
-      var row = dt.row(function(idx, data){ return data.id === id; });
-      if (!row.length) return;
-
-      var data = row.data();
-      var $node = $(row.node());
-
-      $node.find('td:eq(' + volumeColIndex + ')')
-           .html('<input type="number" step="0.0001" id="edit-volume-' + id + '" value="' + (data.volume || 0) + '" class="form-control w-28" />');
-
-      $node.find('td:eq(' + hargaColIndex + ')')
-           .html('<input type="number" step="0.01" id="edit-harga-' + id + '" value="' + (data.harga_Satuan || 0) + '" class="form-control w-32" />');
-
-      if (typeof totalColIndex === 'number') {
-        var recompute = function(){
-          var v = parseFloat($('#edit-volume-' + id).val() || 0);
-          var h = parseFloat($('#edit-harga-' + id).val()  || 0);
-          var t = isNaN(v*h) ? 0 : (v*h);
-          $node.find('td:eq(' + totalColIndex + ')').text(formatRupiah(t));
-        };
-        $node.on('input', '#edit-volume-' + id + ', #edit-harga-' + id, recompute);
-      }
-
-      $('#' + actionPrefix + id).html(
-        '<button onclick="saveInlineEdit(\'' + tableId + '\', \'' + id + '\')" class="p-2 text-green-600 hover:text-green-800 hover:bg-green-50 rounded-lg" title="Simpan"><i data-lucide="save"></i></button>' +
-        '<button onclick="cancelInlineEdit(\'' + tableId + '\')" class="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg" title="Batal"><i data-lucide="x-circle"></i></button>'
-      );
-
-      ensureIcons();
-    }
-
-    function cancelInlineEdit(tableId) {
-      $(tableId).DataTable().ajax.reload(null, false);
-    }
-
-    function saveInlineEdit(tableId, id) {
-      var volume = parseFloat($('#edit-volume-' + id).val() || 0);
-      var harga  = parseFloat($('#edit-harga-' + id).val()  || 0);
-
-      $.ajax({
-        url: "@Url.Action("UpdateVolumeHarga", "Rancangan-Anggaran-Biaya")",
-        type: "POST",
-        headers: { "RequestVerificationToken": getCsrfToken() || "" },
-        data: { id: id, volume: volume, hargaSatuan: harga },
-        success: function() {
-          showToast("Data berhasil diperbarui", "success");
-          refreshTable();
-          refreshUpdateTable();
-        },
-        error: function(xhr) {
-          showToast("Gagal menyimpan data: " + (xhr.responseText || "error"), "error");
+    <script>
+        /* =========================================================
+           UTILITIES
+           ========================================================= */
+        function getCsrfToken() {
+          var t = document.querySelector('input[name="__RequestVerificationToken"]');
+          if (t && t.value) return t.value;
+          var m = document.querySelector('meta[name="request-verification-token"]');
+          if (m && m.content) return m.content;
+          return null;
         }
-      });
-    }
 
-    function deleteRowCommon(id) {
-      if (!confirm("Yakin ingin menghapus data ini?")) return;
-      $.ajax({
-        url: "@Url.Action("DeleteRAB", "Rancangan-Anggaran-Biaya")/" + id,
-        type: "DELETE",
-        headers: { "RequestVerificationToken": getCsrfToken() || "" },
-        success: function() {
-          showToast("Data berhasil dihapus!", "success");
-          refreshTable();
-          refreshUpdateTable();
-        },
-        error: function(xhr) {
-          showToast("Gagal hapus: " + (xhr.responseText || "error"), "error");
+        function formatRupiah(angka) {
+          var num = parseFloat(angka || 0);
+          if (isNaN(num)) return '0';
+          return num.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
         }
-      });
-    }
 
-    /* =========================
-       DETAIL TAB (TABLE: #example)
-       ========================= */
-    var tableDetail = null;
+        function showToast(message, type) {
+          // Ganti dengan toast UI-mu bila ada (Flowbite/Notyf dsb.)
+          console.log('[' + (type ? type.toUpperCase() : 'INFO') + '] ' + message);
+        }
 
-    function initDetailTable() {
-      tableDetail = $("#example").DataTable({
-        processing: true,
-        serverSide: false,
-        scrollX: true,
-        responsive: true,
-        ajax: {
-          url: "@Url.Action("GetRabDetailData", "Rancangan-Anggaran-Biaya", new { id = Model.Id })",
-          type: "GET",
-          dataSrc: function(json) {
-            var rows = (json && json.data) ? json.data : [];
+        function ensureIcons() {
+          if (window.lucide) setTimeout(function(){ lucide.createIcons(); }, 30);
+        }
 
-            return rows.filter(function(r){
-              var f = (typeof r.updateDetail !== "undefined") ? r.updateDetail : r.UpdateDetail;
-              return !f;
-            });
+        /* =========================================================
+           GLOBALS (STATE)
+           ========================================================= */
+        var tabInitialized = { detail:true, ba:false, update:false };
+        var $detailTab      = $('#detail-tab');
+        var $baTab          = $('#ba-tab');
+        var $updateTab      = $('#update-tab');
+        var $tabLinks       = $('#button-navigate li a');
+        var $tabHeader      = $('#tab-header');
+        var $templateDetail = $('#template-detail');
+        var $templateBa     = $('#template-ba');
+        var $templateUpdate = $('#template-update');
+
+        var tableDetail = null;
+        var tableUpdate = null;
+        var currentPersonTarget = null; // 'site_Manager' | 'logistik'
+
+        /* =========================================================
+           TAB HANDLING
+           ========================================================= */
+        function loadTab(tabName) {
+          $detailTab.addClass('hidden');
+          $baTab.addClass('hidden');
+          $updateTab.addClass('hidden');
+
+          $tabLinks.removeClass('border-blue-600 active').addClass('border-transparent');
+          $('a[href="#' + tabName + '-tab"]').removeClass('border-transparent').addClass('border-blue-600 active');
+
+          $('#' + tabName + '-tab').removeClass('hidden');
+          updateTabHeader(tabName);
+
+          if (tabName === 'ba' && !tabInitialized.ba) loadBAContent();
+          else if (tabName === 'update' && !tabInitialized.update) loadUpdateContent();
+
+          ensureIcons();
+        }
+
+        function updateTabHeader(tabName) {
+          if (tabName === 'detail') $tabHeader.html($templateDetail.html());
+          else if (tabName === 'ba') $tabHeader.html($templateBa.html());
+          else if (tabName === 'update') $tabHeader.html($templateUpdate.html());
+        }
+
+        /* =========================================================
+           GENERIC INLINE EDIT HELPERS (dipakai Detail & Update)
+           ========================================================= */
+        function beginInlineEdit(tableSelector, id, volumeColIndex, hargaColIndex, totalColIndex, actionPrefix) {
+          var dt = $(tableSelector).DataTable();
+          var row = dt.row(function(idx, data){ return data.id === id; });
+          if (!row.length) return;
+
+          var data = row.data();
+          var $node = $(row.node());
+
+          $node.find('td:eq(' + volumeColIndex + ')')
+               .html('<input type="number" step="0.0001" id="edit-volume-' + id + '" value="' + (data.volume || 0) + '" class="form-control w-28" />');
+
+          $node.find('td:eq(' + hargaColIndex + ')')
+               .html('<input type="number" step="0.01" id="edit-harga-' + id + '" value="' + (data.harga_Satuan || 0) + '" class="form-control w-32" />');
+
+          if (typeof totalColIndex === 'number') {
+            var recompute = function(){
+              var v = parseFloat($('#edit-volume-' + id).val() || 0);
+              var h = parseFloat($('#edit-harga-' + id).val()  || 0);
+              var t = isNaN(v*h) ? 0 : (v*h);
+              $node.find('td:eq(' + totalColIndex + ')').text(formatRupiah(t));
+            };
+            $node.on('input', '#edit-volume-' + id + ', #edit-harga-' + id, recompute);
           }
-        },
-        columns: [
-          {
-            data: null,
-            orderable: false,
-            render: function (d, t, row) {
-              var html = '<div class="flex space-x-2" id="action-' + row.id + '">';
-              if (row.canview) {
-                html += '<a href="@Url.Action("ApprovalDetailRAB", "Rancangan-Anggaran-Biaya")/' + row.id + '">' +
-                          '<button class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg" title="Lihat">' +
-                            '<i data-lucide="eye"></i>' +
-                          '</button>' +
-                        '</a>';
-              } else {
-                html +=
-                  '<button onclick="beginInlineEdit(\'#example\', \'' + row.id + '\', 4, 9, 11, \'action-\')" class="p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50 rounded-lg" title="Edit"><i data-lucide="square-pen"></i></button>' +
-                  '<button onclick="deleteRowCommon(\'' + row.id + '\')" class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg" title="Hapus"><i data-lucide="trash-2"></i></button>';
-              }
-              html += '</div>';
-              return html;
+
+          $('#' + actionPrefix + id).html(
+            '<button onclick="saveInlineEdit(\'' + tableSelector + '\', \'' + id + '\')" class="p-2 text-green-600 hover:text-green-800 hover:bg-green-50 rounded-lg" title="Simpan"><i data-lucide="save"></i></button>' +
+            '<button onclick="cancelInlineEdit(\'' + tableSelector + '\')" class="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg" title="Batal"><i data-lucide="x-circle"></i></button>'
+          );
+
+          ensureIcons();
+        }
+
+        function cancelInlineEdit(tableSelector) {
+          $(tableSelector).DataTable().ajax.reload(null, false);
+        }
+
+        function saveInlineEdit(tableSelector, id) {
+          var volume = parseFloat($('#edit-volume-' + id).val() || 0);
+          var harga  = parseFloat($('#edit-harga-' + id).val()  || 0);
+
+          $.ajax({
+            url: "@Url.Action("UpdateVolumeHarga", "Rancangan-Anggaran-Biaya")",
+            type: "POST",
+            headers: { "RequestVerificationToken": getCsrfToken() || "" },
+            data: { id: id, volume: volume, hargaSatuan: harga },
+            success: function() {
+              showToast("Data berhasil diperbarui", "success");
+              refreshTable();
+              refreshUpdateTable();
+            },
+            error: function(xhr) {
+              showToast("Gagal menyimpan data: " + (xhr.responseText || "error"), "error");
             }
-          },
-          { data: "jenis" },
-          { data: "pekerjaan" },
-          { data: "material" },
-          { data: "volume" },
-          { data: "volumeActual", render: function(v, t, r){ return r.volume_IsEdit ? '<span style="color:green;">'+v+'</span>' : v; } },
-          { data: "sisaVolume" },
-          { data: "catatan" },
-          { data: "satuan" },
-          { data: "harga_Satuan", render: function(v){ var n=parseFloat(v); return isNaN(n)?'0':formatRupiah(n); } },
-          { data: "hargaSatuanActual", render: function(v,t,r){ var n=parseFloat(v), f=isNaN(n)?'0':formatRupiah(n); return r.harga_Satuan_IsEdit?'<span style="color:green;">'+f+'</span>':f; } },
-          { data: "total_Biaya", render: function(v){ var n=parseFloat(v); return isNaN(n)?'0':formatRupiah(n); } },
-          { data: "totalBiayaActual", render: function(v,t,r){ var n=parseFloat(v), f=isNaN(n)?'0':formatRupiah(n); return r.waktuDiubah?'<span style="color:green;">'+f+'</span>':f; } },
-          { data: "selisih", render: function(v){ var n=parseFloat(v); return '<span style="color:red;">'+(isNaN(n)?'0':formatRupiah(n))+'</span>'; } },
-          { data: "dibuatOleh" },
-          { data: "waktuDibuat" },
-          { data: "dubahOleh" },
-          { data: "waktuDiubah" }
-        ],
-        ordering: { indicators: false },
-        footerCallback: function () {
-          var api = this.api();
-          var data = api.rows({ search: "applied" }).data();
-          var total = 0, totalAct = 0;
-          for (var i=0;i<data.length;i++){
-            total += parseFloat(data[i].total_Biaya || 0);
-            totalAct += parseFloat(data[i].totalBiayaActual || 0);
-          }
-          $("#summaryTotalBiaya").text(formatRupiah(total));
-          $("#summaryTotalBiayaActual").text(formatRupiah(totalAct));
-          $("#summarySelisih").text(formatRupiah(Math.abs(total-totalAct)));
+          });
         }
-      });
 
-      $("#example").on("draw.dt", ensureIcons);
-    }
+        function deleteRowCommon(id) {
+          if (!confirm("Yakin ingin menghapus data ini?")) return;
+          $.ajax({
+            url: "@Url.Action("DeleteRAB", "Rancangan-Anggaran-Biaya")/" + id,
+            type: "DELETE",
+            headers: { "RequestVerificationToken": getCsrfToken() || "" },
+            success: function() {
+              showToast("Data berhasil dihapus!", "success");
+              refreshTable();
+              refreshUpdateTable();
+            },
+            error: function(xhr) {
+              showToast("Gagal hapus: " + (xhr.responseText || "error"), "error");
+            }
+          });
+        }
 
-    function refreshTable() {
-      if ($.fn.DataTable.isDataTable("#example")) {
-        $("#example").DataTable().ajax.reload(null, false);
-      }
-    }
-
-    /* =========================
-       BA TAB
-       ========================= */
-    function loadBAContent() {
-      $.get("@Url.Action("GetBAContent", "Rancangan-Anggaran-Biaya")", { id: "@Model.Id" })
-        .done(function () {
-          $("#BAtable").DataTable({
+        /* =========================================================
+           DETAIL TAB (TABLE: #example)
+           ========================================================= */
+        function initDetailTable() {
+          tableDetail = $("#example").DataTable({
             processing: true,
             serverSide: false,
             scrollX: true,
             responsive: true,
             ajax: {
-              url: "@Url.Action("GetDataRABBA", "Rancangan-Anggaran-Biaya", new { id = Model.Id })",
-              type: "GET"
+              url: "@Url.Action("GetRabDetailData", "Rancangan-Anggaran-Biaya", new { id = Model.Id })",
+              type: "GET",
+              dataSrc: function(json) {
+                var rows = (json && json.data) ? json.data : [];
+                // hanya yang bukan UpdateDetail
+                return rows.filter(function(r){
+                  var f = (typeof r.updateDetail !== "undefined") ? r.updateDetail : r.UpdateDetail;
+                  return !f;
+                });
+              }
             },
             columns: [
               {
                 data: null,
                 orderable: false,
                 render: function (d, t, row) {
-                  var html = '<div class="flex space-x-2" id="action-ba-' + row.id + '">';
+                  var html = '<div class="flex space-x-2" id="action-' + row.id + '">';
                   if (row.canview) {
                     html += '<a href="@Url.Action("ApprovalDetailRAB", "Rancangan-Anggaran-Biaya")/' + row.id + '">' +
                               '<button class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg" title="Lihat">' +
@@ -647,136 +578,399 @@
                             '</a>';
                   } else {
                     html +=
-                      '<a href="@Url.Action("AddDetailRABBA", "Rancangan-Anggaran-Biaya")/' + row.id + '">' +
-                        '<button class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg" title="Edit BA"><i data-lucide="eye"></i></button>' +
-                      '</a>' +
-                      '<a href="@Url.Action("GeneratePdf", "Rancangan-Anggaran-Biaya")/' + row.id + '">' +
-                        '<button class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg" title="Download PDF"><i data-lucide="download"></i></button>' +
-                      '</a>';
+                      '<button onclick="beginInlineEdit(\'#example\', \'' + row.id + '\', 4, 9, 11, \'action-\')" class="p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50 rounded-lg" title="Edit"><i data-lucide="square-pen"></i></button>' +
+                      '<button onclick="deleteRowCommon(\'' + row.id + '\')" class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg" title="Hapus"><i data-lucide="trash-2"></i></button>';
                   }
                   html += '</div>';
                   return html;
                 }
               },
-              { data: "noba" },
-              { data: "keterangaBa" },
-              { data: "site_Manager" },
-              { data: "logistik" },
+              { data: "jenis" },
+              { data: "pekerjaan" },
+              { data: "material" },
+              { data: "volume" },
+              { data: "volumeActual", render: function(v, t, r){ return r.volume_IsEdit ? '<span style="color:green;">'+v+'</span>' : v; } },
+              { data: "sisaVolume" },
+              { data: "catatan" },
+              { data: "satuan" },
+              { data: "harga_Satuan", render: function(v){ var n=parseFloat(v); return isNaN(n)?'0':formatRupiah(n); } },
+              { data: "hargaSatuanActual", render: function(v,t,r){ var n=parseFloat(v), f=isNaN(n)?'0':formatRupiah(n); return r.harga_Satuan_IsEdit?'<span style="color:green;">'+f+'</span>':f; } },
+              { data: "total_Biaya", render: function(v){ var n=parseFloat(v); return isNaN(n)?'0':formatRupiah(n); } },
+              { data: "totalBiayaActual", render: function(v,t,r){ var n=parseFloat(v), f=isNaN(n)?'0':formatRupiah(n); return r.waktuDiubah?'<span style="color:green;">'+f+'</span>':f; } },
+              { data: "selisih", render: function(v){ var n=parseFloat(v); return '<span style="color:red;">'+(isNaN(n)?'0':formatRupiah(n))+'</span>'; } },
               { data: "dibuatOleh" },
-              { data: "dibuatTanggal" },
-              { data: "dieditOleh" },
-              { data: "dieditTanggal" }
+              { data: "waktuDibuat" },
+              { data: "dubahOleh" },
+              { data: "waktuDiubah" }
+            ],
+            ordering: { indicators: false },
+            footerCallback: function () {
+              var api = this.api();
+              var data = api.rows({ search: "applied" }).data();
+              var total = 0, totalAct = 0;
+              for (var i=0;i<data.length;i++){
+                total += parseFloat(data[i].total_Biaya || 0);
+                totalAct += parseFloat(data[i].totalBiayaActual || 0);
+              }
+              $("#summaryTotalBiaya").text(formatRupiah(total));
+              $("#summaryTotalBiayaActual").text(formatRupiah(totalAct));
+              $("#summarySelisih").text(formatRupiah(Math.abs(total-totalAct)));
+            }
+          });
+
+          $("#example").on("draw.dt", ensureIcons);
+        }
+
+        function refreshTable() {
+          if ($.fn.DataTable.isDataTable("#example")) {
+            $("#example").DataTable().ajax.reload(null, false);
+          }
+        }
+
+        /* =========================================================
+           BA TAB
+           ========================================================= */
+        function loadBAContent() {
+          $.get("@Url.Action("GetBAContent", "Rancangan-Anggaran-Biaya")", { id: "@Model.Id" })
+            .done(function () {
+              $("#BAtable").DataTable({
+                processing: true,
+                serverSide: false,
+                scrollX: true,
+                responsive: true,
+                ajax: {
+                  url: "@Url.Action("GetDataRABBA", "Rancangan-Anggaran-Biaya", new { id = Model.Id })",
+                  type: "GET"
+                },
+                columns: [
+                  {
+                    data: null,
+                    orderable: false,
+                    render: function (d, t, row) {
+                      var html = '<div class="flex space-x-2" id="action-ba-' + row.id + '">';
+                      if (row.canview) {
+                        html += '<a href="@Url.Action("ApprovalDetailRAB", "Rancangan-Anggaran-Biaya")/' + row.id + '">' +
+                                  '<button class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg" title="Lihat">' +
+                                    '<i data-lucide="eye"></i>' +
+                                  '</button>' +
+                                '</a>';
+                      } else {
+                        html +=
+                          '<a href="@Url.Action("AddDetailRABBA", "Rancangan-Anggaran-Biaya")/' + row.id + '">' +
+                            '<button class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg" title="Edit BA"><i data-lucide="eye"></i></button>' +
+                          '</a>' +
+                          '<a href="@Url.Action("GeneratePdf", "Rancangan-Anggaran-Biaya")/' + row.id + '">' +
+                            '<button class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg" title="Download PDF"><i data-lucide="download"></i></button>' +
+                          '</a>';
+                      }
+                      html += '</div>';
+                      return html;
+                    }
+                  },
+                  { data: "noba" },
+                  { data: "keterangaBa" },
+                  { data: "site_Manager" },
+                  { data: "logistik" },
+                  { data: "dibuatOleh" },
+                  { data: "dibuatTanggal" },
+                  { data: "dieditOleh" },
+                  { data: "dieditTanggal" }
+                ],
+                ordering: { indicators: false }
+              });
+
+              $("#BAtable").on("draw.dt", ensureIcons);
+              tabInitialized.ba = true;
+            })
+            .fail(function () {
+              console.error("Gagal memuat konten BA");
+            });
+        }
+
+        function refreshBaTable() {
+          if ($.fn.DataTable.isDataTable("#BAtable")) {
+            $("#BAtable").DataTable().ajax.reload(null, false);
+          }
+        }
+
+        /* =========================================================
+           UPDATE TAB (TABLE: #UpdateTable)
+           ========================================================= */
+        function loadUpdateContent() {
+          tableUpdate = $("#UpdateTable").DataTable({
+            processing: true,
+            serverSide: false,
+            scrollX: true,
+            responsive: true,
+            ajax: {
+              url: "@Url.Action("GetRabDetailData", "Rancangan-Anggaran-Biaya", new { id = Model.Id })",
+              type: "GET",
+            },
+            rowCallback: function(row, data) {
+              $(row).css("background-color", "#ecfdf5"); // subtle green
+            },
+            columns: [
+              {
+                data: null,
+                orderable: false,
+                render: function (d, t, row) {
+                  return '' +
+                    '<div class="flex space-x-2" id="upd-action-' + row.id + '">' +
+                      '<button onclick="beginInlineEdit(\'#UpdateTable\', \'' + row.id + '\', 4, 5, 6, \'upd-action-\')" class="p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50 rounded-lg" title="Edit"><i data-lucide="square-pen"></i></button>' +
+                      '<button onclick="deleteRowCommon(\'' + row.id + '\')" class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg" title="Hapus"><i data-lucide="trash-2"></i></button>' +
+                    '</div>';
+                }
+              },
+              { data: "jenis" },
+              { data: "pekerjaan" },
+              { data: "material" },
+              { data: "volume" },
+              { data: "volumeActual", render: function(v, t, r){ return r.volume_IsEdit ? '<span style="color:green;">'+v+'</span>' : v; } },
+              { data: "sisaVolume" },
+              { data: "catatan" },
+              { data: "satuan" },
+              { data: "harga_Satuan", render:function(v){ var n=parseFloat(v); return isNaN(n)?'0':n; } },
+              { data: "hargaSatuanActual", render: function(v,t,r){ var n=parseFloat(v), f=isNaN(n)?'0':formatRupiah(n); return r.harga_Satuan_IsEdit?'<span style="color:green;">'+f+'</span>':f; } },
+              { data: "total_Biaya", render: function(v){ var n=parseFloat(v); return isNaN(n)?'0':formatRupiah(n); } },
+              { data: "totalBiayaActual", render: function(v,t,r){ var n=parseFloat(v), f=isNaN(n)?'0':formatRupiah(n); return r.waktuDiubah?'<span style="color:green;">'+f+'</span>':f; } },
+              { data: "selisih", render: function(v){ var n=parseFloat(v); return '<span style="color:red;">'+(isNaN(n)?'0':formatRupiah(n))+'</span>'; } },
+              { data: "dibuatOleh" },
+              { data: "waktuDibuat" },
+              { data: "dubahOleh" },
+              { data: "waktuDiubah" }
             ],
             ordering: { indicators: false }
           });
 
-          $("#BAtable").on("draw.dt", ensureIcons);
-          tabInitialized.ba = true;
-        })
-        .fail(function () {
-          console.error("Gagal memuat konten BA");
-        });
-    }
+          $("#UpdateTable").on("draw.dt", ensureIcons);
+          tabInitialized.update = true;
+        }
 
-    function refreshBaTable() {
-      if ($.fn.DataTable.isDataTable("#BAtable")) {
-        $("#BAtable").DataTable().ajax.reload(null, false);
-      }
-    }
-
-    /* =========================
-       UPDATE TAB (TABLE: #UpdateTable)
-       ========================= */
-    var tableUpdate = null;
-
-    function loadUpdateContent() {
-      tableUpdate = $("#UpdateTable").DataTable({
-        processing: true,
-        serverSide: false,
-        scrollX: true,
-        responsive: true,
-        ajax: {
-          url: "@Url.Action("GetRabDetailData", "Rancangan-Anggaran-Biaya", new { id = Model.Id })",
-          type: "GET",
-        },
-        rowCallback: function(row, data) {
-          $(row).css("background-color", "#ecfdf5"); 
-        },
-        columns: [
-          {
-            data: null,
-            orderable: false,
-            render: function (d, t, row) {
-              return '' +
-                '<div class="flex space-x-2" id="upd-action-' + row.id + '">' +
-                  '<button onclick="beginInlineEdit(\'#UpdateTable\', \'' + row.id + '\', 4, 5, 6, \'upd-action-\')" class="p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50 rounded-lg" title="Edit"><i data-lucide="square-pen"></i></button>' +
-                  '<button onclick="deleteRowCommon(\'' + row.id + '\')" class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg" title="Hapus"><i data-lucide="trash-2"></i></button>' +
-                '</div>';
-            }
-          },
-          { data: "jenis" },        
-          { data: "pekerjaan" },    
-          { data: "material" },     
-          { data: "volume" },    
-                 { data: "volumeActual", render: function(v, t, r){ return r.volume_IsEdit ? '<span style="color:green;">'+v+'</span>' : v; } },
-                    { data: "sisaVolume" },
-                       { data: "catatan" },
-                              { data: "satuan" },
-
-          { data: "harga_Satuan", render:function(v){ var n=parseFloat(v); return isNaN(n)?'0':n; } },
-                 { data: "hargaSatuanActual", render: function(v,t,r){ var n=parseFloat(v), f=isNaN(n)?'0':formatRupiah(n); return r.harga_Satuan_IsEdit?'<span style="color:green;">'+f+'</span>':f; } },
-      { data: "total_Biaya", render: function(v){ var n=parseFloat(v); return isNaN(n)?'0':formatRupiah(n); } },
-       { data: "totalBiayaActual", render: function(v,t,r){ var n=parseFloat(v), f=isNaN(n)?'0':formatRupiah(n); return r.waktuDiubah?'<span style="color:green;">'+f+'</span>':f; } },
-       { data: "selisih", render: function(v){ var n=parseFloat(v); return '<span style="color:red;">'+(isNaN(n)?'0':formatRupiah(n))+'</span>'; } },
-       { data: "dibuatOleh" },
-       { data: "waktuDibuat" },
-       { data: "dubahOleh" },
-       { data: "waktuDiubah" }
-        ],
-        ordering: { indicators: false }
-      });
-
-      $("#UpdateTable").on("draw.dt", ensureIcons);
-      tabInitialized.update = true;
-    }
-
-    function refreshUpdateTable() {
-      if ($.fn.DataTable.isDataTable("#UpdateTable")) {
-        $("#UpdateTable").DataTable().ajax.reload(null, false);
-      }
-    }
+        function refreshUpdateTable() {
+          if ($.fn.DataTable.isDataTable("#UpdateTable")) {
+            $("#UpdateTable").DataTable().ajax.reload(null, false);
+          }
+        }
 
         function submitUpdateToNew() {
-        if (!confirm("Apakah Anda yakin ingin mengubah status RAB ini menjadi NEW?")) return;
+          if (!confirm("Apakah Anda yakin ingin mengubah status RAB ini menjadi NEW?")) return;
 
-        $.ajax({
+          $.ajax({
             url: "@Url.Action("SubmitUpdateToNew", "Rancangan-Anggaran-Biaya")",
             type: "POST",
             data: { id: "@Model.Id" },
+            headers: { "RequestVerificationToken": getCsrfToken() || "" },
             success: function (res) {
-                if (res.success) {
-                    showToast(res.message, "success");
-                    refreshUpdateTable();
-                    refreshTable();
-                } else {
-                    showToast(res.message || "Gagal mengubah status.", "error");
-                }
+              if (res.success) {
+                showToast(res.message || "Berhasil mengubah status.", "success");
+                refreshUpdateTable();
+                refreshTable();
+                // opsional: pindah ke tab detail
+                loadTab('detail');
+              } else {
+                showToast(res.message || "Gagal mengubah status.", "error");
+              }
             },
             error: function (xhr) {
-                showToast("Terjadi kesalahan: " + (xhr.responseText || "error"), "error");
+              showToast("Terjadi kesalahan: " + (xhr.responseText || "error"), "error");
             }
+          });
+        }
+
+        /* =========================================================
+           MODAL HELPERS (generic)
+           ========================================================= */
+        function showModal(id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.classList.remove('hidden');
+          el.setAttribute('aria-hidden', 'false');
+          document.body.classList.add('overflow-hidden'); // lock scroll
+          ensureIcons();
+        }
+
+        function hideModal(id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.classList.add('hidden');
+          el.setAttribute('aria-hidden', 'true');
+          document.body.classList.remove('overflow-hidden');
+        }
+
+        /* =========================================================
+           CREATE BA MODAL (open + kategori + add kategori)
+           ========================================================= */
+        function showCreateBAModal() {
+          // Saat buka modal BA, pastikan dropdown kategori terisi
+          loadKategoriOptions().always(function() {
+            showModal('createBAModal');
+          });
+        }
+
+        function showAddKategoriModal() {
+          // reset form kecilnya
+          var form = document.getElementById('addKategoriForm');
+          if (form) form.reset();
+          showModal('addKategoriModal');
+        }
+
+        // Ambil daftar kategori BA
+                function loadKategoriOptions() {
+          var $ddl = $('#kategoriBA');
+          if ($ddl.length === 0) return $.Deferred().resolve().promise();
+
+          // (opsional) cache
+          if ($ddl.data('loaded') === true && $ddl.find('option').length > 1) {
+            return $.Deferred().resolve().promise();
+          }
+
+          $ddl.prop('disabled', true).empty().append('<option value="">Memuat...</option>');
+
+          return $.ajax({
+            url: "@Url.Action("GetKategoriBAList", "Rancangan-Anggaran-Biaya")",
+            type: "GET"
+          })
+          .done(function(res){
+            try {
+              $ddl.empty().append('<option value="">Pilih Kategori</option>');
+
+              // adaptif terhadap berbagai bentuk respons
+              var list = [];
+              if (Array.isArray(res)) list = res;
+              else if (res && Array.isArray(res.data)) list = res.data;
+              else if (res && typeof res === 'object') list = Object.values(res);
+
+              list.forEach(function(it){
+                var text = (it.nama || it.title || it.text || it).toString();
+                var val  = (it.value != null ? it.value : text);
+                $ddl.append('<option value="'+ val +'">'+ text +'</option>');
+              });
+
+              $ddl.data('loaded', true);
+            } catch (e) {
+              console.error(e);
+              showToast('Gagal memproses data kategori.', 'error');
+              $ddl.empty().append('<option value="">(gagal memproses)</option>');
+            } finally {
+              // PASTIKAN aktif lagi walau terjadi error di atas
+              $ddl.prop('disabled', false);
+            }
+          })
+          .fail(function(xhr){
+            showToast('Gagal memuat kategori BA', 'error');
+            $ddl.empty().append('<option value="">(gagal memuat)</option>');
+            // Aktifkan lagi walau request gagal
+            $ddl.prop('disabled', false);
+          });
+        }
+
+        // Submit tambah kategori dari modal kecil via AJAX
+        (function wireAddKategoriSubmit(){
+          var form = document.getElementById('addKategoriForm');
+          if (!form) return;
+
+          form.addEventListener('submit', function(e){
+            e.preventDefault();
+            var $btn = $('#submitKategoriBtn');
+            var $txt = $('#submitKategoriText');
+            var $ldr = $('#submitKategoriLoading');
+
+            $btn.prop('disabled', true);
+            $txt.addClass('hidden');
+            $ldr.removeClass('hidden');
+
+            $.ajax({
+              url: form.action,
+              type: "POST",
+              data: $(form).serialize(),
+              headers: { "RequestVerificationToken": getCsrfToken() || "" }
+            }).done(function(res){
+              showToast((res && res.message) || 'Kategori ditambahkan', 'success');
+              hideModal('addKategoriModal');
+              // refresh opsi kategori
+              $('#kategoriBA').data('loaded', false);
+              loadKategoriOptions();
+            }).fail(function(xhr){
+              showToast('Gagal menambah kategori: ' + (xhr.responseText || 'error'), 'error');
+            }).always(function(){
+              $btn.prop('disabled', false);
+              $txt.removeClass('hidden');
+              $ldr.addClass('hidden');
+            });
+          });
+        })();
+
+        /* =========================================================
+           PERSON PICKER (search & select)
+           ========================================================= */
+        function showPersonModal(targetFieldKey) {
+          // targetFieldKey: 'site_Manager' atau 'logistik'
+          currentPersonTarget = targetFieldKey;
+          // reset pencarian
+          var search = document.getElementById('personSearch');
+          if (search) search.value = '';
+          // tampilkan semua row
+          $('#personTableBody .person-row').removeClass('hidden');
+          showModal('personModal');
+        }
+
+        function selectPerson(nama, jabatan) {
+          if (currentPersonTarget === 'site_Manager') {
+            $('#site_ManagerInput').val(nama);
+          } else if (currentPersonTarget === 'logistik') {
+            $('#logistikInput').val(nama);
+          }
+          hideModal('personModal');
+        }
+
+        function searchPerson() {
+          var term = (document.getElementById('personSearch')?.value || '').toLowerCase().trim();
+          var $rows = $('#personTableBody .person-row');
+
+          if (!term) {
+            $rows.removeClass('hidden');
+            return;
+          }
+
+          $rows.each(function(){
+            var $r = $(this);
+            var nama = ($r.data('nama') || '').toString().toLowerCase();
+            var jab = ($r.data('jabatan') || '').toString().toLowerCase();
+            if (nama.indexOf(term) !== -1 || jab.indexOf(term) !== -1) {
+              $r.removeClass('hidden');
+            } else {
+              $r.addClass('hidden');
+            }
+          });
+        }
+
+        /* =========================================================
+           KEYBOARD SHORTCUTS
+           ========================================================= */
+        document.addEventListener('keydown', function(e){
+          if (e.key === 'Escape') {
+            ['createBAModal','addKategoriModal','personModal'].forEach(function(id){
+              var el = document.getElementById(id);
+              if (el && !el.classList.contains('hidden')) hideModal(id);
+            });
+          }
         });
-    }
 
-    $(document).ready(function () {
-      loadTab('detail');
-      initDetailTable();
+        /* =========================================================
+           BOOTSTRAP
+           ========================================================= */
+        $(document).ready(function () {
+          loadTab('detail');
+          initDetailTable();
 
-      $('#button-navigate').on('click', 'li a', function (e) {
-        e.preventDefault();
-        var tabName = $(this).attr('href').replace('#', '').replace('-tab', '');
-        loadTab(tabName);
-      });
-    });
+          $('#button-navigate').on('click', 'li a', function (e) {
+            e.preventDefault();
+            var tabName = $(this).attr('href').replace('#', '').replace('-tab', '');
+            loadTab(tabName);
+          });
+
+          ensureIcons();
+        });
     </script>
 }
+

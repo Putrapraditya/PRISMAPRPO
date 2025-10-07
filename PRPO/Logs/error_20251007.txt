@@ -18,3 +18,11 @@ Time: 2025-10-07 15:45:30
 Path: /PemakaianBarang
 Manual Log: Notification set: Berhasil! - PB PB202510001 berhasil dibuat.
 --------------------------------------------------
+Time: 2025-10-07 17:27:07
+Path: /Rancangan-Anggaran-Biaya/CreateBA
+Manual Log: Notification set: Validasi Gagal - The value 'tesid' is not valid for Keterangan_BA.
+--------------------------------------------------
+Time: 2025-10-07 17:27:36
+Path: /Rancangan-Anggaran-Biaya/CreateBA
+Manual Log: Notification set: Validasi Gagal - The value 'tesid' is not valid for Keterangan_BA.
+--------------------------------------------------
