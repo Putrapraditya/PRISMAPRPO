@@ -1064,7 +1064,7 @@ namespace PRPO.Controllers
                     // NOTE: trik cast ke (int?) bikin aman untuk properti int maupun int?
                     var aggregates = await _context.TrStockOpnameDtls
                         .AsNoTracking()
-                        .Where(d => d.SohdrId == soHdrId)
+                        .Where(d => d.SohdrId == soHdrId && d.So)
                         .Select(d => new
                         {
                             MsInfraId = d.MaterialId, // ganti jika bukan langsung ke MSInfrastruktur
