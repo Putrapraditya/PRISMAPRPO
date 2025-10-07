@@ -847,19 +847,23 @@ namespace PRPO.Controllers
                 .FirstOrDefaultAsync(x => x.Id == id && x.KodeProyek == GetKodeProyek());
             if (hdr == null) return NotFound();
 
-            var dets = await _context.TrSpkDtls
-                .AsNoTracking()
-                .Where(d => d.SpkHdrId == id)
-                .OrderBy(d => d.BlockText)
-                .ThenBy(d => d.UnitText)
-                .Select(d => new TargetUnitSeed { 
-                    BlockId = d.BlockLookupId != null ? d.BlockLookupId.ToString() : null, 
-                    BlockText = d.BlockText, 
-                    UnitId = d.UnitLookupId != null ? d.UnitLookupId.ToString() : null, 
-                    UnitText = d.UnitText, 
-                    Qty = d.Kuantitas,
-                    Satuan = d.Satuan 
-                }).ToListAsync();
+            var isPengajuanUnit = string.Equals(hdr.PengajuanSpk, "unit", StringComparison.OrdinalIgnoreCase);
+
+            var dets = isPengajuanUnit
+                ? await _context.TrSpkDtls
+                    .AsNoTracking()
+                    .Where(d => d.SpkHdrId == id)
+                    .OrderBy(d => d.BlockText)
+                    .ThenBy(d => d.UnitText)
+                    .Select(d => new TargetUnitSeed {
+                        BlockId = d.BlockLookupId != null ? d.BlockLookupId.ToString() : null,
+                        BlockText = d.BlockText,
+                        UnitId = d.UnitLookupId != null ? d.UnitLookupId.ToString() : null,
+                        UnitText = d.UnitText,
+                        Qty = d.Kuantitas,
+                        Satuan = d.Satuan
+                    }).ToListAsync()
+                : new List<TargetUnitSeed>();
 
             var vm = new SPKCreateViewModel
             {
@@ -926,29 +930,57 @@ namespace PRPO.Controllers
      IFormFile? MappingFile,
      List<IFormFile>? BuktiSelesaiFiles)
         {
+            bool HasTargetPayload(string? json)
+            {
+                if (string.IsNullOrWhiteSpace(json))
+                    return false;
+
+                try
+                {
+                    using var doc = JsonDocument.Parse(json);
+                    return doc.RootElement.ValueKind switch
+                    {
+                        JsonValueKind.Array => doc.RootElement.GetArrayLength() > 0,
+                        JsonValueKind.Null => false,
+                        JsonValueKind.Undefined => false,
+                        _ => true
+                    };
+                }
+                catch
+                {
+                    return true;
+                }
+            }
+
             var hdr = await _context.SpkHdrs
                 .FirstOrDefaultAsync(x => x.Id == id && x.KodeProyek == GetKodeProyek());
             if (hdr == null)
                 return NotFound(new { ok = false, message = "SPK tidak ditemukan." });
 
-            if (!string.Equals(hdr.PengajuanSpk, "unit", StringComparison.OrdinalIgnoreCase))
-                return Ok(new { success = false, type = "warning", message = "Hanya SPK tipe Unit yang dapat mengubah Target Unit." });
+            var isPengajuanUnit = string.Equals(hdr.PengajuanSpk, "unit", StringComparison.OrdinalIgnoreCase);
 
             // Deserialize targetUnitsJson (sama seperti kodenya)
             List<TargetUnitRow> rows = new();
-            try
+            if (isPengajuanUnit)
             {
-                if (!string.IsNullOrWhiteSpace(targetUnitsJson))
+                try
                 {
-                    rows = System.Text.Json.JsonSerializer.Deserialize<List<TargetUnitRow>>(
-                        targetUnitsJson,
-                        new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }
-                    ) ?? new List<TargetUnitRow>();
+                    if (!string.IsNullOrWhiteSpace(targetUnitsJson))
+                    {
+                        rows = System.Text.Json.JsonSerializer.Deserialize<List<TargetUnitRow>>(
+                            targetUnitsJson,
+                            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+                        ) ?? new List<TargetUnitRow>();
+                    }
+                }
+                catch
+                {
+                    return Ok(new { success = false, type = "error", message = "Format Target Unit tidak valid." });
                 }
             }
-            catch
+            else if (HasTargetPayload(targetUnitsJson))
             {
-                return Ok(new { success = false, type = "error", message = "Format Target Unit tidak valid." });
+                return Ok(new { success = false, type = "warning", message = "Pengajuan SPK ini bukan Unit sehingga tidak memiliki Target Unit." });
             }
 
             var strategy = _context.Database.CreateExecutionStrategy();
@@ -965,32 +997,35 @@ namespace PRPO.Controllers
                     hdr.DieditTanggal = DateTime.UtcNow;
 
                     // ====== 2) Replace detail target (kode kamu yang sudah ada) ======
-                    var old = await _context.TrSpkDtls.Where(d => d.SpkHdrId == id).ToListAsync();
-                    if (old.Count > 0) _context.TrSpkDtls.RemoveRange(old);
-
-                    if (rows.Count > 0)
+                    if (isPengajuanUnit)
                     {
-                        var dets = new List<TrSpkDtl>(rows.Count);
-                        foreach (var r in rows)
-                        {
-                            Guid? blkId = Guid.TryParse(r.BlockId, out var _b) ? _b : (Guid?)null;
-                            Guid? untId = Guid.TryParse(r.UnitId, out var _u) ? _u : (Guid?)null;
+                        var old = await _context.TrSpkDtls.Where(d => d.SpkHdrId == id).ToListAsync();
+                        if (old.Count > 0) _context.TrSpkDtls.RemoveRange(old);
 
-                            dets.Add(new TrSpkDtl
+                        if (rows.Count > 0)
+                        {
+                            var dets = new List<TrSpkDtl>(rows.Count);
+                            foreach (var r in rows)
                             {
-                                Id = Guid.NewGuid(),
-                                SpkHdrId = id,
-                                BlockLookupId = blkId,
-                                UnitLookupId = untId,
-                                BlockText = r.BlockText,
-                                UnitText = r.UnitText,
-                                Kuantitas = r.Qty ?? hdr.Kuantitas,
-                                Satuan = r.Satuan ?? hdr.Satuan,
-                                DibuatOleh = GetUserId(),
-                                WaktuDibuat = DateTime.UtcNow
-                            });
+                                Guid? blkId = Guid.TryParse(r.BlockId, out var _b) ? _b : (Guid?)null;
+                                Guid? untId = Guid.TryParse(r.UnitId, out var _u) ? _u : (Guid?)null;
+
+                                dets.Add(new TrSpkDtl
+                                {
+                                    Id = Guid.NewGuid(),
+                                    SpkHdrId = id,
+                                    BlockLookupId = blkId,
+                                    UnitLookupId = untId,
+                                    BlockText = r.BlockText,
+                                    UnitText = r.UnitText,
+                                    Kuantitas = r.Qty ?? hdr.Kuantitas,
+                                    Satuan = r.Satuan ?? hdr.Satuan,
+                                    DibuatOleh = GetUserId(),
+                                    WaktuDibuat = DateTime.UtcNow
+                                });
+                            }
+                            await _context.TrSpkDtls.AddRangeAsync(dets);
                         }
-                        await _context.TrSpkDtls.AddRangeAsync(dets);
                     }
 
                     await _context.SaveChangesAsync();
@@ -1040,7 +1075,10 @@ namespace PRPO.Controllers
                     await trx.CommitAsync();
                 });
 
-                NotificationHelper.SetNotification(TempData, "success", "Berhasil!", "Target Unit dan dokumen berhasil diperbarui.");
+                var successMessage = isPengajuanUnit
+                    ? "Target Unit dan dokumen berhasil diperbarui."
+                    : "Dokumen berhasil diperbarui.";
+                NotificationHelper.SetNotification(TempData, "success", "Berhasil!", successMessage);
                 return RedirectToAction(nameof(Index));
             }
             catch
