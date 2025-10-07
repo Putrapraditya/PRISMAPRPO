@@ -1,0 +1,257 @@
+Folder PATH listing
+Volume serial number is 924A-32E1
+C:.
+|   list.txt
+|   _ViewImports.cshtml
+|   _ViewStart.cshtml
+|   
++---Auth
+|   \---Login
+|           Index.cshtml
+|           
++---BiayaOperasional
+|       Approval2BOP.cshtml
+|       ApprovalBOP.cshtml
+|       Create.cshtml
+|       DetailBOP.cshtml
+|       DetailBopapproval2.cshtml
+|       DetailBopinpuer.cshtml
+|       Index.cshtml
+|       _FileViewerList.cshtml
+|       _ImageViewerModal.cshtml
+|       _ModalFileUpload.cshtml
+|       _ModalKategori.cshtml
+|       _ModalMaterial.cshtml
+|       _ModalNoRab.cshtml
+|       
++---ChangePin
+|       Index.cshtml
+|       
++---CreateNewPin
+|       Index.cshtml
+|       Index.cshtml.cs
+|       
++---Dokumen
+|       Create.cshtml
+|       Edit.cshtml
+|       Index.cshtml
+|       
++---Error
+|       Error.cshtml
+|       Error.cshtml.cs
+|       Timeout.cshtml
+|       
++---Home
+|       ChangePin.cshtml
+|       Index.cshtml
+|       Privacy.cshtml
+|       
++---KartuHutang
+|       Index.cshtml
+|       VendorDetail.cshtml
+|       _PaidModal.cshtml
+|       _PoDetailModal.cshtml
+|       
++---Logs
+|       Index.cshtml
+|       LogViewerLogin.cshtml
+|       ViewLog.cshtml
+|       
++---Monitoring
+|       Index.cshtml
+|       
++---MSInfrastruktur
+|       CreateBarang.cshtml
+|       DetailBarang.cshtml
+|       DetailBarang.cshtml.cs
+|       EditBarang.cshtml
+|       EditBarang.cshtml.cs
+|       Index.cshtml
+|       _DataGroupGrid.cshtml
+|       _DataInfrastrukturGrid.cshtml
+|       _MerkGrid.cshtml
+|       _SatuanGrid.cshtml
+|       _TipeGrid.cshtml
+|       
++---MsJadwal
+|       Calendar.cshtml
+|       Create-Nontermin.cshtml
+|       Create-unit.cshtml
+|       Create.cshtml
+|       Detail.cshtml
+|       Edit.cshtml
+|       Index.cshtml
+|       ViewJadwal.cshtml
+|       ViewJadwal.cshtml.cs
+|       _DailyAttachments.cshtml
+|       _DailyAttachments.cshtml.cs
+|       _DailyDetail.cshtml
+|       _DailyDetail.cshtml.cs
+|       _ModalNoRab.cshtml
+|       
++---MsProyek
+|       Create.cshtml
+|       Edit.cshtml
+|       Index.cshtml
+|       _ProjectList.cshtml
+|       _ProjectList.cshtml.cs
+|       
++---MsSewa
+|       CreateItem.cshtml
+|       Edititem.cshtml
+|       Index.cshtml
+|       _DataBarangGrid.cshtml
+|       _DataGroupGrid.cshtml
+|       _SatuanGrid.cshtml
+|       
++---MsTermin
+|       Index.cshtml
+|       TerminDetail.cshtml
+|       
++---MsUpah
+|       CreatePekerjaan.cshtml
+|       EditPekerjaan.cshtml
+|       Index.cshtml
+|       _DataGroupGrid.cshtml
+|       _DataPekerjaanGrid.cshtml
+|       _SatuanGrid.cshtml
+|       
++---MSVendor
+|       Create.cshtml
+|       Edit.cshtml
+|       Edit.cshtml.cs
+|       Index.cshtml
+|       
++---PemakaianBarang
+|       AddDetail.cshtml
+|       Approval.cshtml
+|       Detail.cshtml
+|       DetailAppr.cshtml
+|       Index.cshtml
+|       _ModalMaterialpb.cshtml
+|       _ModalNoRab.cshtml
+|       
++---PurchaseOrder
+|       AddDetail.cshtml
+|       Approval.cshtml
+|       Approval2.cshtml
+|       ApprovalDetail.cshtml
+|       ApprovalDetail2.cshtml
+|       Detail.cshtml
+|       Index.cshtml
+|       _ModalMaterial.cshtml
+|       _ModalNoRab.cshtml
+|       
++---PurchaseRequest
+|       Approval.cshtml
+|       Detail.cshtml
+|       DetailAppr.cshtml
+|       Edit.cshtml
+|       Index.cshtml
+|       _ModalNoRabPR.cshtml
+|       
++---RAB
+|       AddDataBA.cshtml
+|       AddDetail.cshtml
+|       AnggaranIndex.cshtml
+|       AnggaranIndex.cshtml.cs
+|       ApprovalDetail.cshtml
+|       ApprovalList.cshtml
+|       Detail.cshtml
+|       DetailApprovalRAB.cshtml
+|       Index.cshtml
+|       PreviewDataBA.cshtml
+|       PreviewDataRAB.cshtml
+|       _DetailPartial.cshtml
+|       _PartialBA.cshtml
+|       
++---Reference
+|       Index.cshtml
+|       
++---ResetPin
+|       Index.cshtml
+|       Index.cshtml.cs
+|       
++---Shared
+|   |   Error.cshtml
+|   |   _ApprovalReasonModal.cshtml
+|   |   _AuthLayout.cshtml
+|   |   _AuthLayout.cshtml.cs
+|   |   _AuthLayout.cshtml.css
+|   |   _Layout.cshtml
+|   |   _Layout.cshtml.css
+|   |   _PinModal.cshtml
+|   |   _ValidationScriptsPartial.cshtml
+|   |   
+|   \---Components
+|       +---ApprovalAction
+|       |       Default.cshtml
+|       |       
+|       +---ApprovalFlow
+|       |       ApprovalFlow.cshtml
+|       |       
+|       +---Badge
+|       |       Default.cshtml
+|       |       Default.cshtml.cs
+|       |       
+|       \---Toast
+|               Default.cshtml
+|               Default.cshtml.cs
+|               
++---SPK
+|       Approval.cshtml
+|       Create.cshtml
+|       DetailApproval.cshtml
+|       Details.cshtml
+|       Edit.cshtml
+|       Index.cshtml
+|       LaporanHarian.cshtml
+|       LaporanHarian.cshtml.cs
+|       _SpkDailyReportDetail.cshtml
+|       
++---StokOpname
+|       Approval.cshtml
+|       Create.cshtml
+|       Detail.cshtml
+|       DetailAppr.cshtml
+|       DetailAppr.cshtml.cs
+|       Edit.cshtml
+|       Index.cshtml
+|       
++---SvgMap
+|       Create.cshtml
+|       Create.cshtml.cs
+|       Index.cshtml
+|       Index.cshtml.cs
+|       Preview.cshtml
+|       Preview.cshtml.cs
+|       
++---TandaTerimaBarang
+|       Approval.cshtml
+|       Create.cshtml
+|       Detail.cshtml
+|       DetailAppr.cshtml
+|       Edit.cshtml
+|       Index.cshtml
+|       
++---Upload
+|       Index.cshtml
+|       Index.cshtml.cs
+|       
++---UtilGroupUser
+|       Create.cshtml
+|       Edit.cshtml
+|       Index.cshtml
+|       
++---UtilMenu
+|       ButtonPermissions.cshtml
+|       Create.cshtml
+|       Edit.cshtml
+|       Index.cshtml
+|       Permission.cshtml
+|       
+\---UtilMenuControl
+        Create.cshtml
+        Edit.cshtml
+        Index.cshtml
+        

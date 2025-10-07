@@ -10,7 +10,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Page</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <style>
         .gradient-bg {
             background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
@@ -22,7 +21,7 @@
     </style>
 </head>
 <body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
-    <div class="bg-white rounded-xl shadow-lg w-full max-w-md sm:max-w-lg overflow-hidden">
+    <div class="bg-white rounded-xl shadow-lg w-full max-w-md overflow-hidden">
         <!-- Error Message (conditionally shown) -->
         @if (TempData["Error"] != null)
         {
@@ -110,6 +109,5 @@
     @*         // showError("Invalid username or password. Please try again."); *@
     @*     }, 1000); *@
     @* </script> *@
-    <script src="~/js/responsive-enhancements.js" asp-append-version="true"></script>
 </body>
 </html>
