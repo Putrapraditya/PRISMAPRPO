@@ -186,6 +186,14 @@ namespace PRPO.Controllers
                 bool hasInsert = false;
                 foreach (var row in rows)
                 {
+                    var firstCellText = row.Cell(1).GetString().Trim();
+                    if (string.Equals(firstCellText, "Note :", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(firstCellText, "Kolom Stock diisi Y / N.", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(firstCellText, "Jika diisi Y, kolom Stock Awal wajib diisi.", StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
                     var stockText = row.Cell(7).GetString().Trim();
                     var stockAwalText = row.Cell(8).GetString().Trim();
 
