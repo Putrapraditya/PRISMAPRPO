@@ -210,6 +210,27 @@
         </div>
     </div>
 
+    <div class="rounded-lg border bg-white p-3 mt-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-gray-800">History Update Detail</h2>
+            <button onclick="refreshHistoryTable()" class="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                <i data-lucide="refresh-cw" class="w-4 h-4 mr-2"></i>
+                Refresh
+            </button>
+        </div>
+        <table id="HistoryTable" class="table table-striped table-bordered w-full">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Action</th>
+                    <th>Tanggal RAB Sebelum Diupdate</th>
+                    <th>Oleh</th>
+                    <th>Tanggal Perubahan</th>
+                </tr>
+            </thead>
+        </table>
+    </div>
+
 </div>
 
 
@@ -396,6 +417,34 @@
     </div>
 </div>
 
+<div id="historyDetailModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+    <div class="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[80vh] overflow-y-auto">
+        <div class="flex justify-between items-center p-4 border-b">
+            <h3 class="text-lg font-semibold text-gray-800">Detail History Update</h3>
+            <button onclick="hideModal('historyDetailModal')" class="text-gray-500 hover:text-gray-700">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <div class="p-4">
+            <table id="HistoryDetailTable" class="table table-striped table-bordered w-full">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Jenis</th>
+                        <th>Pekerjaan</th>
+                        <th>Material</th>
+                        <th>Satuan</th>
+                        <th>Volume Actual</th>
+                        <th>Harga Satuan Actual</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
 @section scripts {
     <script>
         /* =========================================================
@@ -439,7 +488,12 @@
 
         var tableDetail = null;
         var tableUpdate = null;
+        var historyTable = null;
+        var historyDetailTable = null;
         var currentPersonTarget = null; // 'site_Manager' | 'logistik'
+
+        var rabStatusCode = '@(ViewBag.StatusCode ?? string.Empty)';
+        var allowUpdateEdit = (rabStatusCode || '').toUpperCase() === 'APPR';
 
         /* =========================================================
            TAB HANDLING
@@ -576,6 +630,13 @@
                                 '<i data-lucide="eye"></i>' +
                               '</button>' +
                             '</a>';
+                  } else if (row.hasReference) {
+                    html += '<button class="p-2 text-gray-400 cursor-not-allowed" disabled title="Data sudah digunakan">' +
+                              '<i data-lucide="square-pen"></i>' +
+                            '</button>' +
+                            '<button class="p-2 text-gray-400 cursor-not-allowed" disabled title="Data sudah digunakan">' +
+                              '<i data-lucide="trash-2"></i>' +
+                            '</button>';
                   } else {
                     html +=
                       '<button onclick="beginInlineEdit(\'#example\', \'' + row.id + '\', 4, 9, 11, \'action-\')" class="p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50 rounded-lg" title="Edit"><i data-lucide="square-pen"></i></button>' +
@@ -705,20 +766,42 @@
             ajax: {
               url: "@Url.Action("GetRabDetailData", "Rancangan-Anggaran-Biaya", new { id = Model.Id })",
               type: "GET",
+              dataSrc: function(json) {
+                var rows = (json && json.data) ? json.data : [];
+                return rows.filter(function(r){
+                  var flag = (typeof r.updateDetail !== "undefined") ? r.updateDetail : r.UpdateDetail;
+                  return !!flag;
+                });
+              }
             },
             rowCallback: function(row, data) {
-              $(row).css("background-color", "#ecfdf5"); // subtle green
+              var isUpdate = (typeof data.updateDetail !== "undefined") ? data.updateDetail : data.UpdateDetail;
+              if (isUpdate) {
+                $(row).css("background-color", "#ecfdf5");
+              } else {
+                $(row).css("background-color", "");
+              }
             },
             columns: [
               {
                 data: null,
                 orderable: false,
                 render: function (d, t, row) {
-                  return '' +
-                    '<div class="flex space-x-2" id="upd-action-' + row.id + '">' +
-                      '<button onclick="beginInlineEdit(\'#UpdateTable\', \'' + row.id + '\', 4, 5, 6, \'upd-action-\')" class="p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50 rounded-lg" title="Edit"><i data-lucide="square-pen"></i></button>' +
-                      '<button onclick="deleteRowCommon(\'' + row.id + '\')" class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg" title="Hapus"><i data-lucide="trash-2"></i></button>' +
-                    '</div>';
+                  var disabled = (!allowUpdateEdit) || row.hasReference;
+                  var html = '<div class="flex space-x-2" id="upd-action-' + row.id + '">';
+                  if (disabled) {
+                    html += '<button class="p-2 text-gray-400 cursor-not-allowed" disabled title="Aksi tidak tersedia">' +
+                              '<i data-lucide="square-pen"></i>' +
+                            '</button>' +
+                            '<button class="p-2 text-gray-400 cursor-not-allowed" disabled title="Aksi tidak tersedia">' +
+                              '<i data-lucide="trash-2"></i>' +
+                            '</button>';
+                  } else {
+                    html += '<button onclick="beginInlineEdit(\'#UpdateTable\', \'' + row.id + '\', 4, 5, 6, \'upd-action-\')" class="p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50 rounded-lg" title="Edit"><i data-lucide="square-pen"></i></button>' +
+                            '<button onclick="deleteRowCommon(\'' + row.id + '\')" class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg" title="Hapus"><i data-lucide="trash-2"></i></button>';
+                  }
+                  html += '</div>';
+                  return html;
                 }
               },
               { data: "jenis" },
@@ -743,6 +826,7 @@
           });
 
           $("#UpdateTable").on("draw.dt", ensureIcons);
+          initHistoryTable();
           tabInitialized.update = true;
         }
 
@@ -750,6 +834,89 @@
           if ($.fn.DataTable.isDataTable("#UpdateTable")) {
             $("#UpdateTable").DataTable().ajax.reload(null, false);
           }
+        }
+
+        function initHistoryTable() {
+          if (!historyTable) {
+            historyTable = $("#HistoryTable").DataTable({
+              processing: true,
+              serverSide: false,
+              ajax: {
+                url: "@Url.Action("GetRabDetailHistory", "Rancangan-Anggaran-Biaya", new { rabhdrid = Model.Id })",
+                type: "GET"
+              },
+              columns: [
+                { data: null, render: function(d, t, row, meta){ return meta.row + 1; } },
+                {
+                  data: "action",
+                  render: function (d, t, row) {
+                    return '<button class="px-3 py-1 bg-blue-600 text-white rounded-md hover:bg-blue-700 btn-history-detail" data-id="' + row.id + '">' +
+                           '<i data-lucide="list"></i> Detail' +
+                           '</button>';
+                  }
+                },
+                { data: "tanggalSebelum" },
+                { data: "oleh" },
+                { data: "tanggalPerubahan" }
+              ],
+              ordering: false
+            });
+
+            $("#HistoryTable").on("draw.dt", ensureIcons);
+
+            $("#HistoryTable").on("click", ".btn-history-detail", function(){
+              var historyId = $(this).data("id");
+              if (historyId) {
+                openHistoryDetail(historyId);
+              }
+            });
+          } else {
+            historyTable.ajax.reload(null, false);
+          }
+
+          if (!historyDetailTable) {
+            historyDetailTable = $("#HistoryDetailTable").DataTable({
+              paging: false,
+              searching: false,
+              info: false,
+              ordering: false,
+              columns: [
+                { data: null, render: function(d, t, row, meta){ return meta.row + 1; } },
+                { data: "jenis" },
+                { data: "pekerjaan" },
+                { data: "material" },
+                { data: "satuan" },
+                { data: "volumeActual" },
+                { data: "hargaSatuanActual", render: function(v){ var n=parseFloat(v); return isNaN(n)?'0':formatRupiah(n); } },
+                { data: "total", render: function(v){ var n=parseFloat(v); return isNaN(n)?'0':formatRupiah(n); } }
+              ]
+            });
+          }
+        }
+
+        function refreshHistoryTable() {
+          if ($.fn.DataTable.isDataTable("#HistoryTable")) {
+            $("#HistoryTable").DataTable().ajax.reload(null, false);
+          }
+        }
+
+        function openHistoryDetail(historyId) {
+          if (!historyDetailTable) {
+            initHistoryTable();
+          }
+
+          $.get("@Url.Action("GetRabDetailHistoryDetail", "Rancangan-Anggaran-Biaya")/" + historyId)
+            .done(function(res){
+              var rows = (res && res.data) ? res.data : [];
+              historyDetailTable.clear();
+              historyDetailTable.rows.add(rows);
+              historyDetailTable.draw();
+              showModal('historyDetailModal');
+              ensureIcons();
+            })
+            .fail(function(){
+              showToast('Gagal memuat history detail', 'error');
+            });
         }
 
         function submitUpdateToNew() {
@@ -763,10 +930,9 @@
             success: function (res) {
               if (res.success) {
                 showToast(res.message || "Berhasil mengubah status.", "success");
-                refreshUpdateTable();
-                refreshTable();
-                // opsional: pindah ke tab detail
-                loadTab('detail');
+                setTimeout(function () {
+                  window.location.reload();
+                }, 1000);
               } else {
                 showToast(res.message || "Gagal mengubah status.", "error");
               }
@@ -962,6 +1128,7 @@
         $(document).ready(function () {
           loadTab('detail');
           initDetailTable();
+          initHistoryTable();
 
           $('#button-navigate').on('click', 'li a', function (e) {
             e.preventDefault();
