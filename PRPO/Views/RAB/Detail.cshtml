@@ -208,6 +208,26 @@
                 </thead>
             </table>
         </div>
+        <div class="rounded-lg border bg-white p-3 mt-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold text-gray-800">History Update Detail</h2>
+                <button onclick="refreshHistoryTable()" class="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                    <i data-lucide="refresh-cw" class="w-4 h-4 mr-2"></i>
+                    Refresh
+                </button>
+            </div>
+            <table id="HistoryTable" class="table table-striped table-bordered w-full">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Action</th>
+                        <th>Tanggal RAB Sebelum Diupdate</th>
+                        <th>Oleh</th>
+                        <th>Tanggal Perubahan</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
     </div>
 
     <div class="rounded-lg border bg-white p-3 mt-6">
