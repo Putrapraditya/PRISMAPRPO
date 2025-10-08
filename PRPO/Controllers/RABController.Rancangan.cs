@@ -1481,10 +1481,6 @@ WHERE u.RoleID = @roleId";
                             HargaSatuanActual = item.Harga_Satuan_Actual,
                             Total = total
                         });
-
-                        item.Status = false;
-                        item.DubahOleh = nik;
-                        item.WaktuDiubah = now;
                     }
 
                     if (historyItems.Count > 0)
