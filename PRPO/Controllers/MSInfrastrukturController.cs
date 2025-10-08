@@ -304,6 +304,11 @@ namespace PRPO.Controllers
                         continue;
                     }
 
+                    if (string.Equals(stockNormalized, "N", StringComparison.OrdinalIgnoreCase) && result.StockAwal.HasValue)
+                    {
+                        result.StockAwal = null;
+                    }
+
                     var key = StringSanitizer.NormalizeKey(
                         result.NamaBarang,
                         groupCode,
