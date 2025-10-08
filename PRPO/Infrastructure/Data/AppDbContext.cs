@@ -29,6 +29,8 @@ namespace PRPO.Infrastructure.Data
 
         public DbSet<Rab> Rabs { get; set; }
         public DbSet<RabDetail> RabDetails { get; set; }
+        public DbSet<RabDetailHistory> RabDetailHistories { get; set; }
+        public DbSet<RabDetailHistoryItem> RabDetailHistoryItems { get; set; }
 
         public DbSet<TrRAB_BAHdr> TrRAB_BAHdrs { get; set; }
         public DbSet<TrRAB_BADtl> TrRAB_BADtls { get; set; }
