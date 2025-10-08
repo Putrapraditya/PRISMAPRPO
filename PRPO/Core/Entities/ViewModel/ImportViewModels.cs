@@ -12,7 +12,7 @@ namespace PRPO.Core.Entities.ViewModel
         public string Merk { get; set; } = string.Empty;
         public string Satuan { get; set; } = string.Empty;
         public decimal? Harga { get; set; }
-        public int? Stock { get; set; }
+        public string Stock { get; set; } = string.Empty;
         public int? StockAwal { get; set; }
         public bool Inserted { get; set; }
         public bool IsDuplicate { get; set; }
