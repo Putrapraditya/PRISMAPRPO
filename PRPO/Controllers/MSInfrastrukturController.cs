@@ -74,8 +74,17 @@ namespace PRPO.Controllers
             worksheet.Cell(1, 4).Value = "Merk";
             worksheet.Cell(1, 5).Value = "Satuan";
             worksheet.Cell(1, 6).Value = "Harga";
-            worksheet.Cell(1, 7).Value = "Stock";
+            worksheet.Cell(1, 7).Value = "Stock (Y/N)";
             worksheet.Cell(1, 8).Value = "Stock Awal";
+
+            worksheet.Cell(3, 1).Value = "Note :";
+            worksheet.Cell(4, 1).Value = "Kolom Stock diisi Y / N.";
+            worksheet.Cell(5, 1).Value = "Jika diisi Y, kolom Stock Awal wajib diisi.";
+
+            worksheet.Range(3, 1, 3, 8).Merge();
+            worksheet.Range(4, 1, 4, 8).Merge();
+            worksheet.Range(5, 1, 5, 8).Merge();
+            worksheet.Range(3, 1, 5, 8).Style.Alignment.SetHorizontal(XLAlignmentHorizontalValues.Left);
 
             worksheet.Columns().AdjustToContents();
 
@@ -177,6 +186,9 @@ namespace PRPO.Controllers
                 bool hasInsert = false;
                 foreach (var row in rows)
                 {
+                    var stockText = row.Cell(7).GetString().Trim();
+                    var stockAwalText = row.Cell(8).GetString().Trim();
+
                     var result = new InfraImportRowResult
                     {
                         RowNumber = row.RowNumber(),
@@ -186,14 +198,22 @@ namespace PRPO.Controllers
                         Merk = row.Cell(4).GetString().Trim(),
                         Satuan = row.Cell(5).GetString().Trim(),
                         Harga = TryParseDecimal(row.Cell(6).GetString(), out var hargaValue) ? hargaValue : null,
-                        Stock = TryParseInt(row.Cell(7).GetString(), out var stockValue) ? stockValue : null,
-                        StockAwal = TryParseInt(row.Cell(8).GetString(), out var stockAwalValue) ? stockAwalValue : null
+                        Stock = stockText.ToUpperInvariant()
                     };
 
                     if (IsRowEmpty(result))
                     {
                         continue;
                     }
+
+                    if (!TryParseInt(stockAwalText, out var stockAwalValue))
+                    {
+                        result.Message = "Stock Awal tidak valid.";
+                        viewModel.Rows.Add(result);
+                        continue;
+                    }
+
+                    result.StockAwal = stockAwalValue;
 
                     if (!result.Harga.HasValue)
                     {
@@ -261,6 +281,21 @@ namespace PRPO.Controllers
                         continue;
                     }
 
+                    if (string.IsNullOrWhiteSpace(result.Stock))
+                    {
+                        result.Message = "Stock wajib diisi dengan Y atau N.";
+                        viewModel.Rows.Add(result);
+                        continue;
+                    }
+
+                    var stockNormalized = result.Stock.ToUpperInvariant();
+                    if (stockNormalized != "Y" && stockNormalized != "N")
+                    {
+                        result.Message = "Kolom Stock hanya boleh berisi Y atau N.";
+                        viewModel.Rows.Add(result);
+                        continue;
+                    }
+
                     var key = StringSanitizer.NormalizeKey(
                         result.NamaBarang,
                         groupCode,
@@ -275,6 +310,13 @@ namespace PRPO.Controllers
                         result.Message = existingKeySet.Contains(key)
                             ? "Data sudah ada di sistem."
                             : "Data duplikat pada file.";
+                        viewModel.Rows.Add(result);
+                        continue;
+                    }
+
+                    if (string.Equals(stockNormalized, "Y", StringComparison.OrdinalIgnoreCase) && !result.StockAwal.HasValue)
+                    {
+                        result.Message = "Stock Awal wajib diisi jika Stock = Y.";
                         viewModel.Rows.Add(result);
                         continue;
                     }
@@ -302,7 +344,7 @@ namespace PRPO.Controllers
                     int barangNumber = entity.KodeBarang.ExtractNumber();
                     entity.KodeCoa = $"{groupNumber}.{barangNumber}";
 
-                    var jenis = (result.Stock.GetValueOrDefault() > 0 || result.StockAwal.GetValueOrDefault() > 0) ? "STK" : "NSTK";
+                    var jenis = string.Equals(stockNormalized, "Y", StringComparison.OrdinalIgnoreCase) ? "STK" : "NSTK";
                     entity.Jenis = jenis;
 
                     _context.MSInfrastrukturs.Add(entity);
@@ -317,7 +359,7 @@ namespace PRPO.Controllers
                             SaldoAwal = result.StockAwal ?? 0,
                             JmlTerima = 0,
                             JmlPakai = 0,
-                            SaldoAkhir = result.Stock ?? result.StockAwal ?? 0,
+                            SaldoAkhir = result.StockAwal ?? 0,
                             WaktuPerubahan = DateTime.Now
                         };
 
@@ -358,7 +400,7 @@ namespace PRPO.Controllers
                        string.IsNullOrWhiteSpace(row.Merk) &&
                        string.IsNullOrWhiteSpace(row.Satuan) &&
                        !row.Harga.HasValue &&
-                       !row.Stock.HasValue &&
+                       string.IsNullOrWhiteSpace(row.Stock) &&
                        !row.StockAwal.HasValue;
             }
 
