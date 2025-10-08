@@ -1492,7 +1492,6 @@ WHERE u.RoleID = @roleId";
 
                     foreach (var updateItem in pendingUpdateDetails)
                     {
-                        updateItem.UpdateDetail = false;
                         updateItem.DubahOleh = nik;
                         updateItem.WaktuDiubah = now;
                     }
