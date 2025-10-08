@@ -21,6 +21,8 @@ using DocumentFormat.OpenXml.InkML;
 using DocumentFormat.OpenXml.Spreadsheet;
 using System.Globalization;
 using System.Text.Json;
+using System;
+using System.Linq;
 
 
 namespace PRPO.Controllers
@@ -597,6 +599,53 @@ namespace PRPO.Controllers
                 //{
                 //    return Ok(new { message = "Total Biaya melebihi total biaya RAB" + totalDetail, Type = "info" });
                 //}
+
+                var rabDetail = await _context.RabDetails
+                    .Include(rd => rd.UraianMaterial)
+                    .FirstOrDefaultAsync(rd => rd.Id == request.Uraian_Material.Value);
+
+                if (rabDetail == null)
+                {
+                    return Ok(new { message = "RAB detail tidak ditemukan.", Type = "warning" });
+                }
+
+                var namaMaterial = rabDetail.UraianMaterial?.NamaBarang?.Trim();
+
+                if (string.IsNullOrEmpty(namaMaterial) && rabDetail.Uraian_material.HasValue)
+                {
+                    namaMaterial = await _context.MsSewas
+                        .Where(ms => ms.Id == rabDetail.Uraian_material.Value)
+                        .Select(ms => ms.namaItem)
+                        .FirstOrDefaultAsync();
+
+                    namaMaterial = namaMaterial?.Trim();
+                }
+                var isMaterialUmum = !string.IsNullOrEmpty(namaMaterial) &&
+                                     string.Equals(namaMaterial, "UMUM", StringComparison.OrdinalIgnoreCase);
+
+                if (isMaterialUmum)
+                {
+                    var totalRab = rabDetail.Total_Biaya;
+                    var totalTerpakai = await _context.BOPDtls
+                        .Where(b => b.Uraian_Material == request.Uraian_Material.Value)
+                        .SumAsync(b => b.Total ?? 0);
+
+                    var sisaTotal = totalRab - totalTerpakai;
+                    if (sisaTotal <= 0)
+                    {
+                        return Ok(new { message = "Sisa total biaya untuk material UMUM telah habis.", Type = "warning" });
+                    }
+
+                    var totalRequest = request.Total ?? 0;
+                    if (totalRequest > sisaTotal)
+                    {
+                        return Ok(new
+                        {
+                            message = $"Total biaya melebihi sisa anggaran UMUM sebesar Rp {sisaTotal:N0}.",
+                            Type = "warning"
+                        });
+                    }
+                }
 
                 var bopDetail = new BOPDtl
                 {
@@ -1253,11 +1302,18 @@ namespace PRPO.Controllers
             {
                 var uraianMaterial = x.RdId;
                 var volumeActual = x.VolumeActual;
+                var totalBiayaRab = x.Total_Biaya;
 
                 // Hitung total kuantitas dari BOPDtls untuk uraian material ini
                 var totalKuantitasBop = allBopDtls
                     .Where(b => b.Uraian_Material == uraianMaterial)
                     .Sum(b => b.Kuantitas ?? 0);
+
+                var totalBiayaBop = allBopDtls
+                    .Where(b => b.Uraian_Material == uraianMaterial)
+                    .Sum(b => b.Total ?? 0);
+
+                var sisaTotalBiaya = totalBiayaRab - totalBiayaBop;
 
                 // Hitung sisa kuantitas
                 var sisaKuantitas = volumeActual - totalKuantitasBop;
@@ -1277,7 +1333,10 @@ namespace PRPO.Controllers
                         satuanDisplay = x.SatuanId != null && satuanLookupDict.ContainsKey(x.SatuanId) ?
                                        satuanLookupDict[x.SatuanId] : null,
                         HargaSatuan = x.HargaSatuan,
-                        Kuantitas = sisaKuantitas > 0 ? sisaKuantitas : volumeActual
+                        Kuantitas = sisaKuantitas > 0 ? sisaKuantitas : volumeActual,
+                        TotalBiaya = totalBiayaRab,
+                        TotalTerpakai = totalBiayaBop,
+                        SisaTotalBiaya = sisaTotalBiaya > 0 ? sisaTotalBiaya : 0
                     };
 
                     resultData.Add((resultItem, sisaKuantitas > 0 ? sisaKuantitas : volumeActual));
@@ -1315,7 +1374,10 @@ namespace PRPO.Controllers
                             satuanDisplay = x.SatuanId != null && satuanLookupDict.ContainsKey(x.SatuanId) ?
                                            satuanLookupDict[x.SatuanId] : null,
                             HargaSatuan = x.HargaSatuan,
-                            Kuantitas = 0
+                            Kuantitas = 0,
+                            TotalBiaya = totalBiayaRab,
+                            TotalTerpakai = totalBiayaBop,
+                            SisaTotalBiaya = sisaTotalBiaya > 0 ? sisaTotalBiaya : 0
                         };
 
                         resultData.Add((resultItem, 0));
@@ -1344,6 +1406,9 @@ namespace PRPO.Controllers
             public string satuanDisplay { get; set; }
             public decimal? HargaSatuan { get; set; }
             public int Kuantitas { get; set; }
+            public decimal? TotalBiaya { get; set; }
+            public decimal? TotalTerpakai { get; set; }
+            public decimal? SisaTotalBiaya { get; set; }
         }
 
         [HttpGet("GetPinModal")]
