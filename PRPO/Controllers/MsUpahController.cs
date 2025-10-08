@@ -8,6 +8,10 @@ using PRPO.Helpers;
 using Azure.Core;
 using PRPO.Middlewares;
 using Microsoft.AspNetCore.Authorization;
+using ClosedXML.Excel;
+using PRPO.Core.Entities.ViewModel;
+using System.Globalization;
+using System.IO;
 
 namespace PRPO.Controllers
 {
@@ -35,6 +39,288 @@ namespace PRPO.Controllers
         {
             var data = _context.MsUpahs.ToList();
             return PartialView("_DataPekerjaanGrid", data);
+        }
+
+        [HttpGet]
+        public IActionResult ImportPekerjaan()
+        {
+            return View(new UpahImportResultViewModel());
+        }
+
+        [HttpGet]
+        public IActionResult DownloadPekerjaanTemplate()
+        {
+            using var workbook = new XLWorkbook();
+            var worksheet = workbook.Worksheets.Add("Template");
+
+            worksheet.Cell(1, 1).Value = "Nama Pekerjaan";
+            worksheet.Cell(1, 2).Value = "Group";
+            worksheet.Cell(1, 3).Value = "Satuan";
+            worksheet.Cell(1, 4).Value = "Harga";
+
+            worksheet.Columns().AdjustToContents();
+
+            using var stream = new MemoryStream();
+            workbook.SaveAs(stream);
+            stream.Position = 0;
+
+            return File(
+                stream.ToArray(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                "Template Import Upah.xlsx");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ImportPekerjaan(IFormFile? file)
+        {
+            var viewModel = new UpahImportResultViewModel();
+
+            if (file == null || file.Length == 0)
+            {
+                viewModel.ErrorMessage = "File wajib diunggah.";
+                return View(viewModel);
+            }
+
+            try
+            {
+                using var stream = new MemoryStream();
+                await file.CopyToAsync(stream);
+                stream.Position = 0;
+
+                using var workbook = new XLWorkbook(stream);
+                var worksheet = workbook.Worksheet(1);
+                var usedRange = worksheet.RangeUsed();
+
+                if (usedRange == null)
+                {
+                    viewModel.ErrorMessage = "File tidak memiliki data.";
+                    return View(viewModel);
+                }
+
+                var rows = usedRange.RowsUsed().Skip(1).ToList();
+                if (!rows.Any())
+                {
+                    viewModel.ErrorMessage = "File tidak memiliki data.";
+                    return View(viewModel);
+                }
+
+                var groupLookups = await _context.LookupDetails
+                    .Where(x => x.Kode == "UPRDGR")
+                    .Select(x => new { x.KodeLookup, x.DisplayLookup })
+                    .ToListAsync();
+                var satuanLookups = await _context.LookupDetails
+                    .Where(x => x.Kode == "USTUAN")
+                    .Select(x => new { x.KodeLookup, x.DisplayLookup })
+                    .ToListAsync();
+
+                var groupMap = BuildLookupDictionary(groupLookups.Select(x => (x.KodeLookup, x.DisplayLookup)));
+                var satuanMap = BuildLookupDictionary(satuanLookups.Select(x => (x.KodeLookup, x.DisplayLookup)));
+
+                var existingKeys = await _context.MsUpahs
+                    .Select(x => new { x.NamaPekerjaan, x.GroupId, x.SatuanId })
+                    .ToListAsync();
+                var existingKeySet = new HashSet<string>(existingKeys.Select(x => StringSanitizer.NormalizeKey(
+                    x.NamaPekerjaan,
+                    x.GroupId,
+                    x.SatuanId
+                )));
+                var seenKeys = new HashSet<string>(existingKeySet);
+
+                var user = User.Identity?.Name ?? "System";
+
+                var lastCode = await _context.MsUpahs
+                    .OrderByDescending(x => x.WaktuDibuat)
+                    .Select(x => x.KodePekerjaan)
+                    .FirstOrDefaultAsync();
+
+                int nextNumber = 1;
+                if (!string.IsNullOrEmpty(lastCode) &&
+                    lastCode.StartsWith("U", StringComparison.OrdinalIgnoreCase) &&
+                    int.TryParse(lastCode.Substring(1), out var lastNumeric))
+                {
+                    nextNumber = lastNumeric + 1;
+                }
+
+                bool hasInsert = false;
+
+                foreach (var row in rows)
+                {
+                    var result = new UpahImportRowResult
+                    {
+                        RowNumber = row.RowNumber(),
+                        NamaPekerjaan = row.Cell(1).GetString().Trim(),
+                        Group = row.Cell(2).GetString().Trim(),
+                        Satuan = row.Cell(3).GetString().Trim(),
+                        Harga = TryParseDecimal(row.Cell(4).GetString(), out var hargaValue) ? hargaValue : null
+                    };
+
+                    if (IsRowEmpty(result))
+                    {
+                        continue;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(result.NamaPekerjaan))
+                    {
+                        result.Message = "Nama pekerjaan wajib diisi.";
+                        viewModel.Rows.Add(result);
+                        continue;
+                    }
+
+                    if (!result.Harga.HasValue)
+                    {
+                        result.Message = "Harga tidak valid.";
+                        viewModel.Rows.Add(result);
+                        continue;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(result.Group))
+                    {
+                        result.Message = "Group wajib diisi.";
+                        viewModel.Rows.Add(result);
+                        continue;
+                    }
+                    if (!TryResolveLookup(groupMap, result.Group, out var groupCode))
+                    {
+                        result.Message = $"Group '{result.Group}' tidak ditemukan.";
+                        viewModel.Rows.Add(result);
+                        continue;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(result.Satuan))
+                    {
+                        result.Message = "Satuan wajib diisi.";
+                        viewModel.Rows.Add(result);
+                        continue;
+                    }
+                    if (!TryResolveLookup(satuanMap, result.Satuan, out var satuanCode))
+                    {
+                        result.Message = $"Satuan '{result.Satuan}' tidak ditemukan.";
+                        viewModel.Rows.Add(result);
+                        continue;
+                    }
+
+                    var key = StringSanitizer.NormalizeKey(
+                        result.NamaPekerjaan,
+                        groupCode,
+                        satuanCode
+                    );
+
+                    if (seenKeys.Contains(key))
+                    {
+                        result.IsDuplicate = true;
+                        result.Message = existingKeySet.Contains(key)
+                            ? "Data sudah ada di sistem."
+                            : "Data duplikat pada file.";
+                        viewModel.Rows.Add(result);
+                        continue;
+                    }
+
+                    var kodePekerjaan = $"U{nextNumber:D5}";
+                    nextNumber++;
+
+                    var entity = new MsUpah
+                    {
+                        Id = Guid.NewGuid(),
+                        KodePekerjaan = kodePekerjaan,
+                        NamaPekerjaan = result.NamaPekerjaan,
+                        GroupId = groupCode,
+                        SatuanId = satuanCode,
+                        HargaSatuan = result.Harga.Value,
+                        DibuatOleh = user,
+                        WaktuDibuat = DateTime.Now,
+                        IsActive = true
+                    };
+
+                    int groupNumber = entity.GroupId.ExtractNumber();
+                    int pekerjaanNumber = entity.KodePekerjaan.ExtractNumber();
+                    entity.KodeCoa = $"{groupNumber}.{pekerjaanNumber}";
+
+                    _context.MsUpahs.Add(entity);
+
+                    seenKeys.Add(key);
+                    result.Inserted = true;
+                    result.Message = "Berhasil diimport.";
+                    viewModel.Rows.Add(result);
+                    hasInsert = true;
+                }
+
+                if (hasInsert)
+                {
+                    await _context.SaveChangesAsync();
+                    NotificationHelper.SetNotification(TempData, "success", "Import selesai", $"Berhasil mengimpor {viewModel.InsertedCount} data baru.");
+                }
+                else if (!viewModel.Rows.Any())
+                {
+                    viewModel.ErrorMessage = "Tidak ada baris valid yang diproses.";
+                }
+            }
+            catch (Exception ex)
+            {
+                var message = $"Gagal memproses file: {ex.Message}";
+                viewModel.ErrorMessage = message;
+                await _errorHandler.LogErrorManually(message, HttpContext, ex);
+            }
+
+            return View(viewModel);
+
+            static bool IsRowEmpty(UpahImportRowResult row)
+            {
+                return string.IsNullOrWhiteSpace(row.NamaPekerjaan) &&
+                       string.IsNullOrWhiteSpace(row.Group) &&
+                       string.IsNullOrWhiteSpace(row.Satuan) &&
+                       !row.Harga.HasValue;
+            }
+
+            static bool TryParseDecimal(string? text, out decimal value)
+            {
+                value = 0m;
+                if (string.IsNullOrWhiteSpace(text))
+                {
+                    return false;
+                }
+
+                var styles = NumberStyles.Number | NumberStyles.AllowCurrencySymbol;
+                if (decimal.TryParse(text, styles, CultureInfo.InvariantCulture, out value))
+                {
+                    return true;
+                }
+
+                return decimal.TryParse(text, styles, new CultureInfo("id-ID"), out value);
+            }
+
+            static bool TryResolveLookup(Dictionary<string, string> map, string value, out string code)
+            {
+                var key = StringSanitizer.NormalizeText(value);
+                if (string.IsNullOrEmpty(key))
+                {
+                    code = string.Empty;
+                    return false;
+                }
+
+                return map.TryGetValue(key, out code);
+            }
+
+            static Dictionary<string, string> BuildLookupDictionary(IEnumerable<(string Code, string Display)> source)
+            {
+                var dictionary = new Dictionary<string, string>();
+                foreach (var (code, display) in source)
+                {
+                    var codeKey = StringSanitizer.NormalizeText(code);
+                    if (!string.IsNullOrEmpty(codeKey) && !dictionary.ContainsKey(codeKey))
+                    {
+                        dictionary[codeKey] = code;
+                    }
+
+                    var displayKey = StringSanitizer.NormalizeText(display);
+                    if (!string.IsNullOrEmpty(displayKey) && !dictionary.ContainsKey(displayKey))
+                    {
+                        dictionary[displayKey] = code;
+                    }
+                }
+
+                return dictionary;
+            }
         }
 
         [HttpGet]
