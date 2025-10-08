@@ -62,6 +62,33 @@ namespace PRPO.Controllers
             return View(new InfraImportResultViewModel());
         }
 
+        [HttpGet]
+        public IActionResult DownloadTemplateBarang()
+        {
+            using var workbook = new XLWorkbook();
+            var worksheet = workbook.Worksheets.Add("Template");
+
+            worksheet.Cell(1, 1).Value = "Nama Barang";
+            worksheet.Cell(1, 2).Value = "Group";
+            worksheet.Cell(1, 3).Value = "Tipe";
+            worksheet.Cell(1, 4).Value = "Merk";
+            worksheet.Cell(1, 5).Value = "Satuan";
+            worksheet.Cell(1, 6).Value = "Harga";
+            worksheet.Cell(1, 7).Value = "Stock";
+            worksheet.Cell(1, 8).Value = "Stock Awal";
+
+            worksheet.Columns().AdjustToContents();
+
+            using var stream = new MemoryStream();
+            workbook.SaveAs(stream);
+            stream.Position = 0;
+
+            return File(
+                stream.ToArray(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                "TemplateMasterInfrastruktur.xlsx");
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ImportBarang(IFormFile? file)
