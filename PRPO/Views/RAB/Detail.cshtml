@@ -931,12 +931,12 @@
             headers: { "RequestVerificationToken": getCsrfToken() || "" },
             success: function (res) {
               if (res.success) {
-                showToast(res.message || "Berhasil mengubah status.", "success");
+                showToast("Berhasil mengubah status.", "success");
                 setTimeout(function () {
                   window.location.reload();
                 }, 1000);
               } else {
-                showToast(res.message || "Gagal mengubah status.", "error");
+                showToast("Gagal mengubah status.", "error");
               }
             },
             error: function (xhr) {
@@ -1053,7 +1053,7 @@
               data: $(form).serialize(),
               headers: { "RequestVerificationToken": getCsrfToken() || "" }
             }).done(function(res){
-              showToast((res && res.message) || 'Kategori ditambahkan', 'success');
+              showToast( 'Kategori ditambahkan', 'success');
               hideModal('addKategoriModal');
               // refresh opsi kategori
               $('#kategoriBA').data('loaded', false);
