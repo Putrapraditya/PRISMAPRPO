@@ -230,6 +230,27 @@
         </div>
     </div>
 
+    <div class="rounded-lg border bg-white p-3 mt-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-gray-800">History Update Detail</h2>
+            <button onclick="refreshHistoryTable()" class="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                <i data-lucide="refresh-cw" class="w-4 h-4 mr-2"></i>
+                Refresh
+            </button>
+        </div>
+        <table id="HistoryTable" class="table table-striped table-bordered w-full">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Action</th>
+                    <th>Tanggal RAB Sebelum Diupdate</th>
+                    <th>Oleh</th>
+                    <th>Tanggal Perubahan</th>
+                </tr>
+            </thead>
+        </table>
+    </div>
+
 </div>
 
 
@@ -765,9 +786,21 @@
             ajax: {
               url: "@Url.Action("GetRabDetailData", "Rancangan-Anggaran-Biaya", new { id = Model.Id })",
               type: "GET",
+              dataSrc: function(json) {
+                var rows = (json && json.data) ? json.data : [];
+                return rows.filter(function(r){
+                  var flag = (typeof r.updateDetail !== "undefined") ? r.updateDetail : r.UpdateDetail;
+                  return !!flag;
+                });
+              }
             },
             rowCallback: function(row, data) {
-              $(row).css("background-color", "#ecfdf5"); // subtle green
+              var isUpdate = (typeof data.updateDetail !== "undefined") ? data.updateDetail : data.UpdateDetail;
+              if (isUpdate) {
+                $(row).css("background-color", "#ecfdf5");
+              } else {
+                $(row).css("background-color", "");
+              }
             },
             columns: [
               {
@@ -1117,6 +1150,7 @@
         $(document).ready(function () {
           loadTab('detail');
           initDetailTable();
+          initHistoryTable();
 
           $('#button-navigate').on('click', 'li a', function (e) {
             e.preventDefault();

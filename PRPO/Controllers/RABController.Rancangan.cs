@@ -1384,7 +1384,7 @@ WHERE u.RoleID = @roleId";
                 return BadRequest(new { success = false, message = "Status RAB harus Approve." });
             }
 
-            var pendingUpdateDetails = await _context.RabDetails
+            List<RabDetail> pendingUpdateDetails = await _context.RabDetails
                 .Where(r => r.Rabhdrid == id && r.UpdateDetail && r.Status)
                 .ToListAsync();
 
@@ -1393,109 +1393,129 @@ WHERE u.RoleID = @roleId";
                 return BadRequest(new { success = false, message = "Tidak ada data update detail yang perlu disubmit." });
             }
 
-            var existingDetails = await _context.RabDetails
-                .Include(r => r.UraianPekerjaan)
-                .Include(r => r.UraianMaterial)
-                .Where(r => r.Rabhdrid == id && !r.UpdateDetail && r.Status)
-                .ToListAsync();
+            List<RabDetail> existingDetails = new List<RabDetail>();
 
             var nik = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "System";
             var now = DateTime.Now;
 
+            var executionStrategy = _context.Database.CreateExecutionStrategy();
+
             try
             {
-                await using var transaction = await _context.Database.BeginTransactionAsync();
-
-                var opsIds = existingDetails
-                    .Where(r => string.Equals(r.tipe_material, "ops", StringComparison.OrdinalIgnoreCase) && r.Uraian_material.HasValue)
-                    .Select(r => r.Uraian_material!.Value)
-                    .Distinct()
-                    .ToList();
-
-                var bahanIds = existingDetails
-                    .Where(r => string.Equals(r.tipe_material, "bahan", StringComparison.OrdinalIgnoreCase) && r.Uraian_material.HasValue)
-                    .Select(r => r.Uraian_material!.Value)
-                    .Distinct()
-                    .ToList();
-
-                var opsNames = opsIds.Count == 0
-                    ? new Dictionary<Guid, string>()
-                    : await _context.MsSewas
-                        .Where(s => opsIds.Contains(s.Id))
-                        .ToDictionaryAsync(s => s.Id, s => s.namaItem ?? string.Empty);
-
-                var bahanNames = bahanIds.Count == 0
-                    ? new Dictionary<Guid, string>()
-                    : await _context.MSInfrastrukturs
-                        .Where(m => bahanIds.Contains(m.Id))
-                        .ToDictionaryAsync(m => m.Id, m => m.NamaBarang ?? string.Empty);
-
-                var history = new RabDetailHistory
+                await executionStrategy.ExecuteAsync(async () =>
                 {
-                    Id = Guid.NewGuid(),
-                    RabId = id,
-                    Action = "Submit Update Detail",
-                    TanggalSebelum = rabHdr.DieditTanggal ?? rabHdr.DibuatTanggal,
-                    TanggalPerubahan = now,
-                    DibuatOleh = nik,
-                    DibuatTanggal = now
-                };
+                    await using var transaction = await _context.Database.BeginTransactionAsync();
 
-                var historyItems = new List<RabDetailHistoryItem>();
-                var sequence = 1;
-                foreach (var item in existingDetails)
-                {
-                    var total = item.VolumeActual * item.Harga_Satuan_Actual;
-                    var materialName = item.tipe_material?.ToLower() switch
+                    pendingUpdateDetails = await _context.RabDetails
+                        .Where(r => r.Rabhdrid == id && r.UpdateDetail && r.Status)
+                        .ToListAsync();
+
+                    if (!pendingUpdateDetails.Any())
                     {
-                        "ops" when item.Uraian_material.HasValue && opsNames.TryGetValue(item.Uraian_material.Value, out var ops) => ops,
-                        "bahan" when item.Uraian_material.HasValue && bahanNames.TryGetValue(item.Uraian_material.Value, out var bahan) => bahan,
-                        _ => item.UraianMaterial?.NamaBarang ?? string.Empty
-                    };
+                        throw new InvalidOperationException("PENDING_NOT_FOUND");
+                    }
 
-                    historyItems.Add(new RabDetailHistoryItem
+                    existingDetails = await _context.RabDetails
+                        .Include(r => r.UraianPekerjaan)
+                        .Include(r => r.UraianMaterial)
+                        .Where(r => r.Rabhdrid == id && !r.UpdateDetail && r.Status)
+                        .ToListAsync();
+
+                    var opsIds = existingDetails
+                        .Where(r => string.Equals(r.tipe_material, "ops", StringComparison.OrdinalIgnoreCase) && r.Uraian_material.HasValue)
+                        .Select(r => r.Uraian_material!.Value)
+                        .Distinct()
+                        .ToList();
+
+                    var bahanIds = existingDetails
+                        .Where(r => string.Equals(r.tipe_material, "bahan", StringComparison.OrdinalIgnoreCase) && r.Uraian_material.HasValue)
+                        .Select(r => r.Uraian_material!.Value)
+                        .Distinct()
+                        .ToList();
+
+                    var opsNames = opsIds.Count == 0
+                        ? new Dictionary<Guid, string>()
+                        : await _context.MsSewas
+                            .Where(s => opsIds.Contains(s.Id))
+                            .ToDictionaryAsync(s => s.Id, s => s.namaItem ?? string.Empty);
+
+                    var bahanNames = bahanIds.Count == 0
+                        ? new Dictionary<Guid, string>()
+                        : await _context.MSInfrastrukturs
+                            .Where(m => bahanIds.Contains(m.Id))
+                            .ToDictionaryAsync(m => m.Id, m => m.NamaBarang ?? string.Empty);
+
+                    var history = new RabDetailHistory
                     {
                         Id = Guid.NewGuid(),
-                        HistoryId = history.Id,
-                        Sequence = sequence++,
-                        Jenis = item.Jenis,
-                        Pekerjaan = item.UraianPekerjaan?.NamaPekerjaan,
-                        Material = materialName,
-                        Satuan = item.Satuan,
-                        VolumeActual = item.VolumeActual,
-                        HargaSatuanActual = item.Harga_Satuan_Actual,
-                        Total = total
-                    });
+                        RabId = id,
+                        Action = "Submit Update Detail",
+                        TanggalSebelum = rabHdr.DieditTanggal ?? rabHdr.DibuatTanggal,
+                        TanggalPerubahan = now,
+                        DibuatOleh = nik,
+                        DibuatTanggal = now
+                    };
 
-                    item.Status = false;
-                    item.DubahOleh = nik;
-                    item.WaktuDiubah = now;
-                }
+                    var historyItems = new List<RabDetailHistoryItem>();
+                    var sequence = 1;
+                    foreach (var item in existingDetails)
+                    {
+                        var total = item.VolumeActual * item.Harga_Satuan_Actual;
+                        var materialName = item.tipe_material?.ToLower() switch
+                        {
+                            "ops" when item.Uraian_material.HasValue && opsNames.TryGetValue(item.Uraian_material.Value, out var ops) => ops,
+                            "bahan" when item.Uraian_material.HasValue && bahanNames.TryGetValue(item.Uraian_material.Value, out var bahan) => bahan,
+                            _ => item.UraianMaterial?.NamaBarang ?? string.Empty
+                        };
 
-                if (historyItems.Count > 0)
-                {
-                    history.Items = historyItems;
-                    _context.RabDetailHistories.Add(history);
-                    _context.RabDetailHistoryItems.AddRange(historyItems);
-                }
+                        historyItems.Add(new RabDetailHistoryItem
+                        {
+                            Id = Guid.NewGuid(),
+                            HistoryId = history.Id,
+                            Sequence = sequence++,
+                            Jenis = item.Jenis,
+                            Pekerjaan = item.UraianPekerjaan?.NamaPekerjaan,
+                            Material = materialName,
+                            Satuan = item.Satuan,
+                            VolumeActual = item.VolumeActual,
+                            HargaSatuanActual = item.Harga_Satuan_Actual,
+                            Total = total
+                        });
 
-                foreach (var updateItem in pendingUpdateDetails)
-                {
-                    updateItem.UpdateDetail = false;
-                    updateItem.DubahOleh = nik;
-                    updateItem.WaktuDiubah = now;
-                }
+                        item.Status = false;
+                        item.DubahOleh = nik;
+                        item.WaktuDiubah = now;
+                    }
 
-                rabHdr.Status = "NEW";
-                rabHdr.Approval = null;
-                rabHdr.ApprovalDirector = null;
-                rabHdr.DieditOleh = nik;
-                rabHdr.DieditTanggal = now;
+                    if (historyItems.Count > 0)
+                    {
+                        history.Items = historyItems;
+                        _context.RabDetailHistories.Add(history);
+                        _context.RabDetailHistoryItems.AddRange(historyItems);
+                    }
 
-                await _context.SaveChangesAsync();
-                await transaction.CommitAsync();
+                    foreach (var updateItem in pendingUpdateDetails)
+                    {
+                        updateItem.UpdateDetail = false;
+                        updateItem.DubahOleh = nik;
+                        updateItem.WaktuDiubah = now;
+                    }
+
+                    rabHdr.Status = "NEW";
+                    rabHdr.Approval = null;
+                    rabHdr.ApprovalDirector = null;
+                    rabHdr.DieditOleh = nik;
+                    rabHdr.DieditTanggal = now;
+
+                    await _context.SaveChangesAsync();
+                    await transaction.CommitAsync();
+                });
 
                 return Ok(new { success = true, message = "Status RAB berhasil diubah menjadi NEW." });
+            }
+            catch (InvalidOperationException ex) when (ex.Message == "PENDING_NOT_FOUND")
+            {
+                return BadRequest(new { success = false, message = "Tidak ada data update detail yang perlu disubmit." });
             }
             catch (Exception ex)
             {
