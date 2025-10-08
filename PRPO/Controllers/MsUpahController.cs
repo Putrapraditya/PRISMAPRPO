@@ -47,29 +47,6 @@ namespace PRPO.Controllers
             return View(new UpahImportResultViewModel());
         }
 
-        [HttpGet]
-        public IActionResult DownloadPekerjaanTemplate()
-        {
-            using var workbook = new XLWorkbook();
-            var worksheet = workbook.Worksheets.Add("Template");
-
-            worksheet.Cell(1, 1).Value = "Nama Pekerjaan";
-            worksheet.Cell(1, 2).Value = "Group";
-            worksheet.Cell(1, 3).Value = "Satuan";
-            worksheet.Cell(1, 4).Value = "Harga";
-
-            worksheet.Columns().AdjustToContents();
-
-            using var stream = new MemoryStream();
-            workbook.SaveAs(stream);
-            stream.Position = 0;
-
-            return File(
-                stream.ToArray(),
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                "Template Import Upah.xlsx");
-        }
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ImportPekerjaan(IFormFile? file)
