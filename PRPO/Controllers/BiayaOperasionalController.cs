@@ -1260,6 +1260,7 @@ namespace PRPO.Controllers
                                     select new
                                     {
                                         RdId = rd.Id,           // Ini adalah Id dari RabDetails
+                                        Jenis = rd.Jenis,
                                         Rabhdrid = rd.Rabhdrid,
                                         Uraian_material = rd.Uraian_material,
                                         VolumeActual = rd.VolumeActual,
@@ -1303,14 +1304,17 @@ namespace PRPO.Controllers
                 var uraianMaterial = x.RdId;
                 var volumeActual = x.VolumeActual;
                 var totalBiayaRab = x.Total_Biaya;
+                var isJenisUmum = string.Equals(x.Jenis?.Trim(), "UMUM", StringComparison.OrdinalIgnoreCase);
 
                 // Hitung total kuantitas dari BOPDtls untuk uraian material ini
-                var totalKuantitasBop = allBopDtls
+                var bopDtlsByMaterial = allBopDtls
                     .Where(b => b.Uraian_Material == uraianMaterial)
+                    .ToList();
+
+                var totalKuantitasBop = bopDtlsByMaterial
                     .Sum(b => b.Kuantitas ?? 0);
 
-                var totalBiayaBop = allBopDtls
-                    .Where(b => b.Uraian_Material == uraianMaterial)
+                var totalBiayaBop = bopDtlsByMaterial
                     .Sum(b => b.Total ?? 0);
 
                 var sisaTotalBiaya = totalBiayaRab - totalBiayaBop;
@@ -1318,8 +1322,10 @@ namespace PRPO.Controllers
                 // Hitung sisa kuantitas
                 var sisaKuantitas = volumeActual - totalKuantitasBop;
 
+                var hasBopEntries = bopDtlsByMaterial.Any();
+
                 // Jika masih ada sisa atau belum ada BOPDtls, tampilkan dengan kuantitas sisa
-                if (sisaKuantitas > 0 || !allBopDtls.Any(b => b.Uraian_Material == uraianMaterial))
+                if (sisaKuantitas > 0 || !hasBopEntries || (isJenisUmum && sisaTotalBiaya > 0))
                 {
                     var resultItem = new RabDetailResult
                     {
@@ -1333,20 +1339,22 @@ namespace PRPO.Controllers
                         satuanDisplay = x.SatuanId != null && satuanLookupDict.ContainsKey(x.SatuanId) ?
                                        satuanLookupDict[x.SatuanId] : null,
                         HargaSatuan = x.HargaSatuan,
-                        Kuantitas = sisaKuantitas > 0 ? sisaKuantitas : volumeActual,
+                        Kuantitas = sisaKuantitas > 0
+                            ? sisaKuantitas
+                            : (isJenisUmum ? 0 : volumeActual),
                         TotalBiaya = totalBiayaRab,
                         TotalTerpakai = totalBiayaBop,
                         SisaTotalBiaya = sisaTotalBiaya > 0 ? sisaTotalBiaya : 0
                     };
 
-                    resultData.Add((resultItem, sisaKuantitas > 0 ? sisaKuantitas : volumeActual));
+                    resultData.Add((resultItem, sisaKuantitas > 0 ? sisaKuantitas : (isJenisUmum ? 0 : volumeActual)));
                 }
                 // Jika tidak ada sisa dan tidak memenuhi kondisi exclude, tampilkan dengan kuantitas 0
-                else if (sisaKuantitas == 0)
+                else if (sisaKuantitas == 0 && (!isJenisUmum || sisaTotalBiaya <= 0))
                 {
                     // Cek apakah memenuhi kondisi exclude
-                    var hasMatchingItemTotal = allBopDtls
-                        .Where(b => b.Item != null && b.Uraian_Material == uraianMaterial)
+                    var hasMatchingItemTotal = bopDtlsByMaterial
+                        .Where(b => b.Item != null)
                         .Any(b => {
                             var totalForItem = allBopDtls
                                 .Where(bb => bb.Item == b.Item)
@@ -1354,9 +1362,8 @@ namespace PRPO.Controllers
                             return (b.Total ?? 0) == totalForItem;
                         });
 
-                    var hasMatchingVolume = allBopDtls
+                    var hasMatchingVolume = bopDtlsByMaterial
                         .Any(b => b.Item == null &&
-                                 b.Uraian_Material == uraianMaterial &&
                                  (b.Kuantitas ?? 0) == volumeActual);
 
                     // Jika tidak memenuhi kondisi exclude, tampilkan dengan kuantitas 0
