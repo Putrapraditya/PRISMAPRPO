@@ -251,7 +251,15 @@
             scrollY: false,
             ajax: {
                 url: "@Url.Action("GetRabDetailData", "Rancangan-Anggaran-Biaya", new { id = Model.Id })",
-                type: 'GET'
+                type: 'GET',
+              dataSrc: function(json) {
+                var rows = (json && json.data) ? json.data : [];
+                // hanya yang bukan UpdateDetail
+                return rows.filter(function(r){
+                  var f = (typeof r.updateDetail !== "undefined") ? r.updateDetail : r.UpdateDetail;
+                  return !f;
+                });
+              }
             },
             columns: [
                 {

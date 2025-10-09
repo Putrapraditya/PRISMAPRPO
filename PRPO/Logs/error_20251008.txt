@@ -2,3 +2,23 @@ Time: 2025-10-08 11:14:30
 Path: /Rancangan-Anggaran-Biaya/CreateRAB
 Manual Log: Notification set: Berhasil - Data update-detail berhasil disimpan.
 --------------------------------------------------
+Time: 2025-10-08 15:11:49
+Path: /MsUpah/ImportPekerjaan
+Manual Log: Notification set: Import selesai - Berhasil mengimpor 1 data baru.
+--------------------------------------------------
+Time: 2025-10-08 15:13:28
+Path: /MsSewa/ImportItem
+Manual Log: Notification set: Import selesai - Berhasil mengimpor 1 data baru.
+--------------------------------------------------
+Time: 2025-10-08 15:31:13
+Path: /MSInfrastruktur/ImportBarang
+Manual Log: Notification set: Import selesai - Berhasil mengimpor 1 data baru.
+--------------------------------------------------
+Time: 2025-10-08 15:47:53
+Path: /MSInfrastruktur/ImportBarang
+Manual Log: Notification set: Import selesai - Berhasil mengimpor 1 data baru.
+--------------------------------------------------
+Time: 2025-10-08 15:50:09
+Path: /MSInfrastruktur/ImportBarang
+Manual Log: Notification set: Import selesai - Berhasil mengimpor 1 data baru.
+--------------------------------------------------

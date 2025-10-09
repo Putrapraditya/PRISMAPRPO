@@ -506,6 +506,7 @@ namespace PRPO.Controllers
                 where rd.Rabhdrid == id
                       && rd.Uraian_material != null
                       && rd.Jenis == "PO"
+                      && rd.Status == true
 
                 // ⬇️ totalPO hanya dihitung kalau status APPR/CMPL dan NoRAB sama
                 let totalPO = _context.TrPODtls

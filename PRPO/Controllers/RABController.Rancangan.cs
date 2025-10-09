@@ -2420,6 +2420,12 @@ WHERE u.RoleID = @roleId";
                                 rab.Status = "APPR";
                                 await _context.SaveChangesAsync();
 
+                                await _context.RabDetails
+    .Where(d => d.Rabhdrid == rab.Id && d.UpdateDetail == true)
+    .ExecuteUpdateAsync(setters => setters
+        .SetProperty(d => d.UpdateDetail, d => false) // atau 0 jika tipe BIT -> bool false juga oke
+    );
+
                                 var conn = (SqlConnection)_context.Database.GetDbConnection();
                                 if (conn.State != ConnectionState.Open)
                                     await conn.OpenAsync();

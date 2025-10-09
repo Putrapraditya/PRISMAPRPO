@@ -766,13 +766,6 @@
             ajax: {
               url: "@Url.Action("GetRabDetailData", "Rancangan-Anggaran-Biaya", new { id = Model.Id })",
               type: "GET",
-              dataSrc: function(json) {
-                var rows = (json && json.data) ? json.data : [];
-                return rows.filter(function(r){
-                  var flag = (typeof r.updateDetail !== "undefined") ? r.updateDetail : r.UpdateDetail;
-                  return !!flag;
-                });
-              }
             },
             rowCallback: function(row, data) {
               var isUpdate = (typeof data.updateDetail !== "undefined") ? data.updateDetail : data.UpdateDetail;

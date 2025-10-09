@@ -1256,7 +1256,7 @@ namespace PRPO.Controllers
             // 1. Fetch semua data RabDetails dan MsSewas yang dibutuhkan
             var allRabData = await (from rd in _context.RabDetails
                                     join ms in _context.MsSewas on rd.Uraian_material equals ms.Id
-                                    where rd.Rabhdrid == id
+                                    where rd.Rabhdrid == id && rd.Status == true
                                     select new
                                     {
                                         RdId = rd.Id,           // Ini adalah Id dari RabDetails
