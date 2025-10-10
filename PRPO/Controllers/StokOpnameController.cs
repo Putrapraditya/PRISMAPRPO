@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PRPO.Infrastructure.Data;
 using PRPO.Helpers;
@@ -304,24 +304,24 @@ namespace PRPO.Controllers
                     return Json(new { success = false, message = "Data item kosong." });
 
                 // ==== VALIDASI HEADER BA & PER-ROW ====
-                var adaSelisih = items.Any(i => (int)i.Selisih != 0);
+                var adaSelisihSo = items.Any(i => i.So && i.Selisih != 0);
 
                 // Ambil BA file dari form (opsional jika tidak ada selisih)
                 var baFile = Request.Form.Files["baFile"];
 
-                if (adaSelisih && (baFile == null || baFile.Length == 0))
+                if (adaSelisihSo && (baFile == null || baFile.Length == 0))
                 {
-                    return Json(new { success = false, message = "Upload BA wajib jika terdapat selisih pada salah satu item." });
+                    return Json(new { success = false, message = "Upload BA wajib karena ada item SO yang berselisih." });
                 }
 
-                // Periksa per-row: jika selisih ≠ 0 maka keterangan & bukti fisik wajib
+                // Periksa per-row: jika selisih ? 0 maka keterangan & bukti fisik wajib
                 // (Di sini hanya validasi keterangan; validasi file per-row dilakukan saat iterasi penyimpanan di bawah)
                 var rowDenganSelisihTanpaKet = items
-                    .Where(i => (int)i.Selisih != 0)
+                    .Where(i => i.So && i.Selisih != 0)
                     .Any(i => string.IsNullOrWhiteSpace(i.Keterangan));
                 if (rowDenganSelisihTanpaKet)
                 {
-                    return Json(new { success = false, message = "Keterangan selisih wajib diisi pada baris yang memiliki selisih." });
+                    return Json(new { success = false, message = "Keterangan selisih wajib diisi pada baris SO yang memiliki selisih." });
                 }
 
                 var strategy = _context.Database.CreateExecutionStrategy();
@@ -377,24 +377,24 @@ namespace PRPO.Controllers
                         string? buktiPath = null;
 
                         var sel = (int)it.Selisih;
+                        var requiresEvidence = sel != 0 && it.So;
 
-                        if (sel != 0)
+                        if (requiresEvidence)
                         {
-                            // Bukti fisik WAJIB
+                            // Bukti fisik WAJIB untuk baris SO dengan selisih
                             if (buktiFile == null || buktiFile.Length == 0)
-                                throw new InvalidOperationException($"Bukti fisik wajib untuk material {it.Kode} yang memiliki selisih.");
+                                throw new InvalidOperationException($"Bukti fisik wajib untuk material {it.Kode} yang memiliki selisih dan SO = Ya.");
 
                             // Keterangan sudah divalidasi di atas, biarkan guard kedua tetap ada
                             if (string.IsNullOrWhiteSpace(it.Keterangan))
-                                throw new InvalidOperationException($"Keterangan selisih wajib untuk material {it.Kode} yang memiliki selisih.");
+                                throw new InvalidOperationException($"Keterangan selisih wajib untuk material {it.Kode} yang memiliki selisih dan SO = Ya.");
 
                             buktiPath = await SaveFileAsync(buktiFile, "DTL");
                         }
-                        else
+                        else if (buktiFile != null && buktiFile.Length > 0)
                         {
-                            // Tidak ada selisih → bukti opsional
-                            if (buktiFile != null && buktiFile.Length > 0)
-                                buktiPath = await SaveFileAsync(buktiFile, "DTL");
+                            // Bukti opsional untuk baris tanpa kewajiban
+                            buktiPath = await SaveFileAsync(buktiFile, "DTL");
                         }
 
                         var materialId = materialMap[it.Kode];
@@ -411,6 +411,7 @@ namespace PRPO.Controllers
                             Keterangan = it.Keterangan, // boleh kosong kalau selisih = 0
                             BuktiFisik = buktiPath
                         });
+                    }
                     }
 
                     _context.TrStockOpnameDtls.AddRange(dtlList);
@@ -429,17 +430,14 @@ namespace PRPO.Controllers
             catch (Exception ex)
             {
                 Console.Error.WriteLine(ex);
-                return Json(new { success = false, message = "Error saat menyimpan data." });
-            }
-        }
-
+                return Json(new { success = false, message = "Error saat menyimpan data." });\r\n                    }\r\n
 
         /// <summary>
         /// Simpan file ke storage dan balikan relative path (contoh implementasi).
         /// </summary>
         private async Task<string> SaveFileAsync(IFormFile file, string folder)
         {
-            // IMPLEMENTASI CONTOH – sesuaikan dengan helper Anda
+            // IMPLEMENTASI CONTOH � sesuaikan dengan helper Anda
             var basePath = Path.Combine("wwwroot", "uploads", "stockopname", folder);
             Directory.CreateDirectory(basePath);
 
@@ -491,7 +489,7 @@ namespace PRPO.Controllers
             var tahun = bulanLalu.Year;
             var bulan = bulanLalu.Month;
 
-            // Step 1: query ke DB — ambil master infra + stok sistem + detail (subquery)
+            // Step 1: query ke DB � ambil master infra + stok sistem + detail (subquery)
             var raw = await
                 (from infra in _context.MSInfrastrukturs.AsNoTracking()
                  where (infra.IsActive ?? false) && infra.Jenis == "STK"
@@ -591,32 +589,75 @@ namespace PRPO.Controllers
                 var hdr = await _context.TrStockOpnameHdrs.FirstOrDefaultAsync(h => h.Id == id);
                 if (hdr == null) return Json(new { success = false, message = "Header tidak ditemukan." });
 
-                // 1) Ganti BA (opsional)
-                if (Request.Form.Files["baFile"] is IFormFile baFile && baFile.Length > 0)
-                {
-                    var baPath = await SaveFileAsync(baFile, "uploads/so_ba"); // implement sendiri
-                    hdr.SOBA = "/" + baPath.Replace("\\", "/");
-                }
+                var baFile = Request.Form.Files["baFile"];
 
-                // 2) Parse items
                 var itemsJson = Request.Form["items"].ToString();
                 var items = System.Text.Json.JsonSerializer.Deserialize<List<SaveEditRequestItem>>(itemsJson)
                             ?? new List<SaveEditRequestItem>();
 
-                // 3) Ambil master material (kode -> id)
                 var mapKodeToId = await _context.MSInfrastrukturs
                     .Select(x => new { x.Id, x.KodeBarang })
                     .ToDictionaryAsync(x => x.KodeBarang, x => x.Id);
 
-                // 4) Update/insert detail per item
+                var existingDetails = await _context.TrStockOpnameDtls
+                    .Where(d => d.SohdrId == id)
+                    .ToDictionaryAsync(d => d.MaterialId);
+
+                var adaSelisihSo = false;
+                var missingProofCount = 0;
+                var missingKetCount = 0;
+
                 foreach (var it in items)
                 {
-                    if (!mapKodeToId.TryGetValue(it.kode, out var materialId)) continue;
+                    if (!mapKodeToId.TryGetValue(it.kode, out var materialId))
+                        continue;
 
-                    var dtl = await _context.TrStockOpnameDtls
-                        .FirstOrDefaultAsync(d => d.SohdrId == id && d.MaterialId == materialId);
+                    if (it.so && it.selisih != 0)
+                    {
+                        adaSelisihSo = true;
 
-                    if (dtl == null)
+                        if (string.IsNullOrWhiteSpace(it.keterangan))
+                        {
+                            missingKetCount++;
+                        }
+
+                        var fileKey = $"files_{it.kode}";
+                        var buktiFile = Request.Form.Files[fileKey];
+                        var hasNewFile = buktiFile != null && buktiFile.Length > 0;
+                        var existingBukti = existingDetails.TryGetValue(materialId, out var existingDtl)
+                            ? existingDtl.BuktiFisik
+                            : null;
+
+                        if (!hasNewFile && string.IsNullOrWhiteSpace(existingBukti))
+                        {
+                            missingProofCount++;
+                        }
+                    }
+                }
+
+                if (missingProofCount > 0 || missingKetCount > 0)
+                {
+                    var message = $"Lengkapi bukti & keterangan pada baris yang berselisih. (Bukti kurang: {missingProofCount}, Keterangan kurang: {missingKetCount})";
+                    return Json(new { success = false, message });
+                }
+
+                if (adaSelisihSo && (baFile == null || baFile.Length == 0) && string.IsNullOrWhiteSpace(hdr.SOBA))
+                {
+                    return Json(new { success = false, message = "Upload BA wajib karena ada item SO yang berselisih." });
+                }
+
+                if (baFile != null && baFile.Length > 0)
+                {
+                    var baPath = await SaveFileAsync(baFile, "uploads/so_ba");
+                    hdr.SOBA = "/" + baPath.Replace("\\", "/");
+                }
+
+                foreach (var it in items)
+                {
+                    if (!mapKodeToId.TryGetValue(it.kode, out var materialId))
+                        continue;
+
+                    if (!existingDetails.TryGetValue(materialId, out var dtl))
                     {
                         dtl = new TrStockOpnameDtl
                         {
@@ -625,6 +666,7 @@ namespace PRPO.Controllers
                             MaterialId = materialId
                         };
                         _context.TrStockOpnameDtls.Add(dtl);
+                        existingDetails[materialId] = dtl;
                     }
 
                     dtl.StockSystem = it.stockSistem;
@@ -633,7 +675,6 @@ namespace PRPO.Controllers
                     dtl.So = it.so;
                     dtl.Keterangan = it.keterangan;
 
-                    // jika ada file baru untuk material ini → ganti bukti fisik
                     var fileKey = $"files_{it.kode}";
                     if (Request.Form.Files[fileKey] is IFormFile buktiFile && buktiFile.Length > 0)
                     {
@@ -680,10 +721,7 @@ namespace PRPO.Controllers
                 public int Selisih { get; set; }
                 public bool So { get; set; }
                 public string? Keterangan { get; set; }
-                public string? BuktiFisik { get; set; } // path file bukti fisik
-            }
-        }
-
+                public string? BuktiFisik { get; set; } // path file bukti fisik\r\n                    }\r\n
         [HttpGet("Detail/{id:guid}")]
         public async Task<IActionResult> Detail(Guid id)
         {
@@ -990,7 +1028,7 @@ namespace PRPO.Controllers
                 return Json(new { success = false, message = "User tidak dikenali." });
 
 
-            // 0) Validasi PIN → WAJIB early return bila salah
+            // 0) Validasi PIN ? WAJIB early return bila salah
             if (!await _employeeService.ValidatePinAsync(userId, req.PIN ?? ""))
             {
                 NotificationHelper.SetNotification(TempData, "error", "Error", "PIN salah");
@@ -1004,7 +1042,7 @@ namespace PRPO.Controllers
                 return Json(new { success = true, redirectUrl = Url.Action("Approval") });
             }
 
-            // 2) Jika butuh keterangan & belum diisi → kembalikan PARTIAL modal
+            // 2) Jika butuh keterangan & belum diisi ? kembalikan PARTIAL modal
             var needReason = req.NewStatus == "NEW" || req.NewStatus == "DECL";
             if (needReason && string.IsNullOrWhiteSpace(req.Keterangan))
             {
@@ -1056,7 +1094,7 @@ namespace PRPO.Controllers
 
                 await _context.SaveChangesAsync();
 
-                // 5) Jika APPR → hitung selisih per MsInfraId & EXEC SP ACT='SO'
+                // 5) Jika APPR ? hitung selisih per MsInfraId & EXEC SP ACT='SO'
                 if (req.NewStatus == "APPR")
                 {
                     // Ambil detail & agregasi:
@@ -1109,10 +1147,7 @@ namespace PRPO.Controllers
                         {
                             var msg = string.Join(" | ", deficits.Select(d => $"Item {d.MsInfraId}: butuh {d.Need}, saldo {d.Have}"));
                             NotificationHelper.SetNotification(TempData, "error", "Saldo tidak cukup untuk SO-", msg);
-                            return RedirectToAction("Approval", "PurchaseOrder");
-                        }
-                    }
-                    */
+                            return RedirectToAction("Approval", "PurchaseOrder");\r\n                    }\r\n                    */
 
                     // Eksekusi SP per MsInfraId
                     foreach (var item in aggregates)
@@ -1131,10 +1166,7 @@ namespace PRPO.Controllers
                         await _context.Database.ExecuteSqlRawAsync(
                             "EXEC dbo.sp_MSInfraSaldo_Insert @MsInfraId, @Act, @QtySigned, @NoDokumen, @UserPenerima, @UserPemakai, @WaktuPerubahan",
                             parms
-                        );
-                    }
-                }
-
+                        );\r\n                    }\r\n
                 NotificationHelper.SetNotification(TempData, "success", "Berhasil!", "Status berhasil diubah.");
                 return Json(new { success = true, redirectUrl = Url.Action("Approval") });
             }
@@ -1147,12 +1179,15 @@ namespace PRPO.Controllers
             catch (Exception ex)
             {
                 NotificationHelper.SetNotification(TempData, "error", "Gagal", ex.Message);
-                return Json(new { success = true, redirectUrl = Url.Action("Approval") });
-            }
-        }
-        #endregion
+                return Json(new { success = true, redirectUrl = Url.Action("Approval") });\r\n                    }\r\n        #endregion\r\n                    }\r\n
 
 
-    }
 
-}
+
+
+
+
+
+
+
+

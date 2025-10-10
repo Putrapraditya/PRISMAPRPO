@@ -224,6 +224,36 @@
                 `
               },
             ],
+            columnControl: [
+            {
+                target: 0,
+                content: ['orderStatus']
+            },
+            {
+                target: 1,
+                content: ['searchText']
+            }
+        ],
+                 columnDefs: [
+                    {
+
+
+                        targets: [0, 9],
+                        columnControl:
+                        [
+                        {
+                            target: 0,
+                            content: false
+                        },
+                        {
+                            target: 1,
+                            content: false
+                        }
+                        ]
+
+
+                    }
+                ],
             createdRow: function (row, data) {
               row.dataset.kode = data.kode || '';
             },
@@ -265,7 +295,7 @@
 
             dt.one('draw', function () {
               const items = [];
-              let adaSelisih = false;
+              let adaSelisihSo = false;
               let missingProofCount = 0;
               let missingKetCount   = 0;
 
@@ -285,14 +315,15 @@
                 const actual  = Number(inputActual?.value || 0);
                 const selisih = actual - stokSistem;
                 const ket     = (inputKet?.value || '').trim();
-                const so       = inputSo ? inputSo.value === 'true' : false;
+                const so      = inputSo ? inputSo.value === 'true' : false;
+                const requiresValidation = so && Number.isFinite(selisih) && selisih !== 0;
 
                 // reset indikator
                 inputFile?.classList.remove('file-missing');
                 inputKet?.classList.remove('ring', 'ring-rose-400');
 
-                if (Number.isFinite(selisih) && selisih !== 0) {
-                  adaSelisih = true;
+                if (requiresValidation) {
+                  adaSelisihSo = true;
 
                   // file wajib
                   const hasFile = !!(inputFile && inputFile.files && inputFile.files.length > 0);
@@ -323,9 +354,9 @@
                 }
               });
 
-              // BA wajib jika ada minimal 1 selisih
-              if (adaSelisih && !(baInput && baInput.files && baInput.files.length > 0)) {
-                showToastSafe('Upload BA wajib karena ada item yang berselisih.', 'error');
+              // BA wajib jika ada minimal 1 selisih dengan SO = Ya
+              if (adaSelisihSo && !(baInput && baInput.files && baInput.files.length > 0)) {
+                showToastSafe('Upload BA wajib karena ada item SO yang berselisih.', 'error');
                 return restorePaging();
               }
 

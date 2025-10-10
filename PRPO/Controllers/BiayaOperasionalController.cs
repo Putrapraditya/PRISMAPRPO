@@ -1295,6 +1295,7 @@ namespace PRPO.Controllers
             var satuanLookupDict = lookupDetails
                 .Where(l => l.Kode == "SSTUAN")
                 .ToDictionary(l => l.KodeLookup ?? "", l => l.DisplayLookup);
+            var jenisUmumId = Guid.Parse("D82AD313-8F1D-49AB-AB28-64FF27AEB1B2");
 
             // 5. Proses data dengan logika sisa kuantitas
             var resultData = new List<(RabDetailResult result, int finalKuantitas)>();
@@ -1304,7 +1305,8 @@ namespace PRPO.Controllers
                 var uraianMaterial = x.RdId;
                 var volumeActual = x.VolumeActual;
                 var totalBiayaRab = x.Total_Biaya;
-                var isJenisUmum = string.Equals(x.Jenis?.Trim(), "UMUM", StringComparison.OrdinalIgnoreCase);
+                var isJenisUmum = x.Uraian_material.HasValue && x.Uraian_material.Value == jenisUmumId;
+
 
                 // Hitung total kuantitas dari BOPDtls untuk uraian material ini
                 var bopDtlsByMaterial = allBopDtls

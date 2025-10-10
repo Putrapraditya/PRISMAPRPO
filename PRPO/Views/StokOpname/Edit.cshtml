@@ -99,6 +99,14 @@
       const urlList  = '@Url.Action("GetdatamsinfraListedit", "StokOpname")' + `?sohdrId=${SOHDR_ID}`;
       const urlSave  = '@Url.Action("SaveEdit", "StokOpname")' + `/${SOHDR_ID}`;
       const nfID     = new Intl.NumberFormat('id-ID');
+      const existingBaUrl = @Html.Raw(System.Text.Json.JsonSerializer.Serialize((ViewBag.SOBA as string) ?? ""));
+      const showToastSafe = (message, type = 'info') => {
+        if (typeof showToast === 'function') {
+          showToast(message, type);
+        } else {
+          alert(message);
+        }
+      };
 
       const baInput = document.getElementById('baFile');
       const baName  = document.getElementById('baFileName');
@@ -240,6 +248,8 @@
         dt.one('draw', function () {
           const items = [];
           let missingProofCount = 0;
+          let missingKetCount   = 0;
+          let adaSelisihSo      = false;
 
           dt.rows().every(function () {
             const rowNode = this.node();
@@ -258,17 +268,25 @@
             const selisih = actual - stokSistem;
             const ket     = (inputKet?.value || '').trim();
             const so      = inputSo ? inputSo.value === 'true' : false;
+            const requiresValidation = so && Number.isFinite(selisih) && selisih !== 0;
 
-            if (selisih !== 0) {
-              if (!(inputFile && inputFile.files && inputFile.files.length > 0) && !data.buktiFisik) {
-                // Wajib ada bukti: file baru atau sudah ada URL lama
+            inputFile?.classList.remove('file-missing');
+            inputKet?.classList.remove('ring', 'ring-rose-400');
+
+            if (requiresValidation) {
+              adaSelisihSo = true;
+
+              const hasNewFile = !!(inputFile && inputFile.files && inputFile.files.length > 0);
+              const hasExistingFile = !!(data.buktiFisik);
+              if (!hasNewFile && !hasExistingFile) {
                 missingProofCount++;
                 inputFile?.classList.add('file-missing');
-              } else {
-                inputFile?.classList.remove('file-missing');
               }
-            } else {
-              inputFile?.classList.remove('file-missing');
+
+              if (!ket) {
+                missingKetCount++;
+                inputKet?.classList.add('ring', 'ring-rose-400');
+              }
             }
 
             items.push({
@@ -285,15 +303,27 @@
             }
           });
 
-          if (items.length === 0) {
-            showToast?.('Tidak ada item untuk disimpan.','error');
+          const hasExistingBa = typeof existingBaUrl === 'string' ? existingBaUrl.trim().length > 0 : false;
+
+          if (adaSelisihSo && !hasExistingBa && !(baInput && baInput.files && baInput.files.length > 0)) {
+            showToastSafe('Upload BA wajib karena ada item SO yang berselisih.','error');
             restorePaging();
             return;
           }
 
-          if (missingProofCount > 0) {
-            const ok = confirm(`Ada ${missingProofCount} baris selisih tanpa bukti fisik. Lanjutkan?`);
-            if (!ok) { restorePaging(); return; }
+          if (items.length === 0) {
+            showToastSafe('Tidak ada item untuk disimpan.','error');
+            restorePaging();
+            return;
+          }
+
+          if (missingProofCount > 0 || missingKetCount > 0) {
+            showToastSafe(
+              `Lengkapi bukti & keterangan pada baris yang berselisih. (Bukti kurang: ${missingProofCount}, Keterangan kurang: ${missingKetCount})`,
+              'error'
+            );
+            restorePaging();
+            return;
           }
 
           formData.append('items', JSON.stringify(items));
