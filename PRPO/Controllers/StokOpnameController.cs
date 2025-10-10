@@ -314,14 +314,33 @@ namespace PRPO.Controllers
                     return Json(new { success = false, message = "Upload BA wajib karena ada item SO yang berselisih." });
                 }
 
-                // Periksa per-row: jika selisih ? 0 maka keterangan & bukti fisik wajib
-                // (Di sini hanya validasi keterangan; validasi file per-row dilakukan saat iterasi penyimpanan di bawah)
-                var rowDenganSelisihTanpaKet = items
-                    .Where(i => i.So && i.Selisih != 0)
-                    .Any(i => string.IsNullOrWhiteSpace(i.Keterangan));
-                if (rowDenganSelisihTanpaKet)
+                var missingProofCount = 0;
+                var missingKetCount = 0;
+
+                foreach (var item in items)
                 {
-                    return Json(new { success = false, message = "Keterangan selisih wajib diisi pada baris SO yang memiliki selisih." });
+                    var requiresValidation = item.So && item.Selisih != 0;
+                    if (!requiresValidation)
+                        continue;
+
+                    if (string.IsNullOrWhiteSpace(item.Keterangan))
+                    {
+                        missingKetCount++;
+                    }
+
+                    var fileKey = $"files_{item.Kode}";
+                    var buktiFile = Request.Form.Files[fileKey];
+                    var hasFile = buktiFile != null && buktiFile.Length > 0;
+                    if (!hasFile)
+                    {
+                        missingProofCount++;
+                    }
+                }
+
+                if (adaSelisihSo && (missingProofCount > 0 || missingKetCount > 0))
+                {
+                    var message = $"Lengkapi bukti & keterangan pada baris yang berselisih. (Bukti kurang: {missingProofCount}, Keterangan kurang: {missingKetCount})";
+                    return Json(new { success = false, message });
                 }
 
                 var strategy = _context.Database.CreateExecutionStrategy();
@@ -437,7 +456,7 @@ namespace PRPO.Controllers
         /// </summary>
         private async Task<string> SaveFileAsync(IFormFile file, string folder)
         {
-            // IMPLEMENTASI CONTOH – sesuaikan dengan helper Anda
+            // IMPLEMENTASI CONTOH Â– sesuaikan dengan helper Anda
             var basePath = Path.Combine("wwwroot", "uploads", "stockopname", folder);
             Directory.CreateDirectory(basePath);
 
@@ -489,7 +508,7 @@ namespace PRPO.Controllers
             var tahun = bulanLalu.Year;
             var bulan = bulanLalu.Month;
 
-            // Step 1: query ke DB — ambil master infra + stok sistem + detail (subquery)
+            // Step 1: query ke DB Â— ambil master infra + stok sistem + detail (subquery)
             var raw = await
                 (from infra in _context.MSInfrastrukturs.AsNoTracking()
                  where (infra.IsActive ?? false) && infra.Jenis == "STK"
@@ -635,7 +654,7 @@ namespace PRPO.Controllers
                     }
                 }
 
-                if (missingProofCount > 0 || missingKetCount > 0)
+                if (adaSelisihSo && (missingProofCount > 0 || missingKetCount > 0))
                 {
                     var message = $"Lengkapi bukti & keterangan pada baris yang berselisih. (Bukti kurang: {missingProofCount}, Keterangan kurang: {missingKetCount})";
                     return Json(new { success = false, message });
