@@ -316,7 +316,8 @@
                 const selisih = actual - stokSistem;
                 const ket     = (inputKet?.value || '').trim();
                 const so      = inputSo ? inputSo.value === 'true' : false;
-                const requiresValidation = so && Number.isFinite(selisih) && selisih !== 0;
+                const hasSelisih = Number.isFinite(selisih) && selisih !== 0;
+                const requiresValidation = so === true && hasSelisih;
 
                 // reset indikator
                 inputFile?.classList.remove('file-missing');
