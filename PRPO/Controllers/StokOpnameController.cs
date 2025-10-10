@@ -344,7 +344,6 @@ namespace PRPO.Controllers
                 }
 
                 var strategy = _context.Database.CreateExecutionStrategy();
-                Guid hdrId = Guid.Empty;
 
                 await strategy.ExecuteAsync(async () =>
                 {
@@ -375,8 +374,6 @@ namespace PRPO.Controllers
                     };
                     _context.TrStockOpnameHdrs.Add(hdr);
                     await _context.SaveChangesAsync();
-
-                    hdrId = hdr.Id;
 
                     var kodeList = items.Select(i => i.Kode).Distinct().ToList();
 
@@ -431,7 +428,6 @@ namespace PRPO.Controllers
                             BuktiFisik = buktiPath
                         });
                     }
-                    }
 
                     _context.TrStockOpnameDtls.AddRange(dtlList);
                     await _context.SaveChangesAsync();
@@ -449,7 +445,9 @@ namespace PRPO.Controllers
             catch (Exception ex)
             {
                 Console.Error.WriteLine(ex);
-                return Json(new { success = false, message = "Error saat menyimpan data." });\r\n                    }\r\n
+                return Json(new { success = false, message = "Error saat menyimpan data." });
+            }
+        }
 
         /// <summary>
         /// Simpan file ke storage dan balikan relative path (contoh implementasi).
@@ -717,7 +715,7 @@ namespace PRPO.Controllers
             public Guid Id { get; set; }
             public string? NoSO { get; set; }
             public DateTime? TglSO { get; set; }
-            public string? SOBA { get; set; } 
+            public string? SOBA { get; set; }
             public string? NamaProyek { get; set; }
             public string? NamaGudang { get; set; }
 
@@ -740,7 +738,10 @@ namespace PRPO.Controllers
                 public int Selisih { get; set; }
                 public bool So { get; set; }
                 public string? Keterangan { get; set; }
-                public string? BuktiFisik { get; set; } // path file bukti fisik\r\n                    }\r\n
+                public string? BuktiFisik { get; set; } // path file bukti fisik
+            }
+        }
+
         [HttpGet("Detail/{id:guid}")]
         public async Task<IActionResult> Detail(Guid id)
         {
@@ -1046,22 +1047,21 @@ namespace PRPO.Controllers
             if (string.IsNullOrEmpty(userId))
                 return Json(new { success = false, message = "User tidak dikenali." });
 
-
-            // 0) Validasi PIN ? WAJIB early return bila salah
-            if (!await _employeeService.ValidatePinAsync(userId, req.PIN ?? ""))
+            // 0) Validasi PIN – wajib, bila salah langsung gagal
+            if (!await _employeeService.ValidatePinAsync(userId, req.PIN ?? string.Empty))
             {
                 NotificationHelper.SetNotification(TempData, "error", "Error", "PIN salah");
                 return Json(new { success = true, redirectUrl = Url.Action("Approval") });
             }
 
-            // 1) Validasi ItemId (hindari ArgumentNullException / Guid.Parse gagal)
-             if (string.IsNullOrWhiteSpace(req.ItemId) || !Guid.TryParse(req.ItemId, out var soHdrId))
+            // 1) Validasi ItemId
+            if (string.IsNullOrWhiteSpace(req.ItemId) || !Guid.TryParse(req.ItemId, out var soHdrId))
             {
                 NotificationHelper.SetNotification(TempData, "error", "Data tidak valid", "ItemId kosong/invalid.");
                 return Json(new { success = true, redirectUrl = Url.Action("Approval") });
             }
 
-            // 2) Jika butuh keterangan & belum diisi ? kembalikan PARTIAL modal
+            // 2) Jika butuh keterangan & belum diisi – kembalikan partial modal
             var needReason = req.NewStatus == "NEW" || req.NewStatus == "DECL";
             if (needReason && string.IsNullOrWhiteSpace(req.Keterangan))
             {
@@ -1075,13 +1075,14 @@ namespace PRPO.Controllers
                 if (pr == null)
                     return Json(new { success = false, message = "Data tidak ditemukan." });
 
-                // >>> VALIDASI STATUS <<<
+                // Validasi status saat ini
                 if (!string.Equals(pr.Status, "SMBT", StringComparison.OrdinalIgnoreCase))
                 {
                     NotificationHelper.SetNotification(TempData, "error", "Tidak bisa ubah status", $"Data dengan status {pr.Status} tidak dapat diubah.");
                     return Json(new { success = true, redirectUrl = Url.Action("Approval") });
                 }
-                // 4) Update domain status
+
+                // 4) Update status domain
                 switch (req.NewStatus)
                 {
                     case "APPR":
@@ -1113,18 +1114,15 @@ namespace PRPO.Controllers
 
                 await _context.SaveChangesAsync();
 
-                // 5) Jika APPR ? hitung selisih per MsInfraId & EXEC SP ACT='SO'
+                // 5) Jika APPR – hitung selisih & jalankan SP saldo
                 if (req.NewStatus == "APPR")
                 {
-                    // Ambil detail & agregasi:
-                    // QtySigned = StockActual - StockSystem
-                    // NOTE: trik cast ke (int?) bikin aman untuk properti int maupun int?
                     var aggregates = await _context.TrStockOpnameDtls
                         .AsNoTracking()
                         .Where(d => d.SohdrId == soHdrId && d.So)
                         .Select(d => new
                         {
-                            MsInfraId = d.MaterialId, // ganti jika bukan langsung ke MSInfrastruktur
+                            MsInfraId = d.MaterialId,
                             QtySigned = (((int?)d.StockActual ?? 0) - ((int?)d.StockSystem ?? 0))
                         })
                         .GroupBy(x => x.MsInfraId)
@@ -1136,23 +1134,23 @@ namespace PRPO.Controllers
                         .Where(x => x.MsInfraId != Guid.Empty && x.QtySigned != 0)
                         .ToListAsync();
 
-                    var noDokumen = pr.NoSO;                         // No SO
-                    var userOpname = pr.DibuatOleh ?? username;       // satu nama, SP akan pilih sesuai tanda qty
+                    var noDokumen = pr.NoSO;
+                    var userOpname = pr.DibuatOleh ?? username;
                     var waktuPerubahan = pr.WaktuApproval ?? DateTime.Now;
 
-                    // (Opsional) Pre-check saldo untuk yang QtySigned < 0 agar tidak kena "Saldo tidak boleh negatif."
-                    // --- Uncomment jika ingin memblokir lebih awal ---
                     /*
+                    // (Opsional) Pre-check saldo untuk QtySigned < 0 agar tidak kena "Saldo tidak boleh negatif."
                     var minusIds = aggregates.Where(a => a.QtySigned < 0).Select(a => a.MsInfraId).Distinct().ToList();
                     if (minusIds.Count > 0)
                     {
                         var saldoMap = await _context.MSInfrastruktursaldos
                             .Where(s => minusIds.Contains(s.MsInfraId) && s.WaktuPerubahan <= waktuPerubahan)
                             .GroupBy(s => s.MsInfraId)
-                            .Select(g => new {
+                            .Select(g => new
+                            {
                                 MsInfraId = g.Key,
                                 Saldo = g.OrderByDescending(x => x.WaktuPerubahan).ThenByDescending(x => x.Id)
-                                         .Select(x => (int?)x.SaldoAkhir).FirstOrDefault() ?? 0
+                                    .Select(x => (int?)x.SaldoAkhir).FirstOrDefault() ?? 0
                             })
                             .ToDictionaryAsync(x => x.MsInfraId, x => x.Saldo);
 
@@ -1165,48 +1163,47 @@ namespace PRPO.Controllers
                         if (deficits.Count > 0)
                         {
                             var msg = string.Join(" | ", deficits.Select(d => $"Item {d.MsInfraId}: butuh {d.Need}, saldo {d.Have}"));
-                            NotificationHelper.SetNotification(TempData, "error", "Saldo tidak cukup untuk SO-", msg);
-                            return RedirectToAction("Approval", "PurchaseOrder");\r\n                    }\r\n                    */
+                            NotificationHelper.SetNotification(TempData, "error", "Saldo tidak cukup untuk SO", msg);
+                            return Json(new { success = false, message = "Saldo tidak cukup." });
+                        }
+                    }
+                    */
 
-                    // Eksekusi SP per MsInfraId
                     foreach (var item in aggregates)
                     {
                         var parms = new[]
                         {
-                    new SqlParameter("@MsInfraId",      item.MsInfraId),
-                    new SqlParameter("@Act",            "SO"),
-                    new SqlParameter("@QtySigned",      item.QtySigned),
-                    new SqlParameter("@NoDokumen",      (object?)noDokumen ?? DBNull.Value),
-                    new SqlParameter("@UserPenerima",   (object?)userOpname ?? DBNull.Value), // dipakai jika QtySigned >= 0
-                    new SqlParameter("@UserPemakai",    (object?)userOpname ?? DBNull.Value), // dipakai jika QtySigned < 0
-                    new SqlParameter("@WaktuPerubahan", waktuPerubahan)
-                };
+                            new SqlParameter("@MsInfraId", item.MsInfraId),
+                            new SqlParameter("@Act", "SO"),
+                            new SqlParameter("@QtySigned", item.QtySigned),
+                            new SqlParameter("@NoDokumen", (object?)noDokumen ?? DBNull.Value),
+                            new SqlParameter("@UserPenerima", (object?)userOpname ?? DBNull.Value),
+                            new SqlParameter("@UserPemakai", (object?)userOpname ?? DBNull.Value),
+                            new SqlParameter("@WaktuPerubahan", waktuPerubahan)
+                        };
 
                         await _context.Database.ExecuteSqlRawAsync(
                             "EXEC dbo.sp_MSInfraSaldo_Insert @MsInfraId, @Act, @QtySigned, @NoDokumen, @UserPenerima, @UserPemakai, @WaktuPerubahan",
                             parms
-                        );\r\n                    }\r\n
+                        );
+                    }
+                }
+
                 NotificationHelper.SetNotification(TempData, "success", "Berhasil!", "Status berhasil diubah.");
                 return Json(new { success = true, redirectUrl = Url.Action("Approval") });
             }
             catch (SqlException sex)
             {
-                // Tangkap pesan SP, mis. 'Saldo tidak boleh negatif.'
                 NotificationHelper.SetNotification(TempData, "error", "Gagal", sex.Message);
                 return Json(new { success = true, redirectUrl = Url.Action("Approval") });
             }
             catch (Exception ex)
             {
                 NotificationHelper.SetNotification(TempData, "error", "Gagal", ex.Message);
-                return Json(new { success = true, redirectUrl = Url.Action("Approval") });\r\n                    }\r\n        #endregion\r\n                    }\r\n
+                return Json(new { success = true, redirectUrl = Url.Action("Approval") });
+            }
+        }
 
-
-
-
-
-
-
-
-
-
-
+        #endregion
+    }
+}
