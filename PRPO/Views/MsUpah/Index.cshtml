@@ -167,6 +167,39 @@
                     }
                 }
         ],
+        columnControl: [
+            {
+                target: 0,
+                content: ['orderStatus']
+            },
+            {
+                target: 1,
+                content: ['searchText']
+            }
+        ],
+                 columnDefs: [
+                    {
+
+
+                        targets: [0],
+                        columnControl:
+                        [
+                        {
+                            target: 0,
+                            content: false
+                        },
+                        {
+                            target: 1,
+                            content: false
+                        }
+                        ]
+
+
+                    }
+                ],
+                ordering: {
+            indicators: false
+            },
                 language: {
                     processing: "Memuat data...",
                 }

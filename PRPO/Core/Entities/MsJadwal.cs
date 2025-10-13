@@ -112,6 +112,12 @@ namespace PRPO.Core.Entities
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal? ItemBobot { get; set; }
+
+        [ForeignKey("NoRabId")]
+        public virtual Rab? rabhdr { get; set; }
+
+        [ForeignKey("RabDetailId")]
+        public virtual RabDetail? RabDetail { get; set; }
     }
 
     [Table("SpkDailyReview")]

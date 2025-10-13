@@ -351,20 +351,62 @@ namespace PRPO.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            // ---------- Upload Mapping (SVG) ----------
+            // ---------- Upload Mapping (image/SVG) ----------
             string? mappingPath = null;
             if (model.MappingSvg != null && model.MappingSvg.Length > 0)
             {
-                var isSvg = (model.MappingSvg.ContentType?.Contains("svg") ?? false)
-                            || string.Equals(Path.GetExtension(model.MappingSvg.FileName), ".svg", StringComparison.OrdinalIgnoreCase);
-                if (isSvg)
+                var allowedExts = new[] { ".svg", ".jpg", ".jpeg", ".png" };
+                var allowedMimes = new[] { "image/svg+xml", "image/jpeg", "image/png" };
+
+                var fileNameExt = Path.GetExtension(model.MappingSvg.FileName)?.ToLowerInvariant() ?? string.Empty;
+                var mime = (model.MappingSvg.ContentType ?? string.Empty).ToLowerInvariant();
+
+                var isValidType = allowedMimes.Contains(mime) || allowedExts.Contains(fileNameExt);
+
+                if (isValidType)
                 {
-                    var rel = $"/uploads/spk/{Guid.NewGuid():N}.svg";
+                    string ext = fileNameExt;
+                    if (allowedMimes.Contains(mime))
+                    {
+                        ext = mime switch
+                        {
+                            "image/svg+xml" => ".svg",
+                            "image/jpeg" => ".jpg",
+                            "image/png" => ".png",
+                            _ => fileNameExt
+                        };
+                    }
+
+                    if (!allowedExts.Contains(ext))
+                        ext = string.IsNullOrEmpty(fileNameExt) ? ".dat" : fileNameExt;
+
+                    var rel = $"/uploads/spk/{Guid.NewGuid():N}{ext}";
                     var phy = Path.Combine(_env.WebRootPath, rel.TrimStart('/'));
                     Directory.CreateDirectory(Path.GetDirectoryName(phy)!);
-                    using var fs = System.IO.File.Create(phy);
-                    await model.MappingSvg.CopyToAsync(fs);
+
+                    using (var fs = System.IO.File.Create(phy))
+                    {
+                        await model.MappingSvg.CopyToAsync(fs);
+                    }
+
+                    // (Opsional) keamanan tambahan untuk SVG: tolak jika ada <script>
+                    // if (ext == ".svg")
+                    // {
+                    //     var text = await System.IO.File.ReadAllTextAsync(phy);
+                    //     if (text.Contains("<script", StringComparison.OrdinalIgnoreCase))
+                    //     {
+                    //         System.IO.File.Delete(phy);
+                    //         ModelState.AddModelError(nameof(model.MappingSvg), "SVG mengandung <script> dan ditolak.");
+                    //         return View(model);
+                    //     }
+                    // }
+
                     mappingPath = rel; // simpan RELATIVE PATH
+                }
+                else
+                {
+                    ModelState.AddModelError(nameof(model.MappingSvg), "Tipe file tidak didukung. Gunakan SVG/JPG/PNG.");
+                    return View(model);
                 }
             }
 
@@ -496,10 +538,8 @@ namespace PRPO.Controllers
 
             NotificationHelper.SetNotification(TempData, "success", "Berhasil!", "Data SPK berhasil disimpan.");
             return RedirectToAction(nameof(Index));
-
-          
-         
         }
+
 
         // ===================== Helpers =====================
         private async Task<string> GenerateNoSpkAsync()
@@ -1279,6 +1319,16 @@ namespace PRPO.Controllers
                 .OrderBy(d => d.BlockText).ThenBy(d => d.UnitText)
                 .ToListAsync();
 
+            var strdtemdt = await _context.Set<MsJadwalDtl>()
+      .AsNoTracking()
+      .Where(d => d.JadwalHdrId == hdr.JadwalHdrId && d.RabDetailId == hdr.RabDetailId)
+      .Select(d => new
+      {
+          d.StartDate,
+          d.EndDate
+      })
+      .FirstOrDefaultAsync();
+
 
 
             var vm = new SpkDetailViewModel
@@ -1296,8 +1346,8 @@ namespace PRPO.Controllers
                 UraianPekerjaan = uraian,
                 ItemPekerjaan = hdr.JenisPekerjaan,             
 
-                TglMulaiStr = hdr.TglMulai?.ToString("dd MMM yyyy"),
-                TglSelesaiStr = hdr.TglSelesai?.ToString("dd MMM yyyy"),
+                TglMulaiStr = strdtemdt.StartDate?.ToString("dd MMM yyyy"),
+                TglSelesaiStr = strdtemdt.EndDate?.ToString("dd MMM yyyy"),
 
                 NoRab = hdr.RabNomor,
                 TipeRab = tipeRab,
@@ -1510,6 +1560,16 @@ namespace PRPO.Controllers
                 .OrderBy(d => d.BlockText).ThenBy(d => d.UnitText)
                 .ToListAsync();
 
+            var strdtemdt = await _context.Set<MsJadwalDtl>()
+    .AsNoTracking()
+    .Where(d => d.JadwalHdrId == hdr.JadwalHdrId && d.RabDetailId == hdr.RabDetailId)
+    .Select(d => new
+    {
+        d.StartDate,
+        d.EndDate
+    })
+    .FirstOrDefaultAsync();
+
             var vm = new SpkDetailViewModel
             {
                 Id = hdr.Id,
@@ -1525,8 +1585,8 @@ namespace PRPO.Controllers
                 UraianPekerjaan = uraian,
                 ItemPekerjaan = hdr.JenisPekerjaan,
 
-                TglMulaiStr = FormatDisplay(hdr.TglMulai.HasValue ? hdr.TglMulai.Value.Date : null, false),
-                TglSelesaiStr = FormatDisplay(hdr.TglSelesai.HasValue ? hdr.TglSelesai.Value.Date : null, false),
+                TglMulaiStr = strdtemdt.StartDate?.ToString("dd MMM yyyy"),
+                TglSelesaiStr = strdtemdt.EndDate?.ToString("dd MMM yyyy"),
 
                 NoRab = hdr.RabNomor,
                 TipeRab = tipeRab,
