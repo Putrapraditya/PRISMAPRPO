@@ -57,8 +57,9 @@
                         {
                             var key = $"{r.DtlId:N}|{d:yyyy-MM-dd}";
                             var isRejected = Model.HasRejectedByDtlAndDate.Contains(key);
+                            var isApproved = Model.HasApprovedByDtlAndDate.Contains(key);
                             var hasDaily = Model.HasDailyByDtlAndDate.Contains(key);
-                            var cls = isRejected ? "cell-red" : hasDaily ? "cell-green" : "";
+                            var cls = isRejected ? "cell-red" : (hasDaily || isApproved) ? "cell-green" : "";
 
                                     <td class="px-2 py-2 text-center align-middle @cls"
                                         data-dtlid="@r.DtlId" data-date="@d:yyyy-MM-dd">
@@ -69,6 +70,10 @@
                                                         onclick="openDailyDetail('@r.DtlId','@(d.ToString("yyyy-MM-dd"))', true)">
                                                     Detail
                                                 </button>
+                                }
+                                else if (isApproved)
+                                {
+                                                <span class="sr-only">Terverifikasi</span>
                                 }
                                 else if (hasDaily)
                                 {

@@ -2349,12 +2349,22 @@ namespace PRPO.Controllers
         public async Task<IActionResult> GetOpenReportDates(Guid spkHdrId)
         {
             // Ambil tanggal yang "match = false" (belum terpakai) untuk SPK header terkait
-            var dates = await _context.SpkDailyReviews
-                .Where(r => r.SpkHdrId == spkHdrId && !r.IsMatch)
+            var reviewRows = await _context.SpkDailyReviews
+                .AsNoTracking()
+                .Where(rv => rv.SpkHdrId == spkHdrId)
+                .ToListAsync();
+
+            var dates = reviewRows
+                .GroupBy(rv => rv.ReportDate.Date)
+                .Select(g => g
+                    .OrderByDescending(x => x.CreatedAtUtc)
+                    .ThenByDescending(x => x.Id)
+                    .First())
+                .Where(r => !r.IsMatch)
                 .Select(r => r.ReportDate.Date)
                 .Distinct()
                 .OrderBy(d => d)
-                .ToListAsync();
+                .ToList();
 
             // Kembalikan dalam ISO (yyyy-MM-dd) supaya enak dipakai di flatpickr "enable"
             var iso = dates.Select(d => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));

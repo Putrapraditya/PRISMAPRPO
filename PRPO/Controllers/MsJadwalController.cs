@@ -634,6 +634,7 @@ WHERE isAktif = 'Y'";
 
             // Penanda sel hijau
             public HashSet<string> HasDailyByDtlAndDate { get; set; } = new(StringComparer.Ordinal);
+            public HashSet<string> HasApprovedByDtlAndDate { get; set; } = new(StringComparer.Ordinal);
             public HashSet<string> HasRejectedByDtlAndDate { get; set; } = new(StringComparer.Ordinal);
 
             // Progress kumulatif per tanggal (%)
@@ -813,17 +814,32 @@ WHERE isAktif = 'Y'";
                 }
             }
 
-            // 7) Tanda MERAH (review: Tidak Sesuai)
-            var rejected = await _context.SpkDailyReviews
+            // 7) Status review per tanggal (ambil entri terbaru)
+            var reviewRows = await _context.SpkDailyReviews
                 .AsNoTracking()
-                .Where(r => r.ReportDate >= start && r.ReportDate <= end
-                            && rowIds.Contains(r.JadwalDtlId)
-                            && !r.IsMatch)
-                .Select(r => new { r.JadwalDtlId, r.ReportDate })
+                .Where(rv => rv.ReportDate >= start && rv.ReportDate <= end
+                             && rowIds.Contains(rv.JadwalDtlId))
                 .ToListAsync();
 
+            var latestReviews = reviewRows
+                .GroupBy(rv => new { rv.JadwalDtlId, ReportDate = rv.ReportDate.Date })
+                .Select(g => g
+                    .OrderByDescending(x => x.CreatedAtUtc)
+                    .ThenByDescending(x => x.Id)
+                    .First())
+                .ToList();
+
+            var hasApproved = new HashSet<string>(
+                latestReviews
+                    .Where(r => r.IsMatch)
+                    .Select(r => $"{r.JadwalDtlId:N}|{r.ReportDate:yyyy-MM-dd}"),
+                StringComparer.Ordinal
+            );
+
             var hasRejected = new HashSet<string>(
-                rejected.Select(r => $"{r.JadwalDtlId:N}|{r.ReportDate:yyyy-MM-dd}"),
+                latestReviews
+                    .Where(r => !r.IsMatch)
+                    .Select(r => $"{r.JadwalDtlId:N}|{r.ReportDate:yyyy-MM-dd}"),
                 StringComparer.Ordinal
             );
 
@@ -853,6 +869,7 @@ WHERE isAktif = 'Y'";
                 Dates = dates,
                 Rows = rows,
                 HasDailyByDtlAndDate = hasDaily,
+                HasApprovedByDtlAndDate = hasApproved,
                 HasRejectedByDtlAndDate = hasRejected,
                 ProgressRencana = progressDict,
                 ProgressHariDone = cumulativeDays
@@ -889,37 +906,63 @@ WHERE isAktif = 'Y'";
             if (readOnly)
             {
                 // 🔴 PREVIEW dari review (tanpa ambil kolom DateTime lain)
-                rows = await (
-                    from rv in _context.SpkDailyReviews.AsNoTracking()
-                    join h in _context.SpkHdrs.AsNoTracking() on rv.SpkHdrId equals h.Id
-                    where rv.JadwalDtlId == jadwalDtlId && rv.ReportDate == dDate
-                    orderby h.Nomor
-                    select new SpkDailyDetailVM
+                var reviewRows = await _context.SpkDailyReviews
+                    .AsNoTracking()
+                    .Where(rv => rv.JadwalDtlId == jadwalDtlId && rv.ReportDate == dDate)
+                    .ToListAsync();
+
+                var latestPerSpk = reviewRows
+                    .GroupBy(rv => rv.SpkHdrId)
+                    .Select(g => g.OrderByDescending(x => x.CreatedAtUtc).ThenByDescending(x => x.Id).First())
+                    .ToList();
+
+                if (latestPerSpk.Count == 0)
+                {
+                    ViewBag.ReadOnly = true;
+                    return PartialView("_DailyDetail", new List<SpkDailyDetailVM>());
+                }
+
+                var spkIds = latestPerSpk.Select(x => x.SpkHdrId).Distinct().ToList();
+
+                var spkData = await _context.SpkHdrs
+                    .AsNoTracking()
+                    .Where(h => spkIds.Contains(h.Id))
+                    .Select(h => new { h.Id, h.Nomor, h.Kontraktor, h.JenisPekerjaan })
+                    .ToListAsync();
+
+                var spkDict = spkData.ToDictionary(x => x.Id, x => x);
+
+                rows = latestPerSpk
+                    .Select(rv =>
                     {
-                        Id = rv.Id,
-                        JadwalHdrId = map.JadwalHdrId,
-                        JadwalDtlId = jadwalDtlId,
-                        SpkHdrId = rv.SpkHdrId,
-                        ReportDate = rv.ReportDate,
-                        NomorSpk = h.Nomor,
-                        Kontraktor = h.Kontraktor,
-                        JenisPekerjaan = h.JenisPekerjaan,
+                        spkDict.TryGetValue(rv.SpkHdrId, out var info);
+                        return new SpkDailyDetailVM
+                        {
+                            Id = rv.Id,
+                            JadwalHdrId = map.JadwalHdrId,
+                            JadwalDtlId = jadwalDtlId,
+                            SpkHdrId = rv.SpkHdrId,
+                            ReportDate = rv.ReportDate,
+                            NomorSpk = info?.Nomor,
+                            Kontraktor = info?.Kontraktor,
+                            JenisPekerjaan = info?.JenisPekerjaan,
 
-                        IsUnit = false,
-                        UnitTotal = null,
-                        UnitDone = null,
-                        QtyTotal = null,
-                        QtyDone = null,
+                            IsUnit = false,
+                            UnitTotal = null,
+                            UnitDone = null,
+                            QtyTotal = null,
+                            QtyDone = null,
 
-                        // Biarkan note & sanggahan di-hydrate oleh GetDailyReview
-                        Note = null,
-                        CreatedBy = null,
-                        // JANGAN map CreatedAtUtc dari DB kalau kolomnya string
-                        // CreatedAtUtc = DateTime.MinValue, // optional: biarkan default
-                        NamaItemPekerjaan = map.NamaPekerjaan ?? "-",
-                        AttachmentIdsJson = null
-                    }
-                ).ToListAsync();
+                            // Biarkan note & sanggahan di-hydrate oleh GetDailyReview
+                            Note = null,
+                            CreatedBy = null,
+                            // CreatedAtUtc tetap default
+                            NamaItemPekerjaan = map.NamaPekerjaan ?? "-",
+                            AttachmentIdsJson = null
+                        };
+                    })
+                    .OrderBy(r => r.NomorSpk)
+                    .ToList();
 
                 ViewBag.ReadOnly = true;
                 return PartialView("_DailyDetail", rows);
@@ -980,6 +1023,7 @@ WHERE isAktif = 'Y'";
                 .AsNoTracking()
                 .Where(r => r.SpkHdrId == spkHdrId && r.ReportDate == d)
                 .OrderByDescending(r => r.CreatedAtUtc)
+                .ThenByDescending(r => r.Id)
                 .FirstOrDefaultAsync();
 
             if (review == null)
@@ -1187,8 +1231,36 @@ WHERE isAktif = 'Y'";
             _context.SpkDailyReviews.Add(review);
             await _context.SaveChangesAsync(ct);
 
+            await UpdateSpkStatusIfCompleted(dto.SpkHdrId, ct);
+
             NotificationHelper.SetNotification(TempData, "success", "Berhasil!", "Data berhasil disimpan.");
             return RedirectToAction("Calendar", new { id = dto.JadwalHdrId });
+        }
+
+        private async Task UpdateSpkStatusIfCompleted(Guid spkHdrId, CancellationToken ct = default)
+        {
+            var reviewRows = await _context.SpkDailyReviews
+                .AsNoTracking()
+                .Where(rv => rv.SpkHdrId == spkHdrId)
+                .ToListAsync(ct);
+
+            var latestReviews = reviewRows
+                .GroupBy(rv => rv.ReportDate.Date)
+                .Select(g => g
+                    .OrderByDescending(x => x.CreatedAtUtc)
+                    .ThenByDescending(x => x.Id)
+                    .First())
+                .ToList();
+
+            if (latestReviews.Count == 0 || latestReviews.Any(r => !r.IsMatch))
+                return;
+
+            var spk = await _context.SpkHdrs.FirstOrDefaultAsync(h => h.Id == spkHdrId, ct);
+            if (spk == null || string.Equals(spk.Status, "CMPL", StringComparison.OrdinalIgnoreCase))
+                return;
+
+            spk.Status = "CMPL";
+            await _context.SaveChangesAsync(ct);
         }
         #endregion
 
