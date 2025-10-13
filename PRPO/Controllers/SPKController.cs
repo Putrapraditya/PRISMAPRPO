@@ -14,6 +14,7 @@ using PRPO.Core.Entities.ViewModel;
 using static PRPO.Controllers.SPKController;
 using System.Data;
 using System.Globalization;
+using System.Collections.Generic;
 
 namespace PRPO.Controllers
 {
@@ -1164,6 +1165,7 @@ namespace PRPO.Controllers
             // File
             public string? MappingPath { get; set; }       // svg (view)
             public string? BuktiPath { get; set; }         // image (download)
+            public Dictionary<Guid, string> TerminReportDates { get; set; } = new();
 
             // Audit
             public string? DibuatOleh { get; set; }
@@ -1366,7 +1368,7 @@ namespace PRPO.Controllers
                 DibuatOleh = hdr.DibuatOleh,
                 DibuatOlehName = hdr.DibuatOleh,  
                 
-                WaktuDibuatStr = FormatDisplay(hdr.WaktuDibuat, true), 
+                WaktuDibuatStr = FormatDisplay(hdr.BuktiUploadTime, true) ?? "-", 
 
                 TerminColumns = terminCols,
                 TerminCount = terminCount,
@@ -1386,14 +1388,29 @@ namespace PRPO.Controllers
     })
     .ToListAsync();
 
-            var reportedTerminIds = await _context.Set<SpkDailyReport>()
-          .AsNoTracking()
-          .Where(r => r.SpkHdrId == hdr.Id && r.TerminDtlId != null)
-          .Select(r => r.TerminDtlId!.Value)
-          .Distinct()
-          .ToListAsync();
+            var terminReportDateList = await _context.Set<SpkDailyReport>()
+                .AsNoTracking()
+                .Where(r => r.SpkHdrId == hdr.Id && r.TerminDtlId != null)
+                .GroupBy(r => r.TerminDtlId!.Value)
+                .Select(g => new
+                {
+                    TerminId = g.Key,
+                    LatestReportDate = g.Max(x => (DateTime?)x.ReportDate)
+                })
+                .ToListAsync();
 
-            vm.ReportedTerminIds = reportedTerminIds.ToHashSet();
+            vm.ReportedTerminIds = terminReportDateList
+                .Select(x => x.TerminId)
+                .ToHashSet();
+
+            var indoCulture = new CultureInfo("id-ID");
+            vm.TerminReportDates = terminReportDateList
+                .ToDictionary(
+                    x => x.TerminId,
+                    x => x.LatestReportDate.HasValue
+                        ? x.LatestReportDate.Value.ToString("dd MMM yyyy", indoCulture)
+                        : "-"
+                );
 
             return View(vm);
         }
@@ -1526,10 +1543,10 @@ namespace PRPO.Controllers
             if (hdr == null) return NotFound();
 
             MsJadwalHdr? jadwal = null;
-            int terminCount = 0;
             string? tipeRab = null;
             string? skema = null;
             string? uraian = null;
+            var terminCols = new List<TerminColVm>();
 
             if (hdr.JadwalHdrId.HasValue)
             {
@@ -1543,16 +1560,34 @@ namespace PRPO.Controllers
                     uraian = jadwal.UraianGlobal;
                     tipeRab = jadwal.Kategori ?? LabelPengajuan(hdr.PengajuanSpk);
 
-                    // hitung jumlah termin dari detail jadwal
-                    terminCount = await _context.Set<MsJadwalDtl>()
+                    var chosenTerminHdrId = await _context.Set<MsJadwalDtl>()
                         .AsNoTracking()
-                        .Where(d => d.JadwalHdrId == jadwal.Id)
-                        .Select(d => d.TermIndex)
-                        .Distinct()
-                        .CountAsync();
+                        .Where(d => d.JadwalHdrId == jadwal.Id && d.TerminId != null)
+                        .OrderBy(d => d.TermIndex)
+                        .Select(d => d.TerminId!.Value)
+                        .FirstOrDefaultAsync();
+
+                    if (chosenTerminHdrId != Guid.Empty)
+                    {
+                        var dtls = await _context.Set<MsTerminDtl>()
+                            .AsNoTracking()
+                            .Where(t => t.IdTerminHdr == chosenTerminHdrId)
+                            .ToListAsync();
+
+                        terminCols = dtls
+                            .OrderBy(t => NumKey(t.NoTermin))
+                            .ThenBy(t => t.NoTermin)
+                            .Select(t => new TerminColVm
+                            {
+                                Id = t.Id,
+                                NoTermin = t.NoTermin,
+                                PersenTermin = t.PersenTermin
+                            })
+                            .ToList();
+                    }
                 }
             }
-            if (terminCount <= 0) terminCount = 3; // default tampil 3 kolom seperti contoh
+            int terminCount = terminCols.Count > 0 ? terminCols.Count : 3;
 
             var targetUnits = await _context.Set<TrSpkDtl>()
                 .AsNoTracking()
@@ -1591,7 +1626,7 @@ namespace PRPO.Controllers
                 NoRab = hdr.RabNomor,
                 TipeRab = tipeRab,
                 Tahap = hdr.Tahap,
-                JenisPekerjaan = hdr.BuktiKeterangan,
+                JenisPekerjaan = hdr.JenisPekerjaan,
                 Kuantitas = hdr.Kuantitas,
                 Satuan = hdr.Satuan,
                 HargaSatuan = hdr.HargaSatuan,
@@ -1602,11 +1637,39 @@ namespace PRPO.Controllers
 
                 DibuatOleh = hdr.DibuatOleh,
                 DibuatOlehName = hdr.DibuatOleh,
-                WaktuDibuatStr = FormatDisplay(hdr.BuktiUploadTime, true),
+                AlasanDitolak = string.IsNullOrWhiteSpace(hdr.KeteranganReject) ? "-" : hdr.KeteranganReject,
+                waktuapprove = FormatDisplay(hdr.WaktuApproval, true) ?? "-",
+                waktudecline = FormatDisplay(hdr.WaktuReject, true) ?? "-",
+                WaktuDibuatStr = FormatDisplay(hdr.BuktiUploadTime, true) ?? "-",
 
+                TerminColumns = terminCols,
                 TerminCount = terminCount,
                 TargetUnits = targetUnits
             };
+
+            var terminReportDateList = await _context.Set<SpkDailyReport>()
+                .AsNoTracking()
+                .Where(r => r.SpkHdrId == hdr.Id && r.TerminDtlId != null)
+                .GroupBy(r => r.TerminDtlId!.Value)
+                .Select(g => new
+                {
+                    TerminId = g.Key,
+                    LatestReportDate = g.Max(x => (DateTime?)x.ReportDate)
+                })
+                .ToListAsync();
+
+            vm.ReportedTerminIds = terminReportDateList
+                .Select(x => x.TerminId)
+                .ToHashSet();
+
+            var indoCulture = new CultureInfo("id-ID");
+            vm.TerminReportDates = terminReportDateList
+                .ToDictionary(
+                    x => x.TerminId,
+                    x => x.LatestReportDate.HasValue
+                        ? x.LatestReportDate.Value.ToString("dd MMM yyyy", indoCulture)
+                        : "-"
+                );
 
             return View(vm);
         }
@@ -1856,6 +1919,7 @@ namespace PRPO.Controllers
             public List<SelectListItem> TerminOptions { get; set; } = new();
 
             public int UnitTotal { get; set; }
+            public int? Total_Unit { get; set; }
             public decimal? QtyTotal { get; set; }
 
             public int UnitDoneSoFar { get; set; }
@@ -1999,6 +2063,13 @@ namespace PRPO.Controllers
                 unitRemaining = Math.Max(0, unitTotal - unitDoneSoFar);
             }
 
+            var ttlunit = await _context.Set<Rab>()
+     .AsNoTracking()
+     .Where(d => d.Id == hdr.RabHdrId)
+     .Select(d => d.Total_Unit)
+     .FirstOrDefaultAsync();
+
+
 
             var vm = new SpkDailyReportVM
             {
@@ -2029,16 +2100,19 @@ namespace PRPO.Controllers
                 BuktiPath = hdr.BuktiFilePath,
 
                 TerminOptions = terminOptions,
-
+                Total_Unit = ttlunit,
                 UnitTotal = unitTotal,
                 QtyTotal = qtyTotal,
                 UnitDoneSoFar = unitDoneSoFar,
                 UnitRemaining = unitRemaining
             };
 
-            // lock tanggal (UI) = hari ini (WIB)
+            // lock tanggal (UI) = hari ini (WIB) dengan toleransi mundur 3 hari
             var todayWib = ConvertUtcToWib(DateTime.UtcNow).Date;
+            var unlockDays = 3;
             ViewBag.TodayIso = todayWib.ToString("yyyy-MM-dd");
+            ViewBag.MinReportDateIso = todayWib.AddDays(-unlockDays).ToString("yyyy-MM-dd");
+            ViewBag.ReportUnlockDays = unlockDays;
 
             return View(vm);
         }
@@ -2079,8 +2153,9 @@ namespace PRPO.Controllers
             }
             bool isUnit = string.Equals(hdr.PengajuanSpk, "unit", StringComparison.OrdinalIgnoreCase);
 
-            // Wajib: hanya boleh hari ini (WIB)
+            // Batas tanggal laporan: maksimal hari ini (WIB) dan mundur 3 hari
             var todayWib = ConvertUtcToWib(DateTime.UtcNow).Date;
+            var earliestAllowed = todayWib.AddDays(-3);
 
             // Parse tanggal
             DateTime reportDate;
@@ -2089,9 +2164,9 @@ namespace PRPO.Controllers
             else
                 reportDate = todayWib;
 
-            if (reportDate != todayWib)
+            if (reportDate < earliestAllowed || reportDate > todayWib)
             {
-                NotificationHelper.SetNotification(TempData, "info", "gagal!", "Tanggal laporan hanya boleh hari ini.");
+                NotificationHelper.SetNotification(TempData, "info", "gagal!", "Tanggal laporan hanya boleh dalam rentang 3 hari terakhir.");
                 return RedirectToAction("LaporanHarian", new { id });
             }
 

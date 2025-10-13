@@ -4,6 +4,9 @@
     ViewData["Title"] = "Laporan Harian";
     bool isUnit = Model.IsUnit;
     string rupiah(decimal? v) => v.HasValue ? String.Format(new System.Globalization.CultureInfo("id-ID"), "{0:N0}", v.Value) : "-";
+    string todayIso = ViewBag.TodayIso as string ?? DateTime.UtcNow.ToString("yyyy-MM-dd");
+    string minReportIso = ViewBag.MinReportDateIso as string ?? todayIso;
+    int unlockDays = ViewBag.ReportUnlockDays is int d ? d : 0;
 }
 
 <h2 class="text-2xl font-bold">Laporan Harian</h2>
@@ -88,18 +91,20 @@
                 <div class="mt-3 grid grid-cols-1 gap-3">
                     <div>
                         <label class="mb-1 block text-xs font-medium text-slate-600">* Tanggal Laporan</label>
-                        <input type="text"
-                               id="TanggalLaporan"
-                               name="TanggalLaporan"
-                               data-role="tanggal-laporan"
-                               data-spkhdrid="@Model.Id"
-                               data-defaultdate="@DateTime.Now.ToString("yyyy-MM-dd")"
-                               value="@DateTime.Now.ToString("yyyy-MM-dd")"
-                               class="w-full rounded-lg border p-2.5"
-                               placeholder="Pilih tanggal yang tersedia" />
-                        <small id="tglHelp" class="text-[11px] text-slate-500">
-                            Hanya tanggal yang diaktifkan oleh sistem yang dapat dipilih.
-                        </small>
+                                <input type="text"
+                                       id="TanggalLaporan"
+                                       name="TanggalLaporan"
+                                       data-role="tanggal-laporan"
+                                       data-spkhdrid="@Model.Id"
+                                       data-defaultdate="@todayIso"
+                                       data-unlockdays="@unlockDays"
+                                       data-miniso="@minReportIso"
+                                       value="@todayIso"
+                                       class="w-full rounded-lg border p-2.5"
+                                       placeholder="Pilih tanggal yang tersedia" />
+                                <small id="tglHelp" class="text-[11px] text-slate-500">
+                            Tanggal hari ini dan maksimal @(unlockDays) hari ke belakang dapat dipilih sesuai pengaturan sistem.
+                                </small>
                     </div>
 
                     @if (isUnit)
@@ -185,7 +190,7 @@
 
                     @if (isUnit)
                     {
-                        <td class="px-3 py-2" id="tdTotal">@Model.UnitTotal</td>
+                        <td class="px-3 py-2" id="tdTotal">@Model.Total_Unit</td>
                         <td class="px-3 py-2" id="tdDone">@Model.UnitDoneSoFar</td>
                         <td class="px-3 py-2" id="tdSisa">@Model.UnitRemaining</td>
                     }
@@ -653,10 +658,26 @@
 
             function pad(n){ return n < 10 ? '0' + n : '' + n; }
             function toISO(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+            function fromISO(iso){
+                if (!iso) return null;
+                const parts = iso.split('-').map(Number);
+                if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+                return new Date(parts[0], parts[1] - 1, parts[2]);
+            }
+            function addDays(date, days){
+                const cloned = new Date(date.getTime());
+                cloned.setDate(cloned.getDate() + days);
+                return cloned;
+            }
 
             const todayISOFromAttr = tglInput?.dataset?.defaultdate || tglInput?.value || null;
             const todayISO = todayISOFromAttr || toISO(new Date());
             if (todayISO && !tglInput.value) tglInput.value = todayISO;
+            const unlockDaysCfg = Number.parseInt(tglInput?.dataset?.unlockdays ?? '0', 10);
+            const unlockDays = Number.isNaN(unlockDaysCfg) ? 0 : Math.max(0, unlockDaysCfg);
+            const minIso = tglInput?.dataset?.miniso || null;
+            const minDate = fromISO(minIso);
+            const todayDate = fromISO(todayISO);
 
             const openDatesUrl = '@Url.Action("GetOpenReportDates", "SPK")' + `?spkHdrId=${encodeURIComponent(spkHdrId)}`;
 
@@ -665,7 +686,15 @@
               .then(api => {
                   let enabledDates = Array.isArray(api?.results || api) ? (api.results ?? api) : [];
                   const allowedSet = new Set(enabledDates);
-                  if (todayISO) allowedSet.add(todayISO);
+                  if (todayDate) {
+                      for (let i = 0; i <= unlockDays; i++) {
+                          const candidate = addDays(todayDate, -i);
+                          if (minDate && candidate < minDate) continue;
+                          allowedSet.add(toISO(candidate));
+                      }
+                  } else if (todayISO) {
+                      allowedSet.add(todayISO);
+                  }
 
                   const isAllowedISO  = (iso)  => allowedSet.has(iso);
                   const isAllowedDate = (date) => isAllowedISO(toISO(date));
@@ -680,10 +709,10 @@
                       disableMobile: true,
                       locale: { firstDayOfWeek: 1 },
                       onReady: function (_, __, instance) {
-                          if (!enabledDates.includes(todayISO) && helpEl) {
+                          if (!enabledDates.includes(todayISO) && helpEl && unlockDays > 0) {
                               helpEl.classList.remove('text-slate-500');
                               helpEl.classList.add('text-amber-600');
-                              helpEl.textContent = "Catatan: tanggal hari ini belum aktif; hanya tanggal yang diizinkan dan hari ini yang dapat dipilih.";
+                              helpEl.textContent = `Catatan: tanggal hari ini dan ${unlockDays} hari sebelumnya otomatis tersedia selama dalam rentang yang diizinkan.`;
                           }
                           if (todayISO && tglInput.value !== todayISO) {
                               instance.setDate(todayISO, true);
@@ -698,19 +727,29 @@
               })
               .catch(err => {
                   console.error('Gagal memuat tanggal aktif:', err);
+                  const allowedSet = new Set();
+                  if (todayDate) {
+                      for (let i = 0; i <= unlockDays; i++) {
+                          const candidate = addDays(todayDate, -i);
+                          if (minDate && candidate < minDate) continue;
+                          allowedSet.add(toISO(candidate));
+                      }
+                  } else if (todayISO) {
+                      allowedSet.add(todayISO);
+                  }
                   flatpickr(tglInput, {
                       dateFormat: "Y-m-d",
                       altInput: true,
                       altFormat: "d-M-Y",
                       allowInput: false,
                       defaultDate: todayISO,
-                      enable: [ (date) => toISO(date) === todayISO ],
+                      enable: [ (date) => allowedSet.has(toISO(date)) ],
                       disableMobile: true
                   });
                   if (helpEl) {
                       helpEl.classList.remove('text-slate-500');
                       helpEl.classList.add('text-rose-600');
-                      helpEl.textContent = "Tidak bisa memuat tanggal aktif. Hanya tanggal hari ini yang tersedia.";
+                      helpEl.textContent = `Tidak bisa memuat tanggal aktif dari server. Tanggal pada rentang ${unlockDays} hari terakhir tetap tersedia.`;
                   }
               });
 
