@@ -232,6 +232,46 @@
             <button type="submit" class="inline-flex items-center rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">Save</button>
         </div>
 
+        <!-- ========= Modal Tambah Block ========= -->
+        <div id="modal-add-block" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/30" style="display:none">
+            <div class="mx-auto mt-24 w-[95%] max-w-md">
+                <div class="rounded-2xl bg-white shadow-xl">
+                    <div class="flex items-center justify-between border-b px-4 py-3">
+                        <h3 class="text-base font-semibold">Tambah Block</h3>
+                        <button type="button" id="btnCloseAddBlock" class="rounded-lg p-2 hover:bg-slate-100">&times;</button>
+                    </div>
+                    <div class="p-4">
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Nama Block</label>
+                        <input type="text" id="inputBlockName" class="w-full rounded-lg border-slate-200" placeholder="Misal: AA, BB, CC" />
+                    </div>
+                    <div class="flex justify-end gap-2 border-t px-4 py-3">
+                        <button type="button" id="btnCancelAddBlock" class="rounded-lg border px-3 py-2 text-sm hover:bg-slate-50">Batal</button>
+                        <button type="button" id="btnSaveAddBlock" class="rounded-lg bg-slate-800 px-3 py-2 text-sm font-medium text-white hover:bg-slate-900">Simpan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========= Modal Tambah Unit ========= -->
+        <div id="modal-add-unit" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/30" style="display:none">
+            <div class="mx-auto mt-24 w-[95%] max-w-md">
+                <div class="rounded-2xl bg-white shadow-xl">
+                    <div class="flex items-center justify-between border-b px-4 py-3">
+                        <h3 class="text-base font-semibold">Tambah Unit</h3>
+                        <button type="button" id="btnCloseAddUnit" class="rounded-lg p-2 hover:bg-slate-100">&times;</button>
+                    </div>
+                    <div class="p-4">
+                        <label class="mb-1 block text-xs font-medium text-slate-600">Nama/No Unit</label>
+                        <input type="text" id="inputUnitName" class="w-full rounded-lg border-slate-200" placeholder="Misal: 1, 2, 101" />
+                    </div>
+                    <div class="flex justify-end gap-2 border-t px-4 py-3">
+                        <button type="button" id="btnCancelAddUnit" class="rounded-lg border px-3 py-2 text-sm hover:bg-slate-50">Batal</button>
+                        <button type="button" id="btnSaveAddUnit" class="rounded-lg bg-slate-800 px-3 py-2 text-sm font-medium text-white hover:bg-slate-900">Simpan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- ===== Modal Upload Bukti Selesai ===== -->
         <div id="modal-bukti" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40" style="display:none">
             <div class="mx-4 w-full max-w-lg rounded-2xl bg-white shadow-xl">
@@ -377,8 +417,13 @@
                   body: JSON.stringify({ tipe:'block', nama:name })
                 });
                 if(!res.ok){ alert('Gagal menambah block'); return; }
+                const json = await res.json();
                 await loadOptions('block');
                 hideEl(modalAddBlock);
+                const newText = json?.data?.text;
+                if (newText) {
+                  [...ddlBlock.options].forEach(o=>{ if(o.text===newText) ddlBlock.value=o.value; });
+                }
               });
   
               // unit
@@ -395,8 +440,13 @@
                   body: JSON.stringify({ tipe:'unit', nama:name })
                 });
                 if(!res.ok){ alert('Gagal menambah unit'); return; }
+                const json = await res.json();
                 await loadOptions('unit');
                 hideEl(modalAddUnit);
+                const newText = json?.data?.text;
+                if (newText) {
+                  [...ddlUnit.options].forEach(o=>{ if(o.text===newText) ddlUnit.value=o.value; });
+                }
               });
           }
 
