@@ -6,23 +6,6 @@
     string rupiah(decimal? v) => v.HasValue ? String.Format(new System.Globalization.CultureInfo("id-ID"), "{0:N0}", v.Value) : "-";
 }
 
-@functions {
-    bool IsTerminReported(Guid terminDtlId) =>
-        Model.ReportedTerminIds != null &&
-        Model.ReportedTerminIds.Contains(terminDtlId);
-
-    string GetTerminReportDate(Guid terminDtlId)
-    {
-        if (Model.TerminReportDates != null &&
-            Model.TerminReportDates.TryGetValue(terminDtlId, out var value) &&
-            !string.IsNullOrWhiteSpace(value))
-        {
-            return value;
-        }
-        return "-";
-    }
-}
-
 <h2 class="text-2xl font-bold">Detail Surat Perintah Kerja</h2>
 <p class="text-gray-500">Data Detail Surat Perintah Kerja</p>
 <hr class="my-3" />
@@ -112,29 +95,22 @@
             </thead>
             <tbody class="divide-y divide-slate-100 text-sm">
                 @{
-                    var idxTermin = 0;
-                    if (Model.TerminColumns != null && Model.TerminColumns.Count > 0)
-                    {
-                        foreach (var termin in Model.TerminColumns)
-                        {
-                            var reportDate = GetTerminReportDate(termin.Id);
-                            <tr>
-                                <td class="px-3 py-2">@(++idxTermin)</td>
-                                <td class="px-3 py-2">@termin.NoTermin</td>
-                                <td class="px-3 py-2">@($"Bobot {termin.PersenTermin}%")</td>
-                                <td class="px-3 py-2">@Model.AlasanDitolak</td>
-                                <td class="px-3 py-2">@reportDate</td>
-                                <td class="px-3 py-2">@Model.waktuapprove</td>
-                                <td class="px-3 py-2">@Model.waktudecline</td>
-                            </tr>
-                        }
-                    }
-                    else
-                    {
-                        <tr>
-                            <td class="px-3 py-4 text-slate-500" colspan="7">Belum ada data termin untuk ditampilkan.</td>
-                        </tr>
-                    }
+                    // contoh baris sederhana menggunakan file bukti & waktu input
+                    var terminFallback = Model.TerminColumns.Count > 0 ? Model.TerminColumns[0].NoTermin : null;
+                    var terminName = isUnit
+                        ? (!string.IsNullOrWhiteSpace(Model.TerminName)
+                            ? Model.TerminName
+                            : (!string.IsNullOrWhiteSpace(terminFallback) ? terminFallback : "-"))
+                        : "Borongan";
+                    <tr>
+                        <td class="px-3 py-2">1</td>
+                        <td class="px-3 py-2">@terminName</td>
+                        <td class="px-3 py-2">Untuk Pekerjaan @Model.JenisPekerjaan</td>
+                        <td class="px-3 py-2">-</td>
+                        <td class="px-3 py-2">@Model.WaktuDibuatStr</td>
+                        <td class="px-3 py-2">-</td>
+                        <td class="px-3 py-2">-</td>
+                    </tr>
                 }
             </tbody>
         </table>
@@ -160,19 +136,9 @@
                         <th class="px-3 py-2">Satuan</th>
                         <th class="px-3 py-2">Harga Satuan (Rp)</th>
                         <th class="px-3 py-2">Total Harga (Rp)</th>
-                        @if (Model.TerminColumns != null && Model.TerminColumns.Count > 0)
+                        @for (int t = 1; t <= Model.TerminCount; t++)
                         {
-                            foreach (var tc in Model.TerminColumns)
-                            {
-                                <th class="px-3 py-2">@tc.NoTermin</th>
-                            }
-                        }
-                        else
-                        {
-                            for (int t = 1; t <= Model.TerminCount; t++)
-                            {
-                                <th class="px-3 py-2">Termin @t</th>
-                            }
+                            <th class="px-3 py-2">Termin @t</th>
                         }
                     </tr>
                 </thead>
@@ -192,28 +158,11 @@
                                 <td class="px-3 py-2">@(@r.Satuan ?? Model.Satuan)</td>
                                 <td class="px-3 py-2 text-right">@rupiah(hrg)</td>
                                 <td class="px-3 py-2 text-right">@rupiah(ttl)</td>
-                                @if (Model.TerminColumns != null && Model.TerminColumns.Count > 0)
+                                @for (int t = 1; t <= Model.TerminCount; t++)
                                 {
-                                    foreach (var tc in Model.TerminColumns)
-                                    {
-                                        var isChecked = IsTerminReported(tc.Id) ? "checked" : "";
-                                        var reportDate = GetTerminReportDate(tc.Id);
-                                        <td class="px-3 py-2 text-center" title="@tc.NoTermin (@tc.PersenTermin%) - @reportDate">
-                                            <input type="checkbox"
-                                                   class="h-4 w-4 rounded border-slate-300"
-                                                   @isChecked
-                                                   disabled />
-                                        </td>
-                                    }
-                                }
-                                else
-                                {
-                                    for (int t = 1; t <= Model.TerminCount; t++)
-                                    {
-                                        <td class="px-3 py-2 text-center">
-                                            <input type="checkbox" class="h-4 w-4 rounded border-slate-300" disabled />
-                                        </td>
-                                    }
+                                    <td class="px-3 py-2">
+                                        <input type="checkbox" class="h-4 w-4 rounded border-slate-300" disabled />
+                                    </td>
                                 }
                             </tr>
                         }

@@ -14,7 +14,6 @@ using PRPO.Core.Entities.ViewModel;
 using static PRPO.Controllers.SPKController;
 using System.Data;
 using System.Globalization;
-using System.Collections.Generic;
 
 namespace PRPO.Controllers
 {
@@ -44,6 +43,30 @@ namespace PRPO.Controllers
         private string GetNamaProyek() => User.Claims.FirstOrDefault(c => c.Type == "NamaProyek")?.Value ?? "";
         private string GetKodeProyek() => User.Claims.FirstOrDefault(c => c.Type == "KodeProyek")?.Value ?? "";
         private string GetUserId() => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+
+        private static string? NormalizeRelativeWebPath(string? path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                return null;
+
+            var trimmed = path.Trim();
+
+            if (Uri.TryCreate(trimmed, UriKind.Absolute, out var uri) &&
+                (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+            {
+                return trimmed;
+            }
+
+            if (trimmed.StartsWith("~/", StringComparison.Ordinal))
+                trimmed = trimmed.Substring(1);
+            else if (trimmed.StartsWith("~", StringComparison.Ordinal))
+                trimmed = trimmed.Substring(1);
+
+            trimmed = trimmed.Replace('\\', '/');
+            trimmed = "/" + trimmed.TrimStart('/');
+
+            return trimmed;
+        }
 
         #region Index SPK
         // ==== INDEX VIEW ====
@@ -96,12 +119,27 @@ namespace PRPO.Controllers
                 q = q.Where(x => (x.PengajuanSpk ?? "").ToLower() == p);
             }
 
-            var listEntity = await q
+            // Ambil header + jadwal (StartDate/EndDate) dari MsJadwalDtl
+            var listWithDates = await q
                 .OrderByDescending(x => x.WaktuDibuat)
+                .Select(x => new
+                {
+                    Hdr = x,
+                    Jadwal = _context.Set<MsJadwalDtl>()
+                        .AsNoTracking()
+                        .Where(d => d.JadwalHdrId == x.JadwalHdrId && d.RabDetailId == x.RabDetailId)
+                        .Select(d => new
+                        {
+                            d.StartDate,
+                            d.EndDate
+                        })
+                        .FirstOrDefault()
+                })
                 .ToListAsync();
 
             // --- ambil semua kode DibuatOleh ---
-            var employeeCodes = listEntity
+            var employeeCodes = listWithDates
+                .Select(x => x.Hdr)
                 .Where(x => !string.IsNullOrWhiteSpace(x.DibuatOleh))
                 .Select(x => x.DibuatOleh!)
                 .Distinct()
@@ -111,39 +149,47 @@ namespace PRPO.Controllers
             var employeeNames = await _employeeService.GetEmployeeNamesByCodesAsync(employeeCodes);
             // misal hasilnya Dictionary<string,string> { kode => nama }
 
-            // Map ke DTO
-            var rows = listEntity.Select(x => new SpkIndexRow
+            // Map ke DTO, TglMulai/TglSelesai pakai MsJadwalDtl
+            var rows = listWithDates.Select(x => new SpkIndexRow
             {
-                Id = x.Id,
-                Status = x.Status,
-                Nomor = x.Nomor,
-                RabNomor = x.RabNomor,
-                // mapping khusus PengajuanSpk
-                PengajuanSpk = (x.PengajuanSpk ?? "").Trim().ToLower() switch
+                Id = x.Hdr.Id,
+                Status = x.Hdr.Status,
+                Nomor = x.Hdr.Nomor,
+                RabNomor = x.Hdr.RabNomor,
+                PengajuanSpk = (x.Hdr.PengajuanSpk ?? "").Trim().ToLower() switch
                 {
                     "unit" => "UNIT",
                     "persiapan" => "PERSIAPAN",
                     "fasilitasumum" => "FASILITAS UMUM",
                     "fasilitassosial" => "FASILITAS SOSIAL",
                     "operasional" => "OPERASIONAL",
-                    _ => x.PengajuanSpk ?? "-"   // fallback jika tidak cocok
+                    _ => x.Hdr.PengajuanSpk ?? "-"
                 },
-                JenisPekerjaan = x.JenisPekerjaan,
-                Tahap = x.Tahap,
-                TglMulai = x.TglMulai.HasValue ? x.TglMulai.Value.ToString("dd-MMM-yyyy HH:mm") : null,
-                TglSelesai = x.TglSelesai.HasValue ? x.TglSelesai.Value.ToString("dd-MMM-yyyy HH:mm") : null,
-                SiteManagerName = x.SiteManagerName,
-                Kontraktor = x.Kontraktor,
-                StatusBayar = x.StatusBayar,
-                DibuatOleh = employeeNames.TryGetValue(x.DibuatOleh ?? "", out var empName) ? empName : (x.DibuatOleh ?? "-"),
-                WaktuDibuat = x.WaktuDibuat.ToString("dd-MMM-yyyy HH:mm"),
+                JenisPekerjaan = x.Hdr.JenisPekerjaan,
+                Tahap = x.Hdr.Tahap,
+
+                // <- perubahan di sini: ambil dari MsJadwalDtl (Jadwal.StartDate/EndDate)
+                TglMulai = x.Jadwal?.StartDate.HasValue == true
+                    ? x.Jadwal!.StartDate!.Value.ToString("dd-MMM-yyyy HH:mm")
+                    : null,
+                TglSelesai = x.Jadwal?.EndDate.HasValue == true
+                    ? x.Jadwal!.EndDate!.Value.ToString("dd-MMM-yyyy HH:mm")
+                    : null,
+
+                SiteManagerName = x.Hdr.SiteManagerName,
+                Kontraktor = x.Hdr.Kontraktor,
+                StatusBayar = x.Hdr.StatusBayar,
+                DibuatOleh = employeeNames.TryGetValue(x.Hdr.DibuatOleh ?? "", out var empName)
+                    ? empName
+                    : (x.Hdr.DibuatOleh ?? "-"),
+                WaktuDibuat = x.Hdr.WaktuDibuat.ToString("dd-MMM-yyyy HH:mm"),
                 DieditOleh = "",
                 WaktuDiedit = "",
-                CanEdit = string.Equals(x.Status, "NEW", StringComparison.OrdinalIgnoreCase),
-                CanDelete = string.Equals(x.Status, "NEW", StringComparison.OrdinalIgnoreCase),
-                CanSubmit = string.Equals(x.Status, "NEW", StringComparison.OrdinalIgnoreCase),
-                Canlaporan = string.Equals(x.Status, "APPR", StringComparison.OrdinalIgnoreCase),
-                CanView = !string.Equals(x.Status, "NEW", StringComparison.OrdinalIgnoreCase)
+                CanEdit = string.Equals(x.Hdr.Status, "NEW", StringComparison.OrdinalIgnoreCase),
+                CanDelete = string.Equals(x.Hdr.Status, "NEW", StringComparison.OrdinalIgnoreCase),
+                CanSubmit = string.Equals(x.Hdr.Status, "NEW", StringComparison.OrdinalIgnoreCase),
+                Canlaporan = string.Equals(x.Hdr.Status, "APPR", StringComparison.OrdinalIgnoreCase),
+                CanView = !string.Equals(x.Hdr.Status, "NEW", StringComparison.OrdinalIgnoreCase)
             }).ToList();
 
             // Filter Status (bila user memilih)
@@ -155,6 +201,7 @@ namespace PRPO.Controllers
 
             return Ok(new { data = rows });
         }
+
 
         [HttpPut]
         [ValidateAntiForgeryToken]
@@ -931,9 +978,40 @@ namespace PRPO.Controllers
                 ExistingTargets = dets
             };
 
+            vm.ExistingMappingUrl = NormalizeRelativeWebPath(hdr.MappingFilePath);
+
+            void AppendExistingBukti(string? rawPath)
+            {
+                var normalized = NormalizeRelativeWebPath(rawPath);
+                if (string.IsNullOrWhiteSpace(normalized))
+                    return;
+
+                if (vm.ExistingBuktiUrls.Any(x => string.Equals(x, normalized, StringComparison.OrdinalIgnoreCase)))
+                    return;
+
+                vm.ExistingBuktiUrls.Add(normalized);
+            }
+
+            if (!string.IsNullOrWhiteSpace(hdr.BuktiFilePath))
+            {
+                var parts = hdr.BuktiFilePath
+                    .Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+
+                if (parts.Length <= 1)
+                {
+                    AppendExistingBukti(hdr.BuktiFilePath);
+                }
+                else
+                {
+                    foreach (var part in parts)
+                        AppendExistingBukti(part.Trim());
+                }
+            }
 
             // ------- Ambil file existing untuk preview (opsional) -------
-            var basePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "spk", id.ToString());
+            var projectRoot = Directory.GetCurrentDirectory();
+            var wwwRoot = Path.Combine(projectRoot, "wwwroot");
+            var basePath = Path.Combine(wwwRoot, "uploads", "spk", id.ToString());
             if (Directory.Exists(basePath))
             {
                 // mapping.* (ambil 1 file pertama yg cocok)
@@ -941,18 +1019,20 @@ namespace PRPO.Controllers
                                        .FirstOrDefault();
                 if (!string.IsNullOrEmpty(mapping))
                 {
-                    var rel = mapping.Replace(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"), "").Replace('\\', '/');
-                    vm.ExistingMappingUrl = rel.StartsWith("/") ? rel : ("/" + rel);
+                    var rel = Path.GetRelativePath(wwwRoot, mapping).Replace('\\', '/');
+                    var normalized = NormalizeRelativeWebPath(rel);
+                    if (!string.IsNullOrEmpty(normalized))
+                        vm.ExistingMappingUrl = normalized;
                 }
 
-                // bukti-*.*
+                // bukti-*.* 
                 var buktis = Directory.EnumerateFiles(basePath, "bukti-*.*", SearchOption.TopDirectoryOnly)
                                       .OrderBy(f => f)
                                       .ToList();
                 foreach (var f in buktis)
                 {
-                    var rel = f.Replace(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"), "").Replace('\\', '/');
-                    vm.ExistingBuktiUrls.Add(rel.StartsWith("/") ? rel : ("/" + rel));
+                    var rel = Path.GetRelativePath(wwwRoot, f).Replace('\\', '/');
+                    AppendExistingBukti(rel);
                 }
             }
             // ------------------------------------------------------------
@@ -1165,8 +1245,7 @@ namespace PRPO.Controllers
             // File
             public string? MappingPath { get; set; }       // svg (view)
             public string? BuktiPath { get; set; }         // image (download)
-            public Dictionary<Guid, string> TerminReportDates { get; set; } = new();
-
+            public string? TerminName { get; set; }        // Nama termin header untuk mode unit
             // Audit
             public string? DibuatOleh { get; set; }
             public string? DibuatOlehName { get; set; } 
@@ -1279,6 +1358,7 @@ namespace PRPO.Controllers
 
             // === Ambil kolom termin dinamis dari MsTerminDtl ===
             var terminCols = new List<TerminColVm>();
+            string? terminHeaderName = null;
             if (hdr.JadwalHdrId.HasValue)
             {
                 
@@ -1291,6 +1371,12 @@ namespace PRPO.Controllers
 
                 if (chosenTerminHdrId != Guid.Empty)
                 {
+                    terminHeaderName = await _context.Set<MsTerminHdr>()
+                        .AsNoTracking()
+                        .Where(t => t.Id == chosenTerminHdrId)
+                        .Select(t => t.NamaTermin)
+                        .FirstOrDefaultAsync();
+
                     var dtls = await _context.Set<MsTerminDtl>()
                         .AsNoTracking()
                         .Where(t => t.IdTerminHdr == chosenTerminHdrId)
@@ -1362,13 +1448,14 @@ namespace PRPO.Controllers
 
                 MappingPath = hdr.MappingFilePath,
                 BuktiPath = hdr.BuktiFilePath,
+                TerminName = terminHeaderName,
                 AlasanDitolak = string.IsNullOrWhiteSpace(hdr.KeteranganReject) ? "-" : hdr.KeteranganReject,
                 waktuapprove = FormatDisplay(hdr.WaktuApproval, true) ?? "-",
                 waktudecline = FormatDisplay(hdr.WaktuReject, true) ?? "-",
                 DibuatOleh = hdr.DibuatOleh,
                 DibuatOlehName = hdr.DibuatOleh,  
                 
-                WaktuDibuatStr = FormatDisplay(hdr.BuktiUploadTime, true) ?? "-", 
+                WaktuDibuatStr = FormatDisplay(hdr.WaktuDibuat, true), 
 
                 TerminColumns = terminCols,
                 TerminCount = terminCount,
@@ -1388,29 +1475,14 @@ namespace PRPO.Controllers
     })
     .ToListAsync();
 
-            var terminReportDateList = await _context.Set<SpkDailyReport>()
-                .AsNoTracking()
-                .Where(r => r.SpkHdrId == hdr.Id && r.TerminDtlId != null)
-                .GroupBy(r => r.TerminDtlId!.Value)
-                .Select(g => new
-                {
-                    TerminId = g.Key,
-                    LatestReportDate = g.Max(x => (DateTime?)x.ReportDate)
-                })
-                .ToListAsync();
+            var reportedTerminIds = await _context.Set<SpkDailyReport>()
+          .AsNoTracking()
+          .Where(r => r.SpkHdrId == hdr.Id && r.TerminDtlId != null)
+          .Select(r => r.TerminDtlId!.Value)
+          .Distinct()
+          .ToListAsync();
 
-            vm.ReportedTerminIds = terminReportDateList
-                .Select(x => x.TerminId)
-                .ToHashSet();
-
-            var indoCulture = new CultureInfo("id-ID");
-            vm.TerminReportDates = terminReportDateList
-                .ToDictionary(
-                    x => x.TerminId,
-                    x => x.LatestReportDate.HasValue
-                        ? x.LatestReportDate.Value.ToString("dd MMM yyyy", indoCulture)
-                        : "-"
-                );
+            vm.ReportedTerminIds = reportedTerminIds.ToHashSet();
 
             return View(vm);
         }
@@ -1543,10 +1615,11 @@ namespace PRPO.Controllers
             if (hdr == null) return NotFound();
 
             MsJadwalHdr? jadwal = null;
+            string? terminHeaderName = null;
+            var terminCols = new List<TerminColVm>();
             string? tipeRab = null;
             string? skema = null;
             string? uraian = null;
-            var terminCols = new List<TerminColVm>();
 
             if (hdr.JadwalHdrId.HasValue)
             {
@@ -1559,7 +1632,6 @@ namespace PRPO.Controllers
                     skema = jadwal.SkemaPembayaran;
                     uraian = jadwal.UraianGlobal;
                     tipeRab = jadwal.Kategori ?? LabelPengajuan(hdr.PengajuanSpk);
-
                     var chosenTerminHdrId = await _context.Set<MsJadwalDtl>()
                         .AsNoTracking()
                         .Where(d => d.JadwalHdrId == jadwal.Id && d.TerminId != null)
@@ -1569,6 +1641,12 @@ namespace PRPO.Controllers
 
                     if (chosenTerminHdrId != Guid.Empty)
                     {
+                        terminHeaderName = await _context.Set<MsTerminHdr>()
+                            .AsNoTracking()
+                            .Where(t => t.Id == chosenTerminHdrId)
+                            .Select(t => t.NamaTermin)
+                            .FirstOrDefaultAsync();
+
                         var dtls = await _context.Set<MsTerminDtl>()
                             .AsNoTracking()
                             .Where(t => t.IdTerminHdr == chosenTerminHdrId)
@@ -1587,7 +1665,7 @@ namespace PRPO.Controllers
                     }
                 }
             }
-            int terminCount = terminCols.Count > 0 ? terminCols.Count : 3;
+            var terminCount = terminCols.Count > 0 ? terminCols.Count : 3;
 
             var targetUnits = await _context.Set<TrSpkDtl>()
                 .AsNoTracking()
@@ -1634,42 +1712,19 @@ namespace PRPO.Controllers
 
                 MappingPath = hdr.MappingFilePath,
                 BuktiPath = hdr.BuktiFilePath,
+                TerminName = terminHeaderName,
 
                 DibuatOleh = hdr.DibuatOleh,
                 DibuatOlehName = hdr.DibuatOleh,
                 AlasanDitolak = string.IsNullOrWhiteSpace(hdr.KeteranganReject) ? "-" : hdr.KeteranganReject,
                 waktuapprove = FormatDisplay(hdr.WaktuApproval, true) ?? "-",
                 waktudecline = FormatDisplay(hdr.WaktuReject, true) ?? "-",
-                WaktuDibuatStr = FormatDisplay(hdr.BuktiUploadTime, true) ?? "-",
+                WaktuDibuatStr = FormatDisplay(hdr.WaktuDibuat, true),
 
                 TerminColumns = terminCols,
                 TerminCount = terminCount,
                 TargetUnits = targetUnits
             };
-
-            var terminReportDateList = await _context.Set<SpkDailyReport>()
-                .AsNoTracking()
-                .Where(r => r.SpkHdrId == hdr.Id && r.TerminDtlId != null)
-                .GroupBy(r => r.TerminDtlId!.Value)
-                .Select(g => new
-                {
-                    TerminId = g.Key,
-                    LatestReportDate = g.Max(x => (DateTime?)x.ReportDate)
-                })
-                .ToListAsync();
-
-            vm.ReportedTerminIds = terminReportDateList
-                .Select(x => x.TerminId)
-                .ToHashSet();
-
-            var indoCulture = new CultureInfo("id-ID");
-            vm.TerminReportDates = terminReportDateList
-                .ToDictionary(
-                    x => x.TerminId,
-                    x => x.LatestReportDate.HasValue
-                        ? x.LatestReportDate.Value.ToString("dd MMM yyyy", indoCulture)
-                        : "-"
-                );
 
             return View(vm);
         }
@@ -1933,8 +1988,20 @@ namespace PRPO.Controllers
                 }
             }
 
-            int unitTotal = isUnit ? (int)Math.Max(0, (hdr.Kuantitas ?? 0m)) : 0;
-            decimal? qtyTotal = !isUnit ? (hdr.Kuantitas ?? 0m) : null;
+            var ttlunit = await _context.Set<Rab>()
+                .AsNoTracking()
+                .Where(d => d.Id == hdr.RabHdrId)
+                .Select(d => d.Total_Unit)
+                .FirstOrDefaultAsync();
+
+            var qtyValue = hdr.Kuantitas ?? 0m;
+            int qtyAsInt = (int)Math.Max(0, qtyValue);
+            bool skemaIsUnit = string.Equals(skema, "termin", StringComparison.OrdinalIgnoreCase);
+
+            int unitTotal = skemaIsUnit
+                ? (ttlunit.HasValue ? Math.Max(0, ttlunit.Value) : qtyAsInt)
+                : qtyAsInt;
+            decimal? qtyTotal = skemaIsUnit ? null : qtyValue;
 
             int unitDoneSoFar = 0;
             int unitRemaining = 0;
@@ -1948,14 +2015,6 @@ namespace PRPO.Controllers
                 unitDoneSoFar = Math.Clamp(unitDoneSoFar, 0, unitTotal);
                 unitRemaining = Math.Max(0, unitTotal - unitDoneSoFar);
             }
-
-            var ttlunit = await _context.Set<Rab>()
-     .AsNoTracking()
-     .Where(d => d.Id == hdr.RabHdrId)
-     .Select(d => d.Total_Unit)
-     .FirstOrDefaultAsync();
-
-
 
             var vm = new SpkDailyReportVM
             {
