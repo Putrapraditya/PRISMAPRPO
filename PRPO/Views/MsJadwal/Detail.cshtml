@@ -89,11 +89,14 @@
             {
                 var term = Model.Terms[t];
                     <div class="term-block rounded-2xl border bg-white p-4 shadow-sm" data-term-index="@t">
-                        <div class="term-header mb-3 flex items-center justify-between">
-                            <div class="font-medium">
-                                Termin <span class="inline-block rounded bg-slate-100 px-2 py-0.5 text-xs">@(t + 1)</span>
+                        @if (!isBorongan)
+                        {
+                            <div class="term-header mb-3 flex items-center justify-between">
+                                <div class="font-medium">
+                                    Termin <span class="inline-block rounded bg-slate-100 px-2 py-0.5 text-xs">@(t + 1)</span>
+                                </div>
                             </div>
-                        </div>
+                        }
 
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-6">
                             <div class="only-termin space-y-1 @(isBorongan ? "hidden" : "")">

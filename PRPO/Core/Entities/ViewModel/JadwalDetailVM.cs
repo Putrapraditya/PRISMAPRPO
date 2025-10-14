@@ -18,8 +18,8 @@ public class JadwalDetailVM
     public DateTime? TglMulai { get; set; }
     public DateTime? TglSelesai { get; set; }
     public int? JumlahHari { get; set; }
-    public string TglMulaiDisp => TglMulai?.ToString("dd-MMM-yyyy HH:mm") ?? "-";
-    public string TglSelesaiDisp => TglSelesai?.ToString("dd-MMM-yyyy HH:mm") ?? "-";
+    public string TglMulaiDisp => TglMulai?.ToString("dd-MMM-yyyy") ?? "-";
+    public string TglSelesaiDisp => TglSelesai?.ToString("dd-MMM-yyyy") ?? "-";
 
     // Non-Unit header fields
     public string? UraianGlobalId { get; set; }
