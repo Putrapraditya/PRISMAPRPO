@@ -13,6 +13,10 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Security.Cryptography.Pkcs;
 using Microsoft.AspNetCore.Authorization;
+using System.IO;
+using System.Linq;
+using QuestPDF.Fluent;
+using PRPO.Documents.StokOpname;
 
 namespace PRPO.Controllers
 {
@@ -303,6 +307,23 @@ namespace PRPO.Controllers
                 if (items == null || !items.Any())
                     return Json(new { success = false, message = "Data item kosong." });
 
+                const string tglFormat = "dd-MM-yyyy";
+                var tanggalSoRaw = Request.Form["tanggalSO"].ToString();
+                DateTime tanggalSo;
+                if (string.IsNullOrWhiteSpace(tanggalSoRaw))
+                {
+                    tanggalSo = DateTime.Today;
+                }
+                else if (!DateTime.TryParseExact(tanggalSoRaw, tglFormat, CultureInfo.InvariantCulture,
+                             DateTimeStyles.None, out var parsedTanggal))
+                {
+                    return Json(new { success = false, message = "Format Tanggal SO tidak valid (dd-MM-yyyy)." });
+                }
+                else
+                {
+                    tanggalSo = parsedTanggal.Date;
+                }
+
                 // ==== VALIDASI HEADER BA & PER-ROW ====
                 var adaSelisihSo = items.Any(i => i.So && i.Selisih != 0);
 
@@ -351,7 +372,7 @@ namespace PRPO.Controllers
 
                     var noSO = await _documentNumberHelper.GenerateAndUpdateDocumentNumberAsync(
                         "SO",
-                        tanggal: DateTime.Now,
+                        tanggal: tanggalSo,
                         kodeDivisi: kodeProyek
                     );
 
@@ -365,7 +386,7 @@ namespace PRPO.Controllers
                     {
                         Id = Guid.NewGuid(),
                         NoSO = noSO,
-                        TglSO = DateTime.Now.Date,
+                        TglSO = tanggalSo,
                         KodeProyek = kodeProyek,
                         SOBA = pathBA ?? string.Empty, // kosong jika tidak ada selisih
                         Status = "NEW",
@@ -606,6 +627,23 @@ namespace PRPO.Controllers
                 var hdr = await _context.TrStockOpnameHdrs.FirstOrDefaultAsync(h => h.Id == id);
                 if (hdr == null) return Json(new { success = false, message = "Header tidak ditemukan." });
 
+                const string tglFormat = "dd-MM-yyyy";
+                var tanggalSoRaw = Request.Form["tanggalSO"].ToString();
+                DateTime tanggalSo;
+                if (string.IsNullOrWhiteSpace(tanggalSoRaw))
+                {
+                    tanggalSo = hdr.TglSO;
+                }
+                else if (!DateTime.TryParseExact(tanggalSoRaw, tglFormat, CultureInfo.InvariantCulture,
+                             DateTimeStyles.None, out var parsedTanggal))
+                {
+                    return Json(new { success = false, message = "Format Tanggal SO tidak valid (dd-MM-yyyy)." });
+                }
+                else
+                {
+                    tanggalSo = parsedTanggal.Date;
+                }
+
                 var baFile = Request.Form.Files["baFile"];
 
                 var itemsJson = Request.Form["items"].ToString();
@@ -700,6 +738,7 @@ namespace PRPO.Controllers
                     }
                 }
 
+                hdr.TglSO = tanggalSo;
                 await _context.SaveChangesAsync();
                 return Json(new { success = true });
             }
@@ -821,6 +860,145 @@ namespace PRPO.Controllers
             };
 
             return View(vm);
+        }
+
+        [HttpGet("Pdf/{id:guid}")]
+        public async Task<IActionResult> Pdf(Guid id)
+        {
+            var result = await BuildStokOpnamePdfAsync(id);
+            if (result == null)
+            {
+                NotificationHelper.SetNotification(TempData, "error", "Error", "Data tidak ditemukan atau tidak lengkap.");
+                return RedirectToAction("Index");
+            }
+
+            Response.Headers["Content-Disposition"] = $"inline; filename=\"{result.FileName}\"";
+            return File(result.Bytes, "application/pdf");
+        }
+
+        private async Task<StokOpnamePdfResult?> BuildStokOpnamePdfAsync(Guid id)
+        {
+            var hdr = await _context.TrStockOpnameHdrs
+                .AsNoTracking()
+                .Where(h => h.Id == id)
+                .Select(h => new
+                {
+                    h.Id,
+                    h.NoSO,
+                    h.TglSO,
+                    h.KodeProyek
+                })
+                .FirstOrDefaultAsync();
+
+            if (hdr == null)
+                return null;
+
+            var proyek = await _context.MsProyeks
+                .AsNoTracking()
+                .Where(p => p.KodeProyek == hdr.KodeProyek)
+                .Select(p => new { p.NamaProyek, p.NamaGudang })
+                .FirstOrDefaultAsync();
+
+            var rows = await (
+                from d in _context.TrStockOpnameDtls.AsNoTracking()
+                where d.SohdrId == id && d.So
+                join x in _context.MSInfrastrukturs.AsNoTracking()
+                    on d.MaterialId equals x.Id into jx
+                from x in jx.DefaultIfEmpty()
+
+                let tipeDisplay = _context.LookupDetails
+                    .Where(l => l.KodeLookup == (x != null ? x.TipeId : null) && l.Kode == "TPRDTI")
+                    .Select(l => l.DisplayLookup)
+                    .FirstOrDefault()
+
+                let satuanDisplay = _context.LookupDetails
+                    .Where(l => l.KodeLookup == (x != null ? x.SatuanId : null) && l.Kode == "ISTUAN")
+                    .Select(l => l.DisplayLookup)
+                    .FirstOrDefault()
+
+                select new
+                {
+                    Kode = x != null ? x.KodeBarang : null,
+                    NamaBarang = x != null ? x.NamaBarang : null,
+                    TipeDisplay = tipeDisplay,
+                    SatuanDisplay = satuanDisplay,
+                    d.StockSystem,
+                    d.StockActual,
+                    d.Selisih,
+                    d.Keterangan
+                }
+            ).OrderBy(x => x.NamaBarang ?? x.Kode).ToListAsync();
+
+            var items = rows.Select(r => new StokOpnamePdfItem
+            {
+                Material = BuildMaterialLabel(r.NamaBarang, r.Kode),
+                Tipe = string.IsNullOrWhiteSpace(r.TipeDisplay) ? "-" : r.TipeDisplay!,
+                Satuan = string.IsNullOrWhiteSpace(r.SatuanDisplay) ? "-" : r.SatuanDisplay!,
+                StockSystem = r.StockSystem,
+                StockActual = r.StockActual,
+                Selisih = r.Selisih,
+                Keterangan = r.Keterangan
+            }).ToList();
+
+            var vm = new StokOpnamePdfVm
+            {
+                NomorSO = string.IsNullOrWhiteSpace(hdr.NoSO) ? id.ToString("N") : hdr.NoSO!,
+                TanggalSO = hdr.TglSO,
+                NamaProyek = proyek?.NamaProyek ?? GetNamaProyek() ?? "-",
+                NamaGudang = proyek?.NamaGudang ?? GetNamaGudang() ?? "-",
+                Items = items,
+                QrPayload = $"SO|{hdr.NoSO}|{hdr.TglSO:yyyyMMdd}"
+            };
+
+            var logo = TryLoadDefaultLogo();
+            var document = new StokOpnameDocument(vm, logo);
+            var pdfBytes = document.GeneratePdf();
+            var invalidChars = Path.GetInvalidFileNameChars();
+            var safeNomor = new string(vm.NomorSO.Select(ch => invalidChars.Contains(ch) ? '-' : ch).ToArray());
+            var fileName = $"SO_{safeNomor}.pdf";
+
+            return new StokOpnamePdfResult(pdfBytes, fileName);
+
+            static string BuildMaterialLabel(string? namaBarang, string? kode)
+            {
+                if (!string.IsNullOrWhiteSpace(namaBarang) && !string.IsNullOrWhiteSpace(kode))
+                    return $"{namaBarang} ({kode})";
+                if (!string.IsNullOrWhiteSpace(namaBarang))
+                    return namaBarang;
+                if (!string.IsNullOrWhiteSpace(kode))
+                    return kode;
+                return "-";
+            }
+        }
+
+        private sealed record StokOpnamePdfResult(byte[] Bytes, string FileName);
+
+        private byte[]? TryLoadDefaultLogo()
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(_env.WebRootPath))
+                    return null;
+
+                var candidates = new[]
+                {
+                    Path.Combine(_env.WebRootPath, "Image", "LOGO-04-e1703403815364-1536x444.png"),
+                    Path.Combine(_env.WebRootPath, "Image", "logo.png"),
+                    Path.Combine(_env.WebRootPath, "image", "logo.png")
+                };
+
+                foreach (var path in candidates)
+                {
+                    if (System.IO.File.Exists(path))
+                        return System.IO.File.ReadAllBytes(path);
+                }
+            }
+            catch
+            {
+                // abaikan: logo opsional
+            }
+
+            return null;
         }
 
 

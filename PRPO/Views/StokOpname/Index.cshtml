@@ -12,10 +12,10 @@
     <div class="flex items-center gap-2 mb-3">
         <span class="text-sm whitespace-nowrap">Periode:</span>
         <div class="flex items-center gap-1 flex-1">
-            <input id="start-date" type="text" placeholder="Start" readonly
+            <input id="start-date" type="text" placeholder="Start"
                    class="border border-gray-300 rounded text-sm p-1 w-28">
             <span class="text-sm">s/d</span>
-            <input id="end-date" type="text" placeholder="End" readonly
+            <input id="end-date" type="text" placeholder="End"
                    class="border border-gray-300 rounded text-sm p-1 w-28">
         </div>
     </div>
@@ -92,13 +92,12 @@
 </div>
 <script>
     (function(){
-      // --- helper: set default periode ke bulan ini ---
+      // --- helper: set default periode ke hari ini ---
       function setDefaultPeriod() {
         const now = new Date();
-        const first = new Date(now.getFullYear(), now.getMonth(), 1);
         const pad = n => (n < 10 ? '0' + n : n);
         const fmt = d => `${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()}`;
-        if (!$('#start-date').val()) $('#start-date').val(fmt(first));
+        if (!$('#start-date').val()) $('#start-date').val(fmt(now));
         if (!$('#end-date').val())   $('#end-date').val(fmt(now));
       }
 

@@ -101,7 +101,13 @@
         </table>
     </section>
 
-    <div class="mt-6 flex justify-end">
+    <div class="mt-6 flex justify-end gap-3">
+        <a href="@Url.Action("Pdf", "StokOpname", new { id = Model.Id })"
+           target="_blank"
+           rel="noopener"
+           class="rounded-xl bg-emerald-600 px-4 py-2 text-white shadow-sm hover:bg-emerald-700">
+            Export PDF
+        </a>
         <a href="@Url.Action("Index", "StokOpname")"
            class="rounded-xl bg-slate-600 px-4 py-2 text-white hover:bg-slate-700">Kembali</a>
     </div>
