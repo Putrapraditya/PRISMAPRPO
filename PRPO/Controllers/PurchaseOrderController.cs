@@ -1761,7 +1761,6 @@ html,body,iframe {{ height:100%; width:100%; margin:0; padding:0; border:0 }}
             return Content(html, "text/html");
         }
 
-        // ==== PREVIEW PDF (kirim PDF inline; anonymous) ====
         [AllowAnonymous]
         [HttpGet("PreviewPdf")]
         [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
@@ -1788,10 +1787,8 @@ html,body,iframe {{ height:100%; width:100%; margin:0; padding:0; border:0 }}
             return File(pdf.Bytes, "application/pdf");
         }
 
-        // ================== Helper khusus PREVIEW ==================
         private sealed record BuiltPdf(string NomorPO, byte[] Bytes);
 
-        // Nama proyek dari PO (untuk judul/VM bila perlu)
         private async Task<string?> ResolveNamaProyekFromPoAsync(Guid poId)
         {
             var name = await _context.TrPOHdrs
@@ -1802,7 +1799,6 @@ html,body,iframe {{ height:100%; width:100%; margin:0; padding:0; border:0 }}
             return string.IsNullOrWhiteSpace(name) ? "-" : name;
         }
 
-        // Build PDF yang sama seperti action Pdf(), tapi jadi helper reusable
         private async Task<BuiltPdf> BuildPoPdfAsync(Guid id, string? namaProyekFromCaller)
         {
             QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;

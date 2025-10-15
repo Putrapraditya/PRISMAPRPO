@@ -21,7 +21,7 @@ public class TtbViewModel
     public string Tipe { get; set; } = "-";
     public string Kategori { get; set; } = "-";
     public string UraianPekerjaan { get; set; } = "-";
-    public string Tahap { get; set; } = "-";
+    public string Tahap { get; set; }
     public string Vendor { get; set; } = "-";
 
     // Row 3 (table)

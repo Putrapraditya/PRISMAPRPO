@@ -36,7 +36,10 @@
         @if (!string.IsNullOrEmpty(Model.SOBA))
         {
             <div class="mt-3">
-                <a href="@Url.Content("~/" + Model.SOBA)" target="_blank"
+                <!-- Ubah jadi trigger modal -->
+                <a href="@Url.Content("~/" + Model.SOBA)"
+                   data-preview
+                   data-title="Preview BA - @Model.NoSO"
                    class="inline-flex items-center rounded-xl border border-emerald-600 bg-white px-3 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-50">
                     Preview BA
                 </a>
@@ -81,7 +84,10 @@
                         <td class="px-3 py-2">
                             @if (!string.IsNullOrEmpty(d.BuktiFisik))
                             {
-                                <a href="@Url.Content("~/" + d.BuktiFisik)" target="_blank"
+                                <!-- Ubah jadi trigger modal -->
+                                <a href="@Url.Content("~/" + d.BuktiFisik)"
+                                   data-preview
+                                   data-title="Bukti Fisik - @d.NamaBarang (@d.Kode)"
                                    class="text-sky-600 underline">Preview</a>
                             }
                             else
@@ -95,89 +101,179 @@
         </table>
     </section>
 
-    <div class="mt-6 flex justify-end">
+    <div class="mt-6 flex justify-end gap-2">
         <button onclick="openPinModal('@Model.Id', 'APPR')"
-                class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 flex items-center gap-2">
-            <i data-lucide="check"></i>
-            Verified
+                class="px-4 py-2 rounded-md text-sm font-medium text-white bg-green-600 hover:bg-green-700 flex items-center gap-2">
+            <i data-lucide="check"></i> Verified
         </button>
         <button onclick="openPinModal('@Model.Id', 'NEW')"
-                class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 flex items-center gap-2">
-            <i data-lucide="pencil"></i>
-            Revise
+                class="px-4 py-2 rounded-md text-sm font-medium text-white bg-yellow-600 hover:bg-yellow-700 flex items-center gap-2">
+            <i data-lucide="pencil"></i> Revise
         </button>
         <button onclick="openPinModal('@Model.Id', 'DECL')"
-                class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 flex items-center gap-2">
-            <i data-lucide="x"></i>
-            Decline
+                class="px-4 py-2 rounded-md text-sm font-medium text-white bg-red-600 hover:bg-red-700 flex items-center gap-2">
+            <i data-lucide="x"></i> Decline
         </button>
     </div>
 </main>
+
+<!-- Container untuk PIN modal -->
 <div id="modal-container"></div>
+
+<!-- Modal Preview (baru) -->
+<div id="preview-modal" class="fixed inset-0 z-[100] hidden items-center justify-center">
+    <div class="absolute inset-0 bg-black/60" data-preview-close></div>
+    <div class="relative mx-3 w-full max-w-5xl rounded-2xl bg-white shadow-2xl ring-1 ring-black/10">
+        <div class="flex items-center justify-between gap-4 border-b p-3 md:p-4">
+            <h3 id="preview-title" class="line-clamp-1 text-base font-semibold text-slate-800">Preview</h3>
+            <button type="button" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100" title="Tutup" aria-label="Tutup" data-preview-close>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="max-h-[80vh] overflow-auto p-0">
+            <div id="preview-img-wrap" class="hidden">
+                <img id="preview-img" alt="Preview" class="h-auto w-full" />
+            </div>
+            <div id="preview-iframe-wrap" class="hidden">
+                <iframe id="preview-iframe" class="h-[75vh] w-full" frameborder="0"></iframe>
+            </div>
+            <div id="preview-fallback" class="hidden p-4 text-sm text-slate-600">
+                Tidak dapat menampilkan pratinjau. <a id="preview-download" href="#" target="_blank" class="text-sky-600 underline">Buka di tab baru</a>.
+            </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 border-t p-3 md:p-4">
+            <a id="preview-open-newtab" href="#" target="_blank"
+               class="hidden">Buka di Tab Baru</a>
+            <button type="button" class="rounded-lg bg-slate-700 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800" data-preview-close>Tutup</button>
+        </div>
+    </div>
+</div>
 
 <script src="@Url.Content("~/js/pin-modal.js")"></script>
 
 <script>
+    // DataTables
     $(function () {
-      const dt = $('#detail-so-table').DataTable({
-        scrollX: true,
-         columnControl: [
-            {
-                target: 0,
-                content: ['orderStatus']
-            },
-            {
-                target: 1,
-                content: ['searchText']
+        const dt = $('#detail-so-table').DataTable({
+            scrollX: true,
+            columnControl: [
+                { target: 0, content: ['orderStatus'] },
+                { target: 1, content: ['searchText'] }
+            ],
+            columnDefs: [
+                {
+                    targets: [0, 1],
+                    columnControl: [
+                        { target: 0, content: false },
+                        { target: 1, content: false }
+                    ]
+                }
+            ],
+            ordering: { indicators: false },
+            drawCallback: function () {
+                if (window.lucide && lucide.createIcons) lucide.createIcons();
             }
-        ],
-                 columnDefs: [
-                    {
+        });
 
-
-                        targets: [0, 1],
-                        columnControl:
-                        [
-                        {
-                            target: 0,
-                            content: false
-                        },
-                        {
-                            target: 1,
-                            content: false
-                        }
-                        ]
-
-
-                    }
-                ],
-        ordering: {
-            indicators: false
-            },
-        drawCallback: function () {
-          if (window.lucide && lucide.createIcons) lucide.createIcons();
-        }
-      });
-
-      // Auto numbering pada kolom "No"
-      dt.on('order.dt search.dt draw.dt', function () {
-        let i = 1;
-        dt.cells(null, 0, { search: 'applied', order: 'applied' })
-          .every(function () {
-            this.data(i++);
-          });
-      }).draw();
+        dt.on('order.dt search.dt draw.dt', function () {
+            let i = 1;
+            dt.cells(null, 0, { search: 'applied', order: 'applied' })
+              .every(function () { this.data(i++); });
+        }).draw();
     });
-</script>
 
-<script>
-         function openPinModal(itemId, newStatus) {
+    // PIN modal (tetap)
+    function openPinModal(itemId, newStatus) {
         const url = `@Url.Action("GetPinModal", "StokOpname")?itemId=${itemId}&newStatus=${newStatus}`;
         fetch(url)
-            .then(response => response.text())
+            .then(r => r.text())
             .then(html => {
                 document.getElementById('modal-container').innerHTML = html;
-                initPinModalHandlers();
+                if (typeof initPinModalHandlers === 'function') initPinModalHandlers();
             });
     }
+
+    // Preview modal
+    (function () {
+        const modal = document.getElementById('preview-modal');
+        const titleEl = document.getElementById('preview-title');
+        const imgWrap = document.getElementById('preview-img-wrap');
+        const imgEl = document.getElementById('preview-img');
+        const iframeWrap = document.getElementById('preview-iframe-wrap');
+        const iframeEl = document.getElementById('preview-iframe');
+        const fallbackWrap = document.getElementById('preview-fallback');
+        const fallbackLink = document.getElementById('preview-download');
+        const openNewTab = document.getElementById('preview-open-newtab');
+
+        function getExt(url) {
+            try {
+                const u = new URL(url, window.location.origin);
+                const path = u.pathname.toLowerCase();
+                return path.split('.').pop() || '';
+            } catch {
+                const q = (url || '').split('?')[0].toLowerCase();
+                return q.split('.').pop() || '';
+            }
+        }
+
+        function resetBodies() {
+            imgWrap.classList.add('hidden');
+            iframeWrap.classList.add('hidden');
+            fallbackWrap.classList.add('hidden');
+            imgEl.removeAttribute('src');
+            iframeEl.removeAttribute('src');
+        }
+
+        function openPreview(url, title) {
+            resetBodies();
+            titleEl.textContent = title || 'Preview';
+            openNewTab.href = url;
+            fallbackLink.href = url;
+
+            const e = getExt(url);
+            if (['png','jpg','jpeg','gif','webp','bmp','avif'].includes(e)) {
+                imgEl.src = url;
+                imgWrap.classList.remove('hidden');
+            } else if (e === 'pdf') {
+                iframeEl.src = url + '#view=FitH';
+                iframeWrap.classList.remove('hidden');
+            } else {
+                iframeEl.src = url;
+                iframeWrap.classList.remove('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closePreview() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+            resetBodies();
+        }
+
+        // Close handlers
+        modal.addEventListener('click', (e) => {
+            if (e.target.matches('[data-preview-close]')) closePreview();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) closePreview();
+        });
+
+        // Delegated click for any <a data-preview>
+        document.addEventListener('click', (e) => {
+            const a = e.target.closest('a[data-preview]');
+            if (!a) return;
+            e.preventDefault(); // stop opening new tab
+            const url = a.getAttribute('href') || a.dataset.url;
+            const title = a.dataset.title || a.getAttribute('title') || 'Preview';
+            if (url) openPreview(url, title);
+        });
+    })();
 </script>

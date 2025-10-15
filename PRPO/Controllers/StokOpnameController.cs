@@ -771,7 +771,7 @@ namespace PRPO.Controllers
             // Ambil detail + JOIN ke MsInfrastruktur via MaterialId + 3 Lookup
             var rows = await (
                 from d in _context.TrStockOpnameDtls.AsNoTracking()
-                where d.SohdrId == id
+                where d.SohdrId == id && d.So
                 join x in _context.MSInfrastrukturs.AsNoTracking()
                     on d.MaterialId equals x.Id into jx
                 from x in jx.DefaultIfEmpty()
@@ -861,7 +861,7 @@ namespace PRPO.Controllers
             // Ambil detail + JOIN ke MsInfrastruktur via MaterialId + 3 Lookup
             var rows = await (
                 from d in _context.TrStockOpnameDtls.AsNoTracking()
-                where d.SohdrId == id
+                where d.SohdrId == id && d.So
                 join x in _context.MSInfrastrukturs.AsNoTracking()
                     on d.MaterialId equals x.Id into jx
                 from x in jx.DefaultIfEmpty()

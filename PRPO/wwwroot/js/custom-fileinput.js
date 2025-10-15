@@ -1,4 +1,4 @@
-﻿// custom-fileinput.js
+﻿// custom-fileinput.js (final patched)
 (function () {
     // ==== Utility: toast notif sederhana ====
     function notify(msg) {
@@ -19,34 +19,72 @@
         setTimeout(() => box.remove(), 2200);
     }
 
-    // ==== Deteksi kamera (tanpa UI stream) ====
+    // ==== Deteksi kamera (aman untuk akses via IP/http): ====
+    // - Jika bukan secure context (bukan https & bukan localhost), JANGAN panggil getUserMedia.
+    //   Di mobile, tetap anggap ada kamera agar file picker bisa menawarkan kamera.
     async function hasCamera() {
-        const mediaDevices = navigator.mediaDevices;
-        if (!mediaDevices) return false;
-
+        const md = navigator.mediaDevices;
         const ua = navigator.userAgent || "";
+        const isMobile = /iPad|iPhone|iPod|Android/i.test(ua);
 
-        try {
-            if (typeof mediaDevices.enumerateDevices === "function") {
-                const devs = await mediaDevices.enumerateDevices();
-                if (devs.some(d => d.kind === "videoinput")) return true;
-
-                // iOS & beberapa browser mobile tidak mengembalikan daftar sebelum izin.
-                if (/iPad|iPhone|iPod/i.test(ua) || /Android/i.test(ua)) {
-                    return true;
-                }
-            }
-        } catch {
-            // abaikan dan coba fallback
+        // Bukan secure context? (http selain localhost)
+        if (!window.isSecureContext) {
+            // Tetap tampilkan tombol kamera di mobile agar pakai file picker
+            return isMobile || !!(md && typeof md.enumerateDevices === "function");
         }
 
-        return typeof mediaDevices.getUserMedia === "function";
+        if (!md) return isMobile; // tidak ada mediaDevices → fallback UA
+
+        if (typeof md.getUserMedia === "function") {
+            try {
+                const stream = await md.getUserMedia({ video: true });
+                stream.getTracks().forEach(t => t.stop()); // hentikan segera
+                return true;
+            } catch (err) {
+                // Izin ditolak → perangkat kemungkinan ada
+                if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) {
+                    return true;
+                }
+                // Tidak ada perangkat kamera / constraint tidak terpenuhi
+                if (err && (err.name === "NotFoundError" || err.name === "OverconstrainedError")) {
+                    return false;
+                }
+                // Error lain (mis. policy, driver) → fallback UA
+                return isMobile;
+            }
+        }
+
+        if (typeof md.enumerateDevices === "function") {
+            try {
+                const devs = await md.enumerateDevices();
+                if (devs.some(d => d.kind === "videoinput")) return true;
+            } catch { /* abaikan */ }
+        }
+
+        return isMobile;
     }
 
     // ==== Render kontrol kustom untuk satu input ====
     function enhance(input) {
         if (!input || input._enhanced) return;
         input._enhanced = true;
+
+        // Simpan nilai awal atribut
+        const originalAccept = input.getAttribute("accept");
+        const originalCapture = input.getAttribute("capture");
+
+        const restoreInputAttrs = () => {
+            if (originalAccept !== null) {
+                input.setAttribute("accept", originalAccept);
+            } else {
+                input.removeAttribute("accept");
+            }
+            if (originalCapture !== null) {
+                input.setAttribute("capture", originalCapture);
+            } else {
+                input.removeAttribute("capture");
+            }
+        };
 
         // Wrapper tampilan (mirip native bar + ikon)
         const wrap = document.createElement("div");
@@ -76,23 +114,6 @@
         nameSpan.className = "truncate text-gray-600";
         nameSpan.textContent = "No file chosen";
 
-        const originalAccept = input.getAttribute("accept");
-        const originalCapture = input.getAttribute("capture");
-
-        const restoreInputAttrs = () => {
-            if (originalAccept !== null) {
-                input.setAttribute("accept", originalAccept);
-            } else {
-                input.removeAttribute("accept");
-            }
-
-            if (originalCapture !== null) {
-                input.setAttribute("capture", originalCapture);
-            } else {
-                input.removeAttribute("capture");
-            }
-        };
-
         // Sisipkan sebelum input, lalu sembunyikan input
         input.style.display = "none";
         input.parentNode.insertBefore(wrap, input);
@@ -106,13 +127,20 @@
             window.lucide.createIcons({ attrs: { class: "h-4 w-4" } });
         }
 
+        // Sembunyikan tombol kamera di desktop (capture tidak buka kamera)
+        const isTouch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
+        if (!isTouch) {
+            btnCam.style.display = "none";
+            btnCam.setAttribute("aria-hidden", "true");
+        }
+
         // Event: pilih file biasa
         btnFile.addEventListener("click", () => {
             restoreInputAttrs();
             input.click();
         });
 
-        // Event: buka kamera (semua device)
+        // Event: buka kamera (mobile)
         btnCam.addEventListener("click", async () => {
             const cameraOk = await hasCamera();
             if (!cameraOk) {
@@ -121,34 +149,48 @@
                 input.click();
                 return;
             }
+
             // iOS/Android perlu accept image/* + capture=environment
             input.setAttribute("accept", "image/*");
             input.setAttribute("capture", "environment");
+
+            // Buka picker
             input.click();
-            // kembalikan agar klik manual berikutnya tetap normal
-            setTimeout(() => restoreInputAttrs(), 0);
+
+            // Fallback restore jika user batal & browser tak emit 'change'
+            if (input._restoreTimer) clearTimeout(input._restoreTimer);
+            input._restoreTimer = setTimeout(() => {
+                restoreInputAttrs();
+                input._restoreTimer = null;
+            }, 4000);
         });
 
-        // Update nama file
+        // Update nama file & pastikan restore atribut
         input.addEventListener("change", () => {
+            if (input._restoreTimer) {
+                clearTimeout(input._restoreTimer);
+                input._restoreTimer = null;
+            }
+
             if (input.files && input.files.length > 1) {
                 nameSpan.textContent = `${input.files.length} file dipilih`;
             } else {
                 const f = input.files && input.files[0];
                 nameSpan.textContent = f ? f.name : "No file chosen";
             }
+
             restoreInputAttrs();
         });
 
+        // Sinkronisasi disabled state
         const syncDisabled = () => {
             const isDisabled = input.disabled;
             btnFile.disabled = isDisabled;
             btnCam.disabled = isDisabled;
             wrap.classList.toggle("opacity-60", isDisabled);
+            wrap.classList.toggle("pointer-events-none", isDisabled);
         };
-
         syncDisabled();
-
         const attrObserver = new MutationObserver(() => syncDisabled());
         attrObserver.observe(input, { attributes: true, attributeFilter: ["disabled"] });
     }
@@ -167,7 +209,7 @@
         initAll();
     }
 
-    // Optional: observe elemen baru ditambahkan dinamis
+    // Observe elemen baru (hindari re-enhance via flag _enhanced)
     const mo = new MutationObserver(() => initAll());
     mo.observe(document.documentElement, { childList: true, subtree: true });
 })();

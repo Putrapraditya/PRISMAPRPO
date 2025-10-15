@@ -36,7 +36,10 @@
         @if (!string.IsNullOrEmpty(Model.SOBA))
         {
             <div class="mt-3">
-                <a href="@Url.Content("~/" + Model.SOBA)" target="_blank"
+                <!-- Ubah jadi tombol modal -->
+                <a href="@Url.Content("~/" + Model.SOBA)"
+                   data-preview
+                   data-title="Preview BA - @Model.NoSO"
                    class="inline-flex items-center rounded-xl border border-emerald-600 bg-white px-3 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-50">
                     Preview BA
                 </a>
@@ -81,7 +84,10 @@
                         <td class="px-3 py-2">
                             @if (!string.IsNullOrEmpty(d.BuktiFisik))
                             {
-                                <a href="@Url.Content("~/" + d.BuktiFisik)" target="_blank"
+                                <!-- Ubah link jadi trigger modal -->
+                                <a href="@Url.Content("~" + d.BuktiFisik)"
+                                   data-preview
+                                   data-title="Bukti Fisik - @d.NamaBarang (@d.Kode)"
                                    class="text-sky-600 underline">Preview</a>
                             }
                             else
@@ -96,60 +102,171 @@
     </section>
 
     <div class="mt-6 flex justify-end">
-        <a href="@Url.Action("Index","StokOpname")"
+        <a href="@Url.Action("Index", "StokOpname")"
            class="rounded-xl bg-slate-600 px-4 py-2 text-white hover:bg-slate-700">Kembali</a>
     </div>
 </main>
+
+<!-- Modal Preview -->
+<div id="preview-modal"
+     class="fixed inset-0 z-[100] hidden items-center justify-center">
+    <!-- Backdrop -->
+    <div class="absolute inset-0 bg-black/60" data-preview-close></div>
+
+    <!-- Dialog -->
+    <div class="relative mx-3 w-full max-w-5xl rounded-2xl bg-white shadow-2xl ring-1 ring-black/10">
+        <!-- Header -->
+        <div class="flex items-center justify-between gap-4 border-b p-3 md:p-4">
+            <h3 id="preview-title" class="line-clamp-1 text-base font-semibold text-slate-800">Preview</h3>
+            <button type="button" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100" title="Tutup" aria-label="Tutup" data-preview-close>
+                <!-- x icon sederhana -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div class="max-h-[80vh] overflow-auto p-0">
+            <!-- Image wrapper -->
+            <div id="preview-img-wrap" class="hidden">
+                <img id="preview-img" alt="Preview" class="h-auto w-full" />
+            </div>
+
+            <!-- Iframe (PDF/others) wrapper -->
+            <div id="preview-iframe-wrap" class="hidden">
+                <iframe id="preview-iframe" class="h-[75vh] w-full" frameborder="0"></iframe>
+            </div>
+
+            <!-- Fallback -->
+            <div id="preview-fallback" class="hidden p-4 text-sm text-slate-600">
+                Tidak dapat menampilkan pratinjau. <a id="preview-download" href="#" target="_blank" class="text-sky-600 underline">Buka di tab baru</a>.
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex items-center justify-end gap-2 border-t p-3 md:p-4">
+            <a id="preview-open-newtab" href="#" target="_blank"
+               class="hidden">Buka di Tab Baru</a>
+            <button type="button" class="rounded-lg bg-slate-700 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800" data-preview-close>Tutup</button>
+        </div>
+    </div>
+</div>
+
 <script>
+    // --- DataTables init (tetap) ---
     $(function () {
-      const dt = $('#detail-so-table').DataTable({
-        scrollX: true, 
-         columnControl: [
-            {
-                target: 0,
-                content: ['orderStatus']
-            },
-            {
-                target: 1,
-                content: ['searchText']
+        const dt = $('#detail-so-table').DataTable({
+            scrollX: true,
+            columnControl: [
+                { target: 0, content: ['orderStatus'] },
+                { target: 1, content: ['searchText'] }
+            ],
+            columnDefs: [
+                {
+                    targets: [0, 1],
+                    columnControl: [
+                        { target: 0, content: false },
+                        { target: 1, content: false }
+                    ]
+                }
+            ],
+            ordering: { indicators: false },
+            drawCallback: function () {
+                if (window.lucide && lucide.createIcons) lucide.createIcons();
             }
-        ],
-                 columnDefs: [
-                    {
+        });
 
-
-                        targets: [0, 1],
-                        columnControl:
-                        [
-                        {
-                            target: 0,
-                            content: false
-                        },
-                        {
-                            target: 1,
-                            content: false
-                        }
-                        ]
-
-
-                    }
-                ],
-        ordering: {
-            indicators: false
-            },
-        drawCallback: function () {
-          if (window.lucide && lucide.createIcons) lucide.createIcons();
-        }
-      });
-
-      // Auto numbering pada kolom "No"
-      dt.on('order.dt search.dt draw.dt', function () {
-        let i = 1;
-        dt.cells(null, 0, { search: 'applied', order: 'applied' })
-          .every(function () {
-            this.data(i++);
-          });
-      }).draw();
+        // Auto numbering pada kolom "No"
+        dt.on('order.dt search.dt draw.dt', function () {
+            let i = 1;
+            dt.cells(null, 0, { search: 'applied', order: 'applied' })
+                .every(function () { this.data(i++); });
+        }).draw();
     });
-</script>
 
+    // --- Preview Modal Logic ---
+    (function () {
+        const modal = document.getElementById('preview-modal');
+        const titleEl = document.getElementById('preview-title');
+        const imgWrap = document.getElementById('preview-img-wrap');
+        const imgEl = document.getElementById('preview-img');
+        const iframeWrap = document.getElementById('preview-iframe-wrap');
+        const iframeEl = document.getElementById('preview-iframe');
+        const fallbackWrap = document.getElementById('preview-fallback');
+        const fallbackLink = document.getElementById('preview-download');
+        const openNewTab = document.getElementById('preview-open-newtab');
+
+        function ext(url) {
+            try {
+                const u = new URL(url, window.location.origin);
+                const path = u.pathname.toLowerCase();
+                return path.split('.').pop() || '';
+            } catch {
+                const q = url.split('?')[0].toLowerCase();
+                return q.split('.').pop() || '';
+            }
+        }
+
+        function hideAllBodies() {
+            imgWrap.classList.add('hidden');
+            iframeWrap.classList.add('hidden');
+            fallbackWrap.classList.add('hidden');
+            // cleanup src to release memory
+            imgEl.removeAttribute('src');
+            iframeEl.removeAttribute('src');
+        }
+
+        function openModal(url, title) {
+            hideAllBodies();
+            titleEl.textContent = title || 'Preview';
+            openNewTab.href = url;
+            fallbackLink.href = url;
+
+            const e = ext(url);
+            if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'avif'].includes(e)) {
+                imgEl.src = url;
+                imgWrap.classList.remove('hidden');
+            } else if (e === 'pdf') {
+                // gunakan iframe untuk PDF
+                iframeEl.src = url + '#view=FitH';
+                iframeWrap.classList.remove('hidden');
+            } else {
+                // fallback: coba iframe (mis. html) atau tampilkan fallback
+                iframeEl.src = url;
+                iframeWrap.classList.remove('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+            hideAllBodies();
+        }
+
+        // Close actions
+        modal.addEventListener('click', function (e) {
+            if (e.target.matches('[data-preview-close]')) closeModal();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+        });
+
+        // Delegated click untuk semua link dengan [data-preview]
+        document.addEventListener('click', function (e) {
+            const a = e.target.closest('a[data-preview]');
+            if (!a) return;
+            // biar tetap accessible: kalau JS disable, akan buka href biasa
+            e.preventDefault();
+            const url = a.getAttribute('href') || a.dataset.url;
+            const title = a.dataset.title || a.getAttribute('title') || 'Preview';
+            if (!url) return;
+            openModal(url, title);
+        });
+    })();
+</script>

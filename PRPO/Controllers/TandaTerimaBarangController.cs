@@ -1256,33 +1256,64 @@ html,body,iframe {{ height:100%; width:100%; margin:0; padding:0; border:0 }}
 
         private async Task<byte[]?> GenerateTtbPdfBytesAsync(Guid id, byte[]? qrImageOverride)
         {
-            // Ambil header
+            // --- Ambil header dulu, lengkap dengan navigasi yang dibutuhkan
             var hdr = await _context.Set<TrTTBHdr>()
                 .AsNoTracking()
                 .Include(h => h.TrPOHdr)
-                .ThenInclude(p => p.Vendors)    // kalau tidak ada, EF abaikan
+                    .ThenInclude(p => p.Vendors)
                 .FirstOrDefaultAsync(h => h.Id == id);
 
+            // Kalau header tidak ada, tidak bisa lanjut
             if (hdr == null)
                 return null;
 
+            // Ambil NoPO dari header TTB (aman terhadap null)
             var poId = hdr.NoPO ?? Guid.Empty;
 
-            // Gudang dari MsProyeks
+            // --- Ambil RAB berdasarkan NoRab di PO (kalau ada)
+            Guid? noRab = hdr.TrPOHdr?.NoRab;
+            Rab? rab = null;
+            if (noRab.HasValue && noRab.Value != Guid.Empty)
+            {
+                rab = await _context.Set<Rab>()
+                    .AsNoTracking()
+                    .Include(x => x.TipeLookup)
+                    .Include(x => x.KategoriLookup)
+                    .FirstOrDefaultAsync(x => x.Id == noRab.Value);
+            }
+
+            List<string> uraianList = new();
+            if (rab?.Id is Guid rabId && rabId != Guid.Empty)
+            {
+                uraianList = await _context.RabDetails
+                    .AsNoTracking()
+                    .Where(rd => rd.Rabhdrid == rabId && rd.Status)
+                    .Select(rd =>
+                        rd.UraianPekerjaan != null
+                            ? rd.UraianPekerjaan.NamaPekerjaan
+                            : (rd.UraianPekerjaan.NamaPekerjaan ?? "")      // <-- sesuaikan nama kolom fallback-mu
+                    )
+                    .Where(n => !string.IsNullOrWhiteSpace(n))
+                    .Distinct()
+                    .ToListAsync() ?? new List<string>();
+            }
+
+
+            // --- Gudang dari MsProyeks (fallback "-")
             var gudang = await _context.MsProyeks
                 .AsNoTracking()
                 .Where(p => p.KodeProyek == hdr.KodeProyek)
                 .Select(p => p.NamaGudang)
                 .FirstOrDefaultAsync() ?? "-";
 
-            // Logo (opsional)
+            // --- Logo (opsional)
             var webRootPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
             var logoPath = Path.Combine(webRootPath, "Image", "Logo-Prisma.png");
             byte[]? logoBytes = System.IO.File.Exists(logoPath)
                 ? await System.IO.File.ReadAllBytesAsync(logoPath)
                 : null;
 
-            // Detail join (PO Dtl + RAB + MsInfra + Lookup ISTUAN + LEFT TTB Dtl)
+            // --- Detail (PO Dtl + RAB + MsInfra + Lookup ISTUAN + LEFT TTB Dtl)
             var detailRows = await (
                 from d in _context.TrPODtls.AsNoTracking()
                 where d.PODhrId == poId
@@ -1294,7 +1325,7 @@ html,body,iframe {{ height:100%; width:100%; margin:0; padding:0; border:0 }}
                 join mi0 in _context.MSInfrastrukturs.AsNoTracking() on rd.Uraian_material equals mi0.Id into mij
                 from mi in mij.DefaultIfEmpty()
                 join l0 in _context.LookupDetails.AsNoTracking()
-                    on new { KodeLookup = mi.SatuanId, Kode = "ISTUAN" }
+                    on new { KodeLookup = mi != null ? mi.SatuanId : (string?)null, Kode = "ISTUAN" }
                     equals new { KodeLookup = l0.KodeLookup, Kode = l0.Kode } into lj
                 from l in lj.DefaultIfEmpty()
                 select new
@@ -1307,36 +1338,45 @@ html,body,iframe {{ height:100%; width:100%; margin:0; padding:0; border:0 }}
                 }
             ).ToListAsync();
 
-            // Helper refleksi aman
-            static string GetStr(object? obj, string prop)
-                => obj?.GetType().GetProperty(prop)?.GetValue(obj) as string ?? "-";
-
-            // Header info tambahan
-            string namaProyek = User.FindFirst("NamaProyek")?.Value ?? hdr.KodeProyek;
-            string nomorPo = hdr.TrPOHdr != null ? GetStr(hdr.TrPOHdr, "NoPO") : "-";
-
-            string vendor = "-";
-            if (hdr.TrPOHdr != null)
+            // --- Helper refleksi aman (untuk nama properti yang tidak konsisten)
+            static string GetStr(object? obj, params string[] propCandidates)
             {
-                var vendorsNav = hdr.TrPOHdr.Vendors;
-                vendor = GetStr(vendorsNav, "NamaVendor");
-                if (string.IsNullOrWhiteSpace(vendor) || vendor == "-")
+                if (obj == null) return "-";
+                var t = obj.GetType();
+                foreach (var p in propCandidates)
                 {
-                    vendor = GetStr(hdr.TrPOHdr, "NamaVendor");
-                    if (vendor == "-") vendor = GetStr(hdr.TrPOHdr, "VendorName");
-                    if (vendor == "-") vendor = GetStr(hdr.TrPOHdr, "SupplierName");
+                    var pi = t.GetProperty(p);
+                    if (pi != null)
+                    {
+                        var val = pi.GetValue(obj) as string;
+                        if (!string.IsNullOrWhiteSpace(val))
+                            return val!;
+                    }
                 }
+                return "-";
             }
 
-            string tipe = hdr.TrPOHdr != null ? GetStr(hdr.TrPOHdr, "Tipe") : "-";
-            if (tipe == "-") tipe = "Infrastruktur";
-            string kategori = hdr.TrPOHdr != null ? GetStr(hdr.TrPOHdr, "Kategori") : "-";
-            string uraianPekerjaan = hdr.TrPOHdr != null ? GetStr(hdr.TrPOHdr, "UraianPekerjaan") : "-";
+            // --- Header info tambahan
+            string namaProyek = User.FindFirst("NamaProyek")?.Value ?? hdr.KodeProyek ?? "-";
+            string nomorPo =
+                GetStr(hdr.TrPOHdr, "NoPO", "NoPo", "NomorPO", "PONumber");
 
-            // Bangun VM
+            // Vendor name: coba beberapa sumber dengan fallback
+            string vendor =
+                hdr.TrPOHdr?.Vendors?.NameVendor
+                ?? GetStr(hdr.TrPOHdr, "NamaVendor", "VendorName", "SupplierName")
+                ?? "-";
+
+            string uraianPekerjaan = GetStr(hdr.TrPOHdr, "UraianPekerjaan", "DeskripsiPekerjaan", "WorkDescription");
+
+            // --- Ambil label Tipe/Kategori secara aman (hindari NRE)
+            string tipe = rab?.TipeLookup?.DisplayLookup ?? "-";
+            string kategori = rab?.KategoriLookup?.DisplayLookup ?? "-";
+
+            // --- Bangun VM aman terhadap null
             var vm = new TtbViewModel
             {
-                NomorTTB = hdr.NoTTB,
+                NomorTTB = hdr.NoTTB ?? "-",
                 Logo = logoBytes,
                 NamaProyek = namaProyek,
                 PoNomor = nomorPo,
@@ -1344,9 +1384,9 @@ html,body,iframe {{ height:100%; width:100%; margin:0; padding:0; border:0 }}
                 TanggalTtb = hdr.TanggalTTB ?? DateTime.Today,
                 Tipe = tipe,
                 Kategori = kategori,
-                UraianPekerjaan = uraianPekerjaan,
-                Tahap = "-",
-                Vendor = hdr.TrPOHdr.Vendors.NameVendor,
+                UraianPekerjaan = string.Join(", ", uraianList),
+                Tahap = rab != null ? rab.Tahap.ToString() : "-",
+                Vendor = string.IsNullOrWhiteSpace(vendor) ? "-" : vendor,
                 Keterangan = string.IsNullOrWhiteSpace(hdr.Keterangan) ? "-" : hdr.Keterangan,
                 QrImage = qrImageOverride
             };
@@ -1360,7 +1400,7 @@ html,body,iframe {{ height:100%; width:100%; margin:0; padding:0; border:0 }}
                 Keterangan = string.IsNullOrWhiteSpace(x.ket) ? "-" : x.ket
             }).ToList();
 
-            // Generate PDF
+            // --- Generate PDF
             var doc = new TtbDocument(vm);
             using var ms = new MemoryStream();
             doc.GeneratePdf(ms);
