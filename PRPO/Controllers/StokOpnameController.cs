@@ -86,7 +86,7 @@ namespace PRPO.Controllers
             }
 
             var query = _context.TrStockOpnameHdrs
-                .Where(x => x.KodeProyek == GetKodeProyek());
+                .Where(x => x.KodeProyek == GetKodeProyek() && x.Status !="DEl");
 
             // Terapkan filter tanggal
             if (start.HasValue && end.HasValue)
@@ -181,6 +181,7 @@ namespace PRPO.Controllers
 
                 // pakai lower-case agar match JS
                 canEdit = x.Status == "NEW",
+                canDelete = x.Status == "NEW",
                 canDetail = x.Status != "NEW"
             })
             .ToList();
@@ -217,6 +218,39 @@ namespace PRPO.Controllers
             {
                 success = true,
                 message = "Status berhasil diperbarui dan data telah dikirim.",
+                type = "success"
+            });
+        }
+
+        [HttpPut("Delete/{id:guid}")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SoftDelete(Guid id)
+        {
+            var so = await _context.TrStockOpnameHdrs.FirstOrDefaultAsync(x => x.Id == id);
+            if (so == null)
+                return NotFound(new { ok = false, message = "SO tidak ditemukan." });
+
+            var current = (so.Status ?? string.Empty).ToUpperInvariant();
+
+            // idempoten: kalau sudah DEL, anggap sukses
+            if (current == "DEL")
+                return Ok(new { ok = true, already = true, message = "SO sudah dihapus (DEL) sebelumnya." });
+
+            // hanya NEW yang bisa dihapus
+            if (current != "NEW")
+                return Ok(new { ok = false, message = "Hanya SO berstatus NEW yang dapat dihapus." });
+
+            so.Status = "DEL";
+            so.DieditOleh = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            so.DieditTanggal = DateTime.Now;
+            so.Approval = null;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                success = true,
+                message = "SO berhasil dihapus.",
                 type = "success"
             });
         }
@@ -1196,6 +1230,7 @@ namespace PRPO.Controllers
 
                 // pakai lower-case agar match JS
                 canEdit = x.Status == "NEW",
+                canDelete = x.Status == "NEW",
                 canDetail = x.Status != "NEW"
             }).ToList();
 

@@ -28,3 +28,7 @@ Stack Trace:    at PRPO.Controllers.TandaTerimaBarangController.GenerateTtbPdfBy
    at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
    at PRPO.Middlewares.ErrorHandlerMiddleware.Invoke(HttpContext context) in C:\Users\HYPE AMD\Documents\GitHub\PRISMAPRPO\PRPO\Middlewares\ErrorHandlerMiddleware.cs:line 41
 --------------------------------------------------
+Time: 2025-10-15 17:09:05
+Path: /StokOpname/Save
+Manual Log: Notification set: Berhasil! - Status berhasil Disimpan.
+--------------------------------------------------

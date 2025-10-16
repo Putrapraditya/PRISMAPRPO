@@ -8,6 +8,10 @@
 <p class="text-gray-500">Data Pengajuan Stok Opname</p>
 <hr />
 
+<form id="__af" method="post" class="hidden">
+    @Html.AntiForgeryToken()
+</form>
+
 <div class="p-3 rounded-lg border border-blue-100 shadow-sm w-auto max-w-md">
     <div class="flex items-center gap-2 mb-3">
         <span class="text-sm whitespace-nowrap">Periode:</span>
@@ -146,29 +150,39 @@
         scrollX: true,
         columns: [
           { data: null, render: (data, type, row, meta) => meta.row + 1 },
-          {
-            data: "id",
-            render: function (data, type, row) {
-              const editBase   = '@Url.Action("Edit", "StokOpname")';
-              const detailBase = '@Url.Action("Detail", "StokOpname")';
+            {
+              data: "id",
+              render: function (data, type, row) {
+                const editBase   = '@Url.Action("Edit", "StokOpname")';
+                const detailBase = '@Url.Action("Detail", "StokOpname")';
 
-              if (row.canEdit) {
+                if (row.canEdit) {
+                  const deleteBtn = row.canDelete
+                    ? `
+                      <button type="button" title="Delete (DEL)"
+                              class="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg"
+                              onclick="confirmDelete('${data}')">
+                        <i data-lucide="trash-2"></i>
+                      </button>
+                    `
+                    : '';
+                  return `
+                    <div class="flex items-center gap-2">
+                      <a href="${editBase}/${data}" title="Edit (Edit)"
+                         class="p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50 rounded-lg">
+                        <i data-lucide="square-pen"></i>
+                      </a>
+                      <button type="button" title="Send (SMBT)"
+                              class="p-2 text-green-600 hover:text-green-800 hover:bg-green-50 rounded-lg"
+                              onclick="confirmSend('${data}')">
+                        <i data-lucide="send"></i>
+                      </button>
+                      ${deleteBtn}
+                    </div>
+                  `;
+                }
                 return `
-                  <div class="flex items-center gap-2">
-                    <a href="${editBase}/${data}" title="Edit (Edit)"
-                       class="p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50 rounded-lg">
-                      <i data-lucide="square-pen"></i>
-                    </a>
-                    <button type="button" title="Send (SMBT)"
-                            class="p-2 text-green-600 hover:text-green-800 hover:bg-green-50 rounded-lg"
-                            onclick="confirmSend('${data}')">
-                      <i data-lucide="send"></i>
-                    </button>
-                  </div>
-                `;
-              }
-              return `
-                <a href="${detailBase}/${data}"
+                  <a href="${detailBase}/${data}"
                    class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg" title="Detail">
                   <i data-lucide="eye"></i>
                 </a>
@@ -290,6 +304,16 @@
           title: 'Kirim SO?',
           text: "Status SO akan diubah menjadi 'SMBT'.",
           confirmButtonText: 'Ya, Kirim!',
+          onSuccess: function () { dt.ajax.reload(null, false); }
+        });
+      };
+
+      window.confirmDelete = function(id){
+        AppHelpers.confirmAction({
+          url: '@Url.Action("Delete", "StokOpname")/' + id,
+          title: 'Hapus SO?',
+          text: "Status SO akan diubah menjadi 'DEL'.",
+          confirmButtonText: 'Ya, Hapus!',
           onSuccess: function () { dt.ajax.reload(null, false); }
         });
       };

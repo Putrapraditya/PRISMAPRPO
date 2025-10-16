@@ -1,4 +1,4 @@
-﻿@model PRPO.Controllers.SPKController.SpkDailyReportVM
+﻿?@model PRPO.Controllers.SPKController.SpkDailyReportVM
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = "Laporan Harian";
@@ -204,8 +204,8 @@
                     <td class="px-3 py-2">
                         <div class="flex items-center gap-2">
                             <input id="inpProg" name="ProgressValue" type="number" min="0" step="1" value="0" class="h-9 w-24 rounded-lg border-slate-200 text-right" />
-                            <button type="button" id="btnApply" class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 px-2 hover:bg-slate-50">✔</button>
-                            <button type="button" id="btnClear" class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 px-2 hover:bg-slate-50">✕</button>
+                            <button type="button" id="btnApply" class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 px-2 hover:bg-slate-50">?</button>
+                            <button type="button" id="btnClear" class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 px-2 hover:bg-slate-50">?</button>
                         </div>
                         <div class="mt-1 text-[11px] text-slate-500">
                             @if (isUnit)
@@ -374,9 +374,17 @@
                         <path d="M12 3v12" />
                     </svg>
                     <p class="text-sm text-slate-600">Tarik & lepas gambar ke sini, atau</p>
-                    <button type="button" id="btnPickDoc" class="mt-2 rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Pilih File</button>
+                    <div class="mt-2 flex flex-wrap items-center justify-center gap-2">
+                        <button type="button" id="btnPickDoc" class="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Pilih File</button>
+                        <button type="button" id="btnCameraDoc" class="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">
+                            <span class="inline-flex items-center gap-2">
+                                <i data-lucide="camera" class="h-4 w-4"></i>
+                                Buka Kamera
+                            </span>
+                        </button>
+                    </div>
                     <p class="mt-2 text-xs text-slate-400">Format: JPG/PNG/WebP. Maks ~10MB per file.</p>
-                    <input type="file" id="docPicker" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple class="hidden" />
+                    <input type="file" id="docPicker" accept="image/*,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple class="hidden" />
                 </div>
 
                 <div id="docListWrap" class="hidden">
@@ -568,13 +576,78 @@
             /* =========================
              *  Upload Dokumentasi (multi)
              * ========================= */
-            const dropZone   = document.getElementById('dropZone');
-            const docPicker  = document.getElementById('docPicker');
-            const docListWrap= document.getElementById('docListWrap');
-            const docList    = document.getElementById('docList');
-            const docCount   = document.getElementById('docCount');
+            const dropZone        = document.getElementById('dropZone');
+            const docPicker       = document.getElementById('docPicker');
+            const docListWrap     = document.getElementById('docListWrap');
+            const docList         = document.getElementById('docList');
+            const docCount        = document.getElementById('docCount');
             const hiddenSubmitFiles = document.getElementById('DokumentasiFiles');
-            const docBtnLabel= document.getElementById('docBtnLabel');
+            const docBtnLabel     = document.getElementById('docBtnLabel');
+            const btnPickDoc      = document.getElementById('btnPickDoc');
+            const btnCameraDoc    = document.getElementById('btnCameraDoc');
+
+            const docPickerOriginalAccept = docPicker?.getAttribute('accept');
+            const docPickerOriginalCapture = docPicker?.getAttribute('capture');
+            let docPickerRestoreTimer = null;
+
+            const restoreDocPickerAttrs = () => {
+                if (!docPicker) return;
+                if (docPickerOriginalAccept !== null) docPicker.setAttribute('accept', docPickerOriginalAccept);
+                else docPicker.removeAttribute('accept');
+                if (docPickerOriginalCapture !== null) docPicker.setAttribute('capture', docPickerOriginalCapture);
+                else docPicker.removeAttribute('capture');
+            };
+
+            const showToast = (msg) => {
+                const box = document.createElement('div');
+                box.textContent = msg;
+                box.style.position = 'fixed';
+                box.style.left = '50%';
+                box.style.bottom = '24px';
+                box.style.transform = 'translateX(-50%)';
+                box.style.background = '#0f172a';
+                box.style.color = '#fff';
+                box.style.fontSize = '14px';
+                box.style.padding = '10px 14px';
+                box.style.borderRadius = '10px';
+                box.style.boxShadow = '0 6px 24px rgba(0,0,0,.2)';
+                box.style.zIndex = '9999';
+                document.body.appendChild(box);
+                setTimeout(() => box.remove(), 2200);
+            };
+
+            const hasCamera = async () => {
+                const md = navigator.mediaDevices;
+                const ua = navigator.userAgent || '';
+                const isMobile = /iPad|iPhone|iPod|Android/i.test(ua);
+
+                if (!window.isSecureContext) {
+                    return isMobile || !!(md && typeof md.enumerateDevices === 'function');
+                }
+                if (!md) return isMobile;
+                if (typeof md.getUserMedia === 'function') {
+                    try {
+                        const stream = await md.getUserMedia({ video: true });
+                        stream.getTracks().forEach(t => t.stop());
+                        return true;
+                    } catch (err) {
+                        if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) return true;
+                        if (err && (err.name === 'NotFoundError' || err.name === 'OverconstrainedError')) return false;
+                        return isMobile;
+                    }
+                }
+                if (typeof md?.enumerateDevices === 'function') {
+                    try {
+                        const devices = await md.enumerateDevices();
+                        if (devices.some(d => d.kind === 'videoinput')) return true;
+                    } catch { /* ignore */ }
+                }
+                return isMobile;
+            };
+
+            if (window.lucide?.createIcons) {
+                window.lucide.createIcons({ attrs: { class: 'h-4 w-4' } });
+            }
 
             let docFiles = []; // Array<File>
             const MAX_SIZE = 10 * 1024 * 1024;
@@ -605,7 +678,7 @@
                             </div>
                             <div class="min-w-0 flex-1">
                                 <div class="truncate text-sm font-medium">${f.name}</div>
-                                <div class="text-xs text-slate-500">${f.type || 'unknown'} · ${humanSize(f.size)}</div>
+                                <div class="text-xs text-slate-500">${f.type || 'unknown'} - ${humanSize(f.size)}</div>
                             </div>
                             <button type="button" data-i="${idx}"
                                 class="btn-del-file rounded-lg border border-rose-300 px-2 py-1 text-xs text-rose-700 hover:bg-rose-50">Hapus</button>`;
@@ -634,8 +707,40 @@
                 dropZone.addEventListener(evt, (e)=>{ e.preventDefault(); e.stopPropagation(); dropZone.classList.remove('border-sky-400','bg-sky-50'); });
             });
             dropZone.addEventListener('drop', (e)=> addFiles(e.dataTransfer.files));
-            document.getElementById('btnPickDoc')?.addEventListener('click', ()=> docPicker.click());
-            docPicker.addEventListener('change', ()=> addFiles(docPicker.files));
+
+            btnPickDoc?.addEventListener('click', () => {
+                restoreDocPickerAttrs();
+                if (docPickerRestoreTimer) { clearTimeout(docPickerRestoreTimer); docPickerRestoreTimer = null; }
+                docPicker?.click();
+            });
+
+            btnCameraDoc?.addEventListener('click', async () => {
+                if (!docPicker) return;
+                const cameraOk = await hasCamera();
+                if (!cameraOk) {
+                    showToast('Kamera tidak ditemukan. Silakan pilih file secara manual.');
+                    restoreDocPickerAttrs();
+                    docPicker.click();
+                    return;
+                }
+                docPicker.setAttribute('accept', 'image/*');
+                docPicker.setAttribute('capture', 'environment');
+                docPicker.click();
+                if (docPickerRestoreTimer) clearTimeout(docPickerRestoreTimer);
+                docPickerRestoreTimer = setTimeout(() => {
+                    restoreDocPickerAttrs();
+                    docPickerRestoreTimer = null;
+                }, 4000);
+            });
+
+            docPicker?.addEventListener('change', () => {
+                if (docPickerRestoreTimer) {
+                    clearTimeout(docPickerRestoreTimer);
+                    docPickerRestoreTimer = null;
+                }
+                restoreDocPickerAttrs();
+                addFiles(docPicker.files);
+            });
             document.getElementById('btnClearAll')?.addEventListener('click', ()=>{ docFiles = []; renderDocList(); });
             document.getElementById('docList').addEventListener('click', (e)=>{
                 const btn = e.target.closest('.btn-del-file'); if (!btn) return;
@@ -777,3 +882,7 @@
         });
     </script>
 }
+
+
+
+

@@ -2016,6 +2016,16 @@ namespace PRPO.Controllers
                 unitRemaining = Math.Max(0, unitTotal - unitDoneSoFar);
             }
 
+            var strdtemdt = await _context.Set<MsJadwalDtl>()
+.AsNoTracking()
+.Where(d => d.JadwalHdrId == hdr.JadwalHdrId && d.RabDetailId == hdr.RabDetailId)
+.Select(d => new
+{
+d.StartDate,
+d.EndDate
+})
+.FirstOrDefaultAsync();
+
             var vm = new SpkDailyReportVM
             {
                 Id = hdr.Id,
@@ -2027,8 +2037,8 @@ namespace PRPO.Controllers
                 NomorJadwal = nomorJadwal,
                 SiteManagerName = hdr.SiteManagerName,
                 Kontraktor = hdr.Kontraktor,
-                TglMulaiStr = hdr.TglMulai?.ToString("dd-MMM-yyyy"),
-                TglSelesaiStr = hdr.TglSelesai?.ToString("dd-MMM-yyyy"),
+                TglMulaiStr = strdtemdt.StartDate?.ToString("dd MMM yyyy"),
+                TglSelesaiStr = strdtemdt.EndDate?.ToString("dd MMM yyyy"),
                 Skema = skema,
                 UraianPekerjaan = uraian,
 
