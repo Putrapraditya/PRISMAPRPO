@@ -1858,6 +1858,10 @@ namespace PRPO.Controllers
             public string? BuktiPath { get; set; }
 
             public List<SelectListItem> TerminOptions { get; set; } = new();
+            public List<Guid> EnabledTerminIds { get; set; } = new();
+            public List<Guid> CompletedTerminIds { get; set; } = new();
+            public Guid? NextTerminId { get; set; }
+            public string? NextTerminLabel { get; set; }
 
             public int UnitTotal { get; set; }
             public int? Total_Unit { get; set; }
@@ -1865,6 +1869,172 @@ namespace PRPO.Controllers
 
             public int UnitDoneSoFar { get; set; }
             public int UnitRemaining { get; set; }
+        }
+
+        private sealed class TerminSequenceItem
+        {
+            public Guid Id { get; init; }
+            public string Label { get; init; } = "";
+            public int Index { get; init; }
+        }
+
+        private sealed class TerminSelectionState
+        {
+            public List<SelectListItem> Options { get; } = new();
+            public List<TerminSequenceItem> OrderedItems { get; } = new();
+            public HashSet<Guid> EnabledIds { get; } = new();
+            public HashSet<Guid> CompletedIds { get; } = new();
+            public Guid? NextRequiredId { get; set; }
+            public string? NextRequiredLabel { get; set; }
+        }
+
+        private async Task<TerminSelectionState> BuildTerminSelectionStateAsync(SpkHdr hdr)
+        {
+            var state = new TerminSelectionState();
+
+            if (!string.Equals(hdr.PengajuanSpk, "unit", StringComparison.OrdinalIgnoreCase))
+                return state;
+
+            if (!hdr.JadwalHdrId.HasValue)
+                return state;
+
+            var jadwalHdrId = hdr.JadwalHdrId.Value;
+            var jadwalTerminIds = await _context.Set<MsJadwalDtl>()
+                .AsNoTracking()
+                .Where(d => d.JadwalHdrId == jadwalHdrId && d.TerminId != null)
+                .Select(d => d.TerminId!.Value)
+                .Distinct()
+                .ToListAsync();
+
+            if (jadwalTerminIds.Count == 0)
+                return state;
+
+            var dtls = await _context.Set<MsTerminDtl>()
+                .AsNoTracking()
+                .Include(t => t.TerminHdr)
+                .Where(t => jadwalTerminIds.Contains(t.IdTerminHdr))
+                .ToListAsync();
+
+            if (dtls.Count == 0)
+            {
+                dtls = await _context.Set<MsTerminDtl>()
+                    .AsNoTracking()
+                    .Include(t => t.TerminHdr)
+                    .Where(t => jadwalTerminIds.Contains(t.Id))
+                    .ToListAsync();
+            }
+
+            if (dtls.Count == 0)
+                return state;
+
+            static int NumKey(string? s)
+            {
+                if (string.IsNullOrWhiteSpace(s)) return int.MaxValue;
+                var digits = new string(s.Where(char.IsDigit).ToArray());
+                return int.TryParse(digits, out var n) ? n : int.MaxValue;
+            }
+
+            var grouped = dtls
+                .GroupBy(t => t.IdTerminHdr)
+                .OrderBy(g => g.First().TerminHdr?.NamaTermin)
+                .ToList();
+
+            bool useGrouping = grouped.Count > 1;
+            var groupMap = new Dictionary<Guid, SelectListGroup>();
+            if (useGrouping)
+            {
+                foreach (var g in grouped)
+                {
+                    var name = g.First().TerminHdr?.NamaTermin ?? "(Termin)";
+                    groupMap[g.Key] = new SelectListGroup { Name = name };
+                }
+            }
+
+            var index = 0;
+            foreach (var g in grouped)
+            {
+                var ordered = g
+                    .OrderBy(t => NumKey(t.NoTermin))
+                    .ThenBy(t => t.NoTermin)
+                    .ToList();
+
+                foreach (var t in ordered)
+                {
+                    var text = string.IsNullOrWhiteSpace(t.NoTermin) ? "-" : t.NoTermin;
+                    var item = new SelectListItem
+                    {
+                        Value = t.Id.ToString(),
+                        Text = text,
+                        Group = useGrouping ? groupMap[g.Key] : null
+                    };
+
+                    state.Options.Add(item);
+                    state.OrderedItems.Add(new TerminSequenceItem
+                    {
+                        Id = t.Id,
+                        Label = text,
+                        Index = index++
+                    });
+                }
+            }
+
+            if (state.OrderedItems.Count == 0)
+                return state;
+
+            var completedIds = await _context.Set<SpkDailyReport>()
+                .AsNoTracking()
+                .Where(d => d.SpkHdrId == hdr.Id && d.TerminDtlId != null)
+                .Select(d => d.TerminDtlId!.Value)
+                .Distinct()
+                .ToListAsync();
+
+            var indexMap = state.OrderedItems.ToDictionary(o => o.Id, o => o.Index);
+            var completedIndices = new HashSet<int>();
+            foreach (var id in completedIds)
+            {
+                if (indexMap.TryGetValue(id, out var idx))
+                {
+                    completedIndices.Add(idx);
+                    state.CompletedIds.Add(id);
+                }
+            }
+
+            var highestSequentialIndex = -1;
+            for (var i = 0; i < state.OrderedItems.Count; i++)
+            {
+                if (completedIndices.Contains(i))
+                    highestSequentialIndex = i;
+                else
+                    break;
+            }
+
+            var nextSequentialIndex = highestSequentialIndex + 1;
+            var enabledIndices = new HashSet<int>(completedIndices);
+            for (var i = 0; i <= highestSequentialIndex; i++)
+                enabledIndices.Add(i);
+
+            if (nextSequentialIndex < state.OrderedItems.Count)
+                enabledIndices.Add(nextSequentialIndex);
+
+            foreach (var idx in enabledIndices)
+            {
+                if (idx >= 0 && idx < state.OrderedItems.Count)
+                    state.EnabledIds.Add(state.OrderedItems[idx].Id);
+            }
+
+            if (nextSequentialIndex < state.OrderedItems.Count)
+            {
+                state.NextRequiredId = state.OrderedItems[nextSequentialIndex].Id;
+                state.NextRequiredLabel = state.OrderedItems[nextSequentialIndex].Label;
+            }
+
+            foreach (var option in state.Options)
+            {
+                if (Guid.TryParse(option.Value, out var optionId))
+                    option.Disabled = !state.EnabledIds.Contains(optionId);
+            }
+
+            return state;
         }
 
         [HttpGet]
@@ -1906,86 +2076,20 @@ namespace PRPO.Controllers
                 }
             }
 
-            // Build TerminOptions (smart detect)
             var terminOptions = new List<SelectListItem>();
-            if (isUnit && hdr.JadwalHdrId.HasValue)
+            var enabledTerminIds = new List<Guid>();
+            var completedTerminIds = new List<Guid>();
+            Guid? nextTerminId = null;
+            string? nextTerminLabel = null;
+
+            if (isUnit)
             {
-                var jadwalTerminIds = await _context.Set<MsJadwalDtl>()
-                    .AsNoTracking()
-                    .Where(d => d.JadwalHdrId == hdr.JadwalHdrId.Value && d.TerminId != null)
-                    .Select(d => d.TerminId!.Value)
-                    .Distinct()
-                    .ToListAsync();
-
-                if (jadwalTerminIds.Count > 0)
-                {
-                    var dtlsA = await _context.Set<MsTerminDtl>()
-                        .AsNoTracking()
-                        .Include(t => t.TerminHdr)
-                        .Where(t => jadwalTerminIds.Contains(t.IdTerminHdr))
-                        .ToListAsync();
-
-                    List<MsTerminDtl> dtls;
-                    if (dtlsA.Count > 0)
-                    {
-                        dtls = dtlsA;
-                    }
-                    else
-                    {
-                        var headerIds = await _context.Set<MsTerminDtl>()
-                            .AsNoTracking()
-                            .Where(t => jadwalTerminIds.Contains(t.Id))
-                            .Select(t => t.IdTerminHdr)
-                            .Distinct()
-                            .ToListAsync();
-
-                        dtls = await _context.Set<MsTerminDtl>()
-                            .AsNoTracking()
-                            .Include(t => t.TerminHdr)
-                            .Where(t => headerIds.Contains(t.IdTerminHdr))
-                            .ToListAsync();
-                    }
-
-                    if (dtls.Count > 0)
-                    {
-                        static int NumKey(string? s)
-                        {
-                            if (string.IsNullOrWhiteSpace(s)) return int.MaxValue;
-                            var digits = new string(s.Where(char.IsDigit).ToArray());
-                            return int.TryParse(digits, out var n) ? n : int.MaxValue;
-                        }
-
-                        var grouped = dtls
-                            .GroupBy(t => t.IdTerminHdr)
-                            .OrderBy(g => g.First().TerminHdr?.NamaTermin)
-                            .ToList();
-
-                        bool useGrouping = grouped.Count > 1;
-                        var groupMap = new Dictionary<Guid, SelectListGroup>();
-                        if (useGrouping)
-                        {
-                            foreach (var g in grouped)
-                            {
-                                var name = g.First().TerminHdr?.NamaTermin ?? "(Termin)";
-                                groupMap[g.Key] = new SelectListGroup { Name = name };
-                            }
-                        }
-
-                        foreach (var g in grouped)
-                        {
-                            var items = g
-                                .OrderBy(t => NumKey(t.NoTermin))
-                                .ThenBy(t => t.NoTermin)
-                                .Select(t => new SelectListItem
-                                {
-                                    Value = t.Id.ToString(),
-                                    Text = string.IsNullOrWhiteSpace(t.NoTermin) ? "-" : t.NoTermin,
-                                    Group = useGrouping ? groupMap[g.Key] : null
-                                });
-                            terminOptions.AddRange(items);
-                        }
-                    }
-                }
+                var terminState = await BuildTerminSelectionStateAsync(hdr);
+                terminOptions = terminState.Options;
+                enabledTerminIds = terminState.EnabledIds.ToList();
+                completedTerminIds = terminState.CompletedIds.ToList();
+                nextTerminId = terminState.NextRequiredId;
+                nextTerminLabel = terminState.NextRequiredLabel;
             }
 
             var ttlunit = await _context.Set<Rab>()
@@ -2055,6 +2159,10 @@ d.EndDate
                 BuktiPath = hdr.BuktiFilePath,
 
                 TerminOptions = terminOptions,
+                EnabledTerminIds = enabledTerminIds,
+                CompletedTerminIds = completedTerminIds,
+                NextTerminId = nextTerminId,
+                NextTerminLabel = nextTerminLabel,
                 Total_Unit = ttlunit,
                 UnitTotal = unitTotal,
                 QtyTotal = qtyTotal,
@@ -2135,6 +2243,43 @@ d.EndDate
                 return RedirectToAction("LaporanHarian", new { id });
             }
 
+            if (isUnit)
+            {
+                if (!TerminDtlId.HasValue)
+                {
+                    NotificationHelper.SetNotification(TempData, "info", "gagal!", "Termin wajib dipilih.");
+                    return RedirectToAction("LaporanHarian", new { id });
+                }
+
+                var terminState = await BuildTerminSelectionStateAsync(hdr);
+                if (terminState.Options.Count == 0)
+                {
+                    NotificationHelper.SetNotification(TempData, "info", "gagal!", "Termin untuk SPK ini belum tersedia.");
+                    return RedirectToAction("LaporanHarian", new { id });
+                }
+
+                var selectedTerminId = TerminDtlId.Value;
+                var knownTermin = terminState.OrderedItems.Any(o => o.Id == selectedTerminId);
+                if (!knownTermin)
+                {
+                    NotificationHelper.SetNotification(TempData, "info", "gagal!", "Termin yang dipilih tidak valid untuk SPK ini.");
+                    return RedirectToAction("LaporanHarian", new { id });
+                }
+
+                if (!terminState.EnabledIds.Contains(selectedTerminId))
+                {
+                    var message = terminState.NextRequiredLabel != null
+                        ? $"Input termin harus berurutan. Mohon selesaikan {terminState.NextRequiredLabel} terlebih dahulu."
+                        : "Input termin harus berurutan. Termin ini belum dapat dipilih.";
+                    NotificationHelper.SetNotification(TempData, "info", "gagal!", message);
+                    return RedirectToAction("LaporanHarian", new { id });
+                }
+            }
+            else
+            {
+                TerminDtlId = null;
+            }
+
             // Bobot 0..100
             decimal? weight = null;
             if (Bobot.HasValue)
@@ -2143,18 +2288,29 @@ d.EndDate
                 weight = Math.Round(v, 2);
             }
 
-            // Hitung progress
-            int? unitTotal = null, unitDone = null;
-            decimal? qtyTotal = null, qtyDone = null;
+         int? ttlunit = await _context.Set<Rab>()
+    .AsNoTracking()
+    .Where(d => d.Id == hdr.RabHdrId)
+    .Select(d => (int?)d.Total_Unit)   // pastikan cast ke int? agar hasilnya int?
+    .FirstOrDefaultAsync();
 
-            if (isUnit)
-            {
-                unitTotal = (int)Math.Max(0, (hdr.Kuantitas ?? 0m));
-                var pv = (int)(ProgressValue ?? 0m);
-                if (pv < 0) pv = 0;
-                if (unitTotal.HasValue && pv > unitTotal.Value) pv = unitTotal.Value;
-                unitDone = pv;
-            }
+// Hitung progress
+int? unitTotal = null, unitDone = null;
+decimal? qtyTotal = null, qtyDone = null;
+
+if (isUnit)
+{
+    // clamp minimal 0
+    int total = Math.Max(0, ttlunit ?? 0);
+    unitTotal = total;
+
+    // ProgressValue (decimal?) → int lalu clamp 0..unitTotal
+    int pv = (int)(ProgressValue ?? 0m);
+    if (pv < 0) pv = 0;
+    if (unitTotal.HasValue && pv > unitTotal.Value) pv = unitTotal.Value;
+
+    unitDone = pv;
+}
             else
             {
                 qtyTotal = hdr.Kuantitas ?? 0m;

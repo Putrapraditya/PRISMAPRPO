@@ -123,7 +123,14 @@
                                             <optgroup label="@grp.Key">
                                                 @foreach (var opt in grp)
                                                 {
-                                                    <option value="@opt.Value">@opt.Text</option>
+                                                    if (opt.Disabled)
+                                                    {
+                                                        <option value="@opt.Value" disabled>@opt.Text</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="@opt.Value">@opt.Text</option>
+                                                    }
                                                 }
                                             </optgroup>
                                         }
@@ -131,11 +138,23 @@
                                         {
                                             @foreach (var opt in grp)
                                             {
-                                                <option value="@opt.Value">@opt.Text</option>
+                                                if (opt.Disabled)
+                                                {
+                                                    <option value="@opt.Value" disabled>@opt.Text</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@opt.Value">@opt.Text</option>
+                                                }
                                             }
                                         }
                                     }
                                 </select>
+                                <small class="mt-1 block text-[11px] text-slate-500">
+                                    Termin harus diinput berurutan. @(Model.NextTerminLabel != null
+                                        ? $"Termin berikutnya akan terbuka setelah menyimpan: {Model.NextTerminLabel}."
+                                        : "Semua termin yang tersedia sudah dapat dipilih.")
+                                </small>
                             }
                             else
                             {

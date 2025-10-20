@@ -17,6 +17,9 @@ using System.IO;
 using System.Linq;
 using QuestPDF.Fluent;
 using PRPO.Documents.StokOpname;
+using Microsoft.Extensions.Configuration;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace PRPO.Controllers
 {
@@ -29,13 +32,20 @@ namespace PRPO.Controllers
         private readonly DocumentNumberHelper _documentNumberHelper;
         private readonly IEmployeeService _employeeService;
         private readonly IWebHostEnvironment _env;
+        private readonly IConfiguration _configuration;
 
-        public StokOpnameController(AppDbContext context, DocumentNumberHelper documentNumberHelper, IWebHostEnvironment env, IEmployeeService employeeService)
+        public StokOpnameController(
+            AppDbContext context,
+            DocumentNumberHelper documentNumberHelper,
+            IWebHostEnvironment env,
+            IEmployeeService employeeService,
+            IConfiguration configuration)
         {
             _context = context;
             _env = env;
             _documentNumberHelper = documentNumberHelper;
             _employeeService = employeeService;
+            _configuration = configuration;
         }
 
         private string GetKodeProyek()
@@ -264,13 +274,28 @@ namespace PRPO.Controllers
         }
 
         [HttpGet("GetdatamsinfraList")]
-        public async Task<IActionResult> GetdatamsinfraList()
+        public async Task<IActionResult> GetdatamsinfraList([FromQuery] string? tanggalSo)
         {
-            // hitung bulan sebelumnya
-            var today = DateTime.Now;
-            var bulanLalu = today.AddMonths(-1);
-            var tahun = bulanLalu.Year;
-            var bulan = bulanLalu.Month;
+            const string tanggalFormat = "dd-MM-yyyy";
+
+            if (string.IsNullOrWhiteSpace(tanggalSo) ||
+                !DateTime.TryParseExact(tanggalSo, tanggalFormat, CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out var tanggalSoParsed))
+            {
+                return Json(new { data = Array.Empty<object>() });
+            }
+
+            var kodeProyek = GetKodeProyek() ?? string.Empty;
+            var tanggalSoDate = tanggalSoParsed.Date;
+            var endDateExclusive = tanggalSoDate.AddDays(1);
+
+            var lastSoDate = await _context.TrStockOpnameHdrs
+                .Where(h => h.KodeProyek == kodeProyek
+                            && h.Status != "DEL"
+                            && h.TglSO < tanggalSoDate)
+                .OrderByDescending(h => h.TglSO)
+                .Select(h => (DateTime?)h.TglSO)
+                .FirstOrDefaultAsync();
 
             var data = await _context.MSInfrastrukturs
                 .Where(x => x.IsActive == true && x.Jenis == "STK")
@@ -295,21 +320,24 @@ namespace PRPO.Controllers
                         .Select(l => l.DisplayLookup)
                         .FirstOrDefault(),
 
-                    // stok bulan lalu
                     stok = _context.MSInfrastruktursaldos
-    .Where(s => s.MsInfraId == x.Id
-             && s.WaktuPerubahan.HasValue
-             && s.WaktuPerubahan.Value.Year == tahun
-             && s.WaktuPerubahan.Value.Month == bulan)
-    .OrderByDescending(s => s.WaktuPerubahan)
-    .Select(s => s.SaldoAkhir)
-    .FirstOrDefault(),
+                        .Where(s => s.MsInfraId == x.Id
+                                    && s.WaktuPerubahan.HasValue
+                                    && s.WaktuPerubahan.Value < endDateExclusive
+                                    && (!lastSoDate.HasValue || s.WaktuPerubahan.Value >= lastSoDate.Value))
+                        .OrderByDescending(s => s.WaktuPerubahan)
+                        .ThenByDescending(s => s.Id)
+                        .Select(s => s.SaldoAkhir)
+                        .FirstOrDefault() ?? 0,
 
                     so = false
                 })
                 .ToListAsync();
 
-            return Json(new { data });
+            var rangeStart = lastSoDate?.ToString("dd-MM-yyyy");
+            var rangeEnd = tanggalSoDate.ToString("dd-MM-yyyy");
+
+            return Json(new { data, rangeStart, rangeEnd });
         }
 
         [HttpPost("Save")]
@@ -356,6 +384,18 @@ namespace PRPO.Controllers
                 else
                 {
                     tanggalSo = parsedTanggal.Date;
+                }
+
+                var existingTanggal = await _context.TrStockOpnameHdrs
+                    .AsNoTracking()
+                    .AnyAsync(x => x.KodeProyek == kodeProyek
+                                   && x.Status != "DEL"
+                                   && x.TglSO == tanggalSo);
+
+                if (existingTanggal)
+                {
+                    var msg = $"Tanggal SO {tanggalSo:dd-MM-yyyy} sudah memiliki data. Hanya diperbolehkan satu SO per hari.";
+                    return Json(new { success = false, message = msg });
                 }
 
                 // ==== VALIDASI HEADER BA & PER-ROW ====
@@ -678,6 +718,19 @@ namespace PRPO.Controllers
                     tanggalSo = parsedTanggal.Date;
                 }
 
+                var duplicateTanggal = await _context.TrStockOpnameHdrs
+                    .AsNoTracking()
+                    .AnyAsync(x => x.KodeProyek == hdr.KodeProyek
+                                   && x.Id != id
+                                   && x.Status != "DEL"
+                                   && x.TglSO == tanggalSo);
+
+                if (duplicateTanggal)
+                {
+                    var msg = $"Tanggal SO {tanggalSo:dd-MM-yyyy} sudah terdaftar. Hanya diperbolehkan satu SO per hari.";
+                    return Json(new { success = false, message = msg });
+                }
+
                 var baFile = Request.Form.Files["baFile"];
 
                 var itemsJson = Request.Form["items"].ToString();
@@ -910,6 +963,53 @@ namespace PRPO.Controllers
             return File(result.Bytes, "application/pdf");
         }
 
+        [AllowAnonymous]
+        [HttpGet("Preview")]
+        public IActionResult Preview(Guid id, long ts, string sig)
+        {
+            var unsigned = $"{id}|{ts}";
+            var expected = Sign(unsigned);
+            if (!string.Equals(expected, sig, StringComparison.OrdinalIgnoreCase))
+                return Content("<h2>QR tidak valid / URL tidak asli</h2>", "text/html");
+
+            var scheme = Request?.Scheme ?? "https";
+            var pdfUrl = Url.Action(nameof(PreviewPdf), "StokOpname", new { id, ts, sig }, scheme);
+            if (string.IsNullOrEmpty(pdfUrl))
+                return Content("<h2>Preview tidak tersedia.</h2>", "text/html");
+
+            var html = $@"<!doctype html>
+<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>Preview Stok Opname</title>
+<style>
+html,body,iframe {{ height:100%; width:100%; margin:0; padding:0; border:0 }}
+.badge {{ position:fixed; top:10px; left:10px; background:#0ea5e9; color:#fff; padding:6px 10px; border-radius:6px;
+         font:12px/1.2 sans-serif; z-index:2 }}
+</style>
+</head><body>
+<div class='badge'>Dokumen valid - PRPO</div>
+<iframe src=""{pdfUrl}#toolbar=1&navpanes=0&scrollbar=1"" allowfullscreen></iframe>
+</body></html>";
+            return Content(html, "text/html");
+        }
+
+        [AllowAnonymous]
+        [HttpGet("PreviewPdf")]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> PreviewPdf(Guid id, long ts, string sig)
+        {
+            var unsigned = $"{id}|{ts}";
+            var expected = Sign(unsigned);
+            if (!string.Equals(expected, sig, StringComparison.OrdinalIgnoreCase))
+                return Unauthorized("Signature tidak valid.");
+
+            var result = await BuildStokOpnamePdfAsync(id);
+            if (result == null)
+                return NotFound("Data tidak ditemukan atau tidak lengkap.");
+
+            Response.Headers["Content-Disposition"] = $"inline; filename=\"{result.FileName}\"";
+            return File(result.Bytes, "application/pdf");
+        }
+
         private async Task<StokOpnamePdfResult?> BuildStokOpnamePdfAsync(Guid id)
         {
             var hdr = await _context.TrStockOpnameHdrs
@@ -974,14 +1074,23 @@ namespace PRPO.Controllers
                 Keterangan = r.Keterangan
             }).ToList();
 
+            var nomorSo = string.IsNullOrWhiteSpace(hdr.NoSO) ? id.ToString("N") : hdr.NoSO!;
+            var scheme = Request?.Scheme ?? "https";
+            var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var unsigned = $"{id}|{ts}";
+            var sig = Sign(unsigned);
+            var previewUrl = Url.Action("Preview", "StokOpname", new { id, ts, sig }, scheme);
+            var fallbackPayload = $"SO|{nomorSo}|{hdr.TglSO:yyyyMMdd}";
+            var qrPayload = string.IsNullOrWhiteSpace(previewUrl) ? fallbackPayload : previewUrl;
+
             var vm = new StokOpnamePdfVm
             {
-                NomorSO = string.IsNullOrWhiteSpace(hdr.NoSO) ? id.ToString("N") : hdr.NoSO!,
+                NomorSO = nomorSo,
                 TanggalSO = hdr.TglSO,
                 NamaProyek = proyek?.NamaProyek ?? GetNamaProyek() ?? "-",
                 NamaGudang = proyek?.NamaGudang ?? GetNamaGudang() ?? "-",
                 Items = items,
-                QrPayload = $"SO|{hdr.NoSO}|{hdr.TglSO:yyyyMMdd}"
+                QrPayload = qrPayload
             };
 
             var logo = TryLoadDefaultLogo();
@@ -1006,6 +1115,14 @@ namespace PRPO.Controllers
         }
 
         private sealed record StokOpnamePdfResult(byte[] Bytes, string FileName);
+
+        private string Sign(string input)
+        {
+            var secret = _configuration["App:PdfSignSecret"] ?? "CHANGE_ME_SECRET";
+            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
+            var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(input));
+            return System.Convert.ToHexString(hash).ToLowerInvariant();
+        }
 
         private byte[]? TryLoadDefaultLogo()
         {

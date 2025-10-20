@@ -7,7 +7,7 @@
 
     var tokens = Antiforgery.GetAndStoreTokens(Context);
     var csrf = tokens.RequestToken ?? "";
-    var defaultTanggalSo = DateTime.Now.ToString("dd-MM-yyyy");
+    var defaultTanggalSo = string.Empty;
 }
 
 @section head {
@@ -73,6 +73,7 @@
                        autocomplete="off"
                        class="w-full rounded border border-slate-300 px-2 py-1 text-sm focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500" />
                 <span class="text-[11px] uppercase tracking-wide text-slate-400">Format: dd-MM-yyyy</span>
+                <p id="range-info" class="hidden text-[11px] text-slate-500"></p>
             </div>
         </div>
 
@@ -88,7 +89,10 @@
     </section>
 
     <!-- Table -->
-    <section class="overflow-x-auto rounded-2xl border bg-white shadow-sm">
+    <div id="table-placeholder" class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-500">
+        Isi Tanggal SO untuk menampilkan daftar material.
+    </div>
+    <section id="table-section" class="hidden overflow-x-auto rounded-2xl border bg-white shadow-sm">
         <table id="table" class="min-w-[1100px] w-full border-separate border-spacing-0">
             <thead>
                 <tr class="bg-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
@@ -140,6 +144,11 @@
           const urlSave= '@Url.Action("Save", "StokOpname")';
           const nfID   = new Intl.NumberFormat('id-ID');
           const tanggalInput = document.getElementById('tanggal-so');
+          const tableSection = document.getElementById('table-section');
+          const tablePlaceholder = document.getElementById('table-placeholder');
+          const rangeInfo = document.getElementById('range-info');
+          let currentTanggalSo = '';
+
           initTanggalInput(tanggalInput);
 
           const baInput = document.getElementById('baFile');
@@ -151,12 +160,42 @@
           }
 
           // --- DataTable -------------------------------------------------------------
+          function updateRangeInfo(start, end) {
+            if (!rangeInfo) return;
+            if (!end) {
+              rangeInfo.textContent = '';
+              rangeInfo.classList.add('hidden');
+              return;
+            }
+
+            rangeInfo.textContent = start
+              ? `Periode stok: ${start} s.d. ${end}`
+              : `Periode stok: ${end}`;
+
+            rangeInfo.classList.remove('hidden');
+          }
+
           const dt = $('#table').DataTable({
             ajax: {
               url: urlList,
+              data: function (params) {
+                const tanggalNormalized = normalizeTanggalValue(tanggalInput?.value || '');
+                if (tanggalNormalized) {
+                  params.tanggalSo = tanggalNormalized;
+                }
+              },
               dataSrc: function (json) {
-                if (Array.isArray(json)) return json;
-                if (json && Array.isArray(json.data)) return json.data;
+                if (Array.isArray(json)) {
+                  updateRangeInfo(null, null);
+                  return json;
+                }
+
+                if (json) {
+                  updateRangeInfo(json.rangeStart ?? null, json.rangeEnd ?? null);
+                  if (Array.isArray(json.data)) return json.data;
+                }
+
+                updateRangeInfo(null, null);
                 console.error('Response tidak sesuai ekspektasi:', json);
                 return [];
               },
@@ -287,6 +326,46 @@
             }
           });
 
+          function isValidTanggal(value) {
+            return /^\d{2}-\d{2}-\d{4}$/.test(value);
+          }
+
+          function handleTanggalChange() {
+            const normalized = normalizeTanggalValue(tanggalInput?.value || '');
+            const isValid = isValidTanggal(normalized);
+
+            if (!isValid) {
+              currentTanggalSo = '';
+              tableSection?.classList.add('hidden');
+              tablePlaceholder?.classList.remove('hidden');
+              dt.clear().draw();
+              updateRangeInfo(null, null);
+              return;
+            }
+
+            if (normalized === currentTanggalSo) {
+              return;
+            }
+
+            currentTanggalSo = normalized;
+            tablePlaceholder?.classList.add('hidden');
+            tableSection?.classList.remove('hidden');
+            updateRangeInfo(null, null);
+
+            dt.ajax.reload(function () {
+              dt.columns.adjust();
+            }, false);
+          }
+
+          if (tanggalInput) {
+            ['change', 'input', 'blur'].forEach(evt => {
+              tanggalInput.addEventListener(evt, handleTanggalChange);
+            });
+          }
+
+          // set initial visibility
+          handleTanggalChange();
+
           // --- SAVE ------------------------------------------------------------------
           document.getElementById('btnSave')?.addEventListener('click', function () {
             const formData = new FormData();
@@ -295,10 +374,16 @@
               formData.append('__RequestVerificationToken', CSRF);
             }
 
+            const tanggalNormalized = normalizeTanggalValue(tanggalInput?.value || '');
+            if (!isValidTanggal(tanggalNormalized)) {
+              showToastSafe('Tanggal SO wajib diisi sebelum menyimpan.', 'error');
+              return;
+            }
+
             if (baInput?.files?.length > 0) {
               formData.append('baFile', baInput.files[0]);
             }
-            formData.append('tanggalSO', normalizeTanggalValue(tanggalInput?.value || ''));
+            formData.append('tanggalSO', tanggalNormalized);
 
             const prevLen  = dt.page.len();
             const prevPage = dt.page();
@@ -447,11 +532,22 @@
           if (defaultValue) input.value = defaultValue;
 
           if (hasFlatpickr) {
-            flatpickr(input, {
+            const fpOptions = {
               dateFormat: 'd-m-Y',
-              defaultDate: defaultValue || new Date(),
-              allowInput: true
-            });
+              allowInput: true,
+              onChange: function () {
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+              },
+              onClose: function () {
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+            };
+
+            if (defaultValue) {
+              fpOptions.defaultDate = defaultValue;
+            }
+
+            flatpickr(input, fpOptions);
           } else {
             input.setAttribute('inputmode', 'none');
             const toIso = (ddmmyyyy) => {
@@ -481,11 +577,8 @@
                 this.value = toDdMmYyyy(this.value);
               }
               this.type = 'text';
+              this.dispatchEvent(new Event('change', { bubbles: true }));
             });
-            if (!defaultValue) {
-              const iso = new Date().toISOString().slice(0, 10);
-              input.value = toDdMmYyyy(iso);
-            }
           }
         }
 
