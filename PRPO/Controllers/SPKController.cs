@@ -1546,12 +1546,16 @@ namespace PRPO.Controllers
 
         [HttpGet]
         [Produces("application/json")]
-        public async Task<IActionResult> GetapprovalIndexData(DateTime? start, DateTime? end, string? kategori, string? status)
+        public async Task<IActionResult> GetapprovalIndexData(
+     DateTime? start, DateTime? end,
+     string? kategori, string? status,
+     string? kodeproyek)
         {
             var q = _context.SpkHdrs.AsNoTracking();
 
             if (start.HasValue)
                 q = q.Where(x => x.WaktuDibuat >= start.Value);
+
             if (end.HasValue)
                 q = q.Where(x => x.WaktuDibuat < end.Value);
 
@@ -1561,7 +1565,20 @@ namespace PRPO.Controllers
                 q = q.Where(x => (x.PengajuanSpk ?? "").ToLower() == p);
             }
 
-            // --- default filter Status = SMBT (jika user tidak kirim status) ---
+            // ===== Filter KodeProyek Default =====
+            var kodeProyekAktif = User.FindFirst("KodeProyek")?.Value;
+            if (!string.IsNullOrWhiteSpace(kodeproyek))
+            {
+                var kp = kodeproyek.Trim().ToLower();
+                q = q.Where(x => (x.KodeProyek ?? "").ToLower() == kp);
+            }
+            else if (!string.IsNullOrWhiteSpace(kodeProyekAktif))
+            {
+                var kp = kodeProyekAktif.Trim().ToLower();
+                q = q.Where(x => (x.KodeProyek ?? "").ToLower() == kp);
+            }
+
+            // ===== Default Status = SMBT kalau tidak dikirim =====
             if (string.IsNullOrWhiteSpace(status))
             {
                 q = q.Where(x => x.Status != null && x.Status.ToLower() == "smbt");
@@ -1607,6 +1624,7 @@ namespace PRPO.Controllers
 
             return Ok(new { data = rows });
         }
+
 
         [HttpGet]
         public async Task<IActionResult> DetailApproval(Guid id)

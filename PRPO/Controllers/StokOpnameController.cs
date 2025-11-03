@@ -320,15 +320,27 @@ namespace PRPO.Controllers
                         .Select(l => l.DisplayLookup)
                         .FirstOrDefault(),
 
-                    stok = _context.MSInfrastruktursaldos
-                        .Where(s => s.MsInfraId == x.Id
-                                    && s.WaktuPerubahan.HasValue
-                                    && s.WaktuPerubahan.Value < endDateExclusive
-                                    && (!lastSoDate.HasValue || s.WaktuPerubahan.Value >= lastSoDate.Value))
-                        .OrderByDescending(s => s.WaktuPerubahan)
-                        .ThenByDescending(s => s.Id)
-                        .Select(s => s.SaldoAkhir)
-                        .FirstOrDefault() ?? 0,
+                    stok =
+                        (
+                            _context.MSInfrastruktursaldos
+                                .Where(s => s.MsInfraId == x.Id
+                                            && s.WaktuPerubahan.HasValue
+                                            && s.WaktuPerubahan.Value < endDateExclusive
+                                            && (!lastSoDate.HasValue || s.WaktuPerubahan.Value >= lastSoDate.Value))
+                                .OrderByDescending(s => s.WaktuPerubahan)
+                                .ThenByDescending(s => s.Id)
+                                .Select(s => (int?)s.SaldoAkhir)
+                                .FirstOrDefault()
+                            ??
+                            _context.MSInfrastruktursaldos
+                                .Where(s => s.MsInfraId == x.Id
+                                            && s.WaktuPerubahan.HasValue
+                                            && s.WaktuPerubahan.Value < endDateExclusive)
+                                .OrderByDescending(s => s.WaktuPerubahan)
+                                .ThenByDescending(s => s.Id)
+                                .Select(s => (int?)s.SaldoAkhir)
+                                .FirstOrDefault()
+                        ) ?? 0,
 
                     so = false
                 })
