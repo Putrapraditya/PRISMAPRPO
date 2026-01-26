@@ -1,0 +1,164 @@
+﻿name: 🚀 Development Pipeline
+
+on:
+  push:
+    branches: [development]
+
+# ====================================================
+# VARS (di Gitea → Repository → Settings → Variables)
+# ====================================================
+# - WA_ENDPOINT
+# - DEV_WA_TARGET
+# - IMAGE_NAME
+# - DEV_DEPLOY_URL 
+# - DEV_DEPLOY_PORT 
+# ====================================================
+
+# ====================================================
+# SECRETS (di Gitea → Repository → Settings → Secrets)
+# ====================================================
+# - REGISTRY_URL
+# - REGISTRY_USERNAME
+# - REGISTRY_PASSWORD
+# - DEV_HOSTNAME
+# - DEV_USERNAME 
+# - DEV_PASSWORD
+# ====================================================
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      # ==================================================
+      # 🔔 Notify Build START with commit info
+      # ==================================================
+      - name: 🔔 WA Notify - Build Started
+        run: |
+          MSG=$(jq -n --arg branch "$GITHUB_REF_NAME" \
+            --arg target "${{ vars.DEV_WA_TARGET }}" \
+            --arg actor "$GITHUB_ACTOR" \
+            --arg msg "$(jq -r '.head_commit.message' $GITHUB_EVENT_PATH)" \
+            --arg repo "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --arg deploy "${{ vars.DEV_DEPLOY_URL }}:${{ vars.DEV_DEPLOY_PORT }}" \
+            '{ target: $target, message: "🚀 Build Started (Development)\n\n- Branch: \($branch)\n- Commit by: \($actor)\n- Repo URL: \($repo)\n- Deploy URL: \($deploy)\n- Message: \($msg)"}')
+
+          curl -X POST "${{ vars.WA_ENDPOINT }}" \
+             -H "Content-Type: application/json" \
+             -d "$MSG"
+
+      # ==================================================
+      # 😮‍💨 Docker Login
+      # ==================================================
+      - name: 😮‍💨 Login to Docker Registry
+        run: |
+          echo "${{ secrets.REGISTRY_PASSWORD }}" | docker login "${{ secrets.REGISTRY_URL }}" \
+            -u "${{ secrets.REGISTRY_USERNAME }}" --password-stdin
+
+      # ==================================================
+      # 🔥 Build & Push Docker Image
+      # ==================================================
+      - name: 🔥 Build Docker Image
+        run: |
+          docker build -t ${{ secrets.REGISTRY_URL }}/${{ vars.IMAGE_NAME }}:dev-latest .
+
+      - name: Push Docker Image
+        run: |
+          docker push ${{ secrets.REGISTRY_URL }}/${{ vars.IMAGE_NAME }}:dev-latest
+
+      # ==================================================
+      # 🔔 WA Notify - Build Success
+      # ==================================================
+      - name: 🔔 WA Notify - Build Success
+        if: success()
+        run: |
+          MSG=$(jq -n --arg branch "$GITHUB_REF_NAME" \
+            --arg target "${{ vars.DEV_WA_TARGET }}" \
+            --arg actor "$GITHUB_ACTOR" \
+            --arg msg "$(jq -r '.head_commit.message' $GITHUB_EVENT_PATH)" \
+            --arg sha "$GITHUB_SHA" \
+            --arg repo "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --arg deploy "${{ vars.DEV_DEPLOY_URL }}:${{ vars.DEV_DEPLOY_PORT }}" \
+            '{ target: $target, message: "✅ Build Success (Development)\n\n- Branch: \($branch)\n- Commit by: \($actor)\n- Repo URL: \($repo)\n- Deploy URL: \($deploy)\n- Message: \($msg)"}')
+
+          curl -X POST "${{ vars.WA_ENDPOINT }}" \
+                -H "Content-Type: application/json" \
+                -d "$MSG"
+
+      # ==================================================
+      # 🔔 WA Notify - Build Failed
+      # ==================================================
+      - name: 🔔 WA Notify - Build Failed
+        if: failure()
+        run: |
+          MSG=$(jq -n --arg branch "$GITHUB_REF_NAME" \
+            --arg target "${{ vars.DEV_WA_TARGET }}" \
+            --arg actor "$GITHUB_ACTOR" \
+            --arg msg "$(jq -r '.head_commit.message' $GITHUB_EVENT_PATH)" \
+            --arg repo "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --arg deploy "${{ vars.DEV_DEPLOY_URL }}:${{ vars.DEV_DEPLOY_PORT }}" \
+            '{ target: $target, message: "❌ Build Failed (Development)\n\n- Branch: \($branch)\n- Commit by: \($actor)\n- Repo URL: \($repo)\n- Deploy URL: \($deploy)\n- Message: \($msg)"}')
+
+          curl -X POST "${{ vars.WA_ENDPOINT }}" \
+                -H "Content-Type: application/json" \
+                -d "$MSG"
+
+      # ==================================================
+      # 🆙 DEPLOY TO SERVER
+      # ==================================================
+      - name: 🆙 Deploy to Development Server
+        uses: appleboy/ssh-action@v0.1.6
+        with:
+          host: ${{ secrets.DEV_HOSTNAME }}
+          username: ${{ secrets.DEV_USERNAME }}
+          password: ${{ secrets.DEV_PASSWORD }}
+          script: |
+            docker login ${{ secrets.REGISTRY_URL }} -u ${{ secrets.REGISTRY_USERNAME }} -p ${{ secrets.REGISTRY_PASSWORD }}
+            docker pull ${{ secrets.REGISTRY_URL }}/${{ vars.IMAGE_NAME }}:dev-latest
+            
+            if [ $(docker ps -a -q -f name=${{ vars.IMAGE_NAME }}-dev) ]; then
+              echo "Stopping existing container..."
+              docker stop ${{ vars.IMAGE_NAME }}-dev || true
+              echo "Removing existing container..."
+              docker rm -f ${{ vars.IMAGE_NAME }}-dev || true
+            fi
+            
+            docker run -d -e ASPNETCORE_ENVIRONMENT=Development -v /mnt/10.10.0.223:/mnt/10.10.0.223 --restart=always --name ${{ vars.IMAGE_NAME }}-dev -p ${{ vars.DEV_DEPLOY_PORT }}:8080 ${{ secrets.REGISTRY_URL }}/${{ vars.IMAGE_NAME }}:dev-latest
+
+      # ==================================================
+      # 🔔 WA Notify - Deploy Success
+      # ==================================================
+      - name: 🔔 WA Notify - Deploy Success
+        if: success()
+        run: |
+          MSG=$(jq -n --arg branch "$GITHUB_REF_NAME" \
+            --arg target "${{ vars.DEV_WA_TARGET }}" \
+            --arg actor "$GITHUB_ACTOR" \
+            --arg sha "$GITHUB_SHA" \
+            --arg repo "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --arg deploy "${{ vars.DEV_DEPLOY_URL }}:${{ vars.DEV_DEPLOY_PORT }}" \
+            '{ target: $target, message: "✅ Deploy Success (Development)\n\n- Branch: \($branch)\n- Commit by: \($actor)\n- Repo URL: \($repo)\n- Deploy URL: \($deploy)"}')
+
+          curl -X POST "${{ vars.WA_ENDPOINT }}" \
+            -H "Content-Type: application/json" \
+            -d "$MSG"
+
+      # ==================================================
+      # 🔔 DEPLOY FAILED
+      # ==================================================
+      - name: 🔔 WA Notify - Deploy Failed
+        if: failure()
+        run: |
+          MSG=$(jq -n --arg branch "$GITHUB_REF_NAME" \
+            --arg target "${{ vars.DEV_WA_TARGET }}" \
+            --arg actor "$GITHUB_ACTOR" \
+            --arg repo "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --arg deploy "${{ vars.DEV_DEPLOY_URL }}:${{ vars.DEV_DEPLOY_PORT }}" \
+            '{ target: $target, message: "❌ Deploy Failed (Development)\n\n- Branch: \($branch)\n- Commit by: \($actor)\n- Repo URL: \($repo)\n- Deploy URL: \($deploy)"}')
+
+          curl -X POST "${{ vars.WA_ENDPOINT }}" \
+            -H "Content-Type: application/json" \
+            -d "$MSG"
